@@ -493,8 +493,15 @@ body::before {
   }
 
   @media (max-width: $mobileBreakpoint) {
-    padding: 0 10px;
-    gap: 6px;
+    width: 44px;
+    padding: 0;
+    gap: 0;
+  }
+}
+
+.filters-toggle-label {
+  @media (max-width: $mobileBreakpoint) {
+    display: none;
   }
 }
 
@@ -511,6 +518,12 @@ body::before {
   font-weight: 600;
   font-size: 11px;
   line-height: 1;
+
+  @media (max-width: $mobileBreakpoint) {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+  }
 }
 
 .active-filter-strip {

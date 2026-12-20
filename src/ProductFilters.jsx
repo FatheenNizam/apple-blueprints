@@ -110,7 +110,7 @@ function SearchFilterToolbar() {
         onClick={openFilters}
       >
         <i className="fa-solid fa-sliders" aria-hidden="true"></i>
-        <span>Filters</span>
+        <span className="filters-toggle-label">Filters</span>
         {activeFilterCount > 0 && <span className="filters-toggle-badge">{activeFilterCount}</span>}
       </button>
     </div>
