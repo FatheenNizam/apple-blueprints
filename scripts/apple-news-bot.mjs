@@ -39,7 +39,10 @@ export const CONFIG = {
   // Quota protection
   maxGeminiCallsPerRun: int(env.MAX_GEMINI_CALLS_PER_RUN, 3),
   maxGeminiCallsPerDay: int(env.MAX_GEMINI_CALLS_PER_DAY, 8),
-  maxArticlesPerCall: int(env.MAX_ARTICLES_PER_CALL, 15),
+  maxArticlesPerCall: int(env.MAX_ARTICLES_PER_CALL, 20),
+  minRelevanceScore: int(env.MIN_RELEVANCE_SCORE, 5), // pre-filter threshold (see scoreArticle)
+  queueMaxDays: int(env.QUEUE_MAX_DAYS, 7), // relevant articles wait this long for a Gemini slot
+  queueMax: int(env.QUEUE_MAX, 100),
   maxChangesPerRun: int(env.MAX_CHANGES_PER_RUN, 8), // circuit breaker
   articleMaxAgeDays: int(env.ARTICLE_MAX_AGE_DAYS, 3),
   minConfidence: Number(env.MIN_CONFIDENCE || 0.8),
@@ -58,9 +61,42 @@ export const FEEDS = [
 ];
 
 const STATUS_ORDER = ["rumored", "announced", "released"];
-const PRODUCT_KEYWORDS = [
-  ...new Set([...productLinePriority, "Mac", "Watch", "Vision", "Apple TV", "AirTag", "HomePod"].map((s) => s.toLowerCase())),
-];
+// ---------------------------------------------------------------------------
+// Relevance pre-filter (plain code, no Gemini). Tune these lists if needed.
+// ---------------------------------------------------------------------------
+const RX = {
+  // Apple hardware we track (word boundaries: "Mac" never matches "macOS")
+  hardware: /\b(iphone|ipad|macbook|imac|mac ?mini|mac studio|mac pro|mac|airpods|apple watch|watch (series|ultra|se)|vision (pro|air)|airtag|homepod|apple tv(?! ?\+| plus| app)|studio display|pro display|apple pencil|magic (keyboard|mouse|trackpad)|smart (glasses|home display)|home hub|foldable|apple silicon|[am]\d{1,2} (pro|max|ultra|chip))\b/i,
+  // Hardware news signals
+  strong: /\b(rumou?r(s|ed)?|leak(s|ed)?|reportedly|said to|expected|supply chain|kuo|gurman|prototype|dumm(y|ies)|mass production|launch(es|ing|ed)?|announc(e|es|ed|ement)|unveil(s|ed)?|introduc(es|ed)|releas(e|es|ed)|available|pre-?orders?|ship(s|ping)?|specs?|specifications|benchmark|chip|redesign(ed)?|design|display|camera|battery|event|keynote|next[- ]gen(eration)?|coming|debut|reveal(s|ed)?|new models?|models?|gains?|to get|adds?|adding|features?|sensors?|sensing|upgraded?|upgrades|detail(s|ed)|delay(s|ed)?|slips?|shipments?|production|refresh(ed)?|update[ds]? with)\b/i,
+  date: /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t|tember)?|oct(ober)?|nov(ember)?|dec(ember)?) \d{1,2}\b|\b\d{4}-\d{2}-\d{2}\b/i,
+  // Exclusions (checked against the title)
+  deals: /\b(deals?|\d+% off|\$\d+ off|off (the )?price|discount(s|ed)?|sale|save \$?\d*|lowest[- ]ever|all-time low|price drop|coupon|black friday|cyber monday|prime day|gift guide|giveaway|refurbished|trade-?in offer)\b/i,
+  software: /\b(i(pad)?os|macos|watchos|visionos|tvos|beta|testflight|app store|apps?|firmware|software update|siri|apple intelligence|shortcuts|safari|xcode)\b/i,
+  softwareLeak: /\b(code|leak(s|ed)?|reveals?|references?|hints?)\b/i, // "iOS code reveals new iPad" stays in
+  entertainment: /(apple tv ?\+|apple tv plus|apple tv app|apple music|apple arcade|fitness ?\+|apple one|news ?\+|icloud|apple pay|apple card|apple cash|\bpodcasts?\b|\btrailer\b|\bseason \d|\bepisodes?\b|\bseries\b(?! \d)|\bfilm\b|\bmovies?\b|box office|\bemmys?\b|\boscars?\b|\bmls\b|\bf1\b)/i,
+  accessories: /\b(cases?|screen protector|power bank|anker|belkin|otterbox|mophie|satechi|twelve south|nomad|spigen|zagg|ugreen|esr|logitech|kickstarter|third-party|knockoff)\b/i,
+  unrelated: /\b(lawsuit|sued|sues|court|judge|antitrust|doj|ftc|european commission|\beu\b|tariffs?|stocks?|shares|earnings|aapl|tim cook|ceo|executives?|hires|hiring|leaves apple|retail store|store opening|union|patents?|how to|tips|tutorial|reviews?|hands-on|unboxing|vs\.?|versus|compared|comparison|poll|quiz|top stories|roundup|recap|week in review|the macrumors show|video:|watch:|repair|ifixit|teardown|recall|security|vulnerability|hack(ed|ers)?|scam)\b/i,
+};
+
+// Returns { score, reason }. Excluded articles get score -1 and a reason.
+export function scoreArticle(it) {
+  const title = it.title || "";
+  const lead = (it.text || "").slice(0, 500);
+  const hwTitle = RX.hardware.test(title);
+  for (const [reason, rx] of Object.entries({ deals: RX.deals, entertainment: RX.entertainment, accessories: RX.accessories, unrelated: RX.unrelated })) if (rx.test(title)) return { score: -1, reason };
+  if (RX.software.test(title) && !(hwTitle && RX.softwareLeak.test(title))) return { score: -1, reason: "software" };
+  let score = 0;
+  if (hwTitle) score += 3;
+  else if (RX.hardware.test(lead)) score += 1;
+  else return { score: -1, reason: "not hardware" };
+  if (RX.strong.test(title)) score += 2;
+  if (RX.strong.test(lead)) score += 1;
+  if (RX.date.test(title + " " + lead)) score += 1;
+  if (it.tier === "official") score += 2;
+  return score >= CONFIG.minRelevanceScore ? { score, reason: "relevant" } : { score, reason: "weak signal" };
+}
+
 const REQUIRED_PRODUCT_FIELDS = ["productName", "slug", "productLine", "status", "description", "features", "rumoredDate", "announcedDate", "releasedDate", "sources"];
 
 // ---------------------------------------------------------------------------
@@ -171,12 +207,14 @@ export function loadState(dir) {
   try {
     return JSON.parse(fs.readFileSync(path.join(dir, "state.json"), "utf8"));
   } catch {
-    return { seen: {}, pending: {}, gemini: { day: "", calls: 0 } };
+    return { seen: {}, pending: {}, queue: [], gemini: { day: "", calls: 0 } };
   }
 }
 export function saveState(dir, state) {
   const cutoff = Date.now() - 60 * 864e5; // keep 60 days of seen articles
   for (const [k, v] of Object.entries(state.seen)) if (Date.parse(v) < cutoff) delete state.seen[k];
+  const queueCutoff = Date.now() - CONFIG.queueMaxDays * 864e5;
+  state.queue = (state.queue || []).filter((a) => Date.parse(a.date || a.queuedAt) >= queueCutoff && !state.seen[a.key]).slice(0, CONFIG.queueMax);
   const pendingCutoff = Date.now() - 14 * 864e5; // rumours must corroborate within 14 days
   for (const [k, v] of Object.entries(state.pending)) if (Date.parse(v.firstSeen) < pendingCutoff) delete state.pending[k];
   fs.mkdirSync(dir, { recursive: true });
@@ -232,24 +270,35 @@ async function fetchFeeds() {
   return all;
 }
 
+// Score fresh feed items, merge with the queue of relevant articles still waiting
+// for a Gemini slot, and return them best-first. Filtered-out items are marked
+// seen so they are never scored or sent again.
 export function selectNewArticles(items, state) {
   const maxAge = Date.now() - CONFIG.articleMaxAgeDays * 864e5;
-  const seenTitles = new Set();
+  const titles = new Set();
   const out = [];
+  const filtered = [];
+  const add = (a) => {
+    const t = norm(a.title);
+    if (titles.has(t) || state.seen[a.key]) return;
+    titles.add(t);
+    out.push(a);
+  };
+  for (const q of state.queue || []) add(q); // deferred from earlier runs
   for (const it of items) {
     const key = sha(normalizeUrl(it.url));
-    const titleKey = norm(it.title);
-    if (state.seen[key]) continue; // seen in an earlier run
-    if (seenTitles.has(titleKey)) continue; // duplicate within this run
+    if (state.seen[key] || titles.has(norm(it.title))) continue;
     if (it.date && Date.parse(it.date) < maxAge) continue;
-    const hay = (it.title + " " + it.text.slice(0, 600)).toLowerCase();
-    if (!PRODUCT_KEYWORDS.some((k) => hay.includes(k))) continue; // not about hardware we track
-    seenTitles.add(titleKey);
-    out.push({ ...it, key });
+    const { score, reason } = scoreArticle(it);
+    if (reason !== "relevant") {
+      filtered.push({ key, outlet: it.outlet, title: it.title, reason, score });
+      continue;
+    }
+    add({ ...it, key, score, queuedAt: new Date().toISOString() });
   }
-  // Official sources first, then newest first
-  out.sort((a, b) => (a.tier === b.tier ? Date.parse(b.date || 0) - Date.parse(a.date || 0) : a.tier === "official" ? -1 : 1));
-  return out;
+  // Highest score first, then official, then newest
+  out.sort((a, b) => b.score - a.score || (a.tier === "official" ? -1 : 0) - (b.tier === "official" ? -1 : 0) || Date.parse(b.date || 0) - Date.parse(a.date || 0));
+  return { candidates: out, filtered };
 }
 
 // ---------------------------------------------------------------------------
@@ -688,16 +737,25 @@ export async function run() {
 
     // News analysis
     let articles = [];
+    let filtered = [];
     try {
-      articles = selectNewArticles(await fetchFeeds(), state);
+      ({ candidates: articles, filtered } = selectNewArticles(await fetchFeeds(), state));
     } catch (e) {
       error(e.message);
+      ({ candidates: articles } = selectNewArticles([], state)); // queue can still be worked
     }
-    info(`${articles.length} new, relevant article(s)`);
+    for (const f of filtered) state.seen[f.key] = new Date().toISOString(); // never re-score
+    report.filtered = filtered;
+    // Only take as many as today's remaining Gemini calls can cover.
+    const callsLeftToday = Math.max(0, CONFIG.maxGeminiCallsPerDay - (state.gemini.day === today() ? state.gemini.calls : 0));
+    const calls = Math.min(CONFIG.maxGeminiCallsPerRun, callsLeftToday);
+    const take = articles.slice(0, calls * CONFIG.maxArticlesPerCall);
     const batches = [];
-    for (let i = 0; i < articles.length && batches.length < CONFIG.maxGeminiCallsPerRun; i += CONFIG.maxArticlesPerCall) batches.push(articles.slice(i, i + CONFIG.maxArticlesPerCall));
-    const leftover = articles.length - batches.flat().length;
-    if (leftover > 0) warn(`${leftover} article(s) deferred to the next run (per-run Gemini cap).`);
+    for (let i = 0; i < take.length; i += CONFIG.maxArticlesPerCall) batches.push(take.slice(i, i + CONFIG.maxArticlesPerCall));
+    state.queue = articles.slice(take.length).map(({ key, title, url, date, text, outlet, tier, host, score, queuedAt }) => ({ key, title, url, date, text: text.slice(0, 900), outlet, tier, host, score, queuedAt }));
+    report.queued = state.queue.map((a) => ({ outlet: a.outlet, title: a.title, score: a.score }));
+    info(`${filtered.length} filtered out, ${articles.length} relevant (${take.length} to Gemini, ${state.queue.length} queued)`);
+    if (callsLeftToday === 0 && articles.length) warn(`Daily Gemini cap reached; ${articles.length} article(s) queued for tomorrow.`);
 
     if (batches.length) {
       const cutoffYear = new Date().getUTCFullYear() - 1;
@@ -716,7 +774,7 @@ export async function run() {
         const promptArticles = batch.map((a, i) => {
           const id = "A" + (i + 1);
           articlesById[id] = a;
-          return { id, outlet: a.outlet, official: a.tier === "official", date: a.date?.slice(0, 10), title: a.title, text: a.text.slice(0, 1200) };
+          return { id, outlet: a.outlet, official: a.tier === "official", date: a.date?.slice(0, 10), title: a.title, text: a.text.slice(0, 900) };
         });
         try {
           const { model, changes } = await callGemini(buildPrompt(promptProducts, promptArticles), models, state);
@@ -735,6 +793,9 @@ export async function run() {
         } catch (e) {
           if (e.quota) warn(e.message);
           else error(`Gemini analysis failed: ${e.message}`);
+          // Unprocessed articles go back to the front of the queue for the next run
+          const done = new Set(report.articles.map((a) => a.url));
+          state.queue = [...take.filter((a) => !done.has(a.url)).map(({ key, title, url, date, text, outlet, tier, host, score, queuedAt }) => ({ key, title, url, date, text: text.slice(0, 900), outlet, tier, host, score, queuedAt })), ...state.queue];
           break;
         }
       }
@@ -891,6 +952,12 @@ function summaryMarkdown(r) {
   if (r.skipped.length) lines.push("", "### Skipped", ...r.skipped.map((s) => `- ${s.product}: ${s.why}`));
   if (r.rejected.length) lines.push("", "### Rejected by verification", ...r.rejected.map((s) => `- ${s.product} · ${s.field}: ${s.why}`));
   lines.push("", `### Articles analysed (${r.articles.length})`, ...r.articles.map((a) => `- ${a.outlet}: [${a.title}](${a.url})`));
+  if (r.queued?.length) lines.push("", `### Queued for later runs (${r.queued.length})`, ...r.queued.slice(0, 30).map((a) => `- (${a.score}) ${a.outlet}: ${a.title}`));
+  if (r.filtered?.length) {
+    const by = {};
+    for (const f of r.filtered) by[f.reason] = (by[f.reason] || 0) + 1;
+    lines.push("", `### Filtered out before Gemini (${r.filtered.length})`, Object.entries(by).map(([k, v]) => `${k}: ${v}`).join(" · "), "", "<details><summary>Titles</summary>", "", ...r.filtered.map((f) => `- ${f.reason}: ${f.outlet} — ${f.title}`), "", "</details>");
+  }
   if (r.warnings.length) lines.push("", "### Warnings", ...r.warnings.map((w) => `- ${w}`));
   if (r.errors.length) lines.push("", "### Errors", ...r.errors.map((w) => `- ${w}`));
   return lines.join("\n") + "\n";
