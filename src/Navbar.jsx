@@ -78,17 +78,36 @@ export function Navbar() {
             <i className={`fa-solid ${isDropdownVisible ? "fa-close" : "fa-bars"}`}></i>
           </a> */}
         </div>
-        <button
-          type="button"
-          id="search-icon"
-          className="navbar-search-button"
-          aria-label="Search products"
-          aria-keyshortcuts="Meta+K Control+K /"
-          title="Search products (⌘K)"
-          onClick={() => productFilters?.focusSearch()}
-        >
-          <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        </button>
+        <div className="navbar-actions">
+          <button
+            type="button"
+            id="search-icon"
+            className="navbar-icon-button"
+            aria-label="Search products"
+            aria-keyshortcuts="Meta+K Control+K /"
+            title="Search products (⌘K)"
+            onClick={() => productFilters?.openSearch()}
+          >
+            <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            id="filter-icon"
+            className="navbar-icon-button"
+            aria-label={
+              productFilters?.activeFilterCount ? `Filters, ${productFilters.activeFilterCount} active` : "Filters"
+            }
+            aria-expanded={Boolean(productFilters?.isFilterOpen)}
+            aria-controls="filter-panel"
+            title="Filters"
+            onClick={() => productFilters?.openFilters()}
+          >
+            <i className="fa-solid fa-sliders" aria-hidden="true"></i>
+            {productFilters?.activeFilterCount > 0 && (
+              <span className="navbar-filter-badge">{productFilters.activeFilterCount}</span>
+            )}
+          </button>
+        </div>
       </nav>
       <div className="navbar-cover"></div>
       <div id="mobile-dropdown-menu" className={"section mobile-dropdown " + (isDropdownVisible ? "visible" : "")}>

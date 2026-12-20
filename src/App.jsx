@@ -10,15 +10,28 @@ import { Navbar } from "./Navbar";
 import { SiteContentContext } from "./SiteContentContext";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { ProductFilters, FilterEmptyState } from "./ProductFilters";
-import { ALL_FILTER, filterTimeline, getCatalogProductLines, hasActiveFilters } from "./filterProducts";
+import {
+  DEFAULT_SORT,
+  FILTER_PRESETS,
+  arraysEqual,
+  createDefaultFilters,
+  filterTimeline,
+  getActiveFilterChips,
+  getActiveFilterCount,
+  getCatalogProductLines,
+  getCatalogYears,
+  getFacetCounts,
+  hasActiveFilters,
+  toggleFilterValue,
+} from "./filterProducts";
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 
 export function App() {
   const [productsData, setProductsData] = useState(null);
   const [siteContentData, setSiteContentData] = useState(null);
-  const [query, setQuery] = useState("");
-  const [productLine, setProductLine] = useState(ALL_FILTER);
-  const [status, setStatus] = useState(ALL_FILTER);
+  const [filters, setFilters] = useState(createDefaultFilters);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const searchInputRef = useRef(null);
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
@@ -32,9 +45,11 @@ export function App() {
   }, []);
 
   const catalogProducts = productsData?.items ?? [];
-  const productLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
-  const filters = useMemo(() => ({ query, productLine, status }), [query, productLine, status]);
+  const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
+  const catalogYears = useMemo(() => getCatalogYears(catalogProducts), [catalogProducts]);
   const isFiltered = hasActiveFilters(filters);
+  const activeFilterCount = getActiveFilterCount(filters);
+  const activeChips = useMemo(() => getActiveFilterChips(filters), [filters]);
   const { filteredYears, filteredUnknownProducts, resultCount } = useMemo(
     () => filterTimeline(productsByYear, unknownProducts, filters),
     [productsByYear, unknownProducts, filters],
@@ -51,53 +66,179 @@ export function App() {
   const catalogCount = catalogProducts.length;
   const showEmptyState = Boolean(productsByYear) && isFiltered && resultCount === 0;
 
-  const focusSearch = useCallback(() => {
-    const input = searchInputRef.current;
-    if (!input) {
+  const statusCounts = useMemo(() => getFacetCounts(catalogProducts, filters, "statuses"), [catalogProducts, filters]);
+  const productLineCounts = useMemo(
+    () => getFacetCounts(catalogProducts, filters, "productLines"),
+    [catalogProducts, filters],
+  );
+  const yearCounts = useMemo(() => getFacetCounts(catalogProducts, filters, "years"), [catalogProducts, filters]);
+
+  const setQuery = useCallback((query) => {
+    setFilters((current) => ({ ...current, query }));
+  }, []);
+
+  const openSearch = useCallback(() => {
+    setIsFilterOpen(false);
+    setIsSearchOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setIsSearchOpen(false);
+  }, []);
+
+  const openFilters = useCallback(() => {
+    setIsSearchOpen(false);
+    setIsFilterOpen(true);
+  }, []);
+
+  const closeFilters = useCallback(() => {
+    setIsFilterOpen(false);
+  }, []);
+
+  const toggleStatus = useCallback((status) => {
+    setFilters((current) => ({ ...current, statuses: toggleFilterValue(current.statuses, status) }));
+  }, []);
+
+  const toggleProductLine = useCallback((productLine) => {
+    setFilters((current) => ({ ...current, productLines: toggleFilterValue(current.productLines, productLine) }));
+  }, []);
+
+  const toggleYear = useCallback((year) => {
+    setFilters((current) => ({ ...current, years: toggleFilterValue(current.years, year) }));
+  }, []);
+
+  const setSortOrder = useCallback((sortOrder) => {
+    setFilters((current) => ({ ...current, sortOrder }));
+  }, []);
+
+  const applyPreset = useCallback((presetId) => {
+    const preset = FILTER_PRESETS.find((item) => item.id === presetId);
+    if (!preset) {
       return;
     }
 
-    input.focus();
-    input.select();
-    input.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    setFilters((current) => {
+      const isActive =
+        arraysEqual(current.statuses, preset.filters.statuses) &&
+        current.productLines.length === 0 &&
+        arraysEqual(current.years, preset.filters.years);
+
+      if (isActive) {
+        return {
+          ...current,
+          statuses: [],
+          productLines: [],
+          years: [],
+        };
+      }
+
+      return {
+        ...current,
+        ...preset.filters,
+      };
+    });
+  }, []);
+
+  const resetPanelFilters = useCallback(() => {
+    setFilters((current) => ({
+      ...current,
+      statuses: [],
+      productLines: [],
+      years: [],
+      sortOrder: DEFAULT_SORT,
+    }));
   }, []);
 
   const clearFilters = useCallback(() => {
-    setQuery("");
-    setProductLine(ALL_FILTER);
-    setStatus(ALL_FILTER);
+    setFilters(createDefaultFilters());
   }, []);
 
-  useProductFilterShortcuts({ query, setQuery, searchInputRef, focusSearch });
+  const removeChip = useCallback((chip) => {
+    setFilters((current) => {
+      if (chip.type === "query") {
+        return { ...current, query: "" };
+      }
+
+      if (chip.type === "sortOrder") {
+        return { ...current, sortOrder: DEFAULT_SORT };
+      }
+
+      return {
+        ...current,
+        [chip.type]: current[chip.type].filter((value) => value !== chip.value),
+      };
+    });
+  }, []);
+
+  useProductFilterShortcuts({
+    query: filters.query,
+    setQuery,
+    isSearchOpen,
+    isFilterOpen,
+    openSearch,
+    closeSearch,
+    closeFilters,
+  });
 
   const productFiltersValue = useMemo(
     () => ({
-      query,
+      ...filters,
       setQuery,
-      productLine,
-      setProductLine,
-      status,
-      setStatus,
-      productLines,
+      catalogProductLines,
+      catalogYears,
+      statusCounts,
+      productLineCounts,
+      yearCounts,
       searchInputRef,
+      isSearchOpen,
+      isFilterOpen,
       isFiltered,
+      activeFilterCount,
+      activeChips,
       resultCount,
       catalogCount,
       visibleProducts,
+      openSearch,
+      closeSearch,
+      openFilters,
+      closeFilters,
+      toggleStatus,
+      toggleProductLine,
+      toggleYear,
+      setSortOrder,
+      applyPreset,
+      resetPanelFilters,
       clearFilters,
-      focusSearch,
+      removeChip,
     }),
     [
-      query,
-      productLine,
-      status,
-      productLines,
+      filters,
+      setQuery,
+      catalogProductLines,
+      catalogYears,
+      statusCounts,
+      productLineCounts,
+      yearCounts,
+      isSearchOpen,
+      isFilterOpen,
       isFiltered,
+      activeFilterCount,
+      activeChips,
       resultCount,
       catalogCount,
       visibleProducts,
+      openSearch,
+      closeSearch,
+      openFilters,
+      closeFilters,
+      toggleStatus,
+      toggleProductLine,
+      toggleYear,
+      setSortOrder,
+      applyPreset,
+      resetPanelFilters,
       clearFilters,
-      focusSearch,
+      removeChip,
     ],
   );
 

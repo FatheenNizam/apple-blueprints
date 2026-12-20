@@ -13,7 +13,15 @@ function isModalOpen() {
   return Boolean(document.querySelector("#modal")?.firstChild);
 }
 
-export function useProductFilterShortcuts({ query, setQuery, searchInputRef, focusSearch }) {
+export function useProductFilterShortcuts({
+  query,
+  setQuery,
+  isSearchOpen,
+  isFilterOpen,
+  openSearch,
+  closeSearch,
+  closeFilters,
+}) {
   useEffect(() => {
     const handleKeyDown = (event) => {
       const key = event.key;
@@ -22,7 +30,7 @@ export function useProductFilterShortcuts({ query, setQuery, searchInputRef, foc
       if ((event.metaKey || event.ctrlKey) && key.toLowerCase() === "k") {
         event.preventDefault();
         if (!modalOpen) {
-          focusSearch();
+          openSearch();
         }
         return;
       }
@@ -33,7 +41,7 @@ export function useProductFilterShortcuts({ query, setQuery, searchInputRef, foc
         }
 
         event.preventDefault();
-        focusSearch();
+        openSearch();
         return;
       }
 
@@ -41,24 +49,25 @@ export function useProductFilterShortcuts({ query, setQuery, searchInputRef, foc
         return;
       }
 
-      const searchIsFocused = document.activeElement === searchInputRef.current;
+      if (isFilterOpen) {
+        event.preventDefault();
+        closeFilters();
+        return;
+      }
+
+      if (isSearchOpen) {
+        event.preventDefault();
+        closeSearch();
+        return;
+      }
 
       if (query) {
         event.preventDefault();
         setQuery("");
-        if (searchIsFocused) {
-          searchInputRef.current?.focus();
-        }
-        return;
-      }
-
-      if (searchIsFocused) {
-        event.preventDefault();
-        searchInputRef.current?.blur();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [focusSearch, query, searchInputRef, setQuery]);
+  }, [closeFilters, closeSearch, isFilterOpen, isSearchOpen, openSearch, query, setQuery]);
 }

@@ -231,7 +231,8 @@ function useProductNavigation(product) {
   const visibleProducts = productFilters?.visibleProducts ?? [];
   const currentSlug = product.fields.slug;
   const useFilteredNavigation =
-    Boolean(productFilters?.isFiltered) && visibleProducts.some((item) => item.fields.slug === currentSlug);
+    Boolean(productFilters?.isFiltered || productFilters?.sortOrder === "oldest") &&
+    visibleProducts.some((item) => item.fields.slug === currentSlug);
   const navigationProducts = useFilteredNavigation ? visibleProducts : allProducts;
   const productSlugs = navigationProducts.map((item) => item.fields.slug);
 
