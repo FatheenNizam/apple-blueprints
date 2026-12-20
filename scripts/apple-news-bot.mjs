@@ -850,6 +850,36 @@ export function resolveProductLine(p, lines) {
   return classifyProductLine(p.productName || "", lines) || lines.find((l) => norm(l) === norm(p.productLine || "")) || null;
 }
 
+// --- Configuration check: a detail must belong to THIS variant ----------------------------
+// Chips named only in comparisons ("faster than M1") are ignored.
+const COMPARISON = /\b(than|compared (?:to|with)|versus|vs\.?|from the previous|previous[- ]generation)\b[^,.;]*/gi;
+const chipsIn = (t) => [...String(t).replace(COMPARISON, " ").matchAll(/\b([AMS]\d{1,2}(?: (?:Pro|Max|Ultra|Bionic))?)\b/g)].map((m) => norm(m[1]));
+const sizesIn = (t) => {
+  const out = new Set();
+  for (const m of String(t).matchAll(/(\d+(?:\.\d+)?)-(?:inch)?(?= and \d)|(\d+(?:\.\d+)?)[- ]inch/gi)) out.add(m[1] || m[2]);
+  return [...out];
+};
+// Returns why `text` (a quote, or the detail itself) can't be credited to `name`, or null.
+export function variantConflict(quote, detail, name) {
+  const P = parseModelName(name);
+  const myChip = P.chip ? norm(P.chip) : null;
+  if (myChip && chipsIn(detail).some((c) => c !== myChip)) return "detail belongs to a different chip configuration";
+  const qChips = chipsIn(quote);
+  if (myChip && qChips.length) {
+    if (!qChips.includes(myChip)) return "quote describes a different chip configuration";
+    if (qChips.some((c) => c !== myChip) && !chipsIn(detail).includes(myChip)) return "quote covers several chip configurations";
+  }
+  if (P.size) {
+    const qs = sizesIn(quote);
+    if (qs.length && !qs.includes(P.size)) return "quote describes a different screen size";
+    if (qs.length > 1 && !/\d+(?:\.\d+)?-(?:inch)? and \d+(?:\.\d+)?[- ]inch/i.test(quote)) return "quote describes several screen sizes separately";
+  }
+  // A sibling model of the same family ("iPhone 17 Pro Max" for "iPhone 17 Pro")
+  const fam = nameTokens(P.family)[0];
+  if (fam && new RegExp(`\\b${fam}\\b`).test(norm(quote)) && !mentionsProduct(quote, P.family)) return "quote is about a different model";
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // 4. Verification — every claim is checked in code; Gemini is never trusted.
 // Each field is a separate claim. A source only counts for a claim if its own
@@ -1038,7 +1068,7 @@ export function verifyProposal(p, ctx) {
     if (current.features?.length) reject("features", "already has features (not overwritten)");
     else {
       const feats = [...new Set(p.features.map((f) => String(f).trim()).filter((f) => f && f.length <= 80))].slice(0, 6);
-      const ok = feats.filter((f) => decide(`feature:${featureKey(f)}`, "1", supporting("features", (q) => quoteHasFeature(q, f) || `quote doesn't state "${f}"`), officialStage));
+      const ok = feats.filter((f) => decide(`feature:${featureKey(f)}`, "1", supporting("features", (q) => (quoteHasFeature(q, f) ? variantConflict(q, f, name) || true : `quote doesn't state "${f}"`)), officialStage));
       if (ok.length) accepted.features = ok;
     }
   }
@@ -1049,7 +1079,7 @@ export function verifyProposal(p, ctx) {
     if (current.description) reject("description", "already has a description (not overwritten)");
     else if (!officialStage) reject("description", "rumoured products get no auto description");
     else if (d.length > max) reject("description", "too long");
-    else if (decide("description", "1", supporting("description", (q, e) => mentionsProduct(q, name) || mentionsProduct(e.a.title, name) || "doesn't name this exact model"), true)) accepted.description = d;
+    else if (decide("description", "1", supporting("description", (q, e) => (!(mentionsProduct(q, name) || mentionsProduct(e.a.title, name)) ? "doesn't name this exact model" : descriptionSupported(d, e.a.title + " " + e.a.text) ? variantConflict(d, d, name) || true : "description says things Apple's text doesn't")), true)) accepted.description = d;
   }
 
   // New products need a verified status (other claims above stay recorded as pending)
@@ -1988,6 +2018,102 @@ async function removeEntry(cf, e) {
 const NEWSROOM = "https://www.apple.com/newsroom";
 const LAUNCH_VERB = /\b(introduc|unveil|announc|debut|launch|reveal|meet|new|arriv|available)/i;
 
+// --- Audit refinements -----------------------------------------------------------
+// Scope: fashion / carry accessories (no electronics) are outside the site's hardware scope.
+const OUT_OF_SCOPE = /\b(pocket|case|cases|band|bands|strap|straps|sleeve|pouch|wallet|crossbody|lanyard|loop|bag)\b/i;
+const MONTHS_RX = "(January|February|March|April|May|June|July|August|September|October|November|December)";
+const ordinalOf = (n) => `${n}${["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th"}`;
+
+// "MacBook Pro 14-inch (M4 Pro chip)" -> { family: "MacBook Pro", chip: "M4 Pro", size: "14", gen: null, year: null }
+export function parseModelName(name) {
+  let rest = String(name || "");
+  const size = (rest.match(/(\d+(?:\.\d+)?)[- ]?inch/i) || [])[1] || null;
+  rest = rest.replace(/\(?\b\d+(?:\.\d+)?[- ]?inch\b\)?,?/gi, " ");
+  const gen = (rest.match(/\b(\d+)(?:st|nd|rd|th)[- ]generation\b/i) || [])[1] || null;
+  rest = rest.replace(/\(?\b\d+(?:st|nd|rd|th)[- ]generation\b\)?/gi, " ");
+  const year = (rest.match(/\((20\d\d)\)/) || [])[1] || null;
+  rest = rest.replace(/\(20\d\d\)/g, " ");
+  const cm = rest.match(/\b([AMS]\d{1,2}(?: (?:Pro|Max|Ultra|Bionic))?)(?: chip)?\b/);
+  const chip = cm ? cm[1] : null;
+  if (cm) rest = rest.replace(cm[0], " ");
+  const family = rest.replace(/[()]/g, " ").replace(/\b(with|and|the|new)\b/gi, " ").replace(/\s+/g, " ").trim();
+  return { family, chip, size, gen: gen ? +gen : null, year };
+}
+
+// Naming conventions learned from the site's published entries, per product line.
+export function learnConventions(products) {
+  const pub = products.filter((p) => p.public && p.productName);
+  const learn = (names) => {
+    const chipNames = names.filter((n) => /\([AMS]\d/.test(n));
+    const sized = names.filter((n) => /\d+(\.\d+)?[- ]?inch/i.test(n));
+    const gens = names.filter((n) => /generation\)/i.test(n)).length;
+    const yrs = names.filter((n) => /\(20\d\d\)/.test(n)).length;
+    return {
+      chipSuffix: chipNames.length ? chipNames.filter((n) => /\([AMS]\d[^)]* chip\)/i.test(n)).length > chipNames.length / 2 : null,
+      sizePos: sized.length ? (sized.filter((n) => /^\d/.test(n)).length > sized.length / 2 ? "prefix" : "suffix") : null,
+      genStyle: gens || yrs ? (yrs > gens ? "year" : "ordinal") : null,
+      examples: names.slice(0, 4),
+    };
+  };
+  const all = learn(pub.map((p) => p.productName));
+  const byLine = {};
+  for (const p of pub) (byLine[p.productLine] ||= []).push(p.productName);
+  return (line) => {
+    const l = byLine[line] ? learn(byLine[line]) : {};
+    return { chipSuffix: l.chipSuffix ?? all.chipSuffix ?? false, sizePos: l.sizePos ?? null, genStyle: l.genStyle ?? all.genStyle ?? null, examples: l.examples || [] };
+  };
+}
+export function conformName(parsed, conv, announceYear) {
+  const qual = parsed.chip ? (conv.chipSuffix ? `${parsed.chip} chip` : parsed.chip) : parsed.gen ? (conv.genStyle === "year" ? String(announceYear) : `${ordinalOf(parsed.gen)} generation`) : parsed.year || (conv.genStyle === "year" ? String(announceYear) : null);
+  const size = parsed.size ? `${parsed.size}-inch` : "";
+  const base = size && conv.sizePos === "prefix" ? `${size} ${parsed.family}` : size ? `${parsed.family} ${size}` : parsed.family;
+  return qual ? `${base} (${qual})` : base;
+}
+// same | different | maybe — family + chip + size + generation + year; dates break ties
+export function compareModels(a, aYear, b, bYear) {
+  const A = parseModelName(a), B = parseModelName(b);
+  if (norm(A.family) !== norm(B.family)) return "different";
+  const q = ["chip", "size", "gen", "year"];
+  if (q.some((k) => A[k] && B[k] && norm(String(A[k])) !== norm(String(B[k])))) return "different";
+  if (q.every((k) => norm(String(A[k] || "")) === norm(String(B[k] || "")))) return aYear && bYear && aYear !== bYear ? "different" : "same";
+  return aYear && bYear && aYear !== bYear ? "different" : "maybe";
+}
+// A description is "official" only if nearly all its words appear in Apple's own text.
+export function descriptionSupported(desc, text) {
+  const stop = new Set(["the", "and", "with", "for", "new", "its", "all", "that", "this", "from", "into", "are", "was", "has", "have", "now", "more", "than", "our", "your", "their", "which", "also", "can", "will", "brings", "features", "offers", "apple"]);
+  const sig = words(desc).filter((w) => (/\d/.test(w) || w.length >= 3) && !stop.has(w)); // numbers always count
+  if (!sig.length) return false;
+  const tset = new Set(words(text).map(stem));
+  if (sig.filter((w) => /\d/.test(w)).some((w) => !tset.has(stem(w)))) return false;
+  return sig.filter((w) => tset.has(stem(w))).length / sig.length >= 0.85;
+}
+export function composeOfficialDescription(name, features, announcedDate, maxLen = 200) {
+  const feats = (features || []).map(featurePhrase);
+  for (let k = feats.length; k >= 1; k--) {
+    const d = `The new ${name} features ${listOf(feats.slice(0, k))}.`;
+    if (d.length <= maxLen) return d;
+  }
+  if (!announcedDate) return null;
+  const dt = new Date(String(announcedDate).slice(0, 10) + "T00:00:00Z");
+  return `Apple introduced the ${name} in ${dt.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}.`;
+}
+// Availability day stated in an official text for this model (sentence must name it)
+export function availabilityIn(text, pageDate, announceDate, names) {
+  for (const sentence of String(text).split(/(?<=[.!?])\s+/)) {
+    if (!names.some((n) => mentionsProduct(sentence, n))) continue;
+    if (/\b(available (today|now)|now available|available to (order|buy)( starting)? today|arriv(e|es|ing) (today|in stores)|in stores today|on sale today)\b/i.test(sentence) && !/pre-?order/i.test(sentence.match(/available[^.]*/i)?.[0] || "")) return { date: pageDate, quote: sentence };
+    const m = sentence.match(new RegExp(`\\b(availability|available|arriv\\w*|in stores|ships?|shipping)\\b[^.]*?\\b${MONTHS_RX} (\\d{1,2})\\b`, "i"));
+    if (m) {
+      const mi = MONTHS.indexOf(m[2].toLowerCase()) + 1;
+      let y = +announceDate.slice(0, 4);
+      let d = `${y}-${String(mi).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
+      if (d < announceDate) d = `${y + 1}${d.slice(4)}`;
+      if (isIsoDate(d)) return { date: d, quote: sentence };
+    }
+  }
+  return null;
+}
+
 // The title your existing apple.com source entries use most (e.g. "Apple"), else "Apple Newsroom"
 function appleSourceTitle(sourceEntries, L) {
   const counts = {};
@@ -2071,40 +2197,54 @@ export async function auditMissing() {
     const entries = await cf.getAll("/entries?content_type=product&sys.archivedAt[exists]=false");
     const sourceEntries = await cf.getAll(`/entries?content_type=${schema.sourceTypeId}&sys.archivedAt[exists]=false`);
     const isPublic = (e) => !!e.sys.publishedVersion && e.sys.version === e.sys.publishedVersion + 1;
-    const products = entries.map((e) => ({ id: e.sys.id, slug: e.fields.slug?.[L], productName: e.fields.productName?.[L] || "", productLine: e.fields.productLine?.[L], status: e.fields.status?.[L], features: e.fields.features?.[L] || [], description: e.fields.description?.[L] || "", public: isPublic(e) }));
+    const yearOf = (e) => +String(e.fields.releasedDate?.[L] || e.fields.announcedDate?.[L] || "").slice(0, 4) || null;
+    const products = entries.map((e) => ({ id: e.sys.id, slug: e.fields.slug?.[L], productName: e.fields.productName?.[L] || "", productLine: e.fields.productLine?.[L], status: e.fields.status?.[L], features: e.fields.features?.[L] || [], description: e.fields.description?.[L] || "", public: isPublic(e), year: yearOf(e) }));
+    const conventions = learnConventions(products);
+    const refresh = env.AUDIT_REFRESH === "true";
     const years = entries.flatMap((e) => ["releasedDate", "announcedDate"].map((f) => e.fields[f]?.[L])).filter(Boolean).map((d) => +String(d).slice(0, 4));
     const fromYear = int(env.AUDIT_FROM_YEAR, years.length ? Math.min(...years) : new Date(nowMs()).getUTCFullYear() - 1);
     out.scope = { fromYear, to: today(), productLines: schema.productLines.length };
     info(`Audit scope: ${fromYear} to ${today()}, ${schema.productLines.length} product lines, ${products.length} existing products.`);
 
-    // 1. Discover launch press releases in Apple's Newsroom archive
-    const candidates = [];
-    for (let page = 1; page <= int(env.AUDIT_MAX_PAGES, 400); page++) {
-      const html = await fetchText(`${NEWSROOM}/archive/?page=${page}`);
-      if (!html) { warn(`Archive page ${page} could not be read; stopping the crawl there.`); break; }
-      const items = parseArchivePage(html);
-      if (!items.length) break;
-      for (const it of items) {
-        if (+it.date.slice(0, 4) < fromYear || it.date > today()) continue;
-        if (!/PRESS RELEASE|UPDATE/.test(it.category) || !LAUNCH_VERB.test(it.title)) continue;
-        if (scoreArticle({ title: it.title, text: "", tier: "official" }).reason !== "relevant") continue;
-        candidates.push(it);
+    // 1. Apple Newsroom archive for the scope (cached for 7 days; all items kept for follow-up checks)
+    const cachedArchive = state.auditArchive;
+    let archiveItems = !refresh && cachedArchive && nowMs() - Date.parse(cachedArchive.crawledAt) < 7 * 864e5 && cachedArchive.fromYear <= fromYear ? cachedArchive.items : null;
+    if (archiveItems) info(`Reusing the Newsroom archive crawl from ${cachedArchive.crawledAt.slice(0, 10)} (${archiveItems.length} items).`);
+    else {
+      archiveItems = [];
+      for (let page = 1; page <= int(env.AUDIT_MAX_PAGES, 400); page++) {
+        const html = await fetchText(`${NEWSROOM}/archive/?page=${page}`);
+        if (!html) { warn(`Archive page ${page} could not be read; stopping the crawl there.`); break; }
+        const items = parseArchivePage(html);
+        if (!items.length) break;
+        archiveItems.push(...items.filter((it) => +it.date.slice(0, 4) >= fromYear && it.date <= today()));
+        if (+items[items.length - 1].date.slice(0, 4) < fromYear) break; // archive is newest-first
+        await sleep(300);
       }
-      if (+items[items.length - 1].date.slice(0, 4) < fromYear) break; // archive is newest-first
-      await sleep(300);
+      state.auditArchive = { items: archiveItems, crawledAt: nowIso(), fromYear };
     }
+    const candidates = archiveItems.filter((it) => /PRESS RELEASE|UPDATE/.test(it.category) && LAUNCH_VERB.test(it.title) && scoreArticle({ title: it.title, text: "", tier: "official" }).reason === "relevant");
     out.candidates = candidates.length;
     info(`${candidates.length} hardware launch release(s) found in Apple's Newsroom archive.`);
 
+    // Official page texts, cached (public Apple text only)
+    state.auditPages ||= {};
+    const pageText = async (url) => {
+      if (!refresh && state.auditPages[url]) return state.auditPages[url];
+      const html = await fetchText(url);
+      if (!html) return null;
+      await sleep(200);
+      return (state.auditPages[url] = parseReleasePage(html));
+    };
+
     // 2. Read each release; extract with Gemini (cached per URL); verify every field against Apple's text
     const existingNames = products.filter((p) => p.public).map((p) => p.productName);
-    const todo = candidates.filter((c) => !state.audit[c.url]);
+    const todo = candidates.filter((c) => refresh || !state.audit[c.url]);
     const articles = {};
     for (const c of candidates) {
-      const html = await fetchText(c.url);
-      if (!html) { out.skipped.push({ product: c.title, why: "press release could not be read", url: c.url }); continue; }
-      articles[c.url] = { outlet: "Apple Newsroom", tier: "official", host: "apple.com", title: c.title, url: c.url, date: c.date + "T12:00:00Z", text: parseReleasePage(html) };
-      await sleep(200);
+      const text = await pageText(c.url);
+      if (!text) { out.skipped.push({ product: c.title, why: "press release could not be read", url: c.url }); continue; }
+      articles[c.url] = { outlet: "Apple Newsroom", tier: "official", host: "apple.com", title: c.title, url: c.url, date: c.date + "T12:00:00Z", text };
     }
     let models = [];
     if (todo.length) models = await pickModels(CONFIG.geminiKey);
@@ -2128,33 +2268,101 @@ export async function auditMissing() {
       }
     }
 
-    // 3. Verify, deduplicate, decide
+    // 3. Verify, name by the site's conventions, deduplicate, decide
     const dateSuffix = dateSuffixFrom(entries, L);
-    const seenNames = new Set();
+    const descMax = Math.min(200, schema.fieldMap.description?.type === "Symbol" ? 255 : 1000);
+    out.outOfScope = [];
+    out.recovered = [];
+    const decided = []; // conformed names already handled this run
+    const include = env.AUDIT_INCLUDE ? new RegExp(env.AUDIT_INCLUDE, "i") : null;
     for (const c of candidates) {
       const cached = state.audit[c.url];
-      if (!cached || !articles[c.url]) continue;
+      const art = articles[c.url];
+      if (!cached || !art) continue;
       out.analysed++;
+      const body = art.title + " " + art.text;
       for (const ch of cached.proposals) {
-        const name = ch.productName || "";
-        if (!name || seenNames.has(norm(name))) continue;
-        seenNames.add(norm(name));
-        const exact = products.find((p) => norm(p.productName) === norm(name) || p.slug === slugify(name));
-        const fuzzy = exact || products.find((p) => p.productName && (mentionsProduct(p.productName, name) || mentionsProduct(name, p.productName)));
-        if (exact) { out.existing.push({ product: name, matches: exact.public ? exact.productName : `unpublished entry ${exact.id}` }); continue; }
-        if (fuzzy) { out.possibleDuplicates.push({ product: name, similarTo: fuzzy.public ? fuzzy.productName : `unpublished entry ${fuzzy.id}`, url: c.url }); continue; }
-        const v = verifyProposal({ ...ch, action: "create", status: "announced", announcedDate: c.date }, { products, articlesById: { R: articles[c.url] }, state: { pending: {} }, schema, acceptedKeys: new Set() });
+        const raw = ch.productName || "";
+        if (!raw) continue;
+        if (OUT_OF_SCOPE.test(raw) && !(include && include.test(raw))) {
+          if (!out.outOfScope.some((x) => x.product === raw)) out.outOfScope.push({ product: raw, why: "fashion/carry accessory without electronics (the site tracks hardware); set AUDIT_INCLUDE to include it", url: c.url });
+          continue;
+        }
+        // Keep only qualifiers Apple's text supports: chip (text or verified feature), size (text), generation (text); else none
+        const parsed = parseModelName(raw);
+        if (parsed.chip && !new RegExp(`\\b${parsed.chip.replace(/ /g, "\\s+")}\\b`, "i").test(body)) parsed.chip = null;
+        if (parsed.gen && !new RegExp(`\\b${ordinalOf(parsed.gen)}[- ]generation\\b`, "i").test(body)) parsed.gen = null;
+        if (parsed.size && !new RegExp(`\\b${parsed.size.replace(".", "\\.")}[- ]?inch`, "i").test(body)) parsed.size = null;
+        parsed.year = null; // a year label comes only from the verified announcement date (see conformName)
+        const verifyName = parsed.chip && mentionsProduct(body, `${parsed.family} (${parsed.chip})`) ? `${parsed.family} (${parsed.chip})` : parsed.family;
+        const v = verifyProposal({ ...ch, productName: verifyName, action: "create", status: "announced", announcedDate: c.date }, { products: [], articlesById: { R: art }, state: { pending: {} }, schema, acceptedKeys: new Set() });
         const why = (f) => v.rejected.filter((r) => r.field === f).map((r) => r.why).join("; ");
-        if (!v.ok || !v.accepted.status) { out.skipped.push({ product: name, why: why("*") || why("status") || "not verified against Apple's text", url: c.url }); continue; }
-        if (!v.accepted.announcedDate) { out.skipped.push({ product: name, why: `announcement date not verified: ${why("announcedDate")}`, url: c.url }); continue; }
-        const rel = v.accepted.releasedDate;
+        if (!v.ok || !v.accepted.status) { out.skipped.push({ product: raw, why: why("*") || why("status") || "not verified against Apple's text", url: c.url }); continue; }
+        if (!v.accepted.announcedDate) { out.skipped.push({ product: raw, why: `announcement date not verified: ${why("announcedDate")}`, url: c.url }); continue; }
+        if (!parsed.chip) {
+          const chipFeat = (v.accepted.features || []).map((f) => parseModelName(f).chip).find(Boolean);
+          // else Apple's own sentence about this product: "<family> with the A17 Pro chip"
+          const famRx = new RegExp(parsed.family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+          const chipText = art.text.split(/(?<=[.!?])\s+/).filter((x) => famRx.test(x)).map((x) => (x.match(/\b([AMS]\d{1,2}(?: (?:Pro|Max|Ultra|Bionic))?) chip\b/) || [])[1]).find(Boolean);
+          parsed.chip = chipFeat || chipText || null;
+        }
+        const conv = conventions(v.productLine);
+        const year = +c.date.slice(0, 4);
+        // Screen sizes: split per size only where the site names products by size and Apple's text states the sizes
+        let sizes = [parsed.size];
+        if (!parsed.size && conv.sizePos) {
+          const famRx = new RegExp(parsed.family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+          const found = new Set();
+          for (const sen of art.text.split(/(?<=[.!?])\s+/).filter((x) => famRx.test(x))) {
+            for (const m of sen.matchAll(/(\d+(?:\.\d+)?)-(?:inch)?(?= and \d)|(\d+(?:\.\d+)?)[- ]inch/gi)) found.add(m[1] || m[2]);
+          }
+          if (found.size) sizes = [...found];
+        }
+        // Release day: from the release itself, else later official Newsroom posts about the same model
+        let rel = v.accepted.releasedDate || null;
+        const sources = [c.url];
+        if (!rel) {
+          const names = [verifyName, parsed.family];
+          const own = availabilityIn(art.text, c.date, c.date, names);
+          if (own) rel = own.date;
+          else {
+            const follow = archiveItems.filter((it) => it.url !== c.url && it.date >= c.date && (Date.parse(it.date) - Date.parse(c.date)) / 864e5 <= 200 && names.some((n) => mentionsProduct(it.title, n) || norm(it.title).includes(norm(parsed.family)))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+            for (const it of follow) {
+              const t = await pageText(it.url);
+              const hit = t && availabilityIn(it.title + ". " + t, it.date, c.date, names);
+              if (hit) {
+                rel = hit.date;
+                sources.push(it.url);
+                out.recovered.push({ product: raw, releasedDate: rel, url: it.url, quote: hit.quote.slice(0, 200) });
+                break;
+              }
+            }
+          }
+        }
         const days = rel ? (Date.parse(rel) - Date.parse(c.date)) / 864e5 : null;
-        if (!rel || days < 0 || days > 200) { out.skipped.push({ product: name, why: rel ? `release date ${rel} implausible for a ${c.date} announcement` : `Apple's release doesn't state an exact availability day${why("releasedDate") ? ` (${why("releasedDate")})` : ""}: not created, add it manually if known`, url: c.url }); continue; }
+        if (!rel || days < 0 || days > 200) { out.skipped.push({ product: raw, why: rel ? `release date ${rel} implausible for a ${c.date} announcement` : `no exact availability day in Apple's release or later Newsroom posts (checked ${archiveItems.filter((it) => it.date >= c.date).length ? "follow-ups" : "the release only"}): not created, add it manually if known`, url: c.url }); continue; }
         const status = rel <= today() ? "released" : "announced";
-        const fields = { productName: name, slug: slugify(name), productLine: v.productLine, status, announcedDate: v.accepted.announcedDate + dateSuffix, releasedDate: rel + dateSuffix };
-        if (v.accepted.features) fields.features = v.accepted.features;
-        if (v.accepted.description) fields.description = v.accepted.description;
-        out.missing.push({ fields, url: c.url, unverified: v.rejected.filter((r) => !["*", "status"].includes(r.field)).map((r) => `${r.field.replace(/^feature:(.+)$/, 'feature "$1"')}: ${r.why}`) });
+        // Features per variant: kept only if a verbatim quote states it for THIS configuration
+        const quotes = (ch.evidence || []).map((e) => e.quote).filter((q) => q && norm(body).includes(norm(q)));
+        const featsFor = (variant) => (v.accepted.features || []).filter((f) => quotes.some((q) => quoteHasFeature(q, f) && !variantConflict(q, f, variant)));
+        for (const size of sizes) {
+          const name = conformName({ ...parsed, size }, conv, year);
+          const feats = featsFor(name);
+          const dropped = (v.accepted.features || []).filter((f) => !feats.includes(f));
+          if (decided.includes(norm(name))) continue;
+          decided.push(norm(name));
+          const same = products.find((p) => compareModels(p.productName, p.year, name, year) === "same" || p.slug === slugify(name));
+          if (same) { out.existing.push({ product: name, matches: same.public ? same.productName : `unpublished entry ${same.id}` }); continue; }
+          const maybe = products.find((p) => p.productName && compareModels(p.productName, p.year, name, year) === "maybe");
+          if (maybe) { out.possibleDuplicates.push({ product: name, similarTo: maybe.public ? maybe.productName : `unpublished entry ${maybe.id}`, url: c.url }); continue; }
+          // Description: Apple's own words for this exact variant, else composed from this variant's features
+          const official = v.accepted.description && !variantConflict(v.accepted.description, v.accepted.description, name) && !(sizes.length > 1 && sizesIn(v.accepted.description).length !== 1) ? v.accepted.description : null;
+          const description = official || composeOfficialDescription(name, feats, c.date, descMax);
+          const fields = { productName: name, slug: slugify(name), productLine: v.productLine, status, announcedDate: v.accepted.announcedDate + dateSuffix, releasedDate: rel + dateSuffix };
+          if (feats.length) fields.features = feats;
+          if (description) fields.description = description;
+          out.missing.push({ fields, url: c.url, sources, naming: raw !== name ? `named "${name}" (extracted as "${raw}") using only qualifiers Apple's text states, in the style of the site's ${v.productLine} entries` : null, unverified: [...v.rejected.filter((r) => !["*", "status"].includes(r.field)).map((r) => `${r.field.startsWith("feature:") ? `feature "${(ch.features || []).find((f) => featureKey(f) === r.field.slice(8)) || r.field.slice(8)}"` : r.field}: ${r.evidence?.length ? r.evidence[0].split(" — ").pop() : r.why}`), ...dropped.map((f) => `feature "${f}": stated for a different configuration in Apple's release, not ${name}`)] });
+        }
       }
     }
     info(`Missing: ${out.missing.length}; already on the site: ${out.existing.length}; possible duplicates: ${out.possibleDuplicates.length}; skipped: ${out.skipped.length}.`);
@@ -2169,6 +2377,11 @@ export async function auditMissing() {
       for (const m of out.missing.slice(0, int(env.AUDIT_MAX_CREATES, 25))) {
         try {
           const f = Object.fromEntries(Object.entries(m.fields).map(([k, val]) => [k, { [L]: val }]));
+          for (const extra of (m.sources || []).slice(1)) if (!srcByUrl[normalizeUrl(extra)]) {
+            const xs = await cf.create(schema.sourceTypeId, { title: { [L]: titleStyle === "outlet" ? appleSourceTitle(sourceEntries, L) : "Apple Newsroom" }, url: { [L]: extra } });
+            backup.changes.push({ type: "create", id: xs.sys.id, contentType: schema.sourceTypeId });
+            srcByUrl[normalizeUrl(extra)] = xs;
+          }
           const existingSrc = srcByUrl[normalizeUrl(m.url)];
           const srcFields = { title: { [L]: titleStyle === "outlet" ? appleSourceTitle(sourceEntries, L) : (articles[m.url]?.title || "Apple Newsroom").slice(0, 255) }, url: { [L]: m.url } };
           f.sources = { [L]: [{ sys: { type: "Link", linkType: "Entry", id: existingSrc ? existingSrc.sys.id : "pending:src" } }] };
@@ -2181,7 +2394,7 @@ export async function auditMissing() {
             srcId = s.sys.id;
             srcByUrl[normalizeUrl(m.url)] = s;
           }
-          f.sources = { [L]: [{ sys: { type: "Link", linkType: "Entry", id: srcId } }] };
+          f.sources = { [L]: [srcId, ...(m.sources || []).slice(1).map((u) => srcByUrl[normalizeUrl(u)].sys.id)].map((id) => ({ sys: { type: "Link", linkType: "Entry", id } })) };
           const created = await cf.create("product", f);
           backup.changes.push({ type: "create", id: created.sys.id, contentType: "product", product: m.fields.productName });
           out.created.push({ product: m.fields.productName, id: created.sys.id });
@@ -2200,7 +2413,13 @@ export async function auditMissing() {
       `Scope: ${out.scope.fromYear ?? "?"} to ${out.scope.to ?? "?"}, ${out.scope.productLines ?? "?"} product lines. Apple Newsroom launch releases found: ${out.candidates}; analysed: ${out.analysed}; Gemini calls: ${out.gemini.calls}.`,
       "",
       `### Missing released products (${out.missing.length})${out.mode === "draft" ? ` — ${out.created.length} draft(s) created` : " — would be created as drafts"}`,
-      ...(out.missing.length ? out.missing.flatMap((m) => [`- **${m.fields.productName}** (${m.fields.productLine}) · ${m.fields.status} · announced ${m.fields.announcedDate.slice(0, 10)} · released ${m.fields.releasedDate.slice(0, 10)}`, `  - ${m.fields.description || "(no description verified)"}`, ...(m.fields.features ? [`  - features: ${m.fields.features.join("; ")}`] : []), `  - official source: ${m.url}`, ...m.unverified.map((u) => `  - not included (unverified): ${u}`)]) : ["_None found._"]),
+      ...(out.missing.length ? out.missing.flatMap((m) => [`- **${m.fields.productName}** (${m.fields.productLine}) · ${m.fields.status} · announced ${m.fields.announcedDate.slice(0, 10)} · released ${m.fields.releasedDate.slice(0, 10)}`, `  - ${m.fields.description || "(no description verified)"}`, ...(m.fields.features ? [`  - features: ${m.fields.features.join("; ")}`] : []), ...(m.naming ? [`  - ${m.naming}`] : []), ...(m.sources || [m.url]).map((u) => `  - official source: ${u}`), ...m.unverified.map((u) => `  - not included (unverified): ${u}`)]) : ["_None found._"]),
+      "",
+      `### Release days recovered from later official posts (${(out.recovered || []).length})`,
+      ...(out.recovered || []).map((x) => `- ${x.product}: ${x.releasedDate} — "${x.quote}" (${x.url})`),
+      "",
+      `### Out of scope (${(out.outOfScope || []).length})`,
+      ...(out.outOfScope || []).map((x) => `- ${x.product}: ${x.why} (${x.url})`),
       "",
       `### Possible duplicates — not created, please review (${out.possibleDuplicates.length})`,
       ...out.possibleDuplicates.map((d) => `- ${d.product} ↔ existing "${d.similarTo}" (${d.url})`),
