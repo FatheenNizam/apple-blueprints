@@ -50,7 +50,8 @@ export const CONFIG = {
   minRelevanceScore: int(env.MIN_RELEVANCE_SCORE, 4), // pre-filter threshold (see scoreArticle)
   queueMaxDays: int(env.QUEUE_MAX_DAYS, 7), // relevant articles wait this long for a Gemini slot
   queueMax: int(env.QUEUE_MAX, 100),
-  maxChangesPerRun: int(env.MAX_CHANGES_PER_RUN, 8), // circuit breaker
+  maxChangesPerRun: int(env.MAX_CHANGES_PER_RUN, 8), // circuit breaker (news-driven changes)
+  maxBackfillsPerRun: int(env.MAX_BACKFILLS_PER_RUN, 5), // description backfills per run
   articleMaxAgeDays: int(env.ARTICLE_MAX_AGE_DAYS, 3),
   minConfidence: Number(env.MIN_CONFIDENCE || 0.8),
   rumorCorroboration: int(env.RUMOR_CORROBORATION, 2), // distinct outlets needed for rumours
@@ -503,7 +504,7 @@ Task: propose only changes that the articles state explicitly.
 - Status only moves forward: rumored -> announced -> released.
 - For a rumored product, announcedDate/releasedDate mean the EXPECTED dates, only if an article names a specific day. Do not send rumoredDate.
 - Dates must be exact days (YYYY-MM-DD). Omit anything vague ("this fall", "early 2027").
-- features: up to 6 short noun phrases (under 60 characters each). description: one or two plain sentences, under 250 characters, no hype.
+- features: up to 6 short noun phrases (under 60 characters each). description: ONLY for announced/released products, one plain sentence from Apple's own announcement, under 250 characters (rumour descriptions are generated separately from verified features: don't send them).
 - Only include fields you are changing.
 - evidence: one item per article per detail. Copy a VERBATIM quote (20-200 characters) that itself states the detail
   (the exact model name for status, the exact date for a date, the feature for a feature), and list the fields it proves in "supports".
@@ -771,6 +772,39 @@ export function quoteHasFeature(quote, feature) {
   const nums = sig.filter((w) => /\d/.test(w));
   if (nums.some((n) => !q.has(stem(n)))) return false;
   return sig.filter((w) => q.has(stem(w))).length / sig.length >= 0.6;
+}
+
+// ---------------------------------------------------------------------------
+// Rumour descriptions: composed by code from VERIFIED fields only (corroborated features and
+// expected dates already on the entry or accepted this run). No free text from Gemini, so nothing
+// can be invented. Style follows the site: one short sentence, Canadian spelling, Oxford comma.
+// ---------------------------------------------------------------------------
+const PROPER = /^(Face ID|Touch ID|Wi-Fi|USB-C|MagSafe|ProMotion|LiDAR|Siri|Apple|Thunderbolt|Bluetooth|Ultra Wideband|Center Stage|Liquid Retina|Super Retina|OLED|LTPO|mini-LED|micro-LED)/;
+function featurePhrase(f) {
+  const t = String(f).trim().replace(/[.;]+$/, "");
+  if (/^\d/.test(t)) return (/^(8|11|18)(\D|$)/.test(t) ? "an " : "a ") + t; // "a 6.6-inch display", "an 8-core GPU"
+  if (/^[A-Z]+\d/.test(t) || /^Dynamic Island/i.test(t)) return "the " + t; // "the A19 chip", "the Dynamic Island"
+  if (PROPER.test(t) || /^[A-Z]{2,}/.test(t)) return t; // "Face ID", "OLED display"
+  return t.charAt(0).toLowerCase() + t.slice(1); // "heart-rate sensing"
+}
+const listOf = (xs) => (xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
+export function composeRumourDescription(name, features, { announcedDate, releasedDate } = {}, maxLen = 200) {
+  const feats = (features || []).map(featurePhrase).filter(Boolean);
+  if (!feats.length) return null; // nothing verified to say: say nothing
+  const when = (d, verb) => {
+    if (!d || !isIsoDate(String(d).slice(0, 10))) return "";
+    const dt = new Date(String(d).slice(0, 10) + "T00:00:00Z");
+    const md = dt.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+    const y = dt.getUTCFullYear() === new Date(nowMs()).getUTCFullYear() ? "" : `, ${dt.getUTCFullYear()}`;
+    return ` It is expected to be ${verb} on ${md}${y}.`;
+  };
+  const tail = announcedDate ? when(announcedDate, "announced") : releasedDate ? when(releasedDate, "released") : "";
+  for (let k = feats.length; k >= 1; k--) {
+    const main = `The ${name} is rumoured to feature ${listOf(feats.slice(0, k))}.`;
+    if ((main + tail).length <= maxLen) return main + tail;
+    if (main.length <= maxLen) return main;
+  }
+  return null;
 }
 
 // Product line from the product name, e.g. "iPhone 18e" -> "iPhone e", "iPhone 18 Pro Max" -> "iPhone Pro",
@@ -1090,6 +1124,7 @@ export async function run() {
       releasedDate: e.fields.releasedDate?.[L] || null,
       features: e.fields.features?.[L] || [],
       description: e.fields.description?.[L] || "",
+      sourceCount: (e.fields.sources?.[L] || []).length,
     }));
 
     // ---------- Gather verified changes ----------
@@ -1211,11 +1246,27 @@ export async function run() {
         m.reason = m.reason || v.reason;
       }
     }
+    // Rumour descriptions (verified fields only; never overwrite an existing description)
+    const descMax = Math.min(200, schema.fieldMap.description?.type === "Symbol" ? 255 : 1000);
+    for (const m of merged.values()) {
+      const cur = m.entry || {};
+      const status = m.accepted.status || cur.status;
+      if (status !== "rumored" || m.accepted.description || cur.description) continue;
+      const d = composeRumourDescription(cur.productName || m.proposal?.productName, m.accepted.features || cur.features, { announcedDate: m.accepted.announcedDate || cur.announcedDate, releasedDate: m.accepted.releasedDate || cur.releasedDate }, descMax);
+      if (d) (m.accepted.description = d), (m.derived = new Set([...(m.derived || []), "description"]));
+    }
+    let backfills = 0;
+    for (const p of products) {
+      if (backfills >= CONFIG.maxBackfillsPerRun) break;
+      if (merged.has(p.id) || p.status !== "rumored" || p.description || !p.features.length || !p.sourceCount) continue;
+      const d = composeRumourDescription(p.productName, p.features, p, descMax);
+      if (d) merged.set(p.id, { ok: true, action: "update", entry: p, accepted: { description: d }, rejected: [], sources: [], derived: new Set(["description"]), backfill: true, reason: "description composed from the entry's existing, sourced features" }), backfills++;
+    }
     const plan = [...merged.values()];
     report.pipeline.changes = plan.length;
 
     // Circuit breaker: an unusual burst of changes means something is off.
-    if (plan.length > CONFIG.maxChangesPerRun) {
+    if (plan.filter((x) => !x.backfill).length > CONFIG.maxChangesPerRun) {
       error(`Circuit breaker: ${plan.length} changes exceeds MAX_CHANGES_PER_RUN (${CONFIG.maxChangesPerRun}). Nothing applied.`);
       report.skipped.push(...plan.map((p) => ({ product: p.entry?.slug || p.proposal?.productName, why: "circuit breaker" })));
       plan.length = 0;
@@ -1272,7 +1323,8 @@ export async function run() {
           const changes = {};
           for (const [f, v] of Object.entries(ch.accepted)) {
             const val = f.endsWith("Date") ? toDate(v) : v;
-            changes[f] = { from: showOld ? fields[f]?.[L] ?? null : "(hidden: unpublished)", to: val };
+            const fromEntry = ch.derived?.has(f) && ch.entry; // composed from the entry's own (maybe unpublished) fields
+            changes[f] = { from: showOld ? fields[f]?.[L] ?? null : "(hidden: unpublished)", to: fromEntry && !showOld ? "(composed from unpublished fields; hidden)" : val };
             fields[f] = { ...(fields[f] || {}), [L]: val };
           }
           // Sources: append, deduplicated by URL (new ones are only planned at this point)
