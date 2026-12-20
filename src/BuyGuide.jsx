@@ -17,7 +17,7 @@ export function BuyGuide({ groups, categoryGroups }) {
     <div id="buy-guide" className="section buy-guide">
       <div className="buy-guide-header">
         <div className="buy-guide-intro">
-          <h2>Buy Guide</h2>
+          <h2>Buy or Wait</h2>
           <p>See what's good to buy today and what's worth waiting for.</p>
         </div>
         <SearchFilterToolbar />
@@ -53,7 +53,7 @@ function BuyGuideCategoryBar({ categories }) {
   const isAllSelected = selectedLines.length === 0;
 
   return (
-    <div className="buy-guide-categories" role="tablist" aria-label="Buy Guide categories">
+    <div className="buy-guide-categories" role="tablist" aria-label="Buy or Wait categories">
       <button
         type="button"
         role="tab"

@@ -23,7 +23,7 @@ export function CatalogViewToggle({ view, onChange }) {
         className={`catalog-view-toggle-button ${view === "buy-guide" ? "is-selected" : ""}`}
         onClick={() => onChange("buy-guide")}
       >
-        Buy Guide
+        Buy or Wait
       </button>
     </div>
   );
