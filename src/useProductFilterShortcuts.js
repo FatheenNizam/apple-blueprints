@@ -16,10 +16,9 @@ function isModalOpen() {
 export function useProductFilterShortcuts({
   query,
   setQuery,
-  isSearchOpen,
   isFilterOpen,
-  openSearch,
-  closeSearch,
+  searchInputRef,
+  focusSearch,
   closeFilters,
 }) {
   useEffect(() => {
@@ -30,7 +29,7 @@ export function useProductFilterShortcuts({
       if ((event.metaKey || event.ctrlKey) && key.toLowerCase() === "k") {
         event.preventDefault();
         if (!modalOpen) {
-          openSearch();
+          focusSearch();
         }
         return;
       }
@@ -41,7 +40,7 @@ export function useProductFilterShortcuts({
         }
 
         event.preventDefault();
-        openSearch();
+        focusSearch();
         return;
       }
 
@@ -55,19 +54,24 @@ export function useProductFilterShortcuts({
         return;
       }
 
-      if (isSearchOpen) {
-        event.preventDefault();
-        closeSearch();
-        return;
-      }
+      const searchIsFocused = document.activeElement === searchInputRef.current;
 
       if (query) {
         event.preventDefault();
         setQuery("");
+        if (searchIsFocused) {
+          searchInputRef.current?.focus();
+        }
+        return;
+      }
+
+      if (searchIsFocused) {
+        event.preventDefault();
+        searchInputRef.current?.blur();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [closeFilters, closeSearch, isFilterOpen, isSearchOpen, openSearch, query, setQuery]);
+  }, [closeFilters, focusSearch, isFilterOpen, query, searchInputRef, setQuery]);
 }

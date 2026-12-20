@@ -30,7 +30,6 @@ export function App() {
   const [productsData, setProductsData] = useState(null);
   const [siteContentData, setSiteContentData] = useState(null);
   const [filters, setFilters] = useState(createDefaultFilters);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const searchInputRef = useRef(null);
 
@@ -77,17 +76,19 @@ export function App() {
     setFilters((current) => ({ ...current, query }));
   }, []);
 
-  const openSearch = useCallback(() => {
+  const focusSearch = useCallback(() => {
     setIsFilterOpen(false);
-    setIsSearchOpen(true);
-  }, []);
+    const input = searchInputRef.current;
+    if (!input) {
+      return;
+    }
 
-  const closeSearch = useCallback(() => {
-    setIsSearchOpen(false);
+    input.focus();
+    input.select();
+    input.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, []);
 
   const openFilters = useCallback(() => {
-    setIsSearchOpen(false);
     setIsFilterOpen(true);
   }, []);
 
@@ -173,10 +174,9 @@ export function App() {
   useProductFilterShortcuts({
     query: filters.query,
     setQuery,
-    isSearchOpen,
     isFilterOpen,
-    openSearch,
-    closeSearch,
+    searchInputRef,
+    focusSearch,
     closeFilters,
   });
 
@@ -190,7 +190,6 @@ export function App() {
       productLineCounts,
       yearCounts,
       searchInputRef,
-      isSearchOpen,
       isFilterOpen,
       isFiltered,
       activeFilterCount,
@@ -198,8 +197,7 @@ export function App() {
       resultCount,
       catalogCount,
       visibleProducts,
-      openSearch,
-      closeSearch,
+      focusSearch,
       openFilters,
       closeFilters,
       toggleStatus,
@@ -219,7 +217,6 @@ export function App() {
       statusCounts,
       productLineCounts,
       yearCounts,
-      isSearchOpen,
       isFilterOpen,
       isFiltered,
       activeFilterCount,
@@ -227,8 +224,7 @@ export function App() {
       resultCount,
       catalogCount,
       visibleProducts,
-      openSearch,
-      closeSearch,
+      focusSearch,
       openFilters,
       closeFilters,
       toggleStatus,

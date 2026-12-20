@@ -1,10 +1,8 @@
 import React, { useContext, useEffect, useState, useRef } from "react";
 import { SiteContentContext } from "./SiteContentContext";
-import { ProductFiltersContext } from "./ProductFiltersContext";
 
 export function Navbar() {
   const siteContentData = useContext(SiteContentContext);
-  const productFilters = useContext(ProductFiltersContext);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
 
   const toggleDropdown = (e) => {
@@ -74,39 +72,12 @@ export function Navbar() {
               </a>
             ) : null;
           })}
+          {/* <a id="search-icon" className="navbar-menu-item" href="#" aria-label="Search">
+            <i className="fa-solid fa-magnifying-glass"></i>
+          </a> */}
           {/* <a id="mobile-menu-icon" className="navbar-menu-item" href="#" aria-label="Menu" onClick={toggleDropdown}>
             <i className={`fa-solid ${isDropdownVisible ? "fa-close" : "fa-bars"}`}></i>
           </a> */}
-        </div>
-        <div className="navbar-actions">
-          <button
-            type="button"
-            id="search-icon"
-            className="navbar-icon-button"
-            aria-label="Search products"
-            aria-keyshortcuts="Meta+K Control+K /"
-            title="Search products (⌘K)"
-            onClick={() => productFilters?.openSearch()}
-          >
-            <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-          </button>
-          <button
-            type="button"
-            id="filter-icon"
-            className="navbar-icon-button"
-            aria-label={
-              productFilters?.activeFilterCount ? `Filters, ${productFilters.activeFilterCount} active` : "Filters"
-            }
-            aria-expanded={Boolean(productFilters?.isFilterOpen)}
-            aria-controls="filter-panel"
-            title="Filters"
-            onClick={() => productFilters?.openFilters()}
-          >
-            <i className="fa-solid fa-sliders" aria-hidden="true"></i>
-            {productFilters?.activeFilterCount > 0 && (
-              <span className="navbar-filter-badge">{productFilters.activeFilterCount}</span>
-            )}
-          </button>
         </div>
       </nav>
       <div className="navbar-cover"></div>

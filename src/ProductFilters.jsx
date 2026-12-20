@@ -11,8 +11,8 @@ export function ProductFilters() {
 
   return (
     <>
+      <SearchFilterToolbar />
       <ActiveFilterStrip />
-      {filters.isSearchOpen && <SearchOverlay />}
       {filters.isFilterOpen && <FilterPanel />}
     </>
   );
@@ -32,19 +32,84 @@ export function FilterEmptyState() {
   );
 }
 
+function SearchFilterToolbar() {
+  const filters = useContext(ProductFiltersContext);
+  const { query, setQuery, searchInputRef, activeFilterCount, isFilterOpen, openFilters } = filters;
+
+  return (
+    <div className="section search-filter-toolbar">
+      <div className="product-search">
+        <label className="visually-hidden" htmlFor="product-search-input">
+          Search products
+        </label>
+        <i className="fa-solid fa-magnifying-glass product-search-icon" aria-hidden="true"></i>
+        <input
+          ref={searchInputRef}
+          id="product-search-input"
+          className="product-search-input"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search products"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck="false"
+          aria-label="Search products"
+          aria-controls="product-timeline"
+          aria-keyshortcuts="Meta+K Control+K /"
+        />
+        {query ? (
+          <button
+            type="button"
+            className="product-search-clear"
+            onClick={() => {
+              setQuery("");
+              searchInputRef.current?.focus();
+            }}
+            aria-label="Clear search"
+          >
+            <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        ) : (
+          <kbd className="product-search-shortcut" aria-hidden="true">
+            ⌘K
+          </kbd>
+        )}
+      </div>
+      <button
+        type="button"
+        className={`filters-toggle-button ${activeFilterCount > 0 ? "has-active-filters" : ""}`}
+        aria-label={activeFilterCount ? `Filters, ${activeFilterCount} active` : "Filters"}
+        aria-expanded={isFilterOpen}
+        aria-controls="filter-panel"
+        onClick={openFilters}
+      >
+        <i className="fa-solid fa-sliders" aria-hidden="true"></i>
+        <span>Filters</span>
+        {activeFilterCount > 0 && <span className="filters-toggle-badge">{activeFilterCount}</span>}
+      </button>
+    </div>
+  );
+}
+
 function ActiveFilterStrip() {
   const filters = useContext(ProductFiltersContext);
 
-  if (!filters?.isFiltered || filters.isSearchOpen || filters.isFilterOpen) {
+  if (!filters?.activeFilterCount || filters.isFilterOpen) {
     return null;
   }
 
   const { activeChips, resultCount, catalogCount, removeChip, clearFilters } = filters;
+  const filterChips = activeChips.filter((chip) => chip.type !== "query");
+
+  if (filterChips.length === 0) {
+    return null;
+  }
 
   return (
     <div className="section active-filter-strip" aria-live="polite">
       <div className="active-filter-chips">
-        {activeChips.map((chip) => (
+        {filterChips.map((chip) => (
           <button
             key={chip.id}
             type="button"
@@ -64,84 +129,6 @@ function ActiveFilterStrip() {
       <button type="button" className="active-filter-clear" onClick={clearFilters}>
         Clear all
       </button>
-    </div>
-  );
-}
-
-function SearchOverlay() {
-  const filters = useContext(ProductFiltersContext);
-  const { query, setQuery, searchInputRef, closeSearch, resultCount } = filters;
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const input = searchInputRef.current;
-    input?.focus();
-    input?.select();
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [searchInputRef]);
-
-  return (
-    <div className="filter-layer">
-      <button type="button" className="filter-backdrop is-search" aria-label="Close search" onClick={closeSearch} />
-      <div className="search-overlay" role="dialog" aria-modal="true" aria-labelledby="product-search-heading">
-        <div className="search-overlay-header">
-          <h2 id="product-search-heading" className="visually-hidden">
-            Search products
-          </h2>
-          <div className="product-search">
-            <label className="visually-hidden" htmlFor="product-search-input">
-              Search products
-            </label>
-            <i className="fa-solid fa-magnifying-glass product-search-icon" aria-hidden="true"></i>
-            <input
-              ref={searchInputRef}
-              id="product-search-input"
-              className="product-search-input"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search products"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck="false"
-              aria-label="Search products"
-              aria-controls="product-timeline"
-              aria-keyshortcuts="Meta+K Control+K /"
-            />
-            {query ? (
-              <button
-                type="button"
-                className="product-search-clear"
-                onClick={() => {
-                  setQuery("");
-                  searchInputRef.current?.focus();
-                }}
-                aria-label="Clear search"
-              >
-                <i className="fa-solid fa-xmark" aria-hidden="true"></i>
-              </button>
-            ) : (
-              <kbd className="product-search-shortcut" aria-hidden="true">
-                ⌘K
-              </kbd>
-            )}
-          </div>
-          <button type="button" className="filter-panel-close" onClick={closeSearch} aria-label="Close search">
-            <i className="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-        </div>
-        <p className="search-overlay-hint">
-          {query.trim()
-            ? resultCount === 1
-              ? "1 matching product"
-              : `${resultCount} matching products`
-            : "Search by name, feature, product line, status, or year"}
-        </p>
-      </div>
     </div>
   );
 }
