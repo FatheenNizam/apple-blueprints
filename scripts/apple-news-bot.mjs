@@ -37,8 +37,15 @@ export const CONFIG = {
   autoRelease: env.AUTO_RELEASE !== "false", // announced -> released once Apple's release date passes
   forceRollback: env.FORCE_ROLLBACK === "true",
   // Quota protection
-  maxGeminiCallsPerRun: int(env.MAX_GEMINI_CALLS_PER_RUN, 3),
-  maxGeminiCallsPerDay: int(env.MAX_GEMINI_CALLS_PER_DAY, 8),
+  // Gemini free-tier safety limits (AI Studio shows 15 RPM / 250,000 input TPM / 500 RPD for
+  // Gemini 3.5 Flash Lite). Configurable, but never above those values: see FREE_TIER_CEILING.
+  geminiRpm: int(env.GEMINI_MAX_RPM, 10),
+  geminiTpm: int(env.GEMINI_MAX_INPUT_TPM, 200000),
+  geminiRpd: int(env.GEMINI_MAX_RPD ?? env.MAX_GEMINI_CALLS_PER_DAY, 400),
+  maxGeminiCallsPerRun: int(env.MAX_GEMINI_CALLS_PER_RUN, 10), // 10 x 20 articles = up to 200 articles per run
+  geminiRetries: int(env.GEMINI_RETRIES, 2), // retries for transient errors and per-minute 429s
+  rateWindowMs: int(env.GEMINI_RATE_WINDOW_MS, 60000), // test hook; leave unset
+  retryBaseMs: int(env.GEMINI_RETRY_BASE_MS, 2000), // test hook; leave unset
   maxArticlesPerCall: int(env.MAX_ARTICLES_PER_CALL, 20),
   minRelevanceScore: int(env.MIN_RELEVANCE_SCORE, 4), // pre-filter threshold (see scoreArticle)
   queueMaxDays: int(env.QUEUE_MAX_DAYS, 7), // relevant articles wait this long for a Gemini slot
@@ -50,6 +57,13 @@ export const CONFIG = {
   stateDir: env.BOT_STATE_DIR || ".bot-state",
   outDir: env.BOT_OUTPUT_DIR || "bot-output",
 };
+
+const FREE_TIER_CEILING = { geminiRpm: 15, geminiTpm: 250000, geminiRpd: 500 };
+for (const [k, max] of Object.entries(FREE_TIER_CEILING))
+  if (!(CONFIG[k] > 0) || CONFIG[k] > max) {
+    console.log(`[WARN] ${k}=${CONFIG[k]} is outside the free tier; using ${Math.min(max, Math.max(1, CONFIG[k] || 1))}`);
+    CONFIG[k] = Math.min(max, Math.max(1, CONFIG[k] || 1));
+  }
 
 // Credible sources. "official" = Apple itself. Only these hosts are ever used.
 export const FEEDS = [
@@ -236,7 +250,7 @@ export function loadState(dir) {
   try {
     return JSON.parse(fs.readFileSync(path.join(dir, "state.json"), "utf8"));
   } catch {
-    return { seen: {}, pending: {}, queue: [], gemini: { day: "", calls: 0 } };
+    return { seen: {}, pending: {}, queue: [], gemini: { day: "", calls: 0, inputTokens: 0 } };
   }
 }
 export function saveState(dir, state) {
@@ -499,55 +513,124 @@ Task: propose only changes that the articles state explicitly.
 If nothing qualifies, return {"changes": []}.`;
 }
 
+// --- Free-tier quota guard -----------------------------------------------------
+// RPD resets at midnight Pacific (as Google counts it); RPM/TPM use a sliding 60-second window.
+// Every request attempt counts, including retries and model fallbacks.
+const pacificDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(nowMs()));
+export const estimateTokens = (text) => Math.ceil(text.length / 3) + 500; // deliberately high (+ schema overhead)
+const recentCalls = []; // { t, tokens } within the window (real clock)
+export const quotaStats = { requests: 0, retries: 0, waitedMs: 0, peakRpm: 0, peakTpm: 0, inputTokens: 0 };
+function rollDay(state) {
+  const day = pacificDay();
+  if (state.gemini?.day !== day) state.gemini = { day, calls: 0, inputTokens: 0 };
+}
+export function geminiCallsLeft(state) {
+  rollDay(state);
+  return Math.max(0, CONFIG.geminiRpd - state.gemini.calls);
+}
+async function acquireSlot(estTokens, state) {
+  rollDay(state);
+  if (state.gemini.calls >= CONFIG.geminiRpd) throw Object.assign(new Error(`Daily Gemini limit (${CONFIG.geminiRpd} requests) reached; the rest waits until midnight Pacific.`), { quota: true });
+  if (estTokens > CONFIG.geminiTpm) throw new Error(`Prompt (~${estTokens} tokens) exceeds the ${CONFIG.geminiTpm} input-token-per-minute limit.`);
+  for (;;) {
+    const t = Date.now();
+    while (recentCalls.length && t - recentCalls[0].t >= CONFIG.rateWindowMs) recentCalls.shift();
+    const used = recentCalls.reduce((a, c) => a + c.tokens, 0);
+    if (recentCalls.length < CONFIG.geminiRpm && used + estTokens <= CONFIG.geminiTpm) break;
+    const wait = recentCalls[0].t + CONFIG.rateWindowMs - t + 50;
+    quotaStats.waitedMs += wait;
+    await sleep(wait);
+  }
+  const slot = { t: Date.now(), tokens: estTokens };
+  recentCalls.push(slot);
+  state.gemini.calls++;
+  quotaStats.requests++;
+  quotaStats.peakRpm = Math.max(quotaStats.peakRpm, recentCalls.length);
+  quotaStats.peakTpm = Math.max(quotaStats.peakTpm, recentCalls.reduce((a, c) => a + c.tokens, 0));
+  return slot;
+}
+// Reads Google's 429 details: which quota (per minute / per day) and how long to wait.
+function quotaDetails(e) {
+  const details = e.body?.error?.details || [];
+  const ids = details.flatMap((d) => d.violations || []).map((v) => v.quotaId || v.quotaMetric || "").join(" ");
+  const delay = details.find((d) => d.retryDelay)?.retryDelay;
+  return { perDay: /PerDay|per day|daily/i.test(ids + " " + e.message), retryMs: delay ? parseFloat(delay) * 1000 : null };
+}
+
 async function callGemini(prompt, models, state) {
-  const day = today();
-  if (state.gemini.day !== day) state.gemini = { day, calls: 0 };
-  if (state.gemini.calls >= CONFIG.maxGeminiCallsPerDay) throw Object.assign(new Error(`Daily Gemini cap (${CONFIG.maxGeminiCallsPerDay}) reached; skipping analysis until tomorrow.`), { quota: true });
+  const est = estimateTokens(prompt);
   for (const model of models) {
-    state.gemini.calls++;
-    try {
-      const r = await httpJson(
-        `${GEMINI}/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: { "x-goog-api-key": CONFIG.geminiKey, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.1, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, maxOutputTokens: 16384 }, // room for "thinking" tokens on newer models
-          }),
-          signal: AbortSignal.timeout(90000),
-        },
-        `Gemini ${model}`
-      );
-      // Never treat an empty, cut-off or blocked answer as "no changes": that hides failures.
-      const cand = r.candidates?.[0];
-      const usage = r.usageMetadata || {};
-      const diag = { model, finishReason: cand?.finishReason || null, blockReason: r.promptFeedback?.blockReason || null, promptTokens: usage.promptTokenCount, outputTokens: usage.candidatesTokenCount, thinkingTokens: usage.thoughtsTokenCount };
-      const text = cand?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || "").join("") || "";
-      if (diag.blockReason || !cand) throw Object.assign(new Error(`Gemini returned no answer (blocked: ${diag.blockReason || "no candidates"})`), { diag });
-      if (cand.finishReason && cand.finishReason !== "STOP") throw Object.assign(new Error(`Gemini answer incomplete (finishReason ${cand.finishReason}, ${diag.outputTokens ?? "?"} output + ${diag.thinkingTokens ?? 0} thinking tokens)`), { diag });
-      if (!text.trim()) throw Object.assign(new Error("Gemini returned an empty answer"), { diag });
-      let parsed;
+    for (let attempt = 0; attempt <= CONFIG.geminiRetries; attempt++) {
+      const slot = await acquireSlot(est, state);
       try {
-        parsed = JSON.parse(text);
-      } catch {
-        throw Object.assign(new Error(`Gemini answer was not valid JSON (${text.length} chars)`), { diag });
+        const r = await httpJson(
+          `${GEMINI}/models/${model}:generateContent`,
+          {
+            method: "POST",
+            headers: { "x-goog-api-key": CONFIG.geminiKey, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.1, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, maxOutputTokens: 16384 }, // room for "thinking" tokens
+            }),
+            signal: AbortSignal.timeout(90000),
+          },
+          `Gemini ${model}`
+        );
+        // Record real input usage (replaces the estimate in the TPM window and the daily total)
+        const usage = r.usageMetadata || {};
+        if (usage.promptTokenCount) slot.tokens = usage.promptTokenCount;
+        state.gemini.inputTokens = (state.gemini.inputTokens || 0) + (usage.promptTokenCount || est);
+        quotaStats.inputTokens += usage.promptTokenCount || est;
+        // Never treat an empty, cut-off or blocked answer as "no changes": that hides failures.
+        const cand = r.candidates?.[0];
+        const diag = { model, finishReason: cand?.finishReason || null, blockReason: r.promptFeedback?.blockReason || null, promptTokens: usage.promptTokenCount, outputTokens: usage.candidatesTokenCount, thinkingTokens: usage.thoughtsTokenCount, attempts: attempt + 1 };
+        const text = cand?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || "").join("") || "";
+        if (diag.blockReason || !cand) throw Object.assign(new Error(`Gemini returned no answer (blocked: ${diag.blockReason || "no candidates"})`), { diag, final: true });
+        if (cand.finishReason && cand.finishReason !== "STOP") throw Object.assign(new Error(`Gemini answer incomplete (finishReason ${cand.finishReason}, ${diag.outputTokens ?? "?"} output + ${diag.thinkingTokens ?? 0} thinking tokens)`), { diag, final: true });
+        if (!text.trim()) throw Object.assign(new Error("Gemini returned an empty answer"), { diag, final: true });
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          throw Object.assign(new Error(`Gemini answer was not valid JSON (${text.length} chars)`), { diag, final: true });
+        }
+        if (!Array.isArray(parsed.changes)) throw Object.assign(new Error("Gemini answer had no 'changes' list"), { diag, final: true });
+        return { model, changes: parsed.changes, diag };
+      } catch (e) {
+        if (e.final) throw e; // a bad answer: re-asking the same prompt wastes quota
+        const retryable = attempt < CONFIG.geminiRetries;
+        if (e.status === 429) {
+          if (/limit:\s*0\b/.test(e.message)) {
+            warn(`Model ${model} has no free quota here; trying the next one.`);
+            break; // next model
+          }
+          const q = quotaDetails(e);
+          if (q.perDay) {
+            state.gemini.calls = CONFIG.geminiRpd; // stop for today, in this and later runs
+            throw Object.assign(new Error(`Gemini daily free quota used up (${model}); remaining articles stay queued.`), { quota: true });
+          }
+          if (!retryable) throw Object.assign(new Error(`Gemini per-minute limit still hit after ${attempt + 1} attempts (${model}).`), { quota: true });
+          const wait = Math.min(q.retryMs ?? CONFIG.rateWindowMs, CONFIG.rateWindowMs + 5000);
+          warn(`Gemini per-minute limit hit; waiting ${Math.round(wait / 1000)}s then retrying.`);
+          quotaStats.retries++;
+          quotaStats.waitedMs += wait;
+          await sleep(wait);
+          continue;
+        }
+        if (e.status === 404) {
+          warn(`Model ${model} not available; trying the next one.`);
+          break;
+        }
+        const transient = !e.status || [500, 502, 503, 504].includes(e.status); // network errors, timeouts, server errors
+        if (transient && retryable) {
+          const wait = CONFIG.retryBaseMs * 2 ** attempt;
+          warn(`Gemini ${e.status || "network"} error; retrying in ${Math.round(wait / 1000)}s (${e.message.slice(0, 120)})`);
+          quotaStats.retries++;
+          await sleep(wait);
+          continue;
+        }
+        throw e;
       }
-      if (!Array.isArray(parsed.changes)) throw Object.assign(new Error("Gemini answer had no 'changes' list"), { diag });
-      return { model, changes: parsed.changes, diag };
-    } catch (e) {
-      // "limit: 0" means this model has no free quota on this project -> try the next model.
-      if (e.status === 429 && /limit:\s*0\b/.test(e.message)) {
-        warn(`Model ${model} has no free quota here; trying the next one.`);
-        continue;
-      }
-      if (e.status === 404) {
-        warn(`Model ${model} not available; trying the next one.`);
-        continue;
-      }
-      // Any other 429 = free quota used up. Stop; never retry into a quota wall.
-      if (e.status === 429) throw Object.assign(new Error(`Gemini free quota exhausted (${model}). Stopping analysis for this run.`), { quota: true });
-      throw e;
     }
   }
   throw new Error("No Gemini model accepted the request.");
@@ -826,7 +909,10 @@ function dateSuffixFrom(entries, locale) {
 let labelFor = (id, slug) => slug;
 let labelSlug = (slug) => slug;
 
-const resetLogs = () => ((logLines.length = 0), (errors.length = 0), (warnings.length = 0));
+const resetLogs = () => {
+  logLines.length = errors.length = warnings.length = 0;
+  Object.assign(quotaStats, { requests: 0, retries: 0, waitedMs: 0, peakRpm: 0, peakTpm: 0, inputTokens: 0 }); // per-run stats; the RPM/TPM window itself is kept
+};
 
 export async function run() {
   resetLogs();
@@ -925,7 +1011,7 @@ export async function run() {
     P.relevant = articles.length;
     P.fromQueue = articles.filter((a) => a.fromQueue).length;
     // Only take as many as today's remaining Gemini calls can cover.
-    const callsLeftToday = Math.max(0, CONFIG.maxGeminiCallsPerDay - (state.gemini.day === today() ? state.gemini.calls : 0));
+    const callsLeftToday = geminiCallsLeft(state);
     const calls = Math.min(CONFIG.maxGeminiCallsPerRun, callsLeftToday);
     // Group articles about the same model so one Gemini call sees all outlets reporting it.
     const modelKey = (a) => {
@@ -1129,6 +1215,7 @@ export async function run() {
       const [subject, field] = k.split("|");
       return { product: subject.startsWith("new:") ? subject.slice(4) : labelSlug(subject), claim: field, outlets: v.outlets, since: v.firstSeen.slice(0, 10) };
     });
+    report.quota = { limits: { rpm: CONFIG.geminiRpm, inputTpm: CONFIG.geminiTpm, rpd: CONFIG.geminiRpd }, today: { day: state.gemini?.day, requests: state.gemini?.calls ?? 0, inputTokens: state.gemini?.inputTokens ?? 0 }, thisRun: { ...quotaStats } };
     report.finishedAt = nowIso();
     report.errors = errors;
     report.warnings = warnings;
@@ -1168,6 +1255,8 @@ function summaryMarkdown(r) {
     const feedsOk = Object.keys(P.feeds).length;
     const filt = Object.entries(P.filtered || {}).map(([k, v]) => `${k} ${v}`).join(", ") || "none";
     const g = (P.calls || []).map((c) => `${c.model}: ${c.error ? "FAILED (" + c.error + ")" : `${c.proposals} proposal(s)`}, finish ${c.finishReason ?? "?"}, ${c.promptTokens ?? "?"} in / ${c.outputTokens ?? "?"} out / ${c.thinkingTokens ?? 0} thinking tokens`).join("; ") || "not called";
+    const Q = r.quota;
+    if (Q) lines.push(`**Gemini quota:** today ${Q.today.requests}/${Q.limits.rpd} requests (Pacific day ${Q.today.day}), ${Q.today.inputTokens.toLocaleString("en-US")} input tokens. This run: ${Q.thisRun.requests} request(s), ${Q.thisRun.retries} retr${Q.thisRun.retries === 1 ? "y" : "ies"}, peak ${Q.thisRun.peakRpm}/${Q.limits.rpm} RPM and ${Q.thisRun.peakTpm.toLocaleString("en-US")}/${Q.limits.inputTpm.toLocaleString("en-US")} input TPM, waited ${Math.round(Q.thisRun.waitedMs / 1000)}s.`, "");
     lines.push("### Pipeline", `- Feeds: ${feedsOk}/${FEEDS.length} (${Object.entries(P.feeds).map(([k, v]) => `${k} ${v}`).join(", ")})`, `- New articles: ${P.fresh} → filtered out ${Object.values(P.filtered || {}).reduce((a, b) => a + b, 0)} (${filt})`, `- Relevant: ${P.relevant} (${P.fromQueue} from queue) → sent to Gemini: ${P.sent}`, `- Gemini: ${g}`, `- Claims: ${P.claimsAccepted} accepted, ${P.claimsRejected} rejected → changes: ${P.changes}`, "");
     if (!r.applied.length) lines.push(`> **Why no changes:** ${whyZero(r)}`, "");
   }
@@ -1255,3 +1344,6 @@ if (isMain) {
       process.exit(1);
     });
 }
+
+// Internal hooks for the test suite (not used by the workflow)
+export const __test = { callGemini };
