@@ -806,7 +806,8 @@ function roleAt(clause, pos, inherited) {
   const ks = keywords(clause);
   return ks.filter((k) => k.at < pos).at(-1)?.role || ks.find((k) => k.at > pos)?.role || inherited || null;
 }
-export function subjectMatches(context, tokenRx, names, { role } = {}) {
+export function subjectMatches(context, tokenRx, names, { role, strict } = {}) {
+  const is = strict ? mentionsProduct : mentionIs; // strict: the exact variant must be named (other products' posts)
   const list = [].concat(names);
   let inherited = null;
   let lastRole = null;
@@ -818,7 +819,7 @@ export function subjectMatches(context, tokenRx, names, { role } = {}) {
       lastRole = keywords(clause).at(-1)?.role || lastRole;
       if (dm && !(role === "release" && r !== "release")) {
         const group = groups.filter((g) => g[0].at < dm.index).at(-1) || groups[0] || inherited;
-        if (group && group.some((mn) => list.some((n) => mentionIs(mn.text, n)))) return true;
+        if (group && group.some((mn) => list.some((n) => is(mn.text, n)))) return true;
       }
       if (groups.length) inherited = groups.at(-1);
     }
@@ -2204,7 +2205,12 @@ export function normalizeProductName(name) {
 // same | different | maybe — family + chip + size + year; dates break ties
 export function compareModels(a, aYear, b, bYear) {
   const A = canonicalModel(a), B = canonicalModel(b);
-  if (A.chip && B.chip && A.chip !== B.chip) return "different";
+  if (A.chip && B.chip && A.chip !== B.chip) {
+    const ca = A.chip.split(" | "), cb = B.chip.split(" | ");
+    const subset = ca.every((c) => cb.includes(c)) || cb.every((c) => ca.includes(c));
+    if (!subset) return "different";
+    A.chip = B.chip = null; A.chipSub = B.chipSub = true; // e.g. (M5 Ultra) ⊂ (M5 Max / M5 Ultra): compare the rest
+  }
   if (A.size && B.size && A.size !== B.size) return "different";
   if (A.year && B.year && A.year !== B.year) return "different";
   const yA = A.year || aYear, yB = B.year || bYear; // a "(2022)" label counts as that entry's year
@@ -2218,7 +2224,7 @@ export function compareModels(a, aYear, b, bYear) {
   }
   if (ta.join(" ") === tb.join(" ")) {
     if (yearsDiffer) return "different";
-    const sizeAsym = !!A.size !== !!B.size, chipAsym = !!A.chip !== !!B.chip;
+    const sizeAsym = !!A.size !== !!B.size, chipAsym = !!A.chip !== !!B.chip || !!A.chipSub;
     if (!sizeAsym && !chipAsym) return "same";
     if (!sameYear) return "maybe";
     // A missing chip in a same-year name is just the site's naming style; a missing size is only
@@ -2253,18 +2259,18 @@ export function composeOfficialDescription(name, features, announcedDate, maxLen
   return `Apple introduced the ${name} in ${dt.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}.`;
 }
 // Availability day stated in an official text for this model (sentence must name it)
-export function availabilityIn(text, pageDate, announceDate, names) {
+export function availabilityIn(text, pageDate, announceDate, names, { strict } = {}) {
   const sents = String(text).split(SENT_SPLIT);
   for (let i = 0; i < sents.length; i++) {
     const sentence = sents[i];
     const ctx = (sents[i - 1] ? sents[i - 1] + " " : "") + sentence;
-    if (/\b(available (today|now)|now available|arriv(e|es|ing) (today|in stores)|in stores today|on sale today)\b/i.test(sentence) && subjectMatches(ctx, /\b(today|now available|available now)\b/i, names, { role: "release" })) return { date: pageDate, quote: sentence };
+    if (/\b(available (today|now)|now available|arriv(e|es|ing) (today|in stores)|in stores today|on sale today)\b/i.test(sentence) && subjectMatches(ctx, /\b(today|now available|available now)\b/i, names, { role: "release", strict })) return { date: pageDate, quote: sentence };
     for (const m of sentence.matchAll(new RegExp(`\\b${MONTHS_RX} (\\d{1,2})\\b`, "gi"))) {
       const mi = MONTHS.indexOf(m[1].toLowerCase()) + 1;
       const y = +announceDate.slice(0, 4);
       let d = `${y}-${String(mi).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`;
       if (d < announceDate) d = `${y + 1}${d.slice(4)}`;
-      if (isIsoDate(d) && dateBelongsTo(ctx, d, names, { role: "release" })) return { date: d, quote: sentence };
+      if (isIsoDate(d) && dateBelongsTo(ctx, d, names, { role: "release", strict })) return { date: d, quote: sentence };
     }
   }
   return null;
@@ -2303,8 +2309,41 @@ export function parseReleasePage(html) {
   const $ = cheerio.load(html);
   let paras = $(".pagebody-copy, .pagebody p, article p").map((_, el) => $(el).text().replace(/\s+/g, " ").trim()).get();
   if (!paras.length) paras = $("p").map((_, el) => $(el).text().replace(/\s+/g, " ").trim()).get();
-  return [...new Set(paras.filter((x) => x.length > 40))].join(" ").slice(0, 4000);
+  paras = [...new Set(paras.filter((x) => x.length > 40))].map((x) => x.replace(/([a-z)%”"’])\.(\d{1,2})(?=\s|$)/g, "$1."));
+  // Opening (for extraction) + every availability paragraph, which Apple puts at the end
+  const head = [];
+  let len = 0;
+  for (const x of paras) if ((len += x.length) <= 3500) head.push(x);
+  const avail = paras.filter((x) => !head.includes(x) && /\b(availab\w*|pre-?order\w*|in stores|arriv\w*|ships?)\b/i.test(x));
+  return [...head, ...avail].join(" ").slice(0, 8000);
 }
+// --- Screen sizes and per-size chips stated in a release ------------------------------------
+// Sentences about this family with comparisons removed ("…than the 13-inch MacBook Pro").
+function familySentences(family, title, text) {
+  const famRx = new RegExp(family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  return [title, ...String(text).split(/(?<=[.!?])\s+/)].filter((x) => famRx.test(x)).map((x) => x.replace(COMPARISON, " ").replace(/\b(replac\w*|previous|prior|older|Intel-based)\b[^,.;]*/gi, " "));
+}
+// "14- and 16-inch" -> [14, 16]; plain "24-inch"; screen sizes only (4–40 inches)
+export function screenSizesIn(txt) {
+  const out = [];
+  for (const m of String(txt).matchAll(/(\d+(?:\.\d+)?)-(?= and (\d+(?:\.\d+)?)[- ]inch)|(\d+(?:\.\d+)?)[- ]inch/gi))
+    for (const v of [m[1], m[2], m[3]]) if (v && +v >= 4 && +v <= 40 && !out.includes(v)) out.push(v);
+  return out;
+}
+// Sizes the release states for this family, preferring the announcement sentence
+export function releaseSizes(family, title, text) {
+  const sents = familySentences(family, title, text);
+  const lead = sents.filter((x) => ANNOUNCE.test(x)).flatMap(screenSizesIn);
+  return [...new Set(lead.length ? lead : sents.flatMap(screenSizesIn))];
+}
+// "the 16-inch MacBook Pro with M3 Pro or M3 Max" narrows that size's chips
+export function chipsForSizeIn(family, title, text, size, chips) {
+  if (!size || chips.length < 2) return chips;
+  const said = familySentences(family, title, text).filter((x) => { const z = screenSizesIn(x); return z.length === 1 && z[0] === size; }).flatMap((x) => [...x.matchAll(CHIP_G)].map((m) => m[1]));
+  const narrowed = chips.filter((c) => said.includes(c));
+  return narrowed.length ? narrowed : chips;
+}
+export const PAGE_TEXT_VERSION = 2; // bump when parseReleasePage changes, so cached texts are re-read
 
 async function fetchText(url) {
   for (let i = 0; i < 2; i++) {
@@ -2386,11 +2425,14 @@ export async function auditMissing() {
     // Official page texts, cached (public Apple text only)
     state.auditPages ||= {};
     const pageText = async (url) => {
-      if (!refresh && state.auditPages[url]) return state.auditPages[url];
+      const hit = state.auditPages[url];
+      if (!refresh && hit && hit.v === PAGE_TEXT_VERSION) return hit.text;
       const html = await fetchText(url);
       if (!html) return null;
       await sleep(200);
-      return (state.auditPages[url] = parseReleasePage(html));
+      const text = parseReleasePage(html);
+      state.auditPages[url] = { v: PAGE_TEXT_VERSION, text };
+      return text;
     };
 
     // 2. Read each release; extract with Gemini (cached per URL); verify every field against Apple's text
@@ -2473,28 +2515,31 @@ export async function auditMissing() {
         }
         const conv = conventions(v.productLine);
         const year = +c.date.slice(0, 4);
-        // Screen sizes: split per size only where the site names products by size and Apple's text states the sizes
+        // Screen sizes: split per size only where the site names products by size and Apple's text states the sizes.
+        // Sizes come from sentences about this family with comparisons removed ("…than the 13-inch MacBook Pro"),
+        // preferring the announcement sentence; "14- and 16-inch" counts as two sizes; only 4–40 inches.
         let sizes = [parsed.size];
-        if (!parsed.size && conv.sizePos) {
-          const famRx = new RegExp(parsed.family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-          const found = new Set();
-          for (const sen of art.text.split(/(?<=[.!?])\s+/).filter((x) => famRx.test(x))) {
-            for (const m of sen.matchAll(/(\d+(?:\.\d+)?)-(?:inch)?(?= and \d)|(\d+(?:\.\d+)?)[- ]inch/gi)) found.add(m[1] || m[2]);
-          }
-          if (found.size) sizes = [...found];
+        let singleSizeRelease = false;
+        if (conv.sizePos) {
+          const found = releaseSizes(parsed.family, art.title, art.text);
+          if (found.length) sizes = found;
+          singleSizeRelease = found.length === 1;
         }
+        const chipsForSize = (size) => chipsForSizeIn(parsed.family, art.title, art.text, size, parsed.chips);
         // Release day: from the release itself, else later official Newsroom posts about the same model
         let rel = v.accepted.releasedDate || null;
         const sources = [c.url];
         if (!rel) {
           const names = [verifyName, parsed.family];
-          const own = availabilityIn(art.text, c.date, c.date, names);
+          const own = availabilityIn(art.text, c.date, c.date, names); // own launch post: the family is this product
           if (own) rel = own.date;
           else {
-            const follow = archiveItems.filter((it) => it.url !== c.url && it.date >= c.date && (Date.parse(it.date) - Date.parse(c.date)) / 864e5 <= 200 && names.some((n) => mentionsProduct(it.title, n) || norm(it.title).includes(norm(parsed.family)))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+            // Other posts: availability updates only, and they must name the exact variant (chip/size included)
+            const exact = [parsed.chips.length ? `${fam} (${parsed.chips.join(" / ")})` : fam];
+            const follow = archiveItems.filter((it) => it.url !== c.url && it.date >= c.date && (Date.parse(it.date) - Date.parse(c.date)) / 864e5 <= 200 && /\b(availab\w*|arriv\w*|in stores|now|order)\b/i.test(it.title) && norm(it.title).includes(norm(parsed.family))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
             for (const it of follow) {
               const t = await pageText(it.url);
-              const hit = t && availabilityIn(it.title + ". " + t, it.date, c.date, names);
+              const hit = t && availabilityIn(it.title + ". " + t, it.date, c.date, parsed.chips.length ? exact : [fam], { strict: parsed.chips.length > 0 });
               if (hit) {
                 rel = hit.date;
                 sources.push(it.url);
@@ -2511,16 +2556,28 @@ export async function auditMissing() {
         const quotes = (ch.evidence || []).map((e) => e.quote).filter((q) => q && norm(body).includes(norm(q)));
         const featsFor = (variant) => (v.accepted.features || []).filter((f) => quotes.some((q) => quoteHasFeature(q, f) && !variantConflict(q, f, variant)));
         for (const size of sizes) {
-          let name = conformName({ ...parsed, size }, conv, year);
+          const vParsed = { ...parsed, size, chips: chipsForSize(size) };
+          let name = conformName(vParsed, conv, year);
           // Same name as an older, different product (e.g. the 2022 "Mac Studio"): add the chip, else the year
           const clash = (nm) => products.some((p) => norm(p.productName) === norm(nm) && compareModels(p.productName, p.year, nm, year) === "different");
-          if (clash(name)) name = parsed.chips.length ? conformName({ ...parsed, size }, { ...conv, usesChip: true }, year) : `${name} (${year})`;
+          if (clash(name)) name = vParsed.chips.length ? conformName(vParsed, { ...conv, usesChip: true }, year) : `${name} (${year})`;
           const feats = featsFor(name);
           const dropped = (v.accepted.features || []).filter((f) => !feats.includes(f));
-          if (decided.includes(norm(name))) continue;
-          decided.push(norm(name));
+          // Already decided in this audit (e.g. "Mac Studio (M5 Ultra)" from Apple's chip announcement vs
+          // "Mac Studio (M5 Max / M5 Ultra)" from its launch): keep the fuller name, add this post as a source
+          const prior = out.missing.find((m) => compareModels(m.fields.productName, year, name, year) === "same");
+          if (prior) {
+            if (parseModelName(name).chips.length > parseModelName(prior.fields.productName).chips.length) Object.assign(prior.fields, { productName: name, slug: slugify(name) });
+            if (!prior.sources.includes(c.url)) prior.sources.push(c.url);
+            continue;
+          }
+          if (decided.some((d) => compareModels(d, year, name, year) === "same")) continue;
+          decided.push(name);
           const same = products.find((p) => compareModels(p.productName, p.year, name, year) === "same" || (p.slug === slugify(name) && compareModels(p.productName, p.year, name, year) !== "different"));
           if (same) { out.existing.push({ product: name, matches: same.public ? same.productName : `unpublished entry ${same.id}` }); continue; }
+          // Apple's release states one size only → a size-less entry with the same chip and year is this product
+          const sizeless = singleSizeRelease && products.find((p) => p.year === year && compareModels(p.productName, p.year, name.replace(/\s*\d+(?:\.\d+)?-inch/, ""), year) === "same");
+          if (sizeless) { out.existing.push({ product: name, matches: sizeless.public ? sizeless.productName : `unpublished entry ${sizeless.id}` }); continue; }
           const maybe = products.find((p) => p.productName && compareModels(p.productName, p.year, name, year) === "maybe");
           if (maybe) { out.possibleDuplicates.push({ product: name, similarTo: maybe.public ? maybe.productName : `unpublished entry ${maybe.id}`, url: c.url }); continue; }
           // Description: Apple's own words for this exact variant, else composed from this variant's features
