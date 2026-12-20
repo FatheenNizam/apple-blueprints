@@ -572,6 +572,25 @@ export function getBuyWaitVerdict({ daysSinceRelease, typicalCycleDays, upcoming
   return "mid-cycle";
 }
 
+export function getProductThumbnailUrl(product) {
+  const url = product?.fields?.images?.[0]?.fields?.file?.url;
+  if (!url) {
+    return null;
+  }
+
+  return url.startsWith("//") ? `https:${url}` : url;
+}
+
+export function shouldShowBuyGuideSubline(productName, productLine) {
+  const title = (productName || "").trim().toLowerCase();
+  const line = (productLine || "").trim().toLowerCase();
+  if (!title || !line) {
+    return Boolean(line);
+  }
+
+  return title !== line && !title.startsWith(`${line} `) && !title.startsWith(`${line}(`);
+}
+
 function summarizeProduct(product) {
   if (!product) {
     return null;
@@ -587,6 +606,7 @@ function summarizeProduct(product) {
     releasedDate: product.fields?.releasedDate ?? null,
     announcedDate: product.fields?.announcedDate ?? null,
     rumoredDate: product.fields?.rumoredDate ?? null,
+    imageUrl: getProductThumbnailUrl(product),
   };
 }
 

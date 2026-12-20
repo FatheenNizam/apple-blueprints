@@ -36,7 +36,9 @@ export function FilterEmptyState() {
 
 function SearchFilterToolbar() {
   const filters = useContext(ProductFiltersContext);
-  const { query, setQuery, searchInputRef, activeFilterCount, isFilterOpen, openFilters } = filters;
+  const { query, setQuery, searchInputRef, activeFilterCount, isFilterOpen, openFilters, catalogView } = filters;
+  const searchPlaceholder =
+    catalogView === "buy-guide" ? "Find a product, like MacBook Air or AirPods..." : "Search products";
 
   return (
     <div className="section search-filter-toolbar">
@@ -52,11 +54,11 @@ function SearchFilterToolbar() {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search products"
+          placeholder={searchPlaceholder}
           autoComplete="off"
           autoCorrect="off"
           spellCheck="false"
-          aria-label="Search products"
+          aria-label={searchPlaceholder}
           aria-controls={filters.catalogView === "buy-guide" ? "buy-guide" : "product-timeline"}
           aria-keyshortcuts="Meta+K Control+K /"
         />

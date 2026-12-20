@@ -1736,9 +1736,71 @@ body::before {
   gap: 28px;
 }
 
+.buy-guide-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .buy-guide-intro h2 {
   font-weight: 600;
   font-size: var(--text-lg);
+}
+
+.buy-guide-categories {
+  display: flex;
+  padding: 2px 0 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.buy-guide-categories::-webkit-scrollbar {
+  display: none;
+}
+
+.buy-guide-category {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 36px;
+  padding: 7px 12px;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--month-card-bg);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    color var(--transition-time) ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--footer-button-highlight-hover);
+      background-color: var(--footer-button-bg-hover);
+      color: var(--footer-button-highlight-hover);
+    }
+  }
+
+  &.is-selected {
+    border-color: var(--apple-system-blue);
+    background-color: var(--footer-button-bg-hover);
+    color: var(--apple-system-blue);
+  }
+}
+
+.buy-guide-category .material-symbols-outlined.product-line-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  line-height: 18px;
 }
 
 .buy-guide-group {
@@ -1796,9 +1858,23 @@ body::before {
 
 .buy-guide-row-main {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.buy-guide-row-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.buy-guide-thumb {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
 }
 
 .buy-guide-row-copy {

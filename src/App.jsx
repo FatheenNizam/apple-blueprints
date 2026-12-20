@@ -140,6 +140,33 @@ export function App() {
     [catalogProductLineGroups],
   );
 
+  const selectProductLineGroup = useCallback(
+    (groupId) => {
+      if (!groupId) {
+        setFilters((current) => ({ ...current, productLines: [] }));
+        return;
+      }
+
+      const group = catalogProductLineGroups.find((item) => item.id === groupId);
+      if (!group) {
+        return;
+      }
+
+      setFilters((current) => {
+        const alreadyOnlyThisGroup =
+          group.subLines.length > 0 &&
+          current.productLines.length === group.subLines.length &&
+          group.subLines.every((line) => current.productLines.includes(line));
+
+        return {
+          ...current,
+          productLines: alreadyOnlyThisGroup ? [] : [...group.subLines],
+        };
+      });
+    },
+    [catalogProductLineGroups],
+  );
+
   const toggleYear = useCallback((year) => {
     setFilters((current) => ({ ...current, years: toggleFilterValue(current.years, year) }));
   }, []);
@@ -245,6 +272,7 @@ export function App() {
       toggleStatus,
       toggleProductLine,
       toggleMainLine,
+      selectProductLineGroup,
       toggleYear,
       setSortOrder,
       applyPreset,
@@ -272,6 +300,7 @@ export function App() {
       toggleStatus,
       toggleProductLine,
       toggleMainLine,
+      selectProductLineGroup,
       toggleYear,
       setSortOrder,
       applyPreset,
@@ -291,11 +320,7 @@ export function App() {
               <CatalogViewToggle view={catalogView} onChange={setCatalogView} />
               <ProductFilters />
               {catalogView === "buy-guide" ? (
-                showEmptyState ? (
-                  <FilterEmptyState />
-                ) : (
-                  <BuyGuide groups={filteredBuyGuideGroups} />
-                )
+                <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
               ) : (
                 <div id="product-timeline">
                   {showEmptyState ? (

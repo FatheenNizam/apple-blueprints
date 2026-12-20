@@ -14,6 +14,8 @@ import {
   getBuyWaitVerdict,
   getProductReleaseCycle,
   getVariantStem,
+  getProductThumbnailUrl,
+  shouldShowBuyGuideSubline,
 } from "../src/releaseCycle.js";
 
 const NOW = new Date("2026-12-20T12:00:00Z");
@@ -526,4 +528,21 @@ test("buy guide groups current sub-lines and respects product-line filters", () 
   );
   assert.equal(filtered.length, 1);
   assert.equal(filtered[0].subLines[0].productLine, "MacBook Air");
+});
+
+test("buy guide thumbnails use the first catalog image and omit missing ones", () => {
+  assert.equal(
+    getProductThumbnailUrl({
+      fields: { images: [{ fields: { file: { url: "//images.ctfassets.net/macbook-air.png" } } }] },
+    }),
+    "https://images.ctfassets.net/macbook-air.png",
+  );
+  assert.equal(getProductThumbnailUrl({ fields: {} }), null);
+});
+
+test("buy guide hides sub-line labels that repeat the product title", () => {
+  assert.equal(shouldShowBuyGuideSubline("iPhone Air", "iPhone Air"), false);
+  assert.equal(shouldShowBuyGuideSubline("MacBook Air 13-inch (M5)", "MacBook Air"), false);
+  assert.equal(shouldShowBuyGuideSubline("iPhone 17", "iPhone"), false);
+  assert.equal(shouldShowBuyGuideSubline("iPhone 18 Pro", "iPhone Pro"), true);
 });
