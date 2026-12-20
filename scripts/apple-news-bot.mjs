@@ -40,7 +40,7 @@ export const CONFIG = {
   maxGeminiCallsPerRun: int(env.MAX_GEMINI_CALLS_PER_RUN, 3),
   maxGeminiCallsPerDay: int(env.MAX_GEMINI_CALLS_PER_DAY, 8),
   maxArticlesPerCall: int(env.MAX_ARTICLES_PER_CALL, 20),
-  minRelevanceScore: int(env.MIN_RELEVANCE_SCORE, 5), // pre-filter threshold (see scoreArticle)
+  minRelevanceScore: int(env.MIN_RELEVANCE_SCORE, 4), // pre-filter threshold (see scoreArticle)
   queueMaxDays: int(env.QUEUE_MAX_DAYS, 7), // relevant articles wait this long for a Gemini slot
   queueMax: int(env.QUEUE_MAX, 100),
   maxChangesPerRun: int(env.MAX_CHANGES_PER_RUN, 8), // circuit breaker
@@ -68,15 +68,17 @@ const RX = {
   // Apple hardware we track (word boundaries: "Mac" never matches "macOS")
   hardware: /\b(iphone|ipad|macbook|imac|mac ?mini|mac studio|mac pro|mac|airpods|apple watch|watch (series|ultra|se)|vision (pro|air)|airtag|homepod|apple tv(?! ?\+| plus| app)|studio display|pro display|apple pencil|magic (keyboard|mouse|trackpad)|smart (glasses|home display)|home hub|foldable|apple silicon|[am]\d{1,2} (pro|max|ultra|chip))\b/i,
   // Hardware news signals
-  strong: /\b(rumou?r(s|ed)?|leak(s|ed)?|reportedly|said to|expected|supply chain|kuo|gurman|prototype|dumm(y|ies)|mass production|launch(es|ing|ed)?|announc(e|es|ed|ement)|unveil(s|ed)?|introduc(es|ed)|releas(e|es|ed)|available|pre-?orders?|ship(s|ping)?|specs?|specifications|benchmark|chip|redesign(ed)?|design|display|camera|battery|event|keynote|next[- ]gen(eration)?|coming|debut|reveal(s|ed)?|new models?|models?|gains?|to get|adds?|adding|features?|sensors?|sensing|upgraded?|upgrades|detail(s|ed)|delay(s|ed)?|slips?|shipments?|production|refresh(ed)?|update[ds]? with)\b/i,
+  strong: /\b(rumou?r(s|ed)?|leak(s|ed)?|reportedly|said to|expected|supply chain|kuo|gurman|prototype|dumm(y|ies)|mass production|launch(es|ing|ed)?|announc(e|es|ed|ement)|unveil(s|ed)?|introduc(es|ed)|releas(e|es|ed)|available|pre-?orders?|ship(s|ping)?|specs?|specifications|benchmark|chip|redesign(ed)?|design|display|camera|battery|event|keynote|next[- ]gen(eration)?|coming|debut|reveal(s|ed)?|new models?|models?|gains?|to get|adds?|adding|features?|sensors?|sensing|upgraded?|upgrades|detail(s|ed)|delay(s|ed)?|slips?|shipments?|production|refresh(ed)?|update[ds]? with|will (be|have|get|use|feature|come|launch|offer|adopt|gain|support)|to (be|have|get|use|feature|come|launch|offer|adopt|gain|support|keep)|could|may|might|plans?|planning|working on|tipped|tips|claims?|says|lineup|line-up|expect|everything we know|20[2-3]\d)\b/i,
   date: /\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t|tember)?|oct(ober)?|nov(ember)?|dec(ember)?) \d{1,2}\b|\b\d{4}-\d{2}-\d{2}\b/i,
   // Exclusions (checked against the title)
   deals: /\b(deals?|\d+% off|\$\d+ off|off (the )?price|discount(s|ed)?|sale|save \$?\d*|lowest[- ]ever|all-time low|price drop|coupon|black friday|cyber monday|prime day|gift guide|giveaway|refurbished|trade-?in offer)\b/i,
-  software: /\b(i(pad)?os|macos|watchos|visionos|tvos|beta|testflight|app store|apps?|firmware|software update|siri|apple intelligence|shortcuts|safari|xcode)\b/i,
+  software: /\b(i(pad)?os|macos|watchos|visionos|tvos|beta|testflight|app store|apps|firmware|software update|xcode)\b/i,
+  softwareSoft: /\b(app|siri|apple intelligence|shortcuts|safari)\b/i, // kept only with a hardware detail
+  hwDetail: /\b(chip|camera|display|battery|design|modem|sensors?|specs?|leak(s|ed)?|rumou?r(s|ed)?|prototype|dumm(y|ies))\b/i,
   softwareLeak: /\b(code|leak(s|ed)?|reveals?|references?|hints?)\b/i, // "iOS code reveals new iPad" stays in
-  entertainment: /(apple tv ?\+|apple tv plus|apple tv app|apple music|apple arcade|fitness ?\+|apple one|news ?\+|icloud|apple pay|apple card|apple cash|\bpodcasts?\b|\btrailer\b|\bseason \d|\bepisodes?\b|\bseries\b(?! \d)|\bfilm\b|\bmovies?\b|box office|\bemmys?\b|\boscars?\b|\bmls\b|\bf1\b)/i,
-  accessories: /\b(cases?|screen protector|power bank|anker|belkin|otterbox|mophie|satechi|twelve south|nomad|spigen|zagg|ugreen|esr|logitech|kickstarter|third-party|knockoff)\b/i,
-  unrelated: /\b(lawsuit|sued|sues|court|judge|antitrust|doj|ftc|european commission|\beu\b|tariffs?|stocks?|shares|earnings|aapl|tim cook|ceo|executives?|hires|hiring|leaves apple|retail store|store opening|union|patents?|how to|tips|tutorial|reviews?|hands-on|unboxing|vs\.?|versus|compared|comparison|poll|quiz|top stories|roundup|recap|week in review|the macrumors show|video:|watch:|repair|ifixit|teardown|recall|security|vulnerability|hack(ed|ers)?|scam)\b/i,
+  entertainment: /(apple tv ?\+|apple tv plus|apple tv app|apple music|apple arcade|fitness ?\+|apple one|news ?\+|icloud|apple pay|apple card|apple cash|\bpodcasts?\b|\btrailer\b|\bseason \d|\bepisodes?\b|\b(tv|drama|comedy|limited|docu-?|animated|original|new) series\b|\bfilm\b|\bmovies?\b|box office|\bemmys?\b|\boscars?\b|\bmls\b|\bf1\b)/i,
+  accessories: /\b(best [\w\s]{0,30}cases?|cases? for|screen protector|power bank|anker|belkin|otterbox|mophie|satechi|twelve south|nomad|spigen|zagg|ugreen|esr|logitech|kickstarter|third-party|knockoff)\b/i,
+  unrelated: /\b(lawsuit|sued|sues|court|judge|antitrust|doj|ftc|european commission|\beu\b|tariffs?|stocks?|earnings|aapl|apple shares|tim cook|ceo|executives?|hires|hiring|leaves apple|retail store|store opening|union|patents?|how to|tips and tricks|tutorial|reviews?|hands-on|unboxing|vs\.?|versus|poll|quiz|top stories|roundup|recap|week in review|the macrumors show|video:|watch:|repair|ifixit|teardown|recall|security|vulnerability|hack(ed|ers)?|scam)\b/i,
 };
 
 // Returns { score, reason }. Excluded articles get score -1 and a reason.
@@ -86,6 +88,7 @@ export function scoreArticle(it) {
   const hwTitle = RX.hardware.test(title);
   for (const [reason, rx] of Object.entries({ deals: RX.deals, entertainment: RX.entertainment, accessories: RX.accessories, unrelated: RX.unrelated })) if (rx.test(title)) return { score: -1, reason };
   if (RX.software.test(title) && !(hwTitle && RX.softwareLeak.test(title))) return { score: -1, reason: "software" };
+  if (RX.softwareSoft.test(title) && !(hwTitle && RX.hwDetail.test(title))) return { score: -1, reason: "software" };
   let score = 0;
   if (hwTitle) score += 3;
   else if (RX.hardware.test(lead)) score += 1;
@@ -419,14 +422,13 @@ const RESPONSE_SCHEMA = {
           productName: { type: "STRING" },
           productLine: { type: "STRING" },
           status: { type: "STRING", enum: STATUS_ORDER },
-          rumoredDate: { type: "STRING", description: "YYYY-MM-DD" },
           announcedDate: { type: "STRING", description: "YYYY-MM-DD" },
           releasedDate: { type: "STRING", description: "YYYY-MM-DD" },
           features: { type: "ARRAY", items: { type: "STRING" } },
           description: { type: "STRING" },
           evidence: {
             type: "ARRAY",
-            items: { type: "OBJECT", properties: { articleId: { type: "STRING" }, quote: { type: "STRING" } }, required: ["articleId", "quote"] },
+            items: { type: "OBJECT", properties: { articleId: { type: "STRING" }, quote: { type: "STRING" }, supports: { type: "ARRAY", items: { type: "STRING" }, description: "Fields this quote proves: status, announcedDate, releasedDate, features, description" } }, required: ["articleId", "quote", "supports"] },
           },
           confidence: { type: "NUMBER" },
         },
@@ -453,11 +455,14 @@ Task: propose only changes that the articles state explicitly.
 - "update": an existing product (use its exact slug) changed status, gained a date, or lacks features/description that an article now provides.
 - "create": a specific new Apple hardware product that is not in the list (rumored, announced or released).
 - Status only moves forward: rumored -> announced -> released.
-- For a rumored product, announcedDate/releasedDate mean the EXPECTED dates, only if an article names a specific day.
+- For a rumored product, announcedDate/releasedDate mean the EXPECTED dates, only if an article names a specific day. Do not send rumoredDate.
 - Dates must be exact days (YYYY-MM-DD). Omit anything vague ("this fall", "early 2027").
 - features: up to 6 short noun phrases (under 60 characters each). description: one or two plain sentences, under 250 characters, no hype.
 - Only include fields you are changing.
-- evidence: for each change, cite articleId(s) and copy a VERBATIM quote (20-200 characters) from that article's text that proves it.
+- evidence: one item per article per detail. Copy a VERBATIM quote (20-200 characters) that itself states the detail
+  (the exact model name for status, the exact date for a date, the feature for a feature), and list the fields it proves in "supports".
+- Rumours are only accepted when 2+ different outlets state the SAME detail, so cite EVERY article (from every outlet) that states it, even if the wording differs.
+- Use one consistent productName per product (e.g. "iPhone Air 2", not "second-generation iPhone Air"), and do not mix models (iPhone 18 vs iPhone 18 Pro vs iPhone 18e).
 - confidence: 0 to 1. Leave out anything under 0.8.
 - Ignore software, services, apps, deals, reviews, opinion and lawsuits.
 If nothing qualifies, return {"changes": []}.`;
@@ -507,114 +512,181 @@ async function callGemini(prompt, models, state) {
 // ---------------------------------------------------------------------------
 // 4. Verification — every claim is checked in code; Gemini is never trusted
 // ---------------------------------------------------------------------------
+// --- claim matching helpers -------------------------------------------------
+const VARIANT_WORDS = new Set(["pro", "max", "plus", "ultra", "mini", "air", "se", "studio", "fold", "lite", "slim", "e"]);
+const ORDINALS = { 2: ["2", "second", "2nd", "ii"], 3: ["3", "third", "3rd", "iii"], 4: ["4", "fourth", "4th"], 5: ["5", "fifth", "5th"] };
+const NAME_STOP = new Set(["apple", "the", "new", "generation", "gen"]);
+const words = (s) => norm(s).split(" ").filter(Boolean);
+const toDigit = (t) => Object.keys(ORDINALS).find((k) => ORDINALS[k].includes(t)) || t;
+const nameTokens = (name) => words(name).filter((t) => !NAME_STOP.has(t)).map(toDigit);
+const tokMatch = (w, t) => (ORDINALS[t] || [t]).includes(w);
+
+// Does the text name THIS exact model? "iPhone 18" does not match "iPhone 18 Pro",
+// "iPhone Air" does not match "iPhone Air 2"; "second-generation iPhone Air" matches "iPhone Air 2".
+export function mentionsProduct(text, name) {
+  const w = words(text);
+  const toks = nameTokens(name);
+  if (!toks.length) return false;
+  const nameSet = new Set(toks);
+  const nameHasNumber = toks.some((t) => /^\d+$/.test(t));
+  for (let i = 0; i < w.length; i++) {
+    if (!toks.some((t) => tokMatch(w[i], t))) continue;
+    const win = w.slice(i, i + toks.length + 3);
+    const idx = toks.map((t) => win.findIndex((x) => tokMatch(x, t)));
+    if (idx.some((j) => j < 0)) continue;
+    const end = Math.max(...idx);
+    const span = win.slice(0, end + 2);
+    if (span.some((x) => VARIANT_WORDS.has(x) && !nameSet.has(x))) continue; // a different variant
+    const next = win[end + 1] || "";
+    if (!nameHasNumber && /^(\d+|second|third|2nd|3rd)$/.test(next)) continue; // "iPhone Air 2" vs "iPhone Air"
+    if (!nameHasNumber && /^(second|third|2nd|3rd)$/.test(w[i - 2] || "") && w[i - 1] === "generation") continue;
+    return true;
+  }
+  return false;
+}
+
+// The quote must state the same date ("September 8", "Sept 8", "8 September", "2027-09-08").
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+export function quoteHasDate(quote, iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const full = MONTHS[m - 1];
+  const forms = [`${full} ${d}`, `${full.slice(0, 3)} ${d}`, `${d} ${full}`, `${y} ${String(m).padStart(2, "0")} ${String(d).padStart(2, "0")}`];
+  if (m === 9) forms.push(`sept ${d}`);
+  const q = ` ${norm(quote)} `;
+  return forms.some((f) => q.includes(` ${f} `) || q.includes(` ${f}th `) || q.includes(` ${f}st `) || q.includes(` ${f}nd `) || q.includes(` ${f}rd `));
+}
+
+// The quote must state the same feature: most of its key words, and every number in it.
+const FEATURE_STOP = new Set(["the", "and", "with", "for", "new", "up", "to", "of", "a", "an", "more", "than", "on", "in", "its", "all"]);
+const stem = (w) => w.replace(/(es|s)$/, "");
+const featureKey = (f) => [...new Set(words(f).filter((w) => !FEATURE_STOP.has(w)).map(stem))].sort().join(" ");
+export function quoteHasFeature(quote, feature) {
+  const sig = words(feature).filter((w) => !FEATURE_STOP.has(w));
+  if (!sig.length) return false;
+  const q = new Set(words(quote).map(stem));
+  const nums = sig.filter((w) => /\d/.test(w));
+  if (nums.some((n) => !q.has(stem(n)))) return false;
+  return sig.filter((w) => q.has(stem(w))).length / sig.length >= 0.6;
+}
+
+// ---------------------------------------------------------------------------
+// 4. Verification — every claim is checked in code; Gemini is never trusted.
+// Each field is a separate claim. A source only counts for a claim if its own
+// quote states that specific detail (the date, the feature, the model name).
+// ---------------------------------------------------------------------------
 export function verifyProposal(p, ctx) {
   const { products, articlesById, state, schema } = ctx;
   const accepted = {};
   const rejected = [];
-  const reject = (field, why) => rejected.push({ field, why });
+  const reject = (field, why, key) => rejected.push({ field, why, key });
+  ctx.acceptedKeys ||= new Set();
 
-  // Evidence must reference real articles from this run, the quote must really be in the text,
-  // and the article must actually be about this product (names its product line or name).
-  const target = p.action === "update" ? products.find((x) => x.slug === p.slug) : null;
-  if (p.action === "update" && !target) return { ok: false, accepted, rejected: [{ field: "*", why: `unknown slug "${p.slug}"` }] };
-  const mentions = [target?.productLine, target?.productName, p.productLine, p.productName].filter(Boolean).map(norm).filter((s) => s.length >= 3);
-  let quoteOk = 0;
-  const ev = (p.evidence || []).filter((e) => {
-    const a = articlesById[e.articleId];
-    if (!a) return false;
-    const body = norm(a.title + " " + a.text);
-    const q = norm(e.quote);
-    if (!(q.length >= 15 && body.includes(q))) return false;
-    quoteOk++;
-    return mentions.some((m) => body.includes(m));
-  });
-  if (!ev.length) return { ok: false, accepted, rejected: [{ field: "*", why: quoteOk ? "cited articles don't mention this product" : "no verifiable quote from a fetched article" }] };
-  if (!(Number(p.confidence) >= CONFIG.minConfidence)) return { ok: false, accepted, rejected: [{ field: "*", why: `confidence ${p.confidence} below ${CONFIG.minConfidence}` }] };
-
-  const evArticles = [...new Map(ev.map((e) => [articlesById[e.articleId].url, articlesById[e.articleId]])).values()];
-  const hasOfficial = evArticles.some((a) => a.tier === "official");
-
-  // Resolve the target entry
+  // Resolve the target entry (dedup: never create a second entry for an existing product)
   let entry = null;
   let action = p.action;
   if (action === "update") {
     entry = products.find((x) => x.slug === p.slug);
     if (!entry) return { ok: false, accepted, rejected: [{ field: "*", why: `unknown slug "${p.slug}"` }] };
   } else {
-    const dup = products.find((x) => norm(x.productName) === norm(p.productName) || (p.slug && x.slug === p.slug));
-    if (dup) {
-      entry = dup;
-      action = "update"; // dedup: never create a second entry for an existing product
-    }
+    entry = products.find((x) => norm(x.productName) === norm(p.productName) || (p.slug && x.slug === p.slug)) || null;
+    if (entry) action = "update";
   }
-  const current = entry || { status: null, features: [], description: "", rumoredDate: null, announcedDate: null, releasedDate: null };
+  const name = entry?.productName || p.productName || "";
+  if (!(Number(p.confidence) >= CONFIG.minConfidence)) return { ok: false, accepted, rejected: [{ field: "*", why: `confidence ${p.confidence} below ${CONFIG.minConfidence}` }] };
 
-  // Rumour corroboration: distinct outlets now + earlier runs (pending store)
-  const subject = entry ? entry.slug : "new:" + norm(p.productName);
-  const corroborated = (field, value) => {
-    const k = `${subject}|${field}|${JSON.stringify(value)}`;
-    const pend = state.pending[k] || { outlets: [], urls: [], firstSeen: new Date().toISOString() };
-    for (const a of evArticles) if (!pend.outlets.includes(a.outlet)) pend.outlets.push(a.outlet), pend.urls.push(a.url);
-    state.pending[k] = pend;
-    const ok = pend.outlets.length >= CONFIG.rumorCorroboration;
-    return { ok, outlets: pend.outlets, urls: pend.urls, key: k };
-  };
-  const extraSources = new Set();
-  const needs = (field, value, official) => {
+  // Evidence: real article from this run, verbatim quote, and the article names this exact model.
+  let quoteOk = 0;
+  const ev = [];
+  for (const e of p.evidence || []) {
+    const a = articlesById[e.articleId];
+    if (!a) continue;
+    const body = a.title + " " + a.text;
+    const q = norm(e.quote);
+    if (!(q.length >= 15 && norm(body).includes(q))) continue;
+    quoteOk++;
+    if (!mentionsProduct(body, name)) continue;
+    ev.push({ a, quote: e.quote, supports: Array.isArray(e.supports) && e.supports.length ? e.supports : null });
+  }
+  if (!ev.length) return { ok: false, accepted, rejected: [{ field: "*", why: quoteOk ? `cited articles don't name "${name}" specifically` : "no verifiable quote from a fetched article" }] };
+
+  const current = entry || { status: null, features: [], description: "", rumoredDate: null, announcedDate: null, releasedDate: null };
+  const subject = entry ? entry.slug : "new:" + nameTokens(p.productName).join(" ");
+  const sources = new Set();
+
+  // Which evidence supports this specific claim?
+  const supporting = (field, test) => ev.filter((e) => (!e.supports || e.supports.includes(field)) && test(e.quote, e));
+
+  // Decide one claim. official=true needs Apple Newsroom; otherwise N independent outlets
+  // stating the same detail, now or within the last 14 days (pending store).
+  const decide = (field, canon, sup, official) => {
+    const key = `${subject}|${field}|${canon}`;
     if (official) {
-      if (hasOfficial) return true;
-      reject(field, "needs an Apple Newsroom source");
+      const off = sup.filter((e) => e.a.tier === "official");
+      if (off.length) {
+        off.forEach((e) => sources.add(e.a.url));
+        ctx.acceptedKeys.add(key);
+        return true;
+      }
+      reject(field, sup.length ? `needs Apple Newsroom (only ${[...new Set(sup.map((e) => e.a.outlet))].join(", ")})` : "no quote states this", key);
       return false;
     }
-    const c = corroborated(field, value);
-    if (c.ok) {
-      c.urls.forEach((u) => extraSources.add(u));
-      delete state.pending[c.key];
+    const pend = state.pending[key] || { outlets: [], urls: [], firstSeen: new Date().toISOString() };
+    for (const e of sup) if (!pend.outlets.includes(e.a.outlet)) pend.outlets.push(e.a.outlet), pend.urls.push(e.a.url);
+    if (pend.outlets.length >= CONFIG.rumorCorroboration) {
+      pend.urls.forEach((u) => sources.add(u));
+      delete state.pending[key];
+      ctx.acceptedKeys.add(key);
       return true;
     }
-    reject(field, `rumour pending corroboration (${c.outlets.length}/${CONFIG.rumorCorroboration} outlets: ${c.outlets.join(", ")})`);
+    if (pend.outlets.length) state.pending[key] = pend;
+    reject(field, pend.outlets.length ? `same claim from ${pend.outlets.length}/${CONFIG.rumorCorroboration} outlets (${pend.outlets.join(", ")})` : "no quote states this", key);
     return false;
   };
 
-  // Status (forward only)
+  // Status (forward only). Quote itself must name the exact model.
   let newStatus = current.status;
   if (p.status && p.status !== current.status) {
     const from = STATUS_ORDER.indexOf(current.status);
     const to = STATUS_ORDER.indexOf(p.status);
     if (!schema.statusValues.includes(p.status) || to === -1) reject("status", `invalid status "${p.status}"`);
     else if (from > to) reject("status", `would move backwards (${current.status} -> ${p.status})`);
-    else if (needs("status", p.status, p.status !== "rumored")) accepted.status = newStatus = p.status;
+    else {
+      const sup = supporting("status", (q) => mentionsProduct(q, name));
+      if (decide("status", p.status, sup, p.status !== "rumored")) {
+        accepted.status = newStatus = p.status;
+        // First-rumoured date = earliest supporting article (a fact about the articles, not a claim)
+        if (p.status === "rumored" && !current.rumoredDate) {
+          const dates = sup.map((e) => e.a.date).filter(Boolean).sort();
+          if (dates[0]) accepted.rumoredDate = dates[0].slice(0, 10);
+        }
+      }
+    }
   }
-  if (!entry && !newStatus) return { ok: false, accepted, rejected: [...rejected, { field: "status", why: "new product needs a verified status" }] };
   const officialStage = STATUS_ORDER.indexOf(newStatus) >= 1; // announced or released
 
-  // Dates
-  for (const f of ["rumoredDate", "announcedDate", "releasedDate"]) {
+  // Dates: the quote must state that exact date.
+  const thisYear = new Date().getUTCFullYear();
+  for (const f of ["announcedDate", "releasedDate"]) {
     const v = p[f];
     if (!v) continue;
     if (!isIsoDate(v)) {
       reject(f, `not an exact date: ${v}`);
       continue;
     }
-    const y = +v.slice(0, 4);
-    const thisYear = new Date().getUTCFullYear();
-    if (y < 2000 || y > thisYear + 2) {
-      reject(f, `implausible year ${y}`);
+    if (+v.slice(0, 4) < 2000 || +v.slice(0, 4) > thisYear + 2) {
+      reject(f, `implausible year ${v.slice(0, 4)}`);
       continue;
     }
     const existing = current[f] ? String(current[f]).slice(0, 10) : null;
     if (existing === v) continue;
-    if (f === "rumoredDate") {
-      if (existing) reject(f, "already set; first-rumoured date is never overwritten");
-      else if (needs(f, v, false)) accepted[f] = v;
-      continue;
-    }
-    const official = officialStage;
-    if (existing && !official) {
+    if (existing && !officialStage) {
       reject(f, "existing date only replaced with an official Apple source");
       continue;
     }
-    if (needs(f, v, official)) accepted[f] = v;
+    // "Apple today announced…" / "available today" in an article dated that day also states the date.
+    const todayWord = f === "announcedDate" ? /\b(announc|introduc|unveil)/ : /\b(available|availability|on sale|in stores|ships?)\b/;
+    const statesDate = (q, e) => quoteHasDate(q, v) || (e.a.date?.slice(0, 10) === v && /\btoday\b/.test(norm(q)) && todayWord.test(norm(q)));
+    if (decide(f, v, supporting(f, statesDate), officialStage)) accepted[f] = v;
   }
   const finalAnn = accepted.announcedDate || current.announcedDate;
   const finalRel = accepted.releasedDate || current.releasedDate;
@@ -628,31 +700,35 @@ export function verifyProposal(p, ctx) {
     reject("status", "released but release date is in the future");
   }
 
-  // Features / description: only fill when empty — never overwrite human writing
-  const symbolMax = (f) => (schema.fieldMap[f]?.type === "Symbol" ? 255 : 1000);
+  // Features: each one is its own claim; only fill an empty field (never overwrite human writing).
   if (Array.isArray(p.features) && p.features.length) {
     if (current.features?.length) reject("features", "already has features (not overwritten)");
     else {
-      const feats = [...new Set(p.features.map((s) => String(s).trim()).filter((s) => s && s.length <= 80))].slice(0, 6);
-      if (feats.length && needs("features", feats, officialStage)) accepted.features = feats;
+      const feats = [...new Set(p.features.map((f) => String(f).trim()).filter((f) => f && f.length <= 80))].slice(0, 6);
+      const ok = feats.filter((f) => decide(`feature:${featureKey(f)}`, "1", supporting("features", (q) => quoteHasFeature(q, f)), officialStage));
+      if (ok.length) accepted.features = ok;
     }
   }
+  // Description is a summary, not a checkable claim: only filled from Apple's own announcement.
   if (p.description) {
     const d = String(p.description).trim();
+    const max = Math.min(300, schema.fieldMap.description?.type === "Symbol" ? 255 : 1000);
     if (current.description) reject("description", "already has a description (not overwritten)");
-    else if (d.length > Math.min(300, symbolMax("description"))) reject("description", "too long");
-    else if (needs("description", d, officialStage)) accepted.description = d;
+    else if (!officialStage) reject("description", "rumoured products get no auto description");
+    else if (d.length > max) reject("description", "too long");
+    else if (decide("description", "1", supporting("description", () => true), true)) accepted.description = d;
   }
 
-  // New products need a known product line (so the site has an icon) and a name
+  // New products need a verified status (other claims above are still recorded as pending),
+  // a known product line (so the site has an icon) and a sane name
+  if (!entry && !newStatus) return { ok: false, accepted: {}, rejected: [...rejected, { field: "status", why: "new product needs a verified status" }] };
   if (!entry) {
     if (!productLinePriority.includes(p.productLine)) return { ok: false, accepted: {}, rejected: [...rejected, { field: "productLine", why: `unknown product line "${p.productLine}"` }] };
     if (!p.productName || p.productName.length > 80) return { ok: false, accepted: {}, rejected: [...rejected, { field: "productName", why: "missing or too long" }] };
   }
 
   const ok = Object.keys(accepted).length > 0;
-  const sources = [...new Set([...evArticles.map((a) => a.url), ...extraSources])];
-  return { ok, action, entry, accepted, rejected, sources, proposal: p };
+  return { ok, action, entry, subject, accepted, rejected, sources: [...sources], proposal: p };
 }
 
 // ---------------------------------------------------------------------------
@@ -749,7 +825,14 @@ export async function run() {
     // Only take as many as today's remaining Gemini calls can cover.
     const callsLeftToday = Math.max(0, CONFIG.maxGeminiCallsPerDay - (state.gemini.day === today() ? state.gemini.calls : 0));
     const calls = Math.min(CONFIG.maxGeminiCallsPerRun, callsLeftToday);
-    const take = articles.slice(0, calls * CONFIG.maxArticlesPerCall);
+    // Group articles about the same model so one Gemini call sees all outlets reporting it.
+    const modelKey = (a) => {
+      const m = a.title.match(RX.hardware);
+      if (!m) return "~";
+      const rest = words(a.title.slice(m.index + m[0].length)).slice(0, 2).filter((w) => /\d|^(pro|max|plus|ultra|mini|air|se|fold)$/.test(w));
+      return [norm(m[0]), ...rest].join(" ");
+    };
+    const take = articles.slice(0, calls * CONFIG.maxArticlesPerCall).sort((a, b) => modelKey(a).localeCompare(modelKey(b)));
     const batches = [];
     for (let i = 0; i < take.length; i += CONFIG.maxArticlesPerCall) batches.push(take.slice(i, i + CONFIG.maxArticlesPerCall));
     state.queue = articles.slice(take.length).map(({ key, title, url, date, text, outlet, tier, host, score, queuedAt }) => ({ key, title, url, date, text: text.slice(0, 900), outlet, tier, host, score, queuedAt }));
@@ -757,6 +840,7 @@ export async function run() {
     info(`${filtered.length} filtered out, ${articles.length} relevant (${take.length} to Gemini, ${state.queue.length} queued)`);
     if (callsLeftToday === 0 && articles.length) warn(`Daily Gemini cap reached; ${articles.length} article(s) queued for tomorrow.`);
 
+    const acceptedKeys = new Set(); // claims confirmed this run (clears earlier "pending" notes)
     if (batches.length) {
       const cutoffYear = new Date().getUTCFullYear() - 1;
       const promptProducts = products
@@ -782,7 +866,7 @@ export async function run() {
           report.gemini.calls = (report.gemini.calls || 0) + 1;
           info(`Gemini (${model}) proposed ${changes.length} change(s)`);
           for (const c of changes) {
-            const v = verifyProposal(c, { products, articlesById, state, schema });
+            const v = verifyProposal(c, { products, articlesById, state, schema, acceptedKeys });
             if (v.ok) verified.push(v);
             report.rejected.push(...v.rejected.map((r) => ({ product: c.slug || c.productName, ...r })));
           }
@@ -801,10 +885,12 @@ export async function run() {
       }
     }
 
+    report.rejected = report.rejected.filter((r) => !r.key || !acceptedKeys.has(r.key));
+    report.rejected.forEach((r) => delete r.key);
     // Merge multiple verified changes for the same product
     const merged = new Map();
     for (const v of verified) {
-      const k = v.entry ? v.entry.id : "new:" + norm(v.proposal.productName);
+      const k = v.entry ? v.entry.id : v.subject;
       const m = merged.get(k);
       if (!m) merged.set(k, { ...v, accepted: { ...v.accepted }, sources: [...v.sources] });
       else {
