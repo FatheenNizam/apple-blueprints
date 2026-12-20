@@ -1419,6 +1419,203 @@ body::before {
   gap: 6px;
 }
 
+.release-timeline {
+  padding: 8px 2px 58px;
+}
+
+.release-timeline-track {
+  position: relative;
+  height: 2px;
+  margin: 18px 6px 0;
+  background-color: var(--counter-bg);
+}
+
+.release-timeline-fill,
+.release-timeline-dash {
+  position: absolute;
+  top: 0;
+  height: 2px;
+}
+
+.release-timeline-fill {
+  left: 0;
+  background-color: var(--apple-system-blue);
+}
+
+.release-timeline-fill.verdict-buy {
+  background-color: var(--apple-system-green);
+}
+
+.release-timeline-fill.verdict-mid-cycle,
+.release-timeline-fill.verdict-upcoming,
+.release-timeline-fill.verdict-rumored,
+.release-timeline-fill.verdict-announced {
+  background-color: var(--apple-system-blue);
+}
+
+.release-timeline-fill.verdict-caution {
+  background-color: var(--apple-system-orange);
+}
+
+.release-timeline-fill.verdict-wait,
+.release-timeline-fill.verdict-superseded {
+  background-color: var(--apple-system-red);
+}
+
+.release-timeline-dash {
+  background-image: linear-gradient(90deg, var(--text-secondary) 40%, transparent 40%);
+  background-size: 7px 2px;
+  background-repeat: repeat-x;
+  opacity: 0.55;
+}
+
+.release-timeline-node {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.release-timeline-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--month-card-bg);
+  border-radius: 9999px;
+  background-color: var(--apple-system-blue);
+}
+
+.release-timeline-node.is-solid .release-timeline-dot,
+.release-timeline-node.is-today .release-timeline-dot {
+  background-color: var(--text-primary);
+}
+
+.release-timeline-node.is-today .release-timeline-dot.verdict-buy {
+  background-color: var(--apple-system-green);
+}
+
+.release-timeline-node.is-today .release-timeline-dot.verdict-caution {
+  background-color: var(--apple-system-orange);
+}
+
+.release-timeline-node.is-today .release-timeline-dot.verdict-wait,
+.release-timeline-node.is-today .release-timeline-dot.verdict-superseded {
+  background-color: var(--apple-system-red);
+}
+
+.release-timeline-node.is-hollow .release-timeline-dot {
+  border-color: var(--text-secondary);
+  background-color: var(--month-card-bg);
+}
+
+.release-timeline-today-tick {
+  position: absolute;
+  top: -11px;
+  left: 0;
+  width: 1px;
+  height: 22px;
+  transform: translateX(-50%);
+  background-color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.release-timeline-label {
+  display: flex;
+  position: absolute;
+  top: 16px;
+  flex-direction: column;
+  width: max-content;
+  max-width: 108px;
+  gap: 1px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.release-timeline-node.is-align-start .release-timeline-label {
+  left: 0;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.release-timeline-node.is-align-end .release-timeline-label {
+  right: 0;
+  left: auto;
+  align-items: flex-end;
+  transform: translateX(0);
+  text-align: right;
+}
+
+.release-timeline-node.is-near-end .release-timeline-label {
+  right: 14px;
+}
+
+.release-timeline-node.is-align-center .release-timeline-label {
+  left: 0;
+  align-items: center;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.release-timeline-node.is-align-end .release-timeline-dot,
+.release-timeline-node.is-align-end .release-timeline-today-tick {
+  transform: translate(-50%, -50%);
+}
+
+.release-timeline-date {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.release-timeline-detail {
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.release-timeline.is-compact {
+  padding: 2px 0 22px;
+}
+
+.release-timeline.is-compact .release-timeline-track {
+  margin-top: 8px;
+}
+
+.release-timeline.is-compact .release-timeline-label {
+  top: 12px;
+  max-width: 72px;
+  font-size: 10px;
+}
+
+.release-timeline.is-compact .release-timeline-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.release-timeline.is-compact .release-timeline-today-tick {
+  top: -8px;
+  height: 16px;
+}
+
+@media (max-width: $mobileBreakpoint) {
+  .release-timeline {
+    padding-bottom: 64px;
+  }
+
+  .release-timeline-label,
+  .release-timeline-detail {
+    max-width: 84px;
+  }
+
+  .release-timeline-detail {
+    display: none;
+  }
+}
+
 .release-cycle-progress-track {
   width: 100%;
   height: 6px;
@@ -1482,9 +1679,15 @@ body::before {
 }
 
 .verdict-pill.verdict-mid-cycle,
-.verdict-pill.verdict-upcoming {
+.verdict-pill.verdict-upcoming,
+.verdict-pill.verdict-rumored {
   background-color: var(--rumored-product-bg);
   color: var(--rumored-product-text-color);
+}
+
+.verdict-pill.verdict-announced {
+  background-color: var(--announced-product-bg);
+  color: var(--announced-product-text-color);
 }
 
 .verdict-pill.verdict-caution {
@@ -1553,8 +1756,8 @@ body::before {
 .buy-guide-row {
   display: flex;
   flex-direction: column;
-  padding: 14px 16px;
-  gap: 10px;
+  padding: 14px 16px 12px;
+  gap: 8px;
   color: inherit;
   text-decoration: none;
 }
@@ -1589,6 +1792,16 @@ body::before {
   color: var(--text-primary);
   font-weight: 600;
   font-size: var(--text-base);
+}
+
+.buy-guide-footer {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .buy-guide-progress {

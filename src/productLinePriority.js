@@ -4,6 +4,7 @@ export const productLinePriority = [
   "iPhone Pro",
   "iPhone e",
   "iPhone SE",
+  "iPhone Duo",
   "MacBook",
   "MacBook Air",
   "MacBook Pro",

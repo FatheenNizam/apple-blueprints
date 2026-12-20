@@ -4,6 +4,7 @@ import { productIcons } from "../src/productIcons.js";
 import {
   PRODUCT_LINE_GROUPS,
   getCatalogProductLineGroups,
+  getEffectiveProductLine,
   getProductLineFilterChips,
   getProductLineGroup,
   isMainProductLineSelected,
@@ -73,6 +74,12 @@ test("main product line icons reuse the timeline Material Symbols", () => {
   assert.equal(productIcons.HomePod, "speaker");
   assert.equal(productIcons["Studio Display"], "desktop_windows");
   assert.equal(productIcons.AirTag, "nest_tag");
+});
+
+test("iPhone Duo is treated as its own iPhone sub-line", () => {
+  assert.equal(getEffectiveProductLine({ fields: { productName: "iPhone Duo", productLine: "iPhone" } }), "iPhone Duo");
+  assert.equal(getProductLineGroup("iPhone Duo")?.id, "iphone");
+  assert.equal(productIcons["iPhone Duo"], "mobile_3");
 });
 
 test("every catalog product line maps to a main product line", () => {

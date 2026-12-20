@@ -1,5 +1,5 @@
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
-import { getCatalogProductLineGroups, getProductLineGroup } from "./productLineHierarchy.js";
+import { getCatalogProductLineGroups, getEffectiveProductLine, getProductLineGroup } from "./productLineHierarchy.js";
 import { productLinePriority } from "./productLinePriority.js";
 
 export const NEAR_SAME_DAY_WINDOW_DAYS = 21;
@@ -10,12 +10,14 @@ export const WAIT_RUMOR_WINDOW_DAYS = 90;
 export const CAUTION_RUMOR_WINDOW_DAYS = 120;
 
 export const VERDICT_LABELS = {
-  buy: "Buy now",
-  "mid-cycle": "Mid-cycle",
-  caution: "Caution",
-  wait: "Wait",
-  superseded: "Superseded",
-  upcoming: "Upcoming",
+  buy: "Good to buy",
+  "mid-cycle": "Still a good pick",
+  caution: "Maybe wait",
+  wait: "Worth waiting",
+  superseded: "Newer model out",
+  upcoming: "Coming soon",
+  rumored: "Rumored",
+  announced: "Announced",
 };
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -55,6 +57,83 @@ export function formatDayCount(days) {
   return absolute === 1 ? "1 day" : `${absolute} days`;
 }
 
+export function formatFriendlyAge(days) {
+  if (days == null) {
+    return "";
+  }
+
+  const absolute = Math.abs(days);
+  if (absolute === 0) {
+    return "today";
+  }
+  if (absolute === 1) {
+    return "yesterday";
+  }
+  if (absolute < 14) {
+    return `${absolute} days ago`;
+  }
+  if (absolute < 60) {
+    const weeks = Math.max(2, Math.round(absolute / 7));
+    return weeks === 1 ? "1 week ago" : `${weeks} weeks ago`;
+  }
+  if (absolute < 730) {
+    const months = Math.max(2, Math.round(absolute / 30.44));
+    return months === 1 ? "1 month ago" : `${months} months ago`;
+  }
+
+  const years = Math.max(2, Math.round(absolute / 365.25));
+  return years === 1 ? "1 year ago" : `${years} years ago`;
+}
+
+export function formatCameOut(days) {
+  const age = formatFriendlyAge(days);
+  return age ? `Came out ${age}` : "";
+}
+
+export function formatFriendlyCycle(days) {
+  if (days == null || days <= 0) {
+    return "";
+  }
+
+  const months = days / 30.44;
+  if (months >= 10.5 && months <= 13.5) {
+    return "usually updates about once a year";
+  }
+  if (months >= 5.5 && months <= 6.5) {
+    return "usually updates about every 6 months";
+  }
+  if (months >= 22 && months <= 26) {
+    return "usually updates about every 2 years";
+  }
+  if (months < 18) {
+    const roundedMonths = Math.max(1, Math.round(months));
+    return roundedMonths === 1
+      ? "usually updates about once a month"
+      : `usually updates about every ${roundedMonths} months`;
+  }
+
+  const years = Math.max(2, Math.round(days / 365.25));
+  return `usually updates about every ${years} years`;
+}
+
+export function formatTimingLine(daysSinceRelease, typicalCycleDays) {
+  const cameOut = formatCameOut(daysSinceRelease);
+  if (!cameOut) {
+    return "";
+  }
+
+  const cycle = formatFriendlyCycle(typicalCycleDays);
+  if (cycle) {
+    return `${cameOut} · ${cycle}`;
+  }
+
+  if ((daysSinceRelease ?? 0) < 730) {
+    return `${cameOut} · first generation, so there's no track record yet`;
+  }
+
+  return cameOut;
+}
+
 export function formatCatalogDate(value) {
   const ms = parseCatalogDate(value);
   if (ms == null) {
@@ -67,6 +146,229 @@ export function formatCatalogDate(value) {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(ms));
+}
+
+export function formatCatalogMonthYear(value) {
+  const ms = parseCatalogDate(value);
+  if (ms == null) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(ms));
+}
+
+export function formatCatalogMonthShort(value) {
+  const ms = typeof value === "number" ? value : parseCatalogDate(value);
+  if (ms == null) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(ms));
+}
+
+function addUtcDays(ms, days) {
+  return ms + days * MS_PER_DAY;
+}
+
+function timelinePercent(startMs, endMs, valueMs) {
+  if (startMs == null || endMs == null || valueMs == null) {
+    return 0;
+  }
+
+  const span = Math.max(endMs - startMs, MS_PER_DAY);
+  return Math.max(0, Math.min(100, ((valueMs - startMs) / span) * 100));
+}
+
+function placeTimelineNodes(startMs, endMs, nodes) {
+  return nodes
+    .filter((node) => node && node.ms != null)
+    .map((node) => ({
+      ...node,
+      percent: timelinePercent(startMs, endMs, node.ms),
+    }))
+    .sort((left, right) => left.percent - right.percent || left.ms - right.ms);
+}
+
+export function buildReleaseTimeline({ kind, product, cycle, now = new Date() } = {}) {
+  if (!cycle) {
+    return null;
+  }
+
+  const nowMs = startOfUtcDay(now);
+  const latestMs = parseCatalogDate(cycle.latestReleaseDate);
+  const productMs = parseCatalogDate(getProductDateValue(product));
+  const successor = cycle.upcomingSuccessor;
+  const successorMs = parseCatalogDate(successor?.estimatedDate);
+
+  if (kind === "superseded") {
+    const startMs = productMs ?? latestMs;
+    if (startMs == null) {
+      return null;
+    }
+
+    const newerMs = latestMs;
+    const endMs = Math.max(nowMs, newerMs ?? nowMs, startMs);
+    const nodes = [
+      {
+        id: "this-model",
+        role: "start",
+        style: "solid",
+        caption: "This model",
+        dateLabel: formatCatalogMonthShort(startMs),
+        ms: startMs,
+      },
+    ];
+
+    if (newerMs != null && newerMs !== startMs) {
+      nodes.push({
+        id: "newer-model",
+        role: "mid",
+        style: "solid",
+        caption: "Newer model out",
+        dateLabel: formatCatalogMonthShort(newerMs),
+        detail: cycle.latestProduct?.name ?? "",
+        ms: newerMs,
+      });
+    }
+
+    nodes.push({
+      id: "today",
+      role: "end",
+      style: "today",
+      caption: "Today",
+      dateLabel: "Today",
+      ms: nowMs,
+    });
+
+    return {
+      startMs,
+      endMs,
+      todayPercent: timelinePercent(startMs, endMs, nowMs),
+      fillPercent: timelinePercent(startMs, endMs, nowMs),
+      nodes: placeTimelineNodes(startMs, endMs, nodes),
+    };
+  }
+
+  if (kind === "upcoming") {
+    const startMs = latestMs;
+    const targetMs = productMs ?? successorMs;
+    if (startMs == null && targetMs == null) {
+      return null;
+    }
+
+    const rangeStart = startMs ?? nowMs;
+    const endMs = Math.max(targetMs ?? nowMs, nowMs, rangeStart);
+    const nodes = [];
+
+    if (startMs != null) {
+      nodes.push({
+        id: "current-model",
+        role: "start",
+        style: "solid",
+        caption: "Current model",
+        dateLabel: formatCatalogMonthShort(startMs),
+        detail: cycle.latestProduct?.name ?? "",
+        ms: startMs,
+      });
+    }
+
+    nodes.push({
+      id: "today",
+      role: "mid",
+      style: "today",
+      caption: "Today",
+      dateLabel: "Today",
+      ms: nowMs,
+    });
+
+    if (targetMs != null) {
+      nodes.push({
+        id: "target",
+        role: "end",
+        style: "hollow",
+        caption: product?.fields?.status === "announced" ? "Announced" : "Rumored",
+        dateLabel: formatCatalogMonthShort(targetMs),
+        detail: product?.fields?.productName ?? "",
+        ms: targetMs,
+      });
+    }
+
+    return {
+      startMs: rangeStart,
+      endMs,
+      todayPercent: timelinePercent(rangeStart, endMs, nowMs),
+      fillPercent: timelinePercent(rangeStart, endMs, nowMs),
+      nodes: placeTimelineNodes(rangeStart, endMs, nodes),
+    };
+  }
+
+  const startMs = latestMs ?? productMs;
+  if (startMs == null) {
+    return null;
+  }
+
+  let nextMs = successorMs;
+  let nextCaption = successor?.status === "announced" ? "Announced" : successor ? "Rumored" : "";
+  let nextDetail = successor ? joinNames(successor.products) : "";
+  let nextDateLabel = nextMs == null ? "" : formatCatalogMonthShort(nextMs);
+
+  if (nextMs == null && cycle.typicalCycleDays) {
+    const estimatedMs = addUtcDays(startMs, cycle.typicalCycleDays);
+    if (estimatedMs >= nowMs) {
+      nextMs = estimatedMs;
+      nextCaption = "Est. update";
+      nextDateLabel = `Est. ${formatCatalogMonthShort(nextMs)}`;
+      nextDetail = "";
+    }
+  }
+
+  const endMs = Math.max(nextMs ?? nowMs, nowMs, startMs);
+  const nodes = [
+    {
+      id: "release",
+      role: "start",
+      style: "solid",
+      caption: "Released",
+      dateLabel: formatCatalogMonthShort(startMs),
+      ms: startMs,
+    },
+    {
+      id: "today",
+      role: nextMs != null && nextMs < nowMs ? "end" : "mid",
+      style: "today",
+      caption: "Today",
+      dateLabel: "Today",
+      ms: nowMs,
+    },
+  ];
+
+  if (nextMs != null) {
+    nodes.push({
+      id: "next",
+      role: nextMs < nowMs ? "mid" : "end",
+      style: "hollow",
+      caption: nextCaption,
+      dateLabel: nextDateLabel,
+      detail: nextDetail,
+      ms: nextMs,
+    });
+  }
+
+  return {
+    startMs,
+    endMs,
+    todayPercent: timelinePercent(startMs, endMs, nowMs),
+    fillPercent: timelinePercent(startMs, endMs, nowMs),
+    nodes: placeTimelineNodes(startMs, endMs, nodes),
+  };
 }
 
 export function getProductDateValue(product) {
@@ -296,14 +598,17 @@ function buildSuccessor(event, nowMs) {
   const primary = event.primaryProduct;
   const dateValue = getProductDateValue(primary);
   const daysUntilRelease = event.dateMs == null ? null : daysBetween(nowMs, event.dateMs);
+  const status = primary?.fields?.status;
+  const friendlyDateLabel = status === "rumored" ? formatCatalogMonthYear(dateValue) : formatCatalogDate(dateValue);
 
   return {
     ...summarizeProduct(primary),
     products: event.products.map(summarizeProduct),
     estimatedDate: dateValue,
     estimatedDateLabel: formatCatalogDate(dateValue),
+    friendlyDateLabel,
     daysUntilRelease,
-    windowLabel: dateValue ? formatCatalogDate(dateValue) : "Date to be announced",
+    windowLabel: friendlyDateLabel || "Date to be announced",
   };
 }
 
@@ -332,7 +637,7 @@ function cycleProgress(daysSinceRelease, typicalCycleDays) {
 
 export function buildSubLineCycle(productLine, products, now = new Date()) {
   const nowMs = startOfUtcDay(now);
-  const lineProducts = (products ?? []).filter((product) => product?.fields?.productLine === productLine);
+  const lineProducts = (products ?? []).filter((product) => getEffectiveProductLine(product) === productLine);
   const releasedProducts = lineProducts.filter((product) => product.fields?.status === "released");
   const upcomingProducts = lineProducts.filter((product) => ["announced", "rumored"].includes(product.fields?.status));
 
@@ -355,7 +660,7 @@ export function buildSubLineCycle(productLine, products, now = new Date()) {
       ? "upcoming"
       : null;
 
-  return {
+  const cycle = {
     productLine,
     group: getProductLineGroup(productLine),
     releasedEvents,
@@ -371,12 +676,90 @@ export function buildSubLineCycle(productLine, products, now = new Date()) {
     upcomingSuccessor,
     verdict,
     verdictLabel: VERDICT_LABELS[verdict] ?? "",
+    timingLabel: formatTimingLine(daysSinceRelease, typicalCycleDays),
+    successorLabel: formatSuccessorLabel(upcomingSuccessor),
     progress: cycleProgress(daysSinceRelease, typicalCycleDays),
   };
+
+  cycle.footerLabel = formatBuyGuideFooter(cycle, now);
+  cycle.timeline = buildReleaseTimeline({
+    kind: "current",
+    product: latestEvent?.primaryProduct,
+    cycle,
+    now,
+  });
+
+  return cycle;
+}
+
+export function formatAgeShort(days) {
+  if (days == null) {
+    return "";
+  }
+  if (days <= 0) {
+    return "Out today";
+  }
+  if (days === 1) {
+    return "1 day old";
+  }
+
+  const age = formatFriendlyAge(days).replace(/ ago$/, " old");
+  return age;
+}
+
+function compactFooterName(name, productLine) {
+  const compact = String(name ?? "")
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s+\d+(\.\d+)?-inch/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (compact.length > 22) {
+    return productLine || compact;
+  }
+
+  return compact || productLine || name;
+}
+
+export function formatBuyGuideFooter(cycle, now = new Date()) {
+  const age = formatAgeShort(cycle?.daysSinceRelease);
+  const successor = cycle?.upcomingSuccessor;
+
+  if (successor) {
+    const statusWord = successor.status === "announced" ? "announced" : "rumored";
+    const dateLabel = successor.estimatedDate ? formatCatalogMonthShort(successor.estimatedDate) : "";
+    const name = compactFooterName(successor.name || joinNames(successor.products), cycle.productLine);
+    return [age, `${name} ${statusWord}${dateLabel ? ` ${dateLabel}` : ""}`].filter(Boolean).join(" · ");
+  }
+
+  if (cycle?.typicalCycleDays && cycle.latestReleaseDate) {
+    const estimatedMs = parseCatalogDate(cycle.latestReleaseDate) + cycle.typicalCycleDays * MS_PER_DAY;
+    if (estimatedMs < startOfUtcDay(now)) {
+      return [age, "usual update window has passed"].filter(Boolean).join(" · ");
+    }
+    return [age, `next update around ${formatCatalogMonthShort(estimatedMs)}`].filter(Boolean).join(" · ");
+  }
+
+  if (cycle?.typicalCycleDays == null && (cycle?.daysSinceRelease ?? 0) < 730) {
+    return [age, "first generation"].filter(Boolean).join(" · ");
+  }
+
+  return age;
+}
+
+function formatSuccessorLabel(successor) {
+  if (!successor) {
+    return "";
+  }
+
+  const names = joinNames(successor.products);
+  const statusWord = successor.status === "announced" ? "announced" : "rumored";
+  const timing = successor.friendlyDateLabel ? ` for ${successor.friendlyDateLabel}` : "";
+  return `Next up: ${names}, ${statusWord}${timing}`;
 }
 
 export function buildReleaseCycleIndex(products, now = new Date()) {
-  const lines = [...new Set((products ?? []).map((product) => product?.fields?.productLine).filter(Boolean))];
+  const lines = [...new Set((products ?? []).map((product) => getEffectiveProductLine(product)).filter(Boolean))];
   const byLine = new Map();
 
   lines.forEach((productLine) => {
@@ -410,12 +793,13 @@ function joinNames(products) {
 }
 
 export function getProductReleaseCycle(product, products, now = new Date()) {
-  if (!product?.fields?.productLine) {
+  const productLine = getEffectiveProductLine(product);
+  if (!productLine) {
     return null;
   }
 
   const index = products instanceof Map ? products : buildReleaseCycleIndex(products, now);
-  const cycle = index.get(product.fields.productLine);
+  const cycle = index.get(productLine);
   if (!cycle) {
     return null;
   }
@@ -441,7 +825,11 @@ export function getProductReleaseCycle(product, products, now = new Date()) {
     kind,
     verdict,
     verdictLabel:
-      kind === "superseded" ? `Superseded by ${latestProduct?.name ?? "the latest model"}` : VERDICT_LABELS[verdict],
+      kind === "superseded"
+        ? VERDICT_LABELS.superseded
+        : kind === "upcoming"
+          ? (VERDICT_LABELS[status] ?? VERDICT_LABELS.upcoming)
+          : VERDICT_LABELS[verdict],
     isLatestGeneration,
     isSuperseded,
     isUpcoming,
@@ -452,34 +840,46 @@ export function getProductReleaseCycle(product, products, now = new Date()) {
       product,
       latestProduct,
     }),
+    timeline: buildReleaseTimeline({ kind, product, cycle, now }),
   };
 }
 
+function formatCameOutClause(days) {
+  const age = formatFriendlyAge(days);
+  if (!age) {
+    return "recently";
+  }
+  if (age === "today" || age === "yesterday") {
+    return age;
+  }
+  return age;
+}
+
 function buildCycleSummary({ kind, cycle, product, latestProduct }) {
-  const daysLabel = cycle.daysSinceRelease == null ? null : formatDayCount(cycle.daysSinceRelease);
-  const cycleLabel = cycle.typicalCycleDays == null ? null : formatDayCount(cycle.typicalCycleDays);
   const successor = cycle.upcomingSuccessor;
   const successorName = successor ? joinNames(successor.products) : "";
+  const cameOut = formatCameOutClause(cycle.daysSinceRelease);
 
   if (kind === "superseded") {
+    const latestName = latestProduct?.name ?? "the latest model";
     return {
-      text: `This model has been replaced. View ${latestProduct?.name ?? "the latest model"} for current buy or wait guidance.`,
+      text: `A newer version is already out. Check out ${latestName} instead.`,
       linkProduct: latestProduct,
-      linkLabel: latestProduct?.name ?? "the latest model",
+      linkLabel: latestName,
     };
   }
 
   if (kind === "upcoming") {
     if (!latestProduct) {
       return {
-        text: `${product.fields.productName} is the first model tracked in this line.`,
+        text: `${product.fields.productName} is the first model we're tracking in this lineup.`,
         linkProduct: null,
         linkLabel: null,
       };
     }
 
     return {
-      text: `Replaces ${latestProduct.name}, released ${daysLabel} ago.`,
+      text: `Not out yet. The current ${latestProduct.name} came out ${cameOut}.`,
       linkProduct: latestProduct,
       linkLabel: latestProduct.name,
     };
@@ -487,28 +887,37 @@ function buildCycleSummary({ kind, cycle, product, latestProduct }) {
 
   const sentences = [];
   if (cycle.verdict === "buy") {
-    sentences.push("This generation is still early in its refresh cycle.");
+    sentences.push("This model came out recently, so it's a great time to buy.");
   } else if (cycle.verdict === "mid-cycle") {
     sentences.push(
       cycle.typicalCycleDays == null
-        ? "This line does not have enough release history for a typical cycle yet."
-        : "This generation is in the middle of its refresh cycle.",
+        ? "There's not much update history yet, so it's still a solid buy if you need one now."
+        : "It's roughly halfway through its usual cycle, so it's still a solid buy if you need one now.",
     );
   } else if (cycle.verdict === "caution") {
+    const rumorSoon =
+      successor?.status === "rumored" &&
+      successor.daysUntilRelease != null &&
+      successor.daysUntilRelease <= CAUTION_RUMOR_WINDOW_DAYS &&
+      (cycle.typicalCycleDays == null || cycle.daysSinceRelease < cycle.typicalCycleDays * CAUTION_CYCLE_FRACTION);
     sentences.push(
-      cycle.typicalCycleDays == null
-        ? "A successor is rumored within the next few months."
-        : "This line is late in its typical refresh cycle.",
+      rumorSoon
+        ? "A new version is rumored for the next few months, so you might want to hold off unless you need one soon."
+        : "It's getting closer to its usual update window, so you might want to hold off unless you need one soon.",
     );
   } else if (cycle.verdict === "wait") {
     const successorSoon =
       successor?.status === "announced" ||
       (successor?.daysUntilRelease != null && successor.daysUntilRelease <= WAIT_RUMOR_WINDOW_DAYS);
-    sentences.push(successorSoon ? "A successor is expected soon." : "This line is past its typical refresh cycle.");
+    sentences.push(
+      successorSoon
+        ? "A new version could be right around the corner, so it's probably worth waiting if you can."
+        : "It's past its usual update window, so it's probably worth waiting if you can.",
+    );
   }
 
   if (successor) {
-    const timing = successor.estimatedDateLabel ? ` around ${successor.estimatedDateLabel}` : "";
+    const timing = successor.friendlyDateLabel ? ` for ${successor.friendlyDateLabel}` : "";
     const statusWord = successor.status === "announced" ? "announced" : "rumored";
     const verb = (successor.products?.length ?? 1) > 1 ? "are" : "is";
     sentences.push(`${successorName} ${verb} ${statusWord}${timing}.`);
@@ -568,7 +977,7 @@ function cycleMatchesFilters(cycle, filters, catalogProducts) {
   }
 
   if (filters.query?.trim()) {
-    const related = (catalogProducts ?? []).filter((product) => product.fields?.productLine === cycle.productLine);
+    const related = (catalogProducts ?? []).filter((product) => getEffectiveProductLine(product) === cycle.productLine);
     const haystack = [
       cycle.productLine,
       cycle.latestProduct.name,

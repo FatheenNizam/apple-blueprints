@@ -3,7 +3,7 @@ export const PRODUCT_LINE_GROUPS = [
     id: "iphone",
     label: "iPhone",
     iconProductLine: "iPhone",
-    subLines: ["iPhone", "iPhone Air", "iPhone Pro", "iPhone e", "iPhone SE"],
+    subLines: ["iPhone", "iPhone Air", "iPhone Pro", "iPhone e", "iPhone SE", "iPhone Duo"],
   },
   {
     id: "mac",
@@ -66,6 +66,17 @@ export const PRODUCT_LINE_GROUPS = [
 const SUB_LINE_TO_GROUP = new Map(
   PRODUCT_LINE_GROUPS.flatMap((group) => group.subLines.map((subLine) => [subLine, group])),
 );
+
+export function getEffectiveProductLine(product) {
+  const line = product?.fields?.productLine;
+  const name = product?.fields?.productName || "";
+
+  if (line === "iPhone" && /\biPhone Duo\b/i.test(name)) {
+    return "iPhone Duo";
+  }
+
+  return line;
+}
 
 export function getProductLineGroup(productLine) {
   return SUB_LINE_TO_GROUP.get(productLine) ?? null;

@@ -1,7 +1,8 @@
 import React, { useContext, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { CatalogContext } from "./CatalogContext";
-import { formatDayCount, getProductReleaseCycle } from "./releaseCycle";
+import { getProductReleaseCycle } from "./releaseCycle";
+import { ReleaseTimeline } from "./ReleaseTimeline";
 
 export function ReleaseCycleSection({ product }) {
   const catalogProducts = useContext(CatalogContext);
@@ -11,36 +12,19 @@ export function ReleaseCycleSection({ product }) {
     return null;
   }
 
-  const progressLabel = getProgressLabel(cycle);
-  const showProgress = cycle.kind === "current" && cycle.daysSinceRelease != null;
+  const showTimeline = Boolean(cycle.timeline?.nodes?.length);
+  const showTiming = Boolean(cycle.timingLabel) && cycle.kind !== "upcoming";
 
   return (
     <section className="release-cycle" aria-labelledby="release-cycle-heading">
       <div className="release-cycle-header">
-        <h4 id="release-cycle-heading">Release Cycle</h4>
+        <h4 id="release-cycle-heading">Should you buy?</h4>
         <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
       </div>
 
-      {showProgress && (
-        <div className="release-cycle-progress">
-          {cycle.progress?.percent != null && (
-            <div
-              className="release-cycle-progress-track"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={cycle.typicalCycleDays}
-              aria-valuenow={Math.min(cycle.daysSinceRelease, cycle.typicalCycleDays)}
-              aria-label={progressLabel}
-            >
-              <div
-                className={`release-cycle-progress-fill verdict-${cycle.verdict}`}
-                style={{ width: `${cycle.progress.percent}%` }}
-              />
-            </div>
-          )}
-          <p className="release-cycle-progress-label">{progressLabel}</p>
-        </div>
-      )}
+      {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={cycle.verdict} />}
+
+      {showTiming && <p className="release-cycle-progress-label">{cycle.timingLabel}</p>}
 
       <p className="release-cycle-summary">
         <CycleSummary summary={cycle.summary} />
@@ -66,13 +50,4 @@ function CycleSummary({ summary }) {
       {after}
     </>
   );
-}
-
-function getProgressLabel(cycle) {
-  const daysLabel = formatDayCount(cycle.daysSinceRelease);
-  if (cycle.typicalCycleDays == null) {
-    return `${daysLabel} since release. Typical cycle unavailable.`;
-  }
-
-  return `${daysLabel} since release, typical cycle ${formatDayCount(cycle.typicalCycleDays)}.`;
 }

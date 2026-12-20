@@ -6,6 +6,11 @@ import {
   clusterReleaseEvents,
   filterBuyGuideGroups,
   getBuyGuideGroups,
+  buildReleaseTimeline,
+  formatFriendlyAge,
+  formatFriendlyCycle,
+  formatBuyGuideFooter,
+  formatTimingLine,
   getBuyWaitVerdict,
   getProductReleaseCycle,
   getVariantStem,
@@ -233,7 +238,8 @@ test("superseded models point to the latest released generation", () => {
   assert.equal(superseded.kind, "superseded");
   assert.equal(superseded.verdict, "superseded");
   assert.equal(superseded.latestProduct.slug, latest.fields.slug);
-  assert.match(superseded.verdictLabel, /Superseded by iPhone 18 Pro/);
+  assert.equal(superseded.verdictLabel, "Newer model out");
+  assert.equal(superseded.summary.text, "A newer version is already out. Check out iPhone 18 Pro instead.");
   assert.equal(superseded.summary.linkProduct.slug, latest.fields.slug);
 
   const current = getProductReleaseCycle(latestSibling, products, NOW);
@@ -272,7 +278,8 @@ test("upcoming products link back to the current generation and successor rows s
   const upcoming = getProductReleaseCycle(successor, products, NOW);
   assert.equal(upcoming.kind, "upcoming");
   assert.equal(upcoming.latestProduct.slug, current.fields.slug);
-  assert.match(upcoming.summary.text, /Replaces MacBook Air 13-inch \(M5\), released 284 days ago/);
+  assert.equal(upcoming.verdictLabel, "Rumored");
+  assert.equal(upcoming.summary.text, "Not out yet. The current MacBook Air 13-inch (M5) came out 9 months ago.");
   assert.equal(upcoming.summary.linkProduct.slug, current.fields.slug);
 
   const cycle = buildReleaseCycleIndex(products, NOW).get("MacBook Air");
@@ -282,7 +289,134 @@ test("upcoming products link back to the current generation and successor rows s
 
   const currentView = getProductReleaseCycle(current, products, NOW);
   assert.equal(currentView.summary.linkProduct.slug, successor.fields.slug);
-  assert.match(currentView.summary.text, /MacBook Air 13-inch \(M6\) and MacBook Air 15-inch \(M6\) are rumored/);
+  assert.equal(currentView.verdictLabel, "Worth waiting");
+  assert.match(
+    currentView.summary.text,
+    /MacBook Air 13-inch \(M6\) and MacBook Air 15-inch \(M6\) are rumored for March 2027/,
+  );
+  assert.equal(
+    cycle.successorLabel,
+    "Next up: MacBook Air 13-inch (M6) and MacBook Air 15-inch (M6), rumored for March 2027",
+  );
+});
+
+test("friendly timing copy uses human units and yearly cycle language", () => {
+  assert.equal(formatFriendlyAge(0), "today");
+  assert.equal(formatFriendlyAge(1), "yesterday");
+  assert.equal(formatFriendlyAge(9), "9 days ago");
+  assert.equal(formatFriendlyAge(21), "3 weeks ago");
+  assert.equal(formatFriendlyAge(93), "3 months ago");
+  assert.equal(formatFriendlyAge(457), "15 months ago");
+  assert.equal(formatFriendlyAge(1738), "5 years ago");
+  assert.equal(formatFriendlyCycle(359), "usually updates about once a year");
+  assert.equal(formatTimingLine(93, 359), "Came out 3 months ago · usually updates about once a year");
+  assert.equal(formatTimingLine(284, null), "Came out 9 months ago · first generation, so there's no track record yet");
+});
+
+test("buy guide verdict labels stay short and friendly", () => {
+  const products = [
+    createProduct({ name: "iPhone 18 Pro", productLine: "iPhone Pro", releasedDate: "2026-09-18T00:00:00Z" }),
+    createProduct({ name: "iPhone 17 Pro", productLine: "iPhone Pro", releasedDate: "2025-09-19T00:00:00Z" }),
+  ];
+  const cycle = buildReleaseCycleIndex(products, NOW).get("iPhone Pro");
+  assert.equal(cycle.verdictLabel, "Good to buy");
+  assert.equal(cycle.timingLabel, "Came out 3 months ago · usually updates about once a year");
+});
+
+test("release timeline spans release, today, and the next rumored or estimated update", () => {
+  const neo = createProduct({
+    name: "MacBook Neo",
+    productLine: "MacBook Neo",
+    releasedDate: "2026-03-11T00:00:00Z",
+  });
+  const neoSuccessor = createProduct({
+    name: "MacBook Neo (A19 Pro)",
+    productLine: "MacBook Neo",
+    status: "rumored",
+    releasedDate: "2027-03-15T00:00:00Z",
+  });
+  const neoView = getProductReleaseCycle(neo, [neo, neoSuccessor], NOW);
+  assert.equal(neoView.typicalCycleDays, null);
+  assert.equal(neoView.timeline.nodes.length, 3);
+  assert.deepEqual(
+    neoView.timeline.nodes.map((node) => node.caption),
+    ["Released", "Today", "Rumored"],
+  );
+  assert.equal(neoView.timeline.nodes[0].dateLabel, "Mar 2026");
+  assert.equal(neoView.timeline.nodes[2].dateLabel, "Mar 2027");
+  assert.equal(neoView.timeline.nodes[2].detail, "MacBook Neo (A19 Pro)");
+  assert.equal(neoView.timingLabel.includes("Typical cycle unavailable"), false);
+  assert.match(neoView.timingLabel, /first generation, so there's no track record yet/);
+
+  const older = createProduct({
+    name: "iPhone 17 Pro",
+    productLine: "iPhone Pro",
+    releasedDate: "2025-09-19T00:00:00Z",
+  });
+  const latest = createProduct({
+    name: "iPhone 18 Pro",
+    productLine: "iPhone Pro",
+    releasedDate: "2026-09-18T00:00:00Z",
+  });
+  const superseded = getProductReleaseCycle(older, [older, latest], NOW);
+  assert.deepEqual(
+    superseded.timeline.nodes.map((node) => node.caption),
+    ["This model", "Newer model out", "Today"],
+  );
+
+  const rumored = getProductReleaseCycle(neoSuccessor, [neo, neoSuccessor], NOW);
+  assert.deepEqual(
+    rumored.timeline.nodes.map((node) => node.caption),
+    ["Current model", "Today", "Rumored"],
+  );
+
+  const estimated = buildReleaseTimeline({
+    kind: "current",
+    product: latest,
+    cycle: {
+      latestReleaseDate: "2026-09-18T00:00:00Z",
+      latestProduct: { name: "iPhone 18 Pro" },
+      typicalCycleDays: 365,
+      upcomingSuccessor: null,
+    },
+    now: NOW,
+  });
+  const estimatedNode = estimated.nodes.find((node) => node.caption === "Est. update");
+  assert.ok(estimatedNode);
+  assert.match(estimatedNode.dateLabel, /^Est\. /);
+});
+
+test("iPhone Duo is tracked as its own foldable line, so base iPhone stays on the numbered models", () => {
+  const products = [
+    createProduct({ name: "iPhone 17", productLine: "iPhone", releasedDate: "2025-09-19T00:00:00Z" }),
+    createProduct({ name: "iPhone Duo", productLine: "iPhone", releasedDate: "2026-10-23T00:00:00Z" }),
+    createProduct({
+      name: "iPhone 18",
+      productLine: "iPhone",
+      status: "rumored",
+      releasedDate: "2027-03-15T00:00:00Z",
+    }),
+  ];
+
+  const index = buildReleaseCycleIndex(products, NOW);
+  assert.equal(index.get("iPhone").latestProduct.name, "iPhone 17");
+  assert.equal(index.get("iPhone").upcomingSuccessor.name, "iPhone 18");
+  assert.equal(index.get("iPhone Duo").latestProduct.name, "iPhone Duo");
+  assert.equal(index.get("iPhone Duo").upcomingSuccessor, null);
+  assert.equal(index.get("iPhone").footerLabel, "15 months old · iPhone 18 rumored Mar 2027");
+  assert.equal(
+    formatBuyGuideFooter({
+      daysSinceRelease: 284,
+      productLine: "MacBook Air",
+      upcomingSuccessor: {
+        name: "MacBook Air 13-inch (M6)",
+        status: "rumored",
+        estimatedDate: "2027-03-15T00:00:00Z",
+        products: [{ name: "MacBook Air 13-inch (M6)" }],
+      },
+    }),
+    "9 months old · MacBook Air rumored Mar 2027",
+  );
 });
 
 test("buy guide groups current sub-lines and respects product-line filters", () => {
