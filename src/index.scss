@@ -714,6 +714,30 @@ body::before {
   gap: 8px;
 }
 
+.product-line-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.product-line-main.is-partial {
+  border-color: var(--apple-system-blue);
+  color: var(--apple-system-blue);
+}
+
+.product-line-subLines {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 8px 0 2px 12px;
+  gap: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.product-line-icon,
+.product-line-main svg {
+  flex-shrink: 0;
+}
+
 .filter-pill {
   display: inline-flex;
   align-items: center;
@@ -762,11 +786,6 @@ body::before {
     background-color: var(--released-product-bg);
     color: var(--released-product-text-color);
   }
-}
-
-.filter-pill-count {
-  color: inherit;
-  opacity: 0.7;
 }
 
 .filter-panel-footer {

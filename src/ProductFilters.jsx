@@ -1,6 +1,8 @@
 import React, { useContext, useEffect } from "react";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { FILTER_PRESETS, SORT_OPTIONS, STATUS_OPTIONS, getActivePresetId } from "./filterProducts";
+import { ProductLineIcon } from "./ProductLineIcon";
+import { isMainProductLinePartial, isMainProductLineSelected } from "./productLineHierarchy";
 
 export function ProductFilters() {
   const filters = useContext(ProductFiltersContext);
@@ -140,14 +142,12 @@ function FilterPanel() {
     productLines,
     years,
     sortOrder,
-    catalogProductLines,
+    catalogProductLineGroups,
     catalogYears,
-    statusCounts,
-    productLineCounts,
-    yearCounts,
     resultCount,
     toggleStatus,
     toggleProductLine,
+    toggleMainLine,
     toggleYear,
     setSortOrder,
     applyPreset,
@@ -216,7 +216,6 @@ function FilterPanel() {
                     onClick={() => toggleStatus(option.id)}
                   >
                     {option.label}
-                    <span className="filter-pill-count">{statusCounts[option.id] ?? 0}</span>
                   </button>
                 );
               })}
@@ -225,22 +224,57 @@ function FilterPanel() {
 
           <section className="filter-section" aria-labelledby="filter-line-label">
             <h3 id="filter-line-label">Product line</h3>
-            <div className="filter-pills is-wrapping" role="group" aria-labelledby="filter-line-label">
-              {catalogProductLines.map((line) => {
-                const isSelected = productLines.includes(line);
-                return (
-                  <button
-                    key={line}
-                    type="button"
-                    className={`filter-pill ${isSelected ? "is-selected" : ""}`}
-                    aria-pressed={isSelected}
-                    onClick={() => toggleProductLine(line)}
+            <div className="product-line-groups" role="group" aria-labelledby="filter-line-label">
+              <div className="filter-pills">
+                {catalogProductLineGroups.map((group) => {
+                  const isSelected = isMainProductLineSelected(group, productLines);
+                  const isPartial = isMainProductLinePartial(group, productLines);
+
+                  return (
+                    <button
+                      key={group.id}
+                      type="button"
+                      className={`filter-pill product-line-main ${isSelected ? "is-selected" : ""} ${
+                        isPartial ? "is-partial" : ""
+                      }`}
+                      aria-pressed={isSelected}
+                      onClick={() => toggleMainLine(group.id)}
+                    >
+                      <ProductLineIcon name={group.icon} />
+                      {group.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {catalogProductLineGroups
+                .filter((group) => {
+                  const isSelected = isMainProductLineSelected(group, productLines);
+                  const isPartial = isMainProductLinePartial(group, productLines);
+                  return group.subLines.length > 1 && (isSelected || isPartial);
+                })
+                .map((group) => (
+                  <div
+                    key={`${group.id}-sub`}
+                    className="product-line-subLines"
+                    role="group"
+                    aria-label={`${group.label} sub-lines`}
                   >
-                    {line}
-                    <span className="filter-pill-count">{productLineCounts[line] ?? 0}</span>
-                  </button>
-                );
-              })}
+                    {group.subLines.map((subLine) => {
+                      const isSubSelected = productLines.includes(subLine);
+                      return (
+                        <button
+                          key={subLine}
+                          type="button"
+                          className={`filter-pill product-line-sub ${isSubSelected ? "is-selected" : ""}`}
+                          aria-pressed={isSubSelected}
+                          onClick={() => toggleProductLine(subLine)}
+                        >
+                          {subLine}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
             </div>
           </section>
 
@@ -258,7 +292,6 @@ function FilterPanel() {
                     onClick={() => toggleYear(year)}
                   >
                     {year}
-                    <span className="filter-pill-count">{yearCounts[year] ?? 0}</span>
                   </button>
                 );
               })}

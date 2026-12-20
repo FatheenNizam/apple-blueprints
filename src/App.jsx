@@ -20,10 +20,10 @@ import {
   getActiveFilterCount,
   getCatalogProductLines,
   getCatalogYears,
-  getFacetCounts,
   hasActiveFilters,
   toggleFilterValue,
 } from "./filterProducts";
+import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLine } from "./productLineHierarchy";
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 
 export function App() {
@@ -45,10 +45,14 @@ export function App() {
 
   const catalogProducts = productsData?.items ?? [];
   const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
+  const catalogProductLineGroups = useMemo(
+    () => getCatalogProductLineGroups(catalogProductLines),
+    [catalogProductLines],
+  );
   const catalogYears = useMemo(() => getCatalogYears(catalogProducts), [catalogProducts]);
   const isFiltered = hasActiveFilters(filters);
-  const activeFilterCount = getActiveFilterCount(filters);
-  const activeChips = useMemo(() => getActiveFilterChips(filters), [filters]);
+  const activeFilterCount = getActiveFilterCount(filters, catalogProductLines);
+  const activeChips = useMemo(() => getActiveFilterChips(filters, catalogProductLines), [filters, catalogProductLines]);
   const { filteredYears, filteredUnknownProducts, resultCount } = useMemo(
     () => filterTimeline(productsByYear, unknownProducts, filters),
     [productsByYear, unknownProducts, filters],
@@ -64,13 +68,6 @@ export function App() {
   );
   const catalogCount = catalogProducts.length;
   const showEmptyState = Boolean(productsByYear) && isFiltered && resultCount === 0;
-
-  const statusCounts = useMemo(() => getFacetCounts(catalogProducts, filters, "statuses"), [catalogProducts, filters]);
-  const productLineCounts = useMemo(
-    () => getFacetCounts(catalogProducts, filters, "productLines"),
-    [catalogProducts, filters],
-  );
-  const yearCounts = useMemo(() => getFacetCounts(catalogProducts, filters, "years"), [catalogProducts, filters]);
 
   const setQuery = useCallback((query) => {
     setFilters((current) => ({ ...current, query }));
@@ -100,9 +97,33 @@ export function App() {
     setFilters((current) => ({ ...current, statuses: toggleFilterValue(current.statuses, status) }));
   }, []);
 
-  const toggleProductLine = useCallback((productLine) => {
-    setFilters((current) => ({ ...current, productLines: toggleFilterValue(current.productLines, productLine) }));
-  }, []);
+  const toggleProductLine = useCallback(
+    (productLine) => {
+      const group = catalogProductLineGroups.find((item) => item.subLines.includes(productLine));
+      setFilters((current) => ({
+        ...current,
+        productLines: group
+          ? selectProductSubLine(group, productLine, current.productLines)
+          : toggleFilterValue(current.productLines, productLine),
+      }));
+    },
+    [catalogProductLineGroups],
+  );
+
+  const toggleMainLine = useCallback(
+    (groupId) => {
+      const group = catalogProductLineGroups.find((item) => item.id === groupId);
+      if (!group) {
+        return;
+      }
+
+      setFilters((current) => ({
+        ...current,
+        productLines: toggleMainProductLine(group, current.productLines),
+      }));
+    },
+    [catalogProductLineGroups],
+  );
 
   const toggleYear = useCallback((year) => {
     setFilters((current) => ({ ...current, years: toggleFilterValue(current.years, year) }));
@@ -164,6 +185,13 @@ export function App() {
         return { ...current, sortOrder: DEFAULT_SORT };
       }
 
+      if (chip.type === "productLineGroup") {
+        return {
+          ...current,
+          productLines: current.productLines.filter((line) => !chip.values.includes(line)),
+        };
+      }
+
       return {
         ...current,
         [chip.type]: current[chip.type].filter((value) => value !== chip.value),
@@ -185,10 +213,8 @@ export function App() {
       ...filters,
       setQuery,
       catalogProductLines,
+      catalogProductLineGroups,
       catalogYears,
-      statusCounts,
-      productLineCounts,
-      yearCounts,
       searchInputRef,
       isFilterOpen,
       isFiltered,
@@ -202,6 +228,7 @@ export function App() {
       closeFilters,
       toggleStatus,
       toggleProductLine,
+      toggleMainLine,
       toggleYear,
       setSortOrder,
       applyPreset,
@@ -213,10 +240,8 @@ export function App() {
       filters,
       setQuery,
       catalogProductLines,
+      catalogProductLineGroups,
       catalogYears,
-      statusCounts,
-      productLineCounts,
-      yearCounts,
       isFilterOpen,
       isFiltered,
       activeFilterCount,
@@ -229,6 +254,7 @@ export function App() {
       closeFilters,
       toggleStatus,
       toggleProductLine,
+      toggleMainLine,
       toggleYear,
       setSortOrder,
       applyPreset,

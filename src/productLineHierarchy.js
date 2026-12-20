@@ -1,0 +1,182 @@
+export const PRODUCT_LINE_GROUPS = [
+  {
+    id: "iphone",
+    label: "iPhone",
+    icon: "iphone",
+    subLines: ["iPhone", "iPhone Air", "iPhone Pro", "iPhone e", "iPhone SE"],
+  },
+  {
+    id: "mac",
+    label: "Mac",
+    icon: "mac",
+    subLines: ["MacBook Air", "MacBook Pro", "MacBook Neo", "MacBook", "iMac", "Mac mini", "Mac Studio", "Mac Pro"],
+  },
+  {
+    id: "ipad",
+    label: "iPad",
+    icon: "ipad",
+    subLines: [
+      "iPad",
+      "iPad Air",
+      "iPad Pro",
+      "iPad mini",
+      "Apple Pencil",
+      "Magic Keyboard",
+      "Magic Keyboard for iPad Pro",
+    ],
+  },
+  {
+    id: "watch",
+    label: "Apple Watch",
+    icon: "watch",
+    subLines: ["Apple Watch Series", "Apple Watch SE", "Apple Watch Ultra", "Apple Watch"],
+  },
+  {
+    id: "airpods",
+    label: "AirPods",
+    icon: "airpods",
+    subLines: ["AirPods", "AirPods Pro", "AirPods Max"],
+  },
+  {
+    id: "vision",
+    label: "Vision",
+    icon: "vision",
+    subLines: ["Apple Vision Pro", "Vision Pro"],
+  },
+  {
+    id: "home",
+    label: "Home",
+    icon: "home",
+    subLines: ["HomePod", "Apple TV 4K", "Apple TV HD"],
+  },
+  {
+    id: "displays",
+    label: "Displays",
+    icon: "displays",
+    subLines: ["Studio Display"],
+  },
+  {
+    id: "accessories",
+    label: "Accessories",
+    icon: "accessories",
+    subLines: ["AirTag", "Charging", "Accessory", "Magic Mouse", "Magic Trackpad"],
+  },
+];
+
+const SUB_LINE_TO_GROUP = new Map(
+  PRODUCT_LINE_GROUPS.flatMap((group) => group.subLines.map((subLine) => [subLine, group])),
+);
+
+export function getProductLineGroup(productLine) {
+  return SUB_LINE_TO_GROUP.get(productLine) ?? null;
+}
+
+export function getMainProductLineLabel(productLine) {
+  return getProductLineGroup(productLine)?.label ?? productLine;
+}
+
+export function getCatalogProductLineGroups(productLines) {
+  const presentLines = new Set(productLines ?? []);
+  const groupedLines = new Set();
+
+  const groups = PRODUCT_LINE_GROUPS.map((group) => {
+    const subLines = group.subLines.filter((subLine) => presentLines.has(subLine));
+    subLines.forEach((subLine) => groupedLines.add(subLine));
+    return { ...group, subLines };
+  }).filter((group) => group.subLines.length > 0);
+
+  const ungroupedLines = [...presentLines].filter((line) => !groupedLines.has(line)).sort((a, b) => a.localeCompare(b));
+
+  if (ungroupedLines.length > 0) {
+    groups.push({
+      id: "other",
+      label: "Other",
+      icon: "accessories",
+      subLines: ungroupedLines,
+    });
+  }
+
+  return groups;
+}
+
+export function getSelectedSubLinesForGroup(group, selectedProductLines) {
+  return group.subLines.filter((subLine) => selectedProductLines.includes(subLine));
+}
+
+export function isMainProductLineSelected(group, selectedProductLines) {
+  return group.subLines.length > 0 && group.subLines.every((subLine) => selectedProductLines.includes(subLine));
+}
+
+export function isMainProductLinePartial(group, selectedProductLines) {
+  const selectedCount = getSelectedSubLinesForGroup(group, selectedProductLines).length;
+  return selectedCount > 0 && selectedCount < group.subLines.length;
+}
+
+export function toggleMainProductLine(group, selectedProductLines) {
+  if (isMainProductLineSelected(group, selectedProductLines)) {
+    return selectedProductLines.filter((line) => !group.subLines.includes(line));
+  }
+
+  return [...new Set([...selectedProductLines, ...group.subLines])];
+}
+
+export function selectProductSubLine(group, subLine, selectedProductLines) {
+  const otherSelectedLines = selectedProductLines.filter((line) => !group.subLines.includes(line));
+  const selectedSubLines = getSelectedSubLinesForGroup(group, selectedProductLines);
+
+  if (isMainProductLineSelected(group, selectedProductLines)) {
+    return [...otherSelectedLines, subLine];
+  }
+
+  if (selectedSubLines.includes(subLine)) {
+    return selectedProductLines.filter((line) => line !== subLine);
+  }
+
+  return [...selectedProductLines, subLine];
+}
+
+export function getProductLineFilterChips(selectedProductLines, catalogGroups) {
+  const chips = [];
+  const accountedLines = new Set();
+
+  catalogGroups.forEach((group) => {
+    const selectedSubLines = getSelectedSubLinesForGroup(group, selectedProductLines);
+    if (selectedSubLines.length === 0) {
+      return;
+    }
+
+    if (selectedSubLines.length === group.subLines.length) {
+      chips.push({
+        id: `main-${group.id}`,
+        type: "productLineGroup",
+        values: group.subLines,
+        label: group.label,
+      });
+      selectedSubLines.forEach((line) => accountedLines.add(line));
+      return;
+    }
+
+    selectedSubLines.forEach((subLine) => {
+      chips.push({
+        id: `line-${subLine}`,
+        type: "productLines",
+        value: subLine,
+        label: group.subLines.length > 1 ? `${group.label} > ${subLine}` : group.label,
+      });
+      accountedLines.add(subLine);
+    });
+  });
+
+  selectedProductLines
+    .filter((line) => !accountedLines.has(line))
+    .forEach((line) => {
+      chips.push({
+        id: `line-${line}`,
+        type: "productLines",
+        value: line,
+        label: line,
+      });
+    });
+
+  return chips;
+}

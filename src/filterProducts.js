@@ -1,6 +1,7 @@
 import { productLinePriority } from "./productLinePriority";
 import { statusLabels } from "./statusLabels";
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch";
+import { getCatalogProductLineGroups, getProductLineFilterChips } from "./productLineHierarchy";
 
 export const DEFAULT_SORT = "newest";
 
@@ -216,12 +217,14 @@ export function getActivePresetId(filters) {
   return matchingPreset?.id ?? null;
 }
 
-export function getActiveFilterCount(filters) {
+export function getActiveFilterCount(filters, catalogProductLines = []) {
+  const productLineChipCount = getProductLineFilterChips(
+    filters.productLines,
+    getCatalogProductLineGroups(catalogProductLines.length > 0 ? catalogProductLines : filters.productLines),
+  ).length;
+
   return (
-    filters.statuses.length +
-    filters.productLines.length +
-    filters.years.length +
-    (filters.sortOrder !== DEFAULT_SORT ? 1 : 0)
+    filters.statuses.length + productLineChipCount + filters.years.length + (filters.sortOrder !== DEFAULT_SORT ? 1 : 0)
   );
 }
 
@@ -229,7 +232,7 @@ export function hasActiveFilters(filters) {
   return Boolean(filters.query.trim()) || getActiveFilterCount(filters) > 0;
 }
 
-export function getActiveFilterChips(filters) {
+export function getActiveFilterChips(filters, catalogProductLines = []) {
   const chips = [];
 
   if (filters.query.trim()) {
@@ -245,14 +248,12 @@ export function getActiveFilterChips(filters) {
     });
   });
 
-  filters.productLines.forEach((productLine) => {
-    chips.push({
-      id: `line-${productLine}`,
-      type: "productLines",
-      value: productLine,
-      label: productLine,
-    });
-  });
+  chips.push(
+    ...getProductLineFilterChips(
+      filters.productLines,
+      getCatalogProductLineGroups(catalogProductLines.length > 0 ? catalogProductLines : filters.productLines),
+    ),
+  );
 
   filters.years.forEach((year) => {
     chips.push({
