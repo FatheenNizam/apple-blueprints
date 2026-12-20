@@ -20,6 +20,10 @@ on:
         description: "Run the Contentful end-to-end test (in-memory replica of production; never writes to production)"
         type: boolean
         default: false
+      audit:
+        description: "One-time audit for released Apple products missing from the site (dry run unless mode = draft; never publishes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,7 +36,7 @@ concurrency:
 jobs:
   bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60 # scheduled runs finish in minutes; the one-time audit crawls Apple's archive
     env:
       # Publishing stays off until BOT_MODE is changed. Never commits to the repo, so no Netlify builds are triggered.
       BOT_MODE: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode != 'default') && inputs.mode || vars.BOT_MODE || 'dry-run' }}
@@ -79,7 +83,7 @@ jobs:
           path: rollback-input
 
       - name: Run bot
-        if: inputs.rollback_run_id == '' && !inputs.e2e_test
+        if: inputs.rollback_run_id == '' && !inputs.e2e_test && !inputs.audit
         run: node scripts/apple-news-bot.mjs
 
       - name: Roll back
@@ -89,6 +93,12 @@ jobs:
       - name: Contentful end-to-end test (sandbox)
         if: inputs.e2e_test
         run: node scripts/apple-news-bot.mjs --e2e
+
+      - name: One-time audit (missing released products)
+        if: inputs.audit && !inputs.e2e_test
+        env:
+          BOT_MODE: ${{ inputs.mode == 'draft' && 'draft' || 'dry-run' }} # never publish; dry run unless draft is chosen
+        run: node scripts/apple-news-bot.mjs --audit
 
       - uses: actions/cache/save@v4
         if: always()
