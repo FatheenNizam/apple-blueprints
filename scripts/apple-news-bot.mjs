@@ -788,9 +788,23 @@ function featurePhrase(f) {
   return t.charAt(0).toLowerCase() + t.slice(1); // "heart-rate sensing"
 }
 const listOf = (xs) => (xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
-export function composeRumourDescription(name, features, { announcedDate, releasedDate } = {}, maxLen = 200) {
+// Outlets on our credible list that reported a rumour, from its linked source URLs
+// (Apple is excluded: it doesn't publish rumours).
+export function reportingOutlets(urls) {
+  const out = [];
+  for (const u of urls || []) {
+    const f = FEEDS.find((x) => x.tier === "reputable" && hostMatches(u, x.host));
+    if (f && !out.includes(f.name)) out.push(f.name);
+  }
+  return out;
+}
+// True only for the bot's own placeholder sentence, word for word (so human edits are never replaced).
+export function isBotPlaceholder(desc, name) {
+  const esc = String(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^The ${esc} is rumoured to be in development, according to [A-Za-z0-9 ,]+\\.( It is expected to be (announced|released) on [A-Za-z]+ \\d{1,2}(, \\d{4})?\\.)?$`).test(String(desc || ""));
+}
+export function composeRumourDescription(name, features, { announcedDate, releasedDate } = {}, maxLen = 200, outlets = []) {
   const feats = (features || []).map(featurePhrase).filter(Boolean);
-  if (!feats.length) return null; // nothing verified to say: say nothing
   const when = (d, verb) => {
     if (!d || !isIsoDate(String(d).slice(0, 10))) return "";
     const dt = new Date(String(d).slice(0, 10) + "T00:00:00Z");
@@ -799,6 +813,16 @@ export function composeRumourDescription(name, features, { announcedDate, releas
     return ` It is expected to be ${verb} on ${md}${y}.`;
   };
   const tail = announcedDate ? when(announcedDate, "announced") : releasedDate ? when(releasedDate, "released") : "";
+  // No verified features: state only what the linked sources establish (rumoured + who reported it)
+  if (!feats.length) {
+    if (!outlets.length) return null; // nothing verified to say: say nothing
+    for (let k = Math.min(outlets.length, 3); k >= 1; k--) {
+      const main = `The ${name} is rumoured to be in development, according to ${listOf(outlets.slice(0, k))}.`;
+      if ((main + tail).length <= maxLen) return main + tail;
+      if (main.length <= maxLen) return main;
+    }
+    return null;
+  }
   for (let k = feats.length; k >= 1; k--) {
     const main = `The ${name} is rumoured to feature ${listOf(feats.slice(0, k))}.`;
     if ((main + tail).length <= maxLen) return main + tail;
@@ -1125,6 +1149,7 @@ export async function run() {
       features: e.fields.features?.[L] || [],
       description: e.fields.description?.[L] || "",
       sourceCount: (e.fields.sources?.[L] || []).length,
+      sourceUrls: (e.fields.sources?.[L] || []).map((l) => sourceById[l.sys.id]?.fields.url?.[L]).filter(Boolean),
     }));
 
     // ---------- Gather verified changes ----------
@@ -1251,16 +1276,21 @@ export async function run() {
     for (const m of merged.values()) {
       const cur = m.entry || {};
       const status = m.accepted.status || cur.status;
-      if (status !== "rumored" || m.accepted.description || cur.description) continue;
-      const d = composeRumourDescription(cur.productName || m.proposal?.productName, m.accepted.features || cur.features, { announcedDate: m.accepted.announcedDate || cur.announcedDate, releasedDate: m.accepted.releasedDate || cur.releasedDate }, descMax);
+      const upgradable = isBotPlaceholder(cur.description, cur.productName) && (m.accepted.features || cur.features || []).length > 0;
+      if (status !== "rumored" || m.accepted.description || (cur.description && !upgradable)) continue;
+      const outlets = reportingOutlets([...(cur.sourceUrls || []), ...(m.sources || [])]);
+      const d = composeRumourDescription(cur.productName || m.proposal?.productName, m.accepted.features || cur.features, { announcedDate: m.accepted.announcedDate || cur.announcedDate, releasedDate: m.accepted.releasedDate || cur.releasedDate }, descMax, outlets);
       if (d) (m.accepted.description = d), (m.derived = new Set([...(m.derived || []), "description"]));
     }
     let backfills = 0;
     for (const p of products) {
       if (backfills >= CONFIG.maxBackfillsPerRun) break;
-      if (merged.has(p.id) || p.status !== "rumored" || p.description || !p.features.length || !p.sourceCount) continue;
-      const d = composeRumourDescription(p.productName, p.features, p, descMax);
-      if (d) merged.set(p.id, { ok: true, action: "update", entry: p, accepted: { description: d }, rejected: [], sources: [], derived: new Set(["description"]), backfill: true, reason: "description composed from the entry's existing, sourced features" }), backfills++;
+      const upgradable = isBotPlaceholder(p.description, p.productName) && p.features.length > 0;
+      if (merged.has(p.id) || p.status !== "rumored" || (p.description && !upgradable) || !p.sourceCount) continue;
+      const outlets = reportingOutlets(p.sourceUrls);
+      if (!p.features.length && !outlets.length) continue; // no features and no credible outlet: nothing verified to say
+      const d = composeRumourDescription(p.productName, p.features, p, descMax, outlets);
+      if (d) merged.set(p.id, { ok: true, action: "update", entry: p, accepted: { description: d }, rejected: [], sources: [], derived: new Set(["description"]), backfill: true, reason: p.features.length ? "description composed from the entry's existing, sourced features" : "description composed from the entry's linked sources (no features verified yet)" }), backfills++;
     }
     const plan = [...merged.values()];
     report.pipeline.changes = plan.length;
