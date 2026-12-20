@@ -96,7 +96,7 @@ function BuyGuideRow({ cycle }) {
         <div className="buy-guide-row-identity">
           <BuyGuideThumbnail src={featured.imageUrl} />
           <div className="buy-guide-row-copy">
-            <p className="buy-guide-model">{featured.name}</p>
+            <p className="buy-guide-model">{featured.name.replace(/-/g, "\u2011")}</p>
             {showSubline && <p className="buy-guide-subline">{cycle.productLine}</p>}
           </div>
         </div>

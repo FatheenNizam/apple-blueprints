@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { FILTER_PRESETS, SORT_OPTIONS, STATUS_OPTIONS, getActivePresetId } from "./filterProducts";
 import { ProductLineIcon } from "./ProductLineIcon";
@@ -34,11 +34,32 @@ export function FilterEmptyState() {
   );
 }
 
+function useIsMobileSearch() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false,
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const onChange = () => setIsMobile(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  return isMobile;
+}
+
 function SearchFilterToolbar() {
   const filters = useContext(ProductFiltersContext);
   const { query, setQuery, searchInputRef, activeFilterCount, isFilterOpen, openFilters, catalogView } = filters;
+  const isMobileSearch = useIsMobileSearch();
   const searchPlaceholder =
-    catalogView === "buy-guide" ? "Find a product, like MacBook Air or AirPods..." : "Search products";
+    catalogView === "buy-guide"
+      ? isMobileSearch
+        ? "Find MacBook Air or AirPods..."
+        : "Find a product, like MacBook Air or AirPods..."
+      : "Search products";
 
   return (
     <div className="section search-filter-toolbar">

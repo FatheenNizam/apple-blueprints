@@ -1895,6 +1895,14 @@ body::before {
   color: var(--text-primary);
   font-weight: 600;
   font-size: var(--text-base);
+  overflow-wrap: break-word;
+}
+
+@media (max-width: $mobileBreakpoint) {
+  .buy-guide-thumb {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 .buy-guide-footer {
