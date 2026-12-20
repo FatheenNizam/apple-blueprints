@@ -24,6 +24,10 @@ on:
         description: "One-time audit for released Apple products missing from the site (dry run unless mode = draft; never publishes)"
         type: boolean
         default: false
+      enrich:
+        description: "One-time enrichment of existing drafts from their Apple press release (dry run unless mode = draft; never publishes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -83,7 +87,7 @@ jobs:
           path: rollback-input
 
       - name: Run bot
-        if: inputs.rollback_run_id == '' && !inputs.e2e_test && !inputs.audit
+        if: inputs.rollback_run_id == '' && !inputs.e2e_test && !inputs.audit && !inputs.enrich
         run: node scripts/apple-news-bot.mjs
 
       - name: Roll back
@@ -99,6 +103,12 @@ jobs:
         env:
           BOT_MODE: ${{ inputs.mode == 'draft' && 'draft' || 'dry-run' }} # never publish; dry run unless draft is chosen
         run: node scripts/apple-news-bot.mjs --audit
+
+      - name: One-time enrichment (existing drafts)
+        if: inputs.enrich && !inputs.audit && !inputs.e2e_test
+        env:
+          BOT_MODE: ${{ inputs.mode == 'draft' && 'draft' || 'dry-run' }} # never publish; dry run unless draft is chosen
+        run: node scripts/apple-news-bot.mjs --enrich
 
       - uses: actions/cache/save@v4
         if: always()
