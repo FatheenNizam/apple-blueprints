@@ -212,7 +212,8 @@ async function httpJson(url, opts = {}, label = url) {
       await sleep(wait);
       continue;
     }
-    const err = new Error(`${label} -> HTTP ${res.status}: ${oneLine(body?.message || body?.error?.message || text)}`);
+    const det = body?.details?.errors?.map((x) => x.details || [x.name, (x.path || []).join(".")].filter(Boolean).join(" ")).join("; ");
+    const err = new Error(`${label} -> HTTP ${res.status}: ${oneLine(body?.message || body?.error?.message || text)}${det ? ` (${oneLine(det)})` : ""}`);
     err.status = res.status;
     err.body = body;
     throw err;
@@ -1450,7 +1451,13 @@ export async function rollback(file) {
 // ---------------------------------------------------------------------------
 export async function e2eTest() {
   resetLogs();
-  const testEnv = env.CONTENTFUL_TEST_ENVIRONMENT_ID || "bot-e2e";
+  // Target: an existing non-production environment ONLY if you name one; otherwise an in-memory
+  // replica of production (read-only snapshot). Environments are never created unless you opt in.
+  const named = env.CONTENTFUL_TEST_ENVIRONMENT_ID || "";
+  const allowCreate = env.CREATE_TEST_ENVIRONMENT === "true";
+  const REPLICA = "replica-snapshot";
+  const testEnv = named || REPLICA;
+  const replicaMode = !named;
   const prodEnv = CONFIG.environmentId || "master";
   const keepEnv = env.KEEP_TEST_ENVIRONMENT === "true";
   const results = [];
@@ -1464,6 +1471,8 @@ export async function e2eTest() {
   let createdEnv = false;
   let cf = null;
   const realFetch = globalThis.fetch;
+  let baseFetch = realFetch; // replica mode: replica + write firewall
+  const blockedWrites = [];
   const testIds = new Set(); // every entry the test created, for cleanup
   const stepSummary = env.GITHUB_STEP_SUMMARY;
   delete env.GITHUB_STEP_SUMMARY; // inner runs don't write their own summaries
@@ -1471,33 +1480,62 @@ export async function e2eTest() {
   // --- 1. Safety: never touch production ---
   await contentful(CONFIG).resolveSpace();
   const spaceUrl = `https://api.contentful.com/spaces/${CONFIG.spaceId}`;
-  if (testEnv === "master" || testEnv === prodEnv) throw new Error(`Refusing to run: test environment "${testEnv}" is the production environment.`);
-  try {
-    const aliases = await httpJson(`${spaceUrl}/environment_aliases`, { headers: H }, "environment aliases");
-    for (const a of aliases.items || []) if (a.environment?.sys?.id === testEnv) throw new Error(`Refusing to run: alias "${a.sys.id}" points at "${testEnv}".`);
-  } catch (e) {
-    if (/Refusing/.test(e.message)) throw e; // aliases not enabled on this plan: nothing to check
+  if (!replicaMode) {
+    if (testEnv === "master" || testEnv === prodEnv) throw new Error(`Refusing to run: test environment "${testEnv}" is the production environment.`);
+    try {
+      const aliases = await httpJson(`${spaceUrl}/environment_aliases`, { headers: H }, "environment aliases");
+      for (const a of aliases.items || []) if (a.environment?.sys?.id === testEnv) throw new Error(`Refusing to run: alias "${a.sys.id}" points at "${testEnv}".`);
+    } catch (e) {
+      if (/Refusing/.test(e.message)) throw e; // aliases not enabled on this plan: nothing to check
+    }
   }
 
-  // --- 2. Sandbox environment (cloned from production so the schema matches) ---
-  try {
-    await httpJson(`${spaceUrl}/environments/${testEnv}`, { headers: H }, "get test environment");
-    info(`Using existing sandbox environment "${testEnv}".`);
-  } catch (e) {
-    if (e.status !== 404) throw e;
-    info(`Creating sandbox environment "${testEnv}" from "${prodEnv}"…`);
+  // --- 2. Target environment ---
+  if (replicaMode) {
+    info(`No test environment named: using an in-memory replica of "${prodEnv}" (read-only snapshot; all writes stay in memory).`);
+    const prod = contentful({ ...CONFIG, mode: "dry-run" }); // dry-run: its write methods throw
+    const ctProduct = await prod.get("/content_types/product", "product content type");
+    const linkVal = (ctProduct.fields.find((f) => f.id === "sources")?.items?.validations || []).find((v) => v.linkContentType);
+    const srcType = linkVal?.linkContentType?.[0];
+    const snapshot = {
+      contentTypes: { product: ctProduct, ...(srcType ? { [srcType]: await prod.get(`/content_types/${srcType}`, "source content type") } : {}) },
+      locales: (await prod.get("/locales", "locales")).items,
+      entries: [...(await prod.getAll("/entries?content_type=product")), ...(srcType ? await prod.getAll(`/entries?content_type=${srcType}`) : [])],
+    };
+    info(`Snapshot: ${snapshot.entries.length} entries, content types ${Object.keys(snapshot.contentTypes).join(", ")} (read-only).`);
+    const replica = createReplica(snapshot, CONFIG.spaceId, prodEnv, REPLICA);
+    // Write firewall: every Contentful request is either served by the replica or a GET.
+    baseFetch = async (url, opts = {}) => {
+      const r = replica(String(url), opts);
+      if (r) return r;
+      if (String(url).startsWith("https://api.contentful.com") && (opts.method || "GET") !== "GET") {
+        blockedWrites.push(`${opts.method} ${new URL(String(url)).pathname}`);
+        throw new Error(`FIREWALL: blocked a write to production (${opts.method} ${new URL(String(url)).pathname})`);
+      }
+      return realFetch(url, opts);
+    };
+    globalThis.fetch = baseFetch;
+  } else {
     try {
-      await httpJson(`${spaceUrl}/environments/${testEnv}`, { method: "PUT", headers: { ...H, "X-Contentful-Source-Environment": prodEnv }, body: JSON.stringify({ name: testEnv }) }, "create test environment");
-    } catch (ce) {
-      throw new Error(`Could not create sandbox "${testEnv}" (${ce.message}). Your Contentful plan may not allow another environment: create one under Settings → Environments and set the CONTENTFUL_TEST_ENVIRONMENT_ID variable to its ID.`);
-    }
-    createdEnv = true;
-    for (let i = 0; i < 60; i++) {
-      const st = await httpJson(`${spaceUrl}/environments/${testEnv}`, { headers: H }, "environment status");
-      const status = st.sys?.status?.sys?.id;
-      if (status === "ready") break;
-      if (status === "failed") throw new Error("Sandbox environment creation failed in Contentful.");
-      await sleep(5000);
+      await httpJson(`${spaceUrl}/environments/${testEnv}`, { headers: H }, "get test environment");
+      info(`Using existing non-production environment "${testEnv}".`);
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      if (!allowCreate) throw new Error(`Environment "${testEnv}" doesn't exist. Create it in Contentful (if your plan allows), set CREATE_TEST_ENVIRONMENT=true, or unset CONTENTFUL_TEST_ENVIRONMENT_ID to use the in-memory replica.`);
+      info(`Creating sandbox environment "${testEnv}" from "${prodEnv}"…`);
+      try {
+        await httpJson(`${spaceUrl}/environments/${testEnv}`, { method: "PUT", headers: { ...H, "X-Contentful-Source-Environment": prodEnv }, body: JSON.stringify({ name: testEnv }) }, "create test environment");
+      } catch (ce) {
+        throw new Error(`Could not create sandbox "${testEnv}" (${ce.message}). Unset CONTENTFUL_TEST_ENVIRONMENT_ID to use the in-memory replica instead.`);
+      }
+      createdEnv = true;
+      for (let i = 0; i < 60; i++) {
+        const st = await httpJson(`${spaceUrl}/environments/${testEnv}`, { headers: H }, "environment status");
+        const status = st.sys?.status?.sys?.id;
+        if (status === "ready") break;
+        if (status === "failed") throw new Error("Sandbox environment creation failed in Contentful.");
+        await sleep(5000);
+      }
     }
   }
 
@@ -1518,11 +1556,16 @@ export async function e2eTest() {
     for (const e of leftovers) await removeEntry(cf, e);
     if (leftovers.length) info(`Removed ${leftovers.length} leftover test entries.`);
 
-    // Seed one published "existing product"
-    let seed = await cf.create("product", Object.fromEntries(Object.entries(SEED).map(([k, v]) => [k, { [L]: v }])));
+    // Seed one published "existing product". Fields are copied from a real published product
+    // (so required fields like images are present), then renamed to the test model.
+    const template = (await cf.getAll("/entries?content_type=product&sys.archivedAt[exists]=false")).find((e) => e.sys.publishedVersion && !/^(iPad 99|iPhone 99e)/.test(e.fields.productName?.[L] || ""));
+    const seedFields = template ? structuredClone(template.fields) : {};
+    for (const f of ["features", "rumoredDate", "announcedDate", "releasedDate", "sources"]) delete seedFields[f];
+    for (const [k, v] of Object.entries(SEED)) seedFields[k] = { [L]: v };
+    let seed = await cf.create("product", seedFields);
     testIds.add(seed.sys.id);
     seed = await cf.publish(seed);
-    const seedFields = structuredClone(seed.fields);
+    const seedSnapshot = structuredClone(seed.fields);
 
     // --- 3. Fixture news + fixture Gemini (deterministic, zero quota) ---
     const d = (n) => new Date(nowMs() + n * 864e5);
@@ -1559,7 +1602,7 @@ export async function e2eTest() {
         return new Response(JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ changes }) }] } }], usageMetadata: { promptTokenCount: 1000, candidatesTokenCount: 200 } }));
       }
       if (url.startsWith("https://api.contentful.com") && (opts.method || "GET") !== "GET") writes++;
-      return realFetch(url, opts);
+      return baseFetch(url, opts);
     };
     const findByName = async (n) => (await cf.getAll("/entries?content_type=product")).find((e) => e.fields.productName?.[L] === n && !e.sys.archivedVersion);
 
@@ -1597,16 +1640,17 @@ export async function e2eTest() {
     await rollback(path.join(tmp, "backup-run1.json"));
     const restored = await cf.get(`/entries/${seed.sys.id}`);
     const strip = (f) => JSON.stringify(Object.fromEntries(Object.entries(f).sort()));
-    check(strip(restored.fields) === strip(seedFields) && restored.sys.publishedVersion === restored.sys.version - 1, "existing entry restored to its previous content and republished");
+    check(strip(restored.fields) === strip(seedSnapshot) && restored.sys.publishedVersion === restored.sys.version - 1, "existing entry restored to its previous content and republished");
     const createdAfter = created && (await cf.get(`/entries/${created.sys.id}`));
     check(createdAfter?.sys.archivedVersion, "bot-created entry archived");
     for (const c of decryptJson(fs.readFileSync(path.join(tmp, "backup-run1.json"), "utf8")).changes) if (c.type === "create") testIds.add(c.id);
   } catch (e) {
     error(`E2E test aborted: ${e.message}`);
+    check(false, `test aborted: ${e.message}`);
   } finally {
+    // --- 7. Cleanup: real environment only (the replica simply disappears) ---
     globalThis.fetch = realFetch;
-    // --- 7. Cleanup (sandbox only) ---
-    if (cf) for (const id of testIds) {
+    if (cf && !replicaMode) for (const id of testIds) {
       try {
         await removeEntry(cf, await cf.get(`/entries/${id}`));
       } catch (e) {
@@ -1624,13 +1668,164 @@ export async function e2eTest() {
     Object.assign(CONFIG, saved);
     if (stepSummary) env.GITHUB_STEP_SUMMARY = stepSummary;
   }
+  if (replicaMode) check(blockedWrites.length === 0, "write firewall: zero write requests reached production");
   const passed = results.filter((r) => r.ok).length;
-  const md = [`## Contentful end-to-end test — environment \`${testEnv}\` (production \`${prodEnv}\` untouched)`, "", `**${passed}/${results.length} checks passed**`, "", ...results.map((r) => `- ${r.ok ? "✅" : "❌"} ${r.msg}`), ...(errors.length ? ["", "### Errors", ...errors.map((x) => `- ${x}`)] : [])].join("\n") + "\n";
+  const where = replicaMode ? `in-memory replica of \`${prodEnv}\` (real schema and entries, read-only; writes never left the runner)` : `environment \`${testEnv}\` (production \`${prodEnv}\` untouched)`;
+  const md = [`## Contentful end-to-end test — ${where}`, "", `**${passed}/${results.length} checks passed**`, "", ...results.map((r) => `- ${r.ok ? "✅" : "❌"} ${r.msg}`), ...(errors.length ? ["", "### Errors", ...errors.map((x) => `- ${x}`)] : [])].join("\n") + "\n";
   fs.mkdirSync(CONFIG.outDir, { recursive: true });
   fs.writeFileSync(path.join(CONFIG.outDir, "e2e.md"), md);
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, md);
   if (passed !== results.length && !errors.length) errors.push("E2E checks failed");
   return results;
+}
+
+// In-memory Contentful environment seeded from a read-only snapshot. Implements the Management
+// API calls the bot uses, with Contentful's rules: version checks, archived/published states,
+// field types on save, and validations (required, in, size, range, regexp, unique, links) on publish.
+export function createReplica(snapshot, spaceId, prodEnv, envId) {
+  const store = new Map(snapshot.entries.map((e) => [e.sys.id, structuredClone(e)]));
+  const cts = snapshot.contentTypes;
+  const localeCodes = snapshot.locales.map((l) => l.code);
+  const defLocale = (snapshot.locales.find((l) => l.default) || snapshot.locales[0]).code;
+  const prefix = `/spaces/${spaceId}/environments/${envId}`;
+  let n = 0;
+  const J = (body, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const fail = (status, message, details) => J({ sys: { type: "Error", id: status === 422 ? "ValidationFailed" : "Error" }, message, details: details ? { errors: details.map((d) => ({ name: "validation", details: d })) } : undefined }, status);
+  const isLink = (v, linkType) => v && v.sys && v.sys.type === "Link" && (!linkType || v.sys.linkType === linkType);
+  const DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
+  function typeError(t, v, def) {
+    switch (t) {
+      case "Symbol": return typeof v === "string" && v.length <= 256 ? null : "must be a string of up to 256 characters";
+      case "Text": return typeof v === "string" && v.length <= 50000 ? null : "must be text";
+      case "Integer": return Number.isInteger(v) ? null : "must be an integer";
+      case "Number": return typeof v === "number" ? null : "must be a number";
+      case "Boolean": return typeof v === "boolean" ? null : "must be true/false";
+      case "Date": return typeof v === "string" && DATE.test(v) ? null : "must be an ISO date";
+      case "Object": return v && typeof v === "object" ? null : "must be an object";
+      case "Location": return v && typeof v.lat === "number" && typeof v.lon === "number" ? null : "must be a location";
+      case "Link": return isLink(v, def.linkType) ? null : `must be a ${def.linkType} link`;
+      case "Array": return Array.isArray(v) ? (def.items?.type ? v.map((x) => typeError(def.items.type, x, def.items)).find(Boolean) || null : null) : "must be a list";
+      default: return null;
+    }
+  }
+  function checkValidations(vals, v, def, ctId, entryId, fid) {
+    const out = [];
+    for (const val of vals || []) {
+      if (val.in && !val.in.includes(v)) out.push(`"${v}" is not an allowed value`);
+      if (val.size) {
+        const len = Array.isArray(v) || typeof v === "string" ? v.length : null;
+        if (len != null && ((val.size.min != null && len < val.size.min) || (val.size.max != null && len > val.size.max))) out.push(`size ${len} outside ${JSON.stringify(val.size)}`);
+      }
+      if (val.range && typeof v === "number" && ((val.range.min != null && v < val.range.min) || (val.range.max != null && v > val.range.max))) out.push(`value outside ${JSON.stringify(val.range)}`);
+      if (val.regexp && typeof v === "string" && !new RegExp(val.regexp.pattern, val.regexp.flags || "").test(v)) out.push(`doesn't match ${val.regexp.pattern}`);
+      if (val.prohibitRegexp && typeof v === "string" && new RegExp(val.prohibitRegexp.pattern, val.prohibitRegexp.flags || "").test(v)) out.push(`matches prohibited ${val.prohibitRegexp.pattern}`);
+      if (val.unique) for (const o of store.values()) if (o.sys.id !== entryId && o.sys.contentType.sys.id === ctId && o.sys.publishedVersion && JSON.stringify(o.fields[fid]?.[defLocale]) === JSON.stringify(v)) out.push(`must be unique ("${v}" already used)`);
+      if (val.linkContentType && isLink(v, "Entry")) {
+        const t = store.get(v.sys.id);
+        if (t && !val.linkContentType.includes(t.sys.contentType.sys.id)) out.push(`links to a ${t.sys.contentType.sys.id}, allowed: ${val.linkContentType.join(", ")}`);
+      }
+    }
+    if (isLink(v, "Entry")) {
+      const t = store.get(v.sys.id);
+      if (!t || t.sys.archivedVersion) out.push(`link to ${v.sys.id} cannot be resolved`);
+    }
+    return out;
+  }
+  function validate(ctId, fields, publish, entryId) {
+    const ct = cts[ctId];
+    if (!ct) return [`unknown content type ${ctId}`];
+    const defs = Object.fromEntries(ct.fields.map((f) => [f.id, f]));
+    const errs = [];
+    for (const [fid, byLoc] of Object.entries(fields || {})) {
+      const def = defs[fid];
+      if (!def) { errs.push(`unknown field "${fid}"`); continue; }
+      for (const [loc, v] of Object.entries(byLoc || {})) {
+        if (!localeCodes.includes(loc)) errs.push(`${fid}: unknown locale ${loc}`);
+        else if (!def.localized && loc !== defLocale) errs.push(`${fid}: not localized`);
+        const te = v == null ? null : typeError(def.type, v, def);
+        if (te) errs.push(`${fid}: ${te}`);
+        if (publish && v != null && !te) {
+          errs.push(...checkValidations(def.validations, v, def, ctId, entryId, fid).map((m) => `${fid}: ${m}`));
+          if (def.type === "Array") for (const x of v) errs.push(...checkValidations(def.items?.validations, x, def.items, ctId, entryId, fid).map((m) => `${fid}[]: ${m}`));
+        }
+      }
+    }
+    if (publish) for (const def of ct.fields) {
+      const v = fields?.[def.id]?.[defLocale];
+      if (def.required && !def.disabled && !def.omitted && (v == null || v === "" || (Array.isArray(v) && !v.length))) errs.push(`${def.id} is required`);
+    }
+    return errs;
+  }
+  return function handle(url, opts) {
+    const u = new URL(url);
+    if (u.hostname !== "api.contentful.com") return null;
+    const m = opts.method || "GET";
+    if (u.pathname === `/spaces/${spaceId}/environments` && m === "GET") return J({ items: [{ sys: { id: prodEnv } }, { sys: { id: envId } }], total: 2 });
+    if (!u.pathname.startsWith(prefix + "/")) return null;
+    const p = u.pathname.slice(prefix.length);
+    const ver = () => Number(opts.headers?.["X-Contentful-Version"]);
+    if (m === "GET" && p.startsWith("/content_types/")) return cts[p.split("/")[2]] ? J(cts[p.split("/")[2]]) : fail(404, "not found");
+    if (m === "GET" && p === "/locales") return J({ items: snapshot.locales, total: snapshot.locales.length });
+    if (p === "/entries" && m === "GET") {
+      const ct = u.searchParams.get("content_type");
+      let items = [...store.values()].filter((e) => !ct || e.sys.contentType.sys.id === ct);
+      if (u.searchParams.get("sys.archivedAt[exists]") === "false") items = items.filter((e) => !e.sys.archivedVersion);
+      const skip = +(u.searchParams.get("skip") || 0), limit = +(u.searchParams.get("limit") || 100);
+      return J({ items: items.slice(skip, skip + limit), total: items.length, skip, limit });
+    }
+    if (p === "/entries" && m === "POST") {
+      const ctId = opts.headers?.["X-Contentful-Content-Type"];
+      const fields = JSON.parse(opts.body).fields;
+      const errs = validate(ctId, fields, false);
+      if (errs.length) return fail(422, "Validation error", errs);
+      const id = `replica${++n}`;
+      const e = { sys: { id, type: "Entry", version: 1, contentType: { sys: { type: "Link", linkType: "ContentType", id: ctId } } }, fields };
+      store.set(id, e);
+      return J(e, 201);
+    }
+    let x;
+    if ((x = p.match(/^\/entries\/([^/]+)$/))) {
+      const e = store.get(x[1]);
+      if (!e) return fail(404, "The resource could not be found.");
+      if (m === "GET") return J(e);
+      if (m === "PUT") {
+        if (ver() !== e.sys.version) return fail(409, "VersionMismatch");
+        if (e.sys.archivedVersion) return fail(400, "Cannot update an archived entry");
+        const fields = JSON.parse(opts.body).fields;
+        const errs = validate(e.sys.contentType.sys.id, fields, false);
+        if (errs.length) return fail(422, "Validation error", errs);
+        e.fields = fields;
+        e.sys.version++;
+        return J(e);
+      }
+      if (m === "DELETE") {
+        if (e.sys.publishedVersion || e.sys.archivedVersion) return fail(400, "Entry must be unpublished and unarchived to delete");
+        store.delete(x[1]);
+        return J(null, 204);
+      }
+    }
+    if ((x = p.match(/^\/entries\/([^/]+)\/(published|archived)$/))) {
+      const e = store.get(x[1]);
+      if (!e) return fail(404, "not found");
+      if (x[2] === "published" && m === "PUT") {
+        if (ver() !== e.sys.version) return fail(409, "VersionMismatch");
+        if (e.sys.archivedVersion) return fail(400, "Cannot publish an archived entry");
+        const errs = validate(e.sys.contentType.sys.id, e.fields, true, e.sys.id);
+        if (errs.length) return fail(422, "Validation error", errs);
+        e.sys.publishedVersion = e.sys.version;
+        e.sys.version++;
+        return J(e);
+      }
+      if (x[2] === "published" && m === "DELETE") { if (!e.sys.publishedVersion) return fail(400, "Not published"); delete e.sys.publishedVersion; e.sys.version++; return J(e); }
+      if (x[2] === "archived" && m === "PUT") {
+        if (ver() !== e.sys.version) return fail(409, "VersionMismatch");
+        if (e.sys.publishedVersion) return fail(400, "Unpublish before archiving");
+        e.sys.archivedVersion = e.sys.version; e.sys.version++; return J(e);
+      }
+      if (x[2] === "archived" && m === "DELETE") { delete e.sys.archivedVersion; e.sys.version++; return J(e); }
+    }
+    return fail(400, `Replica does not implement ${m} ${p}`);
+  };
 }
 
 // Delete an entry from the sandbox (unarchive / unpublish first as Contentful requires)
