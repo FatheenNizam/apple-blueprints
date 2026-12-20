@@ -432,7 +432,7 @@ export async function loadSchema(cf) {
   const statusValues = (fieldMap.status.validations || []).find((v) => v.in)?.in || STATUS_ORDER;
   // Valid product lines: the Contentful field's "accept only specified values" list, else the site's own list
   const productLines = (fieldMap.productLine.validations || []).find((v) => v.in)?.in || productLinePriority;
-  return { productType, fieldMap, sourceTypeId, sourceType, locale, statusValues, productLines };
+  return { productType, fieldMap, sourceTypeId, sourceType, locale, locales: locales.items, statusValues, productLines };
 }
 
 // ---------------------------------------------------------------------------
@@ -1226,19 +1226,36 @@ export async function run() {
     const allArticles = Object.fromEntries(articles.map((a) => [normalizeUrl(a.url), a]));
     const toDate = (d) => d + dateSuffix;
 
-    async function ensureSource(url) {
+    // Pre-write check: every change is validated against the real content types BEFORE anything is
+    // written, so Contentful never receives a change it would reject (no half-applied drafts).
+    const knownById = new Map([...entries, ...sourceEntries].map((e) => [e.sys.id, e]));
+    const validator = makeValidator({
+      contentTypes: { product: schema.productType, [schema.sourceTypeId]: schema.sourceType },
+      locales: schema.locales,
+      lookup: (id) => (id.startsWith("pending:") ? { sys: { id, contentType: { sys: { id: schema.sourceTypeId } } } } : knownById.get(id)),
+      all: () => knownById.values(),
+    });
+    let pendingN = 0;
+    const linkTo = (id) => ({ sys: { type: "Link", linkType: "Entry", id } });
+    // A source to link: an existing entry (reused by URL) or a planned new one (not created yet).
+    function planSource(url) {
       const n = normalizeUrl(url);
-      if (sourceByUrl[n]) return { id: sourceByUrl[n].sys.id, reused: true };
+      if (sourceByUrl[n]) return { id: sourceByUrl[n].sys.id, url };
       const a = allArticles[n] || article[n] || {};
-      const title = (sourceTitleStyle === "outlet" ? a.outlet : a.title) || a.outlet || new URL(url).hostname;
-      if (CONFIG.mode === "dry-run") return { id: `(new source: ${title})`, title, url, dry: true };
-      const created = await cf.create(schema.sourceTypeId, { title: { [L]: title.slice(0, 255) }, url: { [L]: url } });
-      backup.changes.push({ type: "create", id: created.sys.id, contentType: schema.sourceTypeId });
-      let final = created;
-      if (CONFIG.mode === "publish") final = await cf.publish(created);
-      sourceByUrl[n] = final;
-      return { id: created.sys.id, title, url };
+      const title = ((sourceTitleStyle === "outlet" ? a.outlet : a.title) || a.outlet || new URL(url).hostname).slice(0, 255);
+      return { id: `pending:${++pendingN}`, url, title, pending: true, fields: { title: { [L]: title }, url: { [L]: url } } };
     }
+    async function materialize(src) {
+      if (!src.pending) return src.id;
+      const created = await cf.create(schema.sourceTypeId, src.fields);
+      backup.changes.push({ type: "create", id: created.sys.id, contentType: schema.sourceTypeId });
+      const final = CONFIG.mode === "publish" ? await cf.publish(created) : created;
+      sourceByUrl[normalizeUrl(src.url)] = final;
+      knownById.set(final.sys.id, final);
+      return created.sys.id;
+    }
+    const sourceErrors = (srcs, publish) => srcs.filter((x) => x.pending).flatMap((x) => validator(schema.sourceTypeId, x.fields, publish).map((m) => `new source: ${m}`));
+    const redactValues = (msgs, show) => (show ? msgs : msgs.map((m) => m.replace(/"[^"]*"/g, '"…"')));
 
     for (const ch of plan) {
       const label = ch.entry ? labelFor(ch.entry.id, ch.entry.slug) : ch.proposal.productName;
@@ -1258,25 +1275,35 @@ export async function run() {
             changes[f] = { from: showOld ? fields[f]?.[L] ?? null : "(hidden: unpublished)", to: val };
             fields[f] = { ...(fields[f] || {}), [L]: val };
           }
-          // Sources: append, deduplicated by URL
+          // Sources: append, deduplicated by URL (new ones are only planned at this point)
           const existingLinks = fields.sources?.[L] || [];
-          const existingUrls = new Set(existingLinks.map((l) => normalizeUrl(sourceById[l.sys.id]?.fields.url?.[L] || "")));
+          const existingUrls = new Set(existingLinks.map((l) => normalizeUrl(sourceById[l.sys.id]?.fields.url?.[L] || knownById.get(l.sys.id)?.fields.url?.[L] || "")));
           const added = [];
           for (const url of ch.sources) {
             if (existingUrls.has(normalizeUrl(url)) || existingLinks.length + added.length >= 10) continue;
-            const s = await ensureSource(url);
-            added.push(s);
+            added.push(planSource(url));
             existingUrls.add(normalizeUrl(url));
           }
           if (added.length) {
-            changes.sources = { added: added.map((s) => s.url || s.id) };
-            if (CONFIG.mode !== "dry-run") fields.sources = { ...(fields.sources || {}), [L]: [...existingLinks, ...added.map((s) => ({ sys: { type: "Link", linkType: "Entry", id: s.id } }))] };
+            changes.sources = { added: added.map((x) => x.url) };
+            fields.sources = { ...(fields.sources || {}), [L]: [...existingLinks, ...added.map((x) => linkTo(x.id))] };
           }
           const record = { product: label, entryId: e.sys.id, action: "update", changes, reason: ch.reason || null, sources: ch.sources, origins: ch.origins };
+          // Will this write be published? (dry-run reports what publish mode would do)
+          const willPublish = CONFIG.mode !== "draft" && isPublished(e);
+          const errs = [...validator("product", fields, willPublish, e.sys.id), ...sourceErrors(added, CONFIG.mode !== "draft")];
+          if (errs.length) {
+            const why = `would fail Contentful validation (${redactValues(errs, showOld).join("; ")}); nothing written`;
+            report.skipped.push({ product: label, why });
+            warn(`Skipped ${label}: ${why}`);
+            continue;
+          }
           if (CONFIG.mode === "dry-run") {
             report.applied.push({ ...record, result: "would update" + (isPublished(e) ? " and publish" : "") });
             continue;
           }
+          // Create planned sources first, so rollback (reverse order) restores the product before archiving them
+          if (added.length) fields.sources[L] = [...existingLinks, ...(await Promise.all(added.map(materialize))).map(linkTo)];
           const wasPublished = isPublished(e);
           const bk = { type: "update", id: e.sys.id, product: label, fieldsBefore: e.fields, versionBefore: e.sys.version, wasPublished, wasCleanPublished: wasPublished && !hasUnpublishedEdits(e) };
           backup.changes.push(bk); // record before writing, so a crash mid-way is still recoverable
@@ -1294,17 +1321,24 @@ export async function run() {
           const fields = { productName: { [L]: p.productName }, slug: { [L]: slug }, productLine: { [L]: ch.productLine } };
           for (const [f, v] of Object.entries(ch.accepted)) fields[f] = { [L]: f.endsWith("Date") ? toDate(v) : v };
           const record = { product: p.productName, action: "create", slug, fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v[L]])), sources: ch.sources, origins: ch.origins };
+          const planned = ch.sources.slice(0, 10).map(planSource);
+          fields.sources = { [L]: planned.map((x) => linkTo(x.id)) };
+          const pub = CONFIG.mode !== "draft" && CONFIG.publishNewEntries;
+          const errs = [...validator("product", fields, pub), ...sourceErrors(planned, CONFIG.mode !== "draft")];
+          if (errs.length) {
+            const why = `would fail Contentful validation (${errs.join("; ")}); nothing written`;
+            report.skipped.push({ product: p.productName, why });
+            warn(`Skipped new product ${p.productName}: ${why}`);
+            continue;
+          }
           if (CONFIG.mode === "dry-run") {
             report.applied.push({ ...record, result: CONFIG.publishNewEntries ? "would create and publish" : "would create as draft" });
             continue;
           }
-          const links = [];
-          for (const url of ch.sources.slice(0, 10)) links.push(await ensureSource(url));
-          fields.sources = { [L]: links.map((s) => ({ sys: { type: "Link", linkType: "Entry", id: s.id } })) };
+          fields.sources = { [L]: (await Promise.all(planned.map(materialize))).map(linkTo) };
           const created = await cf.create("product", fields);
           backup.changes.push({ type: "create", id: created.sys.id, contentType: "product", product: p.productName });
-          const pub = CONFIG.mode === "publish" && CONFIG.publishNewEntries;
-          if (pub) await cf.publish(created);
+          if (CONFIG.mode === "publish" && pub) await cf.publish(created);
           products.push({ id: created.sys.id, slug, productName: p.productName });
           report.applied.push({ ...record, entryId: created.sys.id, result: pub ? "created and published" : "created as draft (review in Contentful)" });
         }
@@ -1473,6 +1507,7 @@ export async function e2eTest() {
   const realFetch = globalThis.fetch;
   let baseFetch = realFetch; // replica mode: replica + write firewall
   const blockedWrites = [];
+  const e2eSkipped = [];
   const testIds = new Set(); // every entry the test created, for cleanup
   const stepSummary = env.GITHUB_STEP_SUMMARY;
   delete env.GITHUB_STEP_SUMMARY; // inner runs don't write their own summaries
@@ -1562,6 +1597,19 @@ export async function e2eTest() {
     const seedFields = template ? structuredClone(template.fields) : {};
     for (const f of ["features", "rumoredDate", "announcedDate", "releasedDate", "sources"]) delete seedFields[f];
     for (const [k, v] of Object.entries(SEED)) seedFields[k] = { [L]: v };
+    // Required "sources": link a valid, published test source entry
+    const seedSourceFields = { title: { [L]: "Apple" }, url: { [L]: "https://www.apple.com/newsroom/bot-e2e/seed-source/" } };
+    const seedCheck = makeValidator({ contentTypes: { product: schema.productType, [schema.sourceTypeId]: schema.sourceType }, locales: schema.locales, lookup: (id) => (id === "pending:seed-source" ? { sys: { id, contentType: { sys: { id: schema.sourceTypeId } } } } : null), all: () => [] });
+    const srcErrs = seedCheck(schema.sourceTypeId, seedSourceFields, true);
+    if (srcErrs.length) throw new Error(`Test source fixture can't be published under this schema: ${srcErrs.join("; ")}`);
+    seedFields.sources = { [L]: [{ sys: { type: "Link", linkType: "Entry", id: "pending:seed-source" } }] };
+    const seedErrs = seedCheck("product", seedFields, true);
+    if (seedErrs.length) throw new Error(`Test product fixture is missing what this schema requires (${seedErrs.join("; ")}). Add a published product with these fields so it can be used as a template.`);
+    let seedSource = await cf.create(schema.sourceTypeId, seedSourceFields);
+    testIds.add(seedSource.sys.id);
+    seedSource = await cf.publish(seedSource);
+    seedFields.sources = { [L]: [{ sys: { type: "Link", linkType: "Entry", id: seedSource.sys.id } }] };
+    check(true, "fixture passes every required field and validation of the real schema before publishing (incl. a linked source)");
     let seed = await cf.create("product", seedFields);
     testIds.add(seed.sys.id);
     seed = await cf.publish(seed);
@@ -1611,9 +1659,13 @@ export async function e2eTest() {
     fs.copyFileSync(path.join(CONFIG.outDir, "backup.json"), path.join(tmp, "backup-run1.json"));
     const after = await cf.get(`/entries/${seed.sys.id}`);
     check(r1.errors.length === 0, "run 1 finished without errors");
+    check(!r1.errors.some((x) => /HTTP 422/.test(x)), "Contentful rejected no write (pre-write validation catches problems first; nothing half-applied)");
+    e2eSkipped.push(...r1.skipped.map((x) => `${x.product}: ${x.why}`));
     check(after.fields.status?.[L] === "announced" && after.sys.publishedVersion === after.sys.version - 1, "existing entry updated to 'announced' and published");
     check(String(after.fields.releasedDate?.[L] || "").startsWith(day(7)), `release date set from Apple's quote (${day(7)}), unsupported ${day(9)} rejected`);
-    check((after.fields.features?.[L] || [])[0] === "A99 chip" && (after.fields.sources?.[L] || []).length === 1, "features filled and Apple source linked");
+    const srcIds = (after.fields.sources?.[L] || []).map((l) => l.sys.id);
+    const appleSrc = srcIds.length === 2 && (await cf.get(`/entries/${srcIds[1]}`)).fields.url?.[L] === A.apple[1];
+    check((after.fields.features?.[L] || [])[0] === "A99 chip" && appleSrc, "features filled; Apple's article added as a second linked source (existing source kept)");
     const created = await findByName("iPhone 99e");
     if (created) testIds.add(created.sys.id);
     check(created && !created.sys.publishedVersion && (created.fields.sources?.[L] || []).length === 2, "rumour from 2 independent origins (Kuo + Gurman) created as an unpublished draft with 2 sources");
@@ -1671,7 +1723,7 @@ export async function e2eTest() {
   if (replicaMode) check(blockedWrites.length === 0, "write firewall: zero write requests reached production");
   const passed = results.filter((r) => r.ok).length;
   const where = replicaMode ? `in-memory replica of \`${prodEnv}\` (real schema and entries, read-only; writes never left the runner)` : `environment \`${testEnv}\` (production \`${prodEnv}\` untouched)`;
-  const md = [`## Contentful end-to-end test — ${where}`, "", `**${passed}/${results.length} checks passed**`, "", ...results.map((r) => `- ${r.ok ? "✅" : "❌"} ${r.msg}`), ...(errors.length ? ["", "### Errors", ...errors.map((x) => `- ${x}`)] : [])].join("\n") + "\n";
+  const md = [`## Contentful end-to-end test — ${where}`, "", `**${passed}/${results.length} checks passed**`, "", ...results.map((r) => `- ${r.ok ? "✅" : "❌"} ${r.msg}`), ...(e2eSkipped.length ? ["", "### Skipped by pre-write validation", ...e2eSkipped.map((x) => `- ${x}`)] : []), ...(errors.length ? ["", "### Errors", ...errors.map((x) => `- ${x}`)] : [])].join("\n") + "\n";
   fs.mkdirSync(CONFIG.outDir, { recursive: true });
   fs.writeFileSync(path.join(CONFIG.outDir, "e2e.md"), md);
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, md);
@@ -1679,18 +1731,11 @@ export async function e2eTest() {
   return results;
 }
 
-// In-memory Contentful environment seeded from a read-only snapshot. Implements the Management
-// API calls the bot uses, with Contentful's rules: version checks, archived/published states,
-// field types on save, and validations (required, in, size, range, regexp, unique, links) on publish.
-export function createReplica(snapshot, spaceId, prodEnv, envId) {
-  const store = new Map(snapshot.entries.map((e) => [e.sys.id, structuredClone(e)]));
-  const cts = snapshot.contentTypes;
-  const localeCodes = snapshot.locales.map((l) => l.code);
-  const defLocale = (snapshot.locales.find((l) => l.default) || snapshot.locales[0]).code;
-  const prefix = `/spaces/${spaceId}/environments/${envId}`;
-  let n = 0;
-  const J = (body, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-  const fail = (status, message, details) => J({ sys: { type: "Error", id: status === 422 ? "ValidationFailed" : "Error" }, message, details: details ? { errors: details.map((d) => ({ name: "validation", details: d })) } : undefined }, status);
+// Contentful's entry rules, shared by the replica and the bot's pre-write check:
+// field types on save; validations (required, in, size, range, regexp, unique, links) on publish.
+export function makeValidator({ contentTypes, locales, lookup, all }) {
+  const localeCodes = locales.map((l) => l.code || l);
+  const defLocale = (locales.find((l) => l.default) || locales[0])?.code || locales[0];
   const isLink = (v, linkType) => v && v.sys && v.sys.type === "Link" && (!linkType || v.sys.linkType === linkType);
   const DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
   function typeError(t, v, def) {
@@ -1719,20 +1764,20 @@ export function createReplica(snapshot, spaceId, prodEnv, envId) {
       if (val.range && typeof v === "number" && ((val.range.min != null && v < val.range.min) || (val.range.max != null && v > val.range.max))) out.push(`value outside ${JSON.stringify(val.range)}`);
       if (val.regexp && typeof v === "string" && !new RegExp(val.regexp.pattern, val.regexp.flags || "").test(v)) out.push(`doesn't match ${val.regexp.pattern}`);
       if (val.prohibitRegexp && typeof v === "string" && new RegExp(val.prohibitRegexp.pattern, val.prohibitRegexp.flags || "").test(v)) out.push(`matches prohibited ${val.prohibitRegexp.pattern}`);
-      if (val.unique) for (const o of store.values()) if (o.sys.id !== entryId && o.sys.contentType.sys.id === ctId && o.sys.publishedVersion && JSON.stringify(o.fields[fid]?.[defLocale]) === JSON.stringify(v)) out.push(`must be unique ("${v}" already used)`);
+      if (val.unique) for (const o of all()) if (o.sys.id !== entryId && o.sys.contentType.sys.id === ctId && o.sys.publishedVersion && JSON.stringify(o.fields[fid]?.[defLocale]) === JSON.stringify(v)) out.push(`must be unique ("${v}" already used)`);
       if (val.linkContentType && isLink(v, "Entry")) {
-        const t = store.get(v.sys.id);
+        const t = lookup(v.sys.id);
         if (t && !val.linkContentType.includes(t.sys.contentType.sys.id)) out.push(`links to a ${t.sys.contentType.sys.id}, allowed: ${val.linkContentType.join(", ")}`);
       }
     }
     if (isLink(v, "Entry")) {
-      const t = store.get(v.sys.id);
+      const t = lookup(v.sys.id);
       if (!t || t.sys.archivedVersion) out.push(`link to ${v.sys.id} cannot be resolved`);
     }
     return out;
   }
-  function validate(ctId, fields, publish, entryId) {
-    const ct = cts[ctId];
+  return function validate(ctId, fields, publish, entryId) {
+    const ct = contentTypes[ctId];
     if (!ct) return [`unknown content type ${ctId}`];
     const defs = Object.fromEntries(ct.fields.map((f) => [f.id, f]));
     const errs = [];
@@ -1756,6 +1801,21 @@ export function createReplica(snapshot, spaceId, prodEnv, envId) {
     }
     return errs;
   }
+}
+
+// In-memory Contentful environment seeded from a read-only snapshot. Implements the Management
+// API calls the bot uses, with Contentful's rules: version checks, archived/published states,
+// field types on save, and validations (required, in, size, range, regexp, unique, links) on publish.
+export function createReplica(snapshot, spaceId, prodEnv, envId) {
+  const store = new Map(snapshot.entries.map((e) => [e.sys.id, structuredClone(e)]));
+  const cts = snapshot.contentTypes;
+  const localeCodes = snapshot.locales.map((l) => l.code);
+  const defLocale = (snapshot.locales.find((l) => l.default) || snapshot.locales[0]).code;
+  const prefix = `/spaces/${spaceId}/environments/${envId}`;
+  let n = 0;
+  const J = (body, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const fail = (status, message, details) => J({ sys: { type: "Error", id: status === 422 ? "ValidationFailed" : "Error" }, message, details: details ? { errors: details.map((d) => ({ name: "validation", details: d })) } : undefined }, status);
+  const validate = makeValidator({ contentTypes: cts, locales: snapshot.locales, lookup: (id) => store.get(id), all: () => store.values() });
   return function handle(url, opts) {
     const u = new URL(url);
     if (u.hostname !== "api.contentful.com") return null;
