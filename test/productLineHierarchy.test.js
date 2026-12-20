@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { productIcons } from "../src/productIcons.js";
 import {
+  PRODUCT_LINE_GROUPS,
   getCatalogProductLineGroups,
   getProductLineFilterChips,
   getProductLineGroup,
@@ -43,6 +45,35 @@ const catalogLines = [
   "Charging",
   "Accessory",
 ];
+
+test("main product line icons reuse the timeline Material Symbols", () => {
+  const expectedIconLines = {
+    iphone: "iPhone",
+    mac: "MacBook Air",
+    ipad: "iPad",
+    watch: "Apple Watch Series",
+    airpods: "AirPods",
+    vision: "Apple Vision Pro",
+    home: "HomePod",
+    displays: "Studio Display",
+    accessories: "AirTag",
+  };
+
+  PRODUCT_LINE_GROUPS.forEach((group) => {
+    assert.equal(group.iconProductLine, expectedIconLines[group.id]);
+    assert.ok(productIcons[group.iconProductLine], `${group.label} should reuse a timeline product icon`);
+  });
+
+  assert.equal(productIcons.AirPods, "headphones");
+  assert.equal(productIcons["Apple Vision Pro"], "head_mounted_device");
+  assert.equal(productIcons.iPhone, "mobile_3");
+  assert.equal(productIcons["MacBook Air"], "laptop_mac");
+  assert.equal(productIcons.iPad, "tablet");
+  assert.equal(productIcons["Apple Watch Series"], "watch");
+  assert.equal(productIcons.HomePod, "speaker");
+  assert.equal(productIcons["Studio Display"], "desktop_windows");
+  assert.equal(productIcons.AirTag, "nest_tag");
+});
 
 test("every catalog product line maps to a main product line", () => {
   catalogLines.forEach((line) => {

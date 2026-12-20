@@ -240,7 +240,7 @@ function FilterPanel() {
                       aria-pressed={isSelected}
                       onClick={() => toggleMainLine(group.id)}
                     >
-                      <ProductLineIcon name={group.icon} />
+                      <ProductLineIcon productLine={group.iconProductLine} />
                       {group.label}
                     </button>
                   );

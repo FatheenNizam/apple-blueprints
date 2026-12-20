@@ -2,19 +2,19 @@ export const PRODUCT_LINE_GROUPS = [
   {
     id: "iphone",
     label: "iPhone",
-    icon: "iphone",
+    iconProductLine: "iPhone",
     subLines: ["iPhone", "iPhone Air", "iPhone Pro", "iPhone e", "iPhone SE"],
   },
   {
     id: "mac",
     label: "Mac",
-    icon: "mac",
+    iconProductLine: "MacBook Air",
     subLines: ["MacBook Air", "MacBook Pro", "MacBook Neo", "MacBook", "iMac", "Mac mini", "Mac Studio", "Mac Pro"],
   },
   {
     id: "ipad",
     label: "iPad",
-    icon: "ipad",
+    iconProductLine: "iPad",
     subLines: [
       "iPad",
       "iPad Air",
@@ -28,37 +28,37 @@ export const PRODUCT_LINE_GROUPS = [
   {
     id: "watch",
     label: "Apple Watch",
-    icon: "watch",
+    iconProductLine: "Apple Watch Series",
     subLines: ["Apple Watch Series", "Apple Watch SE", "Apple Watch Ultra", "Apple Watch"],
   },
   {
     id: "airpods",
     label: "AirPods",
-    icon: "airpods",
+    iconProductLine: "AirPods",
     subLines: ["AirPods", "AirPods Pro", "AirPods Max"],
   },
   {
     id: "vision",
     label: "Vision",
-    icon: "vision",
+    iconProductLine: "Apple Vision Pro",
     subLines: ["Apple Vision Pro", "Vision Pro"],
   },
   {
     id: "home",
     label: "Home",
-    icon: "home",
+    iconProductLine: "HomePod",
     subLines: ["HomePod", "Apple TV 4K", "Apple TV HD"],
   },
   {
     id: "displays",
     label: "Displays",
-    icon: "displays",
+    iconProductLine: "Studio Display",
     subLines: ["Studio Display"],
   },
   {
     id: "accessories",
     label: "Accessories",
-    icon: "accessories",
+    iconProductLine: "AirTag",
     subLines: ["AirTag", "Charging", "Accessory", "Magic Mouse", "Magic Trackpad"],
   },
 ];
@@ -91,7 +91,7 @@ export function getCatalogProductLineGroups(productLines) {
     groups.push({
       id: "other",
       label: "Other",
-      icon: "accessories",
+      iconProductLine: "Accessory",
       subLines: ungroupedLines,
     });
   }

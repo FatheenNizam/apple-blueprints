@@ -733,9 +733,18 @@ body::before {
   border-left: 1px solid var(--border);
 }
 
-.product-line-icon,
-.product-line-main svg {
+.product-line-main .material-symbols-outlined.product-line-icon {
   flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  font-size: 20px;
+  line-height: 20px;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 20;
 }
 
 .filter-pill {
