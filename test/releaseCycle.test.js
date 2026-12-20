@@ -1,0 +1,320 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  averageCycleDays,
+  buildReleaseCycleIndex,
+  clusterReleaseEvents,
+  filterBuyGuideGroups,
+  getBuyGuideGroups,
+  getBuyWaitVerdict,
+  getProductReleaseCycle,
+  getVariantStem,
+} from "../src/releaseCycle.js";
+
+const NOW = new Date("2026-12-20T12:00:00Z");
+
+function createProduct({
+  id,
+  name,
+  productLine,
+  status = "released",
+  releasedDate,
+  announcedDate,
+  rumoredDate,
+  generation,
+  slug,
+}) {
+  return {
+    sys: { id: id ?? slug ?? name },
+    fields: {
+      productName: name,
+      productLine,
+      status,
+      releasedDate,
+      announcedDate,
+      rumoredDate,
+      generation,
+      slug: slug ?? name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    },
+  };
+}
+
+test("same-day sibling launches collapse into one release event", () => {
+  const events = clusterReleaseEvents([
+    createProduct({
+      name: "iPhone 17 Pro",
+      productLine: "iPhone Pro",
+      releasedDate: "2025-09-19T00:00:00Z",
+    }),
+    createProduct({
+      name: "iPhone 17 Pro Max",
+      productLine: "iPhone Pro",
+      releasedDate: "2025-09-19T00:00:00Z",
+    }),
+    createProduct({
+      name: "MacBook Pro 14-inch (M4)",
+      productLine: "MacBook Pro",
+      releasedDate: "2024-11-08T00:00:00Z",
+    }),
+    createProduct({
+      name: "MacBook Pro 16-inch (M4 Pro)",
+      productLine: "MacBook Pro",
+      releasedDate: "2024-11-08T00:00:00Z",
+    }),
+  ]);
+
+  const iphoneEvents = clusterReleaseEvents(
+    events.flatMap((event) => event.products).filter((product) => product.fields.productLine === "iPhone Pro"),
+  );
+  const macEvents = clusterReleaseEvents(
+    events.flatMap((event) => event.products).filter((product) => product.fields.productLine === "MacBook Pro"),
+  );
+
+  assert.equal(iphoneEvents.length, 1);
+  assert.equal(iphoneEvents[0].products.length, 2);
+  assert.equal(macEvents.length, 1);
+  assert.equal(macEvents[0].products.length, 2);
+});
+
+test("near-same-day sibling variants collapse, while unrelated nearby products stay separate", () => {
+  const iphoneEvents = clusterReleaseEvents([
+    createProduct({ name: "iPhone 12", productLine: "iPhone", releasedDate: "2020-10-23T00:00:00Z" }),
+    createProduct({ name: "iPhone 12 mini", productLine: "iPhone", releasedDate: "2020-11-13T00:00:00Z" }),
+    createProduct({ name: "iPhone 13", productLine: "iPhone", releasedDate: "2021-09-24T00:00:00Z" }),
+  ]);
+
+  assert.equal(iphoneEvents.length, 2);
+  assert.equal(iphoneEvents[0].products.length, 2);
+  assert.equal(iphoneEvents[0].dateValue.startsWith("2020-10-23"), true);
+
+  const homeEvents = clusterReleaseEvents([
+    createProduct({
+      name: "HomePod mini 2",
+      productLine: "HomePod",
+      releasedDate: "2026-10-30T00:00:00Z",
+      generation: 2,
+    }),
+    createProduct({
+      name: "Apple HomeView",
+      productLine: "HomePod",
+      releasedDate: "2026-11-13T00:00:00Z",
+      generation: 1,
+    }),
+  ]);
+
+  assert.equal(homeEvents.length, 2);
+  assert.equal(getVariantStem("iPhone 12 mini"), getVariantStem("iPhone 12"));
+  assert.equal(getVariantStem("iPhone 17 Pro Max"), getVariantStem("iPhone 17 Pro"));
+});
+
+test("cycle averages use distinct release dates and ignore same-day duplicates", () => {
+  const products = [
+    createProduct({ name: "iPhone 16 Pro", productLine: "iPhone Pro", releasedDate: "2024-09-20T00:00:00Z" }),
+    createProduct({ name: "iPhone 16 Pro Max", productLine: "iPhone Pro", releasedDate: "2024-09-20T00:00:00Z" }),
+    createProduct({ name: "iPhone 17 Pro", productLine: "iPhone Pro", releasedDate: "2025-09-19T00:00:00Z" }),
+    createProduct({ name: "iPhone 17 Pro Max", productLine: "iPhone Pro", releasedDate: "2025-09-19T00:00:00Z" }),
+    createProduct({ name: "iPhone 18 Pro", productLine: "iPhone Pro", releasedDate: "2026-09-18T00:00:00Z" }),
+    createProduct({ name: "iPhone 18 Pro Max", productLine: "iPhone Pro", releasedDate: "2026-09-18T00:00:00Z" }),
+  ];
+
+  const events = clusterReleaseEvents(products);
+  assert.equal(events.length, 3);
+  assert.equal(averageCycleDays(events), 364);
+
+  const cycle = buildReleaseCycleIndex(products, NOW).get("iPhone Pro");
+  assert.equal(cycle.typicalCycleDays, 364);
+  assert.equal(cycle.releaseCount, 3);
+  assert.equal(cycle.latestProduct.name, "iPhone 18 Pro");
+  assert.equal(cycle.daysSinceRelease, 93);
+});
+
+test("primary model prefers the base sibling over Max, Plus, and larger sizes", () => {
+  const cycle = buildReleaseCycleIndex(
+    [
+      createProduct({
+        name: "Studio Display XDR",
+        productLine: "Studio Display",
+        releasedDate: "2026-03-11T00:00:00Z",
+      }),
+      createProduct({
+        name: "Studio Display (2026)",
+        productLine: "Studio Display",
+        releasedDate: "2026-03-11T00:00:00Z",
+      }),
+      createProduct({
+        name: "iPad Air 13-inch (M4)",
+        productLine: "iPad Air",
+        releasedDate: "2026-03-11T00:00:00Z",
+      }),
+      createProduct({
+        name: "iPad Air 11-inch (M4)",
+        productLine: "iPad Air",
+        releasedDate: "2026-03-11T00:00:00Z",
+      }),
+    ],
+    NOW,
+  );
+
+  assert.equal(cycle.get("Studio Display").latestProduct.name, "Studio Display (2026)");
+  assert.equal(cycle.get("iPad Air").latestProduct.name, "iPad Air 11-inch (M4)");
+});
+
+test("single-release lines do not fabricate a typical cycle", () => {
+  const products = [
+    createProduct({ name: "iPhone Air", productLine: "iPhone Air", releasedDate: "2025-09-19T00:00:00Z" }),
+    createProduct({
+      name: "iPhone Air 2",
+      productLine: "iPhone Air",
+      status: "rumored",
+      releasedDate: "2027-04-15T00:00:00Z",
+      rumoredDate: "2026-12-07T00:00:00Z",
+    }),
+  ];
+
+  const cycle = buildReleaseCycleIndex(products, NOW).get("iPhone Air");
+  assert.equal(cycle.typicalCycleDays, null);
+  assert.equal(cycle.releaseCount, 1);
+  assert.equal(cycle.progress.percent, null);
+  assert.equal(cycle.verdict, "caution");
+});
+
+test("verdict thresholds follow cycle progress and successor timing", () => {
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 80, typicalCycleDays: 365 }), "buy");
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 180, typicalCycleDays: 365 }), "mid-cycle");
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 280, typicalCycleDays: 365 }), "caution");
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 400, typicalCycleDays: 365 }), "wait");
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 40, typicalCycleDays: null }), "buy");
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 120, typicalCycleDays: null }), "mid-cycle");
+  assert.equal(
+    getBuyWaitVerdict({
+      daysSinceRelease: 40,
+      typicalCycleDays: 365,
+      upcomingSuccessor: { status: "announced", daysUntilRelease: 200 },
+    }),
+    "wait",
+  );
+  assert.equal(
+    getBuyWaitVerdict({
+      daysSinceRelease: 40,
+      typicalCycleDays: 365,
+      upcomingSuccessor: { status: "rumored", daysUntilRelease: 60 },
+    }),
+    "wait",
+  );
+  assert.equal(
+    getBuyWaitVerdict({
+      daysSinceRelease: 40,
+      typicalCycleDays: 365,
+      upcomingSuccessor: { status: "rumored", daysUntilRelease: 110 },
+    }),
+    "caution",
+  );
+});
+
+test("superseded models point to the latest released generation", () => {
+  const older = createProduct({
+    name: "iPhone 17 Pro",
+    productLine: "iPhone Pro",
+    releasedDate: "2025-09-19T00:00:00Z",
+  });
+  const latest = createProduct({
+    name: "iPhone 18 Pro",
+    productLine: "iPhone Pro",
+    releasedDate: "2026-09-18T00:00:00Z",
+  });
+  const latestSibling = createProduct({
+    name: "iPhone 18 Pro Max",
+    productLine: "iPhone Pro",
+    releasedDate: "2026-09-18T00:00:00Z",
+  });
+  const products = [older, latest, latestSibling];
+
+  const superseded = getProductReleaseCycle(older, products, NOW);
+  assert.equal(superseded.kind, "superseded");
+  assert.equal(superseded.verdict, "superseded");
+  assert.equal(superseded.latestProduct.slug, latest.fields.slug);
+  assert.match(superseded.verdictLabel, /Superseded by iPhone 18 Pro/);
+  assert.equal(superseded.summary.linkProduct.slug, latest.fields.slug);
+
+  const current = getProductReleaseCycle(latestSibling, products, NOW);
+  assert.equal(current.kind, "current");
+  assert.equal(current.isLatestGeneration, true);
+  assert.equal(current.verdict, "buy");
+});
+
+test("upcoming products link back to the current generation and successor rows stay connected", () => {
+  const current = createProduct({
+    name: "MacBook Air 13-inch (M5)",
+    productLine: "MacBook Air",
+    releasedDate: "2026-03-11T00:00:00Z",
+  });
+  const previous = createProduct({
+    name: "MacBook Air 13-inch (M4)",
+    productLine: "MacBook Air",
+    releasedDate: "2025-03-12T00:00:00Z",
+  });
+  const successor = createProduct({
+    name: "MacBook Air 13-inch (M6)",
+    productLine: "MacBook Air",
+    status: "rumored",
+    releasedDate: "2027-03-15T00:00:00Z",
+    rumoredDate: "2026-12-07T00:00:00Z",
+  });
+  const successorSibling = createProduct({
+    name: "MacBook Air 15-inch (M6)",
+    productLine: "MacBook Air",
+    status: "rumored",
+    releasedDate: "2027-03-15T00:00:00Z",
+    rumoredDate: "2026-12-07T00:00:00Z",
+  });
+  const products = [previous, current, successor, successorSibling];
+
+  const upcoming = getProductReleaseCycle(successor, products, NOW);
+  assert.equal(upcoming.kind, "upcoming");
+  assert.equal(upcoming.latestProduct.slug, current.fields.slug);
+  assert.match(upcoming.summary.text, /Replaces MacBook Air 13-inch \(M5\), released 284 days ago/);
+  assert.equal(upcoming.summary.linkProduct.slug, current.fields.slug);
+
+  const cycle = buildReleaseCycleIndex(products, NOW).get("MacBook Air");
+  assert.equal(cycle.upcomingSuccessor.slug, successor.fields.slug);
+  assert.equal(cycle.upcomingSuccessor.products.length, 2);
+  assert.equal(cycle.verdict, "wait");
+
+  const currentView = getProductReleaseCycle(current, products, NOW);
+  assert.equal(currentView.summary.linkProduct.slug, successor.fields.slug);
+  assert.match(currentView.summary.text, /MacBook Air 13-inch \(M6\) and MacBook Air 15-inch \(M6\) are rumored/);
+});
+
+test("buy guide groups current sub-lines and respects product-line filters", () => {
+  const products = [
+    createProduct({ name: "iPhone 18 Pro", productLine: "iPhone Pro", releasedDate: "2026-09-18T00:00:00Z" }),
+    createProduct({ name: "iPhone 17 Pro", productLine: "iPhone Pro", releasedDate: "2025-09-19T00:00:00Z" }),
+    createProduct({
+      name: "MacBook Air 13-inch (M5)",
+      productLine: "MacBook Air",
+      releasedDate: "2026-03-11T00:00:00Z",
+    }),
+    createProduct({
+      name: "MacBook Air 13-inch (M6)",
+      productLine: "MacBook Air",
+      status: "rumored",
+      releasedDate: "2027-03-15T00:00:00Z",
+    }),
+  ];
+
+  const groups = getBuyGuideGroups(products, NOW);
+  assert.deepEqual(
+    groups.map((group) => group.label),
+    ["iPhone", "Mac"],
+  );
+  assert.equal(groups[0].subLines[0].latestProduct.name, "iPhone 18 Pro");
+  assert.equal(groups[0].iconProductLine, "iPhone");
+
+  const filtered = filterBuyGuideGroups(
+    groups,
+    { query: "", statuses: [], productLines: ["MacBook Air"], years: [] },
+    products,
+  );
+  assert.equal(filtered.length, 1);
+  assert.equal(filtered[0].subLines[0].productLine, "MacBook Air");
+});

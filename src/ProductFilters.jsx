@@ -57,7 +57,7 @@ function SearchFilterToolbar() {
           autoCorrect="off"
           spellCheck="false"
           aria-label="Search products"
-          aria-controls="product-timeline"
+          aria-controls={filters.catalogView === "buy-guide" ? "buy-guide" : "product-timeline"}
           aria-keyshortcuts="Meta+K Control+K /"
         />
         {query ? (
