@@ -1,8 +1,10 @@
 import React, { useContext, useEffect, useState, useRef } from "react";
 import { SiteContentContext } from "./SiteContentContext";
+import { ProductFiltersContext } from "./ProductFiltersContext";
 
 export function Navbar() {
   const siteContentData = useContext(SiteContentContext);
+  const productFilters = useContext(ProductFiltersContext);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
 
   const toggleDropdown = (e) => {
@@ -72,13 +74,21 @@ export function Navbar() {
               </a>
             ) : null;
           })}
-          {/* <a id="search-icon" className="navbar-menu-item" href="#" aria-label="Search">
-            <i className="fa-solid fa-magnifying-glass"></i>
-          </a> */}
           {/* <a id="mobile-menu-icon" className="navbar-menu-item" href="#" aria-label="Menu" onClick={toggleDropdown}>
             <i className={`fa-solid ${isDropdownVisible ? "fa-close" : "fa-bars"}`}></i>
           </a> */}
         </div>
+        <button
+          type="button"
+          id="search-icon"
+          className="navbar-search-button"
+          aria-label="Search products"
+          aria-keyshortcuts="Meta+K Control+K /"
+          title="Search products (⌘K)"
+          onClick={() => productFilters?.focusSearch()}
+        >
+          <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        </button>
       </nav>
       <div className="navbar-cover"></div>
       <div id="mobile-dropdown-menu" className={"section mobile-dropdown " + (isDropdownVisible ? "visible" : "")}>

@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from "react";
 import { statusLabels } from "./statusLabels";
 import { ProductsDataContext } from "./ProductsDataContext";
+import { ProductFiltersContext } from "./ProductFiltersContext";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
 import { ContentfulLivePreview } from "@contentful/live-preview";
 import { router } from "./router";
@@ -225,8 +226,14 @@ export function ProductCard({ product, onDismiss }) {
 
 function useProductNavigation(product) {
   const productsData = useContext(ProductsDataContext);
-  const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products));
-  const productSlugs = allProducts.map((item) => item.fields.slug);
+  const productFilters = useContext(ProductFiltersContext);
+  const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products)) ?? [];
+  const visibleProducts = productFilters?.visibleProducts ?? [];
+  const currentSlug = product.fields.slug;
+  const useFilteredNavigation =
+    Boolean(productFilters?.isFiltered) && visibleProducts.some((item) => item.fields.slug === currentSlug);
+  const navigationProducts = useFilteredNavigation ? visibleProducts : allProducts;
+  const productSlugs = navigationProducts.map((item) => item.fields.slug);
 
   const currentProductIndex = productSlugs.indexOf(product.fields.slug);
   const nextProductSlug = productSlugs[currentProductIndex + 1];
