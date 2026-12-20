@@ -23,6 +23,7 @@ import {
   hasActiveFilters,
   toggleFilterValue,
 } from "./filterProducts";
+import { toggleLegendStatus } from "./statusLegend";
 import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLine } from "./productLineHierarchy";
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 import { CatalogContext } from "./CatalogContext";
@@ -110,6 +111,10 @@ export function App() {
 
   const toggleStatus = useCallback((status) => {
     setFilters((current) => ({ ...current, statuses: toggleFilterValue(current.statuses, status) }));
+  }, []);
+
+  const selectLegendStatus = useCallback((status) => {
+    setFilters((current) => ({ ...current, statuses: toggleLegendStatus(current.statuses, status) }));
   }, []);
 
   const toggleProductLine = useCallback(
@@ -270,6 +275,7 @@ export function App() {
       openFilters,
       closeFilters,
       toggleStatus,
+      selectLegendStatus,
       toggleProductLine,
       toggleMainLine,
       selectProductLineGroup,
@@ -298,6 +304,7 @@ export function App() {
       openFilters,
       closeFilters,
       toggleStatus,
+      selectLegendStatus,
       toggleProductLine,
       toggleMainLine,
       selectProductLineGroup,

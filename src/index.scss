@@ -459,6 +459,86 @@ body::before {
   gap: 10px;
 }
 
+.status-legend {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding-top: 10px;
+  gap: 2px;
+}
+
+.status-legend-item {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    color var(--transition-time) ease,
+    opacity var(--transition-time) ease;
+
+  &.released-product {
+    color: var(--apple-system-green);
+  }
+
+  &.announced-product {
+    color: var(--apple-system-orange);
+  }
+
+  &.rumored-product {
+    color: var(--apple-system-gray);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--footer-button-bg);
+    }
+  }
+
+  @media (max-width: $mobileBreakpoint) {
+    padding: 3px 6px;
+  }
+}
+
+.status-legend-label {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 4px;
+}
+
+.status-legend.has-status-filter .status-legend-item:not(.is-selected) {
+  opacity: 0.42;
+}
+
+.status-legend-item.is-selected {
+  border-color: var(--border);
+  background-color: var(--footer-button-bg);
+
+  &.released-product {
+    border-color: color-mix(in srgb, var(--apple-system-green) 42%, var(--border));
+    background-color: var(--released-product-bg-hover);
+  }
+
+  &.announced-product {
+    border-color: color-mix(in srgb, var(--apple-system-orange) 42%, var(--border));
+    background-color: var(--announced-product-bg-hover);
+  }
+
+  &.rumored-product {
+    border-color: color-mix(in srgb, var(--apple-system-gray) 42%, var(--border));
+    background-color: var(--rumored-product-bg-hover);
+  }
+}
+
 .filters-toggle-button {
   display: inline-flex;
   position: relative;
@@ -921,7 +1001,7 @@ body::before {
 .year-list {
   display: flex;
   flex-direction: column;
-  padding-top: var(--vertical-padding);
+  padding-top: 12px;
   padding-bottom: var(--vertical-padding);
   gap: 12px;
 }
