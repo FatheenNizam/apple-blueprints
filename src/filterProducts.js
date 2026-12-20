@@ -1,7 +1,11 @@
 import { productLinePriority } from "./productLinePriority";
 import { statusLabels } from "./statusLabels";
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch";
-import { getCatalogProductLineGroups, getProductLineFilterChips } from "./productLineHierarchy";
+import {
+  getCatalogProductLineGroups,
+  getEffectiveProductLine,
+  getProductLineFilterChips,
+} from "./productLineHierarchy";
 
 export const DEFAULT_SORT = "newest";
 
@@ -65,7 +69,7 @@ export function getSearchableText(product) {
     fields.productName,
     fields.description,
     ...features,
-    fields.productLine,
+    getEffectiveProductLine(product),
     status,
     statusLabels[status],
     getProductReleaseYear(product),
@@ -92,7 +96,10 @@ function matchesSelectedValues(selectedValues, value) {
 }
 
 export function productMatchesFilters(product, filters, { ignore = [] } = {}) {
-  if (!ignore.includes("productLines") && !matchesSelectedValues(filters.productLines, product?.fields?.productLine)) {
+  if (
+    !ignore.includes("productLines") &&
+    !matchesSelectedValues(filters.productLines, getEffectiveProductLine(product))
+  ) {
     return false;
   }
 
@@ -112,7 +119,7 @@ export function productMatchesFilters(product, filters, { ignore = [] } = {}) {
 }
 
 export function getCatalogProductLines(products) {
-  const presentLines = new Set((products ?? []).map((product) => product?.fields?.productLine).filter(Boolean));
+  const presentLines = new Set((products ?? []).map((product) => getEffectiveProductLine(product)).filter(Boolean));
 
   const orderedLines = productLinePriority.filter((line) => presentLines.has(line));
   const remainingLines = [...presentLines]
@@ -178,7 +185,7 @@ export function getFacetCounts(products, filters, facet) {
 
     const value =
       facet === "productLines"
-        ? product?.fields?.productLine
+        ? getEffectiveProductLine(product)
         : facet === "statuses"
           ? product?.fields?.status
           : getProductReleaseYear(product);

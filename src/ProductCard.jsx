@@ -10,6 +10,7 @@ import { toZonedTime } from "date-fns-tz";
 import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getStatusMessage } from "./statusMessages";
 import { FocusTrap } from "focus-trap-react";
+import { ReleaseCycleSection } from "./ReleaseCycleSection";
 
 export function ProductCard({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
@@ -172,6 +173,7 @@ export function ProductCard({ product, onDismiss }) {
                 </tr>
               </tbody>
             </table>
+            <ReleaseCycleSection product={updatedProduct} />
             {updatedProduct.fields.sources && (
               <div className="product-header sources-header">
                 <h4>Sources:</h4>

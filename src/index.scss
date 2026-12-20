@@ -405,10 +405,57 @@ body::before {
   white-space: nowrap;
 }
 
+.catalog-view-toggle {
+  display: inline-flex;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: calc(1.5 * var(--vertical-padding));
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius-navbar);
+  background-color: var(--month-card-bg);
+  box-shadow: var(--box-shadow);
+
+  @media (max-width: $mobileBreakpoint) {
+    display: flex;
+    width: var(--section-width);
+  }
+}
+
+.catalog-view-toggle-button {
+  min-width: 108px;
+  padding: 8px 14px;
+  border-radius: calc(var(--border-radius-navbar) - 3px);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-time) ease,
+    color var(--transition-time) ease;
+
+  &.is-selected {
+    background-color: var(--footer-button-bg);
+    color: var(--text-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  @media (max-width: $mobileBreakpoint) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
 .search-filter-toolbar {
   display: flex;
   align-items: stretch;
-  padding-top: calc(1.5 * var(--vertical-padding));
+  padding-top: 12px;
   gap: 10px;
 }
 
@@ -447,8 +494,21 @@ body::before {
   }
 
   @media (max-width: $mobileBreakpoint) {
-    padding: 0 10px;
-    gap: 6px;
+    width: 44px;
+    padding: 0;
+    gap: 0;
+  }
+}
+
+.search-filter-toolbar.is-buy-guide .filters-toggle-button {
+  @media (max-width: $mobileBreakpoint) {
+    width: 50px;
+  }
+}
+
+.filters-toggle-label {
+  @media (max-width: $mobileBreakpoint) {
+    display: none;
   }
 }
 
@@ -465,6 +525,12 @@ body::before {
   font-weight: 600;
   font-size: 11px;
   line-height: 1;
+
+  @media (max-width: $mobileBreakpoint) {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+  }
 }
 
 .active-filter-strip {
@@ -1344,6 +1410,612 @@ body::before {
   margin: 0;
   font-weight: 600;
   font-size: var(--text-lg);
+}
+
+.release-cycle {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  background-color: var(--footer-button-bg);
+  box-shadow: var(--box-shadow);
+}
+
+.release-cycle-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.release-cycle-header h4 {
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+
+.release-cycle-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.release-timeline {
+  padding: 26px 2px 46px;
+}
+
+.release-timeline-track {
+  position: relative;
+  height: 2px;
+  margin: 0 6px;
+  background-color: var(--counter-bg);
+}
+
+.release-timeline-fill,
+.release-timeline-dash {
+  position: absolute;
+  top: 0;
+  height: 2px;
+}
+
+.release-timeline-fill {
+  left: 0;
+  background-color: var(--apple-system-blue);
+}
+
+.release-timeline-fill.verdict-buy {
+  background-color: var(--apple-system-green);
+}
+
+.release-timeline-fill.verdict-mid-cycle,
+.release-timeline-fill.verdict-upcoming,
+.release-timeline-fill.verdict-rumored,
+.release-timeline-fill.verdict-announced {
+  background-color: var(--apple-system-blue);
+}
+
+.release-timeline-fill.verdict-caution {
+  background-color: var(--apple-system-orange);
+}
+
+.release-timeline-fill.verdict-wait,
+.release-timeline-fill.verdict-superseded {
+  background-color: var(--apple-system-red);
+}
+
+.release-timeline-dash {
+  background-image: linear-gradient(90deg, var(--text-secondary) 40%, transparent 40%);
+  background-size: 7px 2px;
+  background-repeat: repeat-x;
+  opacity: 0.55;
+}
+
+.release-timeline-node {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.release-timeline-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--month-card-bg);
+  border-radius: 9999px;
+  background-color: var(--apple-system-blue);
+}
+
+.release-timeline-node.is-solid .release-timeline-dot,
+.release-timeline-node.is-today .release-timeline-dot {
+  background-color: var(--text-primary);
+}
+
+.release-timeline-node.is-today .release-timeline-dot.verdict-buy {
+  background-color: var(--apple-system-green);
+}
+
+.release-timeline-node.is-today .release-timeline-dot.verdict-caution {
+  background-color: var(--apple-system-orange);
+}
+
+.release-timeline-node.is-today .release-timeline-dot.verdict-wait,
+.release-timeline-node.is-today .release-timeline-dot.verdict-superseded {
+  background-color: var(--apple-system-red);
+}
+
+.release-timeline-node.is-hollow .release-timeline-dot {
+  border-color: var(--text-secondary);
+  background-color: var(--month-card-bg);
+}
+
+.release-timeline-today-tick {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 1px;
+  height: 12px;
+  transform: translateX(-50%);
+  background-color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.release-timeline-label {
+  display: flex;
+  position: absolute;
+  top: 16px;
+  flex-direction: column;
+  width: max-content;
+  max-width: 108px;
+  gap: 1px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.release-timeline-label.is-today-label {
+  top: auto;
+  bottom: 14px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background-color: var(--month-card-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.release-timeline-node.is-align-start .release-timeline-label {
+  left: 0;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.release-timeline-node.is-align-end .release-timeline-label {
+  right: 0;
+  left: auto;
+  align-items: flex-end;
+  transform: translateX(0);
+  text-align: right;
+}
+
+.release-timeline-node.is-align-center .release-timeline-label {
+  left: 0;
+  align-items: center;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.release-timeline-node.is-align-end .release-timeline-dot,
+.release-timeline-node.is-align-end .release-timeline-today-tick {
+  transform: translate(-50%, -50%);
+}
+
+.release-timeline-node.is-today.is-align-start .release-timeline-today-tick,
+.release-timeline-node.is-today.is-align-end .release-timeline-today-tick,
+.release-timeline-node.is-today.is-align-center .release-timeline-today-tick {
+  transform: translateX(-50%);
+}
+
+.release-timeline-date {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.release-timeline-detail {
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.release-timeline.is-compact {
+  padding: 20px 0 20px;
+}
+
+.release-timeline.is-compact .release-timeline-label {
+  top: 12px;
+  max-width: 72px;
+  font-size: 10px;
+}
+
+.release-timeline.is-compact .release-timeline-label.is-today-label {
+  top: auto;
+  bottom: 12px;
+  padding: 1px 5px;
+}
+
+.release-timeline.is-compact .release-timeline-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.release-timeline.is-compact .release-timeline-today-tick {
+  top: -10px;
+  height: 10px;
+}
+
+@media (max-width: $mobileBreakpoint) {
+  .release-timeline {
+    padding-bottom: 48px;
+  }
+
+  .release-timeline-label,
+  .release-timeline-detail {
+    max-width: 84px;
+  }
+
+  .release-timeline-detail {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .release-cycle {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  .release-timeline-label.is-today-label {
+    background-color: #1a222b;
+  }
+}
+
+.release-cycle-progress-track {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--counter-bg);
+}
+
+.release-cycle-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--apple-system-blue);
+}
+
+.release-cycle-progress-fill.verdict-buy {
+  background-color: var(--apple-system-green);
+}
+
+.release-cycle-progress-fill.verdict-mid-cycle {
+  background-color: var(--apple-system-blue);
+}
+
+.release-cycle-progress-fill.verdict-caution {
+  background-color: var(--apple-system-orange);
+}
+
+.release-cycle-progress-fill.verdict-wait {
+  background-color: var(--apple-system-red);
+}
+
+.release-cycle-progress-label,
+.release-cycle-summary,
+.buy-guide-meta,
+.buy-guide-successor,
+.buy-guide-intro p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.release-cycle-summary a,
+.buy-guide-row:hover .buy-guide-model {
+  color: var(--link);
+}
+
+.verdict-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.verdict-pill.verdict-buy {
+  background-color: var(--released-product-bg);
+  color: var(--released-product-text-color);
+}
+
+.verdict-pill.verdict-mid-cycle,
+.verdict-pill.verdict-upcoming,
+.verdict-pill.verdict-rumored {
+  background-color: var(--rumored-product-bg);
+  color: var(--rumored-product-text-color);
+}
+
+.verdict-pill.verdict-announced {
+  background-color: var(--announced-product-bg);
+  color: var(--announced-product-text-color);
+}
+
+.verdict-pill.verdict-caution {
+  background-color: var(--announced-product-bg);
+  color: var(--announced-product-text-color);
+}
+
+.verdict-pill.verdict-wait,
+.verdict-pill.verdict-superseded {
+  background-color: rgba(255, 59, 48, 0.12);
+  color: var(--apple-system-red);
+}
+
+.buy-guide {
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+  padding-bottom: var(--vertical-padding);
+  gap: 28px;
+}
+
+.buy-guide-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buy-guide-header .search-filter-toolbar,
+.buy-guide-header .active-filter-strip {
+  width: 100%;
+}
+
+.search-filter-toolbar.is-buy-guide {
+  padding-top: 4px;
+}
+
+.search-filter-toolbar.is-buy-guide .product-search-input,
+.search-filter-toolbar.is-buy-guide .filters-toggle-button {
+  height: 50px;
+}
+
+.search-filter-toolbar.is-buy-guide .product-search-input {
+  padding-left: 44px;
+  border-color: #d5dbe1;
+  background-color: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 32, 0.06),
+    0 8px 20px rgba(15, 23, 32, 0.05);
+  font-size: var(--text-base);
+}
+
+.search-filter-toolbar.is-buy-guide .product-search-input::placeholder {
+  color: rgb(58, 58, 62);
+  opacity: 1;
+}
+
+.search-filter-toolbar.is-buy-guide .product-search-icon {
+  left: 16px;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.search-filter-toolbar.is-buy-guide .filters-toggle-button {
+  border-color: #d5dbe1;
+  background-color: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 32, 0.06),
+    0 8px 20px rgba(15, 23, 32, 0.05);
+}
+
+.search-filter-toolbar.is-buy-guide .product-search-input:focus,
+.search-filter-toolbar.is-buy-guide .product-search-input:focus-visible {
+  border-color: var(--apple-system-blue);
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(0, 122, 255, 0.22),
+    0 8px 20px rgba(15, 23, 32, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  .search-filter-toolbar.is-buy-guide .product-search-input,
+  .search-filter-toolbar.is-buy-guide .filters-toggle-button {
+    border-color: rgba(255, 255, 255, 0.16);
+    background-color: #171e27;
+    box-shadow: none;
+  }
+
+  .search-filter-toolbar.is-buy-guide .product-search-input::placeholder {
+    color: rgb(214, 214, 218);
+  }
+
+  .search-filter-toolbar.is-buy-guide .product-search-input:focus,
+  .search-filter-toolbar.is-buy-guide .product-search-input:focus-visible {
+    border-color: var(--apple-system-blue);
+    box-shadow: 0 0 0 3px rgba(11, 132, 255, 0.28);
+  }
+}
+
+.buy-guide-intro h2 {
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+
+.buy-guide-categories {
+  display: flex;
+  padding: 2px 0 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.buy-guide-categories::-webkit-scrollbar {
+  display: none;
+}
+
+.buy-guide-category {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 36px;
+  padding: 7px 12px;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--month-card-bg);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    color var(--transition-time) ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--footer-button-highlight-hover);
+      background-color: var(--footer-button-bg-hover);
+      color: var(--footer-button-highlight-hover);
+    }
+  }
+
+  &.is-selected {
+    border-color: var(--apple-system-blue);
+    background-color: var(--footer-button-bg-hover);
+    color: var(--apple-system-blue);
+  }
+}
+
+.buy-guide-category .material-symbols-outlined.product-line-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+.buy-guide-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.buy-guide-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: var(--text-base);
+}
+
+.buy-guide-group-title .material-symbols-outlined.product-line-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+  line-height: 22px;
+}
+
+.buy-guide-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  background-color: var(--month-card-bg);
+  box-shadow: var(--box-shadow);
+  list-style: none;
+}
+
+.buy-guide-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.buy-guide-row {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 12px;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.buy-guide-row:hover {
+  background-color: var(--footer-button-bg);
+  text-decoration: none;
+}
+
+.buy-guide-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.buy-guide-row-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.buy-guide-thumb {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.buy-guide-row-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.buy-guide-subline {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.buy-guide-model {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: var(--text-base);
+  overflow-wrap: break-word;
+}
+
+@media (max-width: $mobileBreakpoint) {
+  .buy-guide-thumb {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.buy-guide-footer {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buy-guide-progress {
+  height: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .verdict-pill.verdict-wait,
+  .verdict-pill.verdict-superseded {
+    background-color: rgba(255, 69, 58, 0.16);
+    color: var(--apple-system-red);
+  }
 }
 
 .sources-header {

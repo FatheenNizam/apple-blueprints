@@ -13,8 +13,12 @@ export function ProductFilters() {
 
   return (
     <>
-      <SearchFilterToolbar />
-      <ActiveFilterStrip />
+      {filters.catalogView !== "buy-guide" && (
+        <>
+          <SearchFilterToolbar />
+          <ActiveFilterStrip />
+        </>
+      )}
       {filters.isFilterOpen && <FilterPanel />}
     </>
   );
@@ -34,12 +38,14 @@ export function FilterEmptyState() {
   );
 }
 
-function SearchFilterToolbar() {
+export function SearchFilterToolbar() {
   const filters = useContext(ProductFiltersContext);
-  const { query, setQuery, searchInputRef, activeFilterCount, isFilterOpen, openFilters } = filters;
+  const { query, setQuery, searchInputRef, activeFilterCount, isFilterOpen, openFilters, catalogView } = filters;
+  const isBuyGuide = catalogView === "buy-guide";
+  const searchPlaceholder = isBuyGuide ? "What do you want to buy?" : "Search products";
 
   return (
-    <div className="section search-filter-toolbar">
+    <div className={`section search-filter-toolbar ${isBuyGuide ? "is-buy-guide" : ""}`}>
       <div className="product-search">
         <label className="visually-hidden" htmlFor="product-search-input">
           Search products
@@ -52,12 +58,12 @@ function SearchFilterToolbar() {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search products"
+          placeholder={searchPlaceholder}
           autoComplete="off"
           autoCorrect="off"
           spellCheck="false"
-          aria-label="Search products"
-          aria-controls="product-timeline"
+          aria-label={searchPlaceholder}
+          aria-controls={filters.catalogView === "buy-guide" ? "buy-guide" : "product-timeline"}
           aria-keyshortcuts="Meta+K Control+K /"
         />
         {query ? (
@@ -87,14 +93,14 @@ function SearchFilterToolbar() {
         onClick={openFilters}
       >
         <i className="fa-solid fa-sliders" aria-hidden="true"></i>
-        <span>Filters</span>
+        <span className="filters-toggle-label">Filters</span>
         {activeFilterCount > 0 && <span className="filters-toggle-badge">{activeFilterCount}</span>}
       </button>
     </div>
   );
 }
 
-function ActiveFilterStrip() {
+export function ActiveFilterStrip() {
   const filters = useContext(ProductFiltersContext);
 
   if (!filters?.activeFilterCount || filters.isFilterOpen) {

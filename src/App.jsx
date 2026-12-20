@@ -25,12 +25,17 @@ import {
 } from "./filterProducts";
 import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLine } from "./productLineHierarchy";
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
+import { CatalogContext } from "./CatalogContext";
+import { CatalogViewToggle } from "./CatalogViewToggle";
+import { BuyGuide } from "./BuyGuide";
+import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 
 export function App() {
   const [productsData, setProductsData] = useState(null);
   const [siteContentData, setSiteContentData] = useState(null);
   const [filters, setFilters] = useState(createDefaultFilters);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [catalogView, setCatalogView] = useState("timeline");
   const searchInputRef = useRef(null);
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
@@ -67,7 +72,17 @@ export function App() {
     [filteredYears, filteredUnknownProducts],
   );
   const catalogCount = catalogProducts.length;
-  const showEmptyState = Boolean(productsByYear) && isFiltered && resultCount === 0;
+  const buyGuideGroups = useMemo(() => getBuyGuideGroups(catalogProducts), [catalogProducts]);
+  const filteredBuyGuideGroups = useMemo(
+    () => filterBuyGuideGroups(buyGuideGroups, filters, catalogProducts),
+    [buyGuideGroups, filters, catalogProducts],
+  );
+  const buyGuideResultCount = getBuyGuideResultCount(filteredBuyGuideGroups);
+  const visibleResultCount = catalogView === "buy-guide" ? buyGuideResultCount : resultCount;
+  const showEmptyState =
+    Boolean(productsByYear) &&
+    isFiltered &&
+    (catalogView === "buy-guide" ? buyGuideResultCount === 0 : resultCount === 0);
 
   const setQuery = useCallback((query) => {
     setFilters((current) => ({ ...current, query }));
@@ -121,6 +136,33 @@ export function App() {
         ...current,
         productLines: toggleMainProductLine(group, current.productLines),
       }));
+    },
+    [catalogProductLineGroups],
+  );
+
+  const selectProductLineGroup = useCallback(
+    (groupId) => {
+      if (!groupId) {
+        setFilters((current) => ({ ...current, productLines: [] }));
+        return;
+      }
+
+      const group = catalogProductLineGroups.find((item) => item.id === groupId);
+      if (!group) {
+        return;
+      }
+
+      setFilters((current) => {
+        const alreadyOnlyThisGroup =
+          group.subLines.length > 0 &&
+          current.productLines.length === group.subLines.length &&
+          group.subLines.every((line) => current.productLines.includes(line));
+
+        return {
+          ...current,
+          productLines: alreadyOnlyThisGroup ? [] : [...group.subLines],
+        };
+      });
     },
     [catalogProductLineGroups],
   );
@@ -220,8 +262,9 @@ export function App() {
       isFiltered,
       activeFilterCount,
       activeChips,
-      resultCount,
+      resultCount: visibleResultCount,
       catalogCount,
+      catalogView,
       visibleProducts,
       focusSearch,
       openFilters,
@@ -229,6 +272,7 @@ export function App() {
       toggleStatus,
       toggleProductLine,
       toggleMainLine,
+      selectProductLineGroup,
       toggleYear,
       setSortOrder,
       applyPreset,
@@ -246,8 +290,9 @@ export function App() {
       isFiltered,
       activeFilterCount,
       activeChips,
-      resultCount,
+      visibleResultCount,
       catalogCount,
+      catalogView,
       visibleProducts,
       focusSearch,
       openFilters,
@@ -255,6 +300,7 @@ export function App() {
       toggleStatus,
       toggleProductLine,
       toggleMainLine,
+      selectProductLineGroup,
       toggleYear,
       setSortOrder,
       applyPreset,
@@ -266,30 +312,37 @@ export function App() {
 
   return (
     <ProductsDataContext.Provider value={productsByYear}>
-      <SiteContentContext.Provider value={siteContentData}>
-        <ProductFiltersContext.Provider value={productFiltersValue}>
-          <div className="app">
-            <Navbar />
-            <ProductFilters />
-            <div id="product-timeline">
-              {showEmptyState ? (
-                <FilterEmptyState />
+      <CatalogContext.Provider value={catalogProducts}>
+        <SiteContentContext.Provider value={siteContentData}>
+          <ProductFiltersContext.Provider value={productFiltersValue}>
+            <div className="app">
+              <Navbar />
+              <CatalogViewToggle view={catalogView} onChange={setCatalogView} />
+              <ProductFilters />
+              {catalogView === "buy-guide" ? (
+                <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
               ) : (
-                <div className="section year-list">
-                  {filteredYears.map(({ yearName, months }) => (
-                    <YearCard key={yearName} year={yearName} months={months} />
-                  ))}
-                  {filteredUnknownProducts.length > 0 && (
-                    <YearCard key="unknown" year="unknown" months={unknownMonths} />
+                <div id="product-timeline">
+                  {showEmptyState ? (
+                    <FilterEmptyState />
+                  ) : (
+                    <div className="section year-list">
+                      {filteredYears.map(({ yearName, months }) => (
+                        <YearCard key={yearName} year={yearName} months={months} />
+                      ))}
+                      {filteredUnknownProducts.length > 0 && (
+                        <YearCard key="unknown" year="unknown" months={unknownMonths} />
+                      )}
+                    </div>
                   )}
                 </div>
               )}
+              <Footer lastUpdated={lastUpdated} />
+              <Outlet />
             </div>
-            <Footer lastUpdated={lastUpdated} />
-            <Outlet />
-          </div>
-        </ProductFiltersContext.Provider>
-      </SiteContentContext.Provider>
+          </ProductFiltersContext.Provider>
+        </SiteContentContext.Provider>
+      </CatalogContext.Provider>
     </ProductsDataContext.Provider>
   );
 }
