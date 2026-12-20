@@ -169,7 +169,10 @@ export function hostMatches(u, host) {
     return false;
   }
 }
-const today = () => new Date().toISOString().slice(0, 10);
+// Clock (BOT_NOW lets tests replay known past news deterministically; unset in production)
+const nowMs = () => (env.BOT_NOW ? Date.parse(env.BOT_NOW) : Date.now());
+const nowIso = () => new Date(nowMs()).toISOString();
+const today = () => nowIso().slice(0, 10);
 const isIsoDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
 const slugify = (s) =>
   String(s)
@@ -202,6 +205,29 @@ async function httpJson(url, opts = {}, label = url) {
   }
 }
 
+// Backups hold full entry contents, drafts included, so they are encrypted before they
+// become a (public) workflow artifact. Key: BOT_BACKUP_KEY if set, else the Contentful token.
+function backupKey() {
+  return crypto.createHash("sha256").update("apple-news-bot-backup:" + (env.BOT_BACKUP_KEY || CONFIG.cmaToken)).digest();
+}
+export function encryptJson(obj) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv("aes-256-gcm", backupKey(), iv);
+  const data = Buffer.concat([c.update(JSON.stringify(obj), "utf8"), c.final()]);
+  return JSON.stringify({ encrypted: "aes-256-gcm", iv: iv.toString("base64"), tag: c.getAuthTag().toString("base64"), data: data.toString("base64") });
+}
+export function decryptJson(text) {
+  const o = JSON.parse(text);
+  if (!o.encrypted) return o;
+  const d = crypto.createDecipheriv("aes-256-gcm", backupKey(), Buffer.from(o.iv, "base64"));
+  d.setAuthTag(Buffer.from(o.tag, "base64"));
+  try {
+    return JSON.parse(Buffer.concat([d.update(Buffer.from(o.data, "base64")), d.final()]).toString("utf8"));
+  } catch {
+    throw new Error("Cannot decrypt backup: the Contentful token (or BOT_BACKUP_KEY) changed since that run.");
+  }
+}
+
 // ---------------------------------------------------------------------------
 // State (dedup + quota counters). Persisted between runs by actions/cache.
 // Losing it is safe: Contentful itself is checked for duplicates every run.
@@ -214,11 +240,11 @@ export function loadState(dir) {
   }
 }
 export function saveState(dir, state) {
-  const cutoff = Date.now() - 60 * 864e5; // keep 60 days of seen articles
+  const cutoff = nowMs() - 60 * 864e5; // keep 60 days of seen articles
   for (const [k, v] of Object.entries(state.seen)) if (Date.parse(v) < cutoff) delete state.seen[k];
-  const queueCutoff = Date.now() - CONFIG.queueMaxDays * 864e5;
+  const queueCutoff = nowMs() - CONFIG.queueMaxDays * 864e5;
   state.queue = (state.queue || []).filter((a) => Date.parse(a.date || a.queuedAt) >= queueCutoff && !state.seen[a.key]).slice(0, CONFIG.queueMax);
-  const pendingCutoff = Date.now() - 14 * 864e5; // rumours must corroborate within 14 days
+  const pendingCutoff = nowMs() - 14 * 864e5; // rumours must corroborate within 14 days
   for (const [k, v] of Object.entries(state.pending)) if (Date.parse(v.firstSeen) < pendingCutoff) delete state.pending[k];
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "state.json"), JSON.stringify(state, null, 2));
@@ -253,6 +279,7 @@ export function parseFeed(xml, feed) {
 
 async function fetchFeeds() {
   const all = [];
+  const counts = {};
   let ok = 0;
   for (const feed of FEEDS) {
     try {
@@ -263,6 +290,7 @@ async function fetchFeeds() {
       const verified = items.filter((i) => hostMatches(i.url, feed.host));
       if (verified.length < items.length) warn(`${feed.name}: dropped ${items.length - verified.length} item(s) linking off-domain`);
       all.push(...verified);
+      counts[feed.name] = verified.length;
       ok++;
       info(`Feed ${feed.name}: ${verified.length} items`);
     } catch (e) {
@@ -270,6 +298,7 @@ async function fetchFeeds() {
     }
   }
   if (ok === 0) throw new Error("Every news feed failed; nothing to analyse.");
+  all.feedCounts = counts;
   return all;
 }
 
@@ -277,7 +306,7 @@ async function fetchFeeds() {
 // for a Gemini slot, and return them best-first. Filtered-out items are marked
 // seen so they are never scored or sent again.
 export function selectNewArticles(items, state) {
-  const maxAge = Date.now() - CONFIG.articleMaxAgeDays * 864e5;
+  const maxAge = nowMs() - CONFIG.articleMaxAgeDays * 864e5;
   const titles = new Set();
   const out = [];
   const filtered = [];
@@ -287,7 +316,7 @@ export function selectNewArticles(items, state) {
     titles.add(t);
     out.push(a);
   };
-  for (const q of state.queue || []) add(q); // deferred from earlier runs
+  for (const q of state.queue || []) add({ ...q, fromQueue: true }); // deferred from earlier runs
   for (const it of items) {
     const key = sha(normalizeUrl(it.url));
     if (state.seen[key] || titles.has(norm(it.title))) continue;
@@ -297,7 +326,7 @@ export function selectNewArticles(items, state) {
       filtered.push({ key, outlet: it.outlet, title: it.title, reason, score });
       continue;
     }
-    add({ ...it, key, score, queuedAt: new Date().toISOString() });
+    add({ ...it, key, score, queuedAt: nowIso() });
   }
   // Highest score first, then official, then newest
   out.sort((a, b) => b.score - a.score || (a.tier === "official" ? -1 : 0) - (b.tier === "official" ? -1 : 0) || Date.parse(b.date || 0) - Date.parse(a.date || 0));
@@ -484,15 +513,28 @@ async function callGemini(prompt, models, state) {
           headers: { "x-goog-api-key": CONFIG.geminiKey, "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.1, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, maxOutputTokens: 4096 },
+            generationConfig: { temperature: 0.1, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, maxOutputTokens: 16384 }, // room for "thinking" tokens on newer models
           }),
           signal: AbortSignal.timeout(90000),
         },
         `Gemini ${model}`
       );
-      const text = r.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-      const parsed = JSON.parse(text || '{"changes":[]}');
-      return { model, changes: Array.isArray(parsed.changes) ? parsed.changes : [] };
+      // Never treat an empty, cut-off or blocked answer as "no changes": that hides failures.
+      const cand = r.candidates?.[0];
+      const usage = r.usageMetadata || {};
+      const diag = { model, finishReason: cand?.finishReason || null, blockReason: r.promptFeedback?.blockReason || null, promptTokens: usage.promptTokenCount, outputTokens: usage.candidatesTokenCount, thinkingTokens: usage.thoughtsTokenCount };
+      const text = cand?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || "").join("") || "";
+      if (diag.blockReason || !cand) throw Object.assign(new Error(`Gemini returned no answer (blocked: ${diag.blockReason || "no candidates"})`), { diag });
+      if (cand.finishReason && cand.finishReason !== "STOP") throw Object.assign(new Error(`Gemini answer incomplete (finishReason ${cand.finishReason}, ${diag.outputTokens ?? "?"} output + ${diag.thinkingTokens ?? 0} thinking tokens)`), { diag });
+      if (!text.trim()) throw Object.assign(new Error("Gemini returned an empty answer"), { diag });
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        throw Object.assign(new Error(`Gemini answer was not valid JSON (${text.length} chars)`), { diag });
+      }
+      if (!Array.isArray(parsed.changes)) throw Object.assign(new Error("Gemini answer had no 'changes' list"), { diag });
+      return { model, changes: parsed.changes, diag };
     } catch (e) {
       // "limit: 0" means this model has no free quota on this project -> try the next model.
       if (e.status === 429 && /limit:\s*0\b/.test(e.message)) {
@@ -514,15 +556,30 @@ async function callGemini(prompt, models, state) {
 // --- claim matching helpers -------------------------------------------------
 const VARIANT_WORDS = new Set(["pro", "max", "plus", "ultra", "mini", "air", "se", "studio", "fold", "lite", "slim", "e"]);
 const ORDINALS = { 2: ["2", "second", "2nd", "ii"], 3: ["3", "third", "3rd", "iii"], 4: ["4", "fourth", "4th"], 5: ["5", "fifth", "5th"] };
-const NAME_STOP = new Set(["apple", "the", "new", "generation", "gen"]);
+const NAME_STOP = new Set(["apple", "the", "new", "generation", "gen", "rumored", "rumoured", "announced", "released", "expected", "upcoming"]);
 const words = (s) => norm(s).split(" ").filter(Boolean);
 const toDigit = (t) => Object.keys(ORDINALS).find((k) => ORDINALS[k].includes(t)) || t;
-const nameTokens = (name) => words(name).filter((t) => !NAME_STOP.has(t)).map(toDigit);
+const nameTokens = (name) => words(name).filter((t) => !NAME_STOP.has(t) && !/^(19|20)\d\d$/.test(t)).map(toDigit);
+// "iPhone 18 Pro / Pro Max" -> ["iphone 18 pro", "iphone 18 pro max"]; "iPhone 18 & 18 Plus" -> ["iphone 18", "iphone 18 plus"]
+export function nameVariants(name) {
+  const parts = String(name || "").split(/\s*(?:\/|&|,|\band\b)\s*/i).filter((x) => x.trim());
+  if (parts.length < 2) return [nameTokens(name).join(" ")];
+  const base = nameTokens(parts[0]);
+  return [base.join(" "), ...parts.slice(1).map((part) => {
+    const t = nameTokens(part);
+    if (!t.length) return null;
+    const cut = /\d/.test(t[0]) ? base.findIndex((x) => /\d/.test(x)) : VARIANT_WORDS.has(t[0]) ? base.findIndex((x) => VARIANT_WORDS.has(x)) : 0;
+    return [...base.slice(0, cut < 0 ? base.length : cut), ...t].join(" ");
+  })].filter(Boolean);
+}
 const tokMatch = (w, t) => (ORDINALS[t] || [t]).includes(w);
 
 // Does the text name THIS exact model? "iPhone 18" does not match "iPhone 18 Pro",
 // "iPhone Air" does not match "iPhone Air 2"; "second-generation iPhone Air" matches "iPhone Air 2".
 export function mentionsProduct(text, name) {
+  return nameVariants(name).some((v) => mentionsOne(text, v));
+}
+function mentionsOne(text, name) {
   const w = words(text);
   const toks = nameTokens(name);
   if (!toks.length) return false;
@@ -632,7 +689,7 @@ export function verifyProposal(p, ctx) {
     if (!mentionsProduct(body, name)) continue;
     ev.push({ a, quote: e.quote, supports: Array.isArray(e.supports) && e.supports.length ? e.supports : null });
   }
-  if (!ev.length) return { ok: false, accepted, rejected: [{ field: "*", why: quoteOk ? `cited articles don't name "${name}" specifically` : "no verifiable quote from a fetched article" }] };
+  if (!ev.length) return { ok: false, accepted, rejected: [{ field: "*", why: quoteOk ? `cited articles don't name ${entry ? "this product" : `"${name}"`} specifically` : "no verifiable quote from a fetched article" }] }; // never echo an entry's own (maybe unpublished) name
 
   const current = entry || { status: null, features: [], description: "", rumoredDate: null, announcedDate: null, releasedDate: null };
   const subject = entry ? entry.slug : "new:" + nameTokens(p.productName).join(" ");
@@ -656,7 +713,7 @@ export function verifyProposal(p, ctx) {
       reject(field, sup.length ? `needs Apple Newsroom (only ${[...new Set(sup.map((e) => e.a.outlet))].join(", ")})` : "no quote states this", key);
       return false;
     }
-    const pend = state.pending[key] || { outlets: [], urls: [], firstSeen: new Date().toISOString() };
+    const pend = state.pending[key] || { outlets: [], urls: [], firstSeen: nowIso() };
     for (const e of sup) if (!pend.outlets.includes(e.a.outlet)) pend.outlets.push(e.a.outlet), pend.urls.push(e.a.url);
     if (pend.outlets.length) state.pending[key] = pend; // kept until the change is accepted
     if (pend.outlets.length >= CONFIG.rumorCorroboration) {
@@ -674,7 +731,7 @@ export function verifyProposal(p, ctx) {
     const from = STATUS_ORDER.indexOf(current.status);
     const to = STATUS_ORDER.indexOf(p.status);
     if (!schema.statusValues.includes(p.status) || to === -1) reject("status", `invalid status "${p.status}"`);
-    else if (from > to) reject("status", `would move backwards (${current.status} -> ${p.status})`);
+    else if (from > to) reject("status", `would move status backwards (to ${p.status})`);
     else {
       const sup = supporting("status", (q) => mentionsProduct(q, name));
       if (decide("status", p.status, sup, p.status !== "rumored")) {
@@ -690,7 +747,7 @@ export function verifyProposal(p, ctx) {
   const officialStage = STATUS_ORDER.indexOf(newStatus) >= 1; // announced or released
 
   // Dates: the quote must state that exact date.
-  const thisYear = new Date().getUTCFullYear();
+  const thisYear = new Date(nowMs()).getUTCFullYear();
   for (const f of ["announcedDate", "releasedDate"]) {
     const v = p[f];
     if (!v) continue;
@@ -765,9 +822,16 @@ function dateSuffixFrom(entries, locale) {
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
 }
 
+// Safe labels for public output (set once Contentful is loaded)
+let labelFor = (id, slug) => slug;
+let labelSlug = (slug) => slug;
+
+const resetLogs = () => ((logLines.length = 0), (errors.length = 0), (warnings.length = 0));
+
 export async function run() {
+  resetLogs();
   fs.mkdirSync(CONFIG.outDir, { recursive: true });
-  const report = { startedAt: new Date().toISOString(), mode: CONFIG.mode, schema: {}, articles: [], applied: [], skipped: [], rejected: [], gemini: {} };
+  const report = { startedAt: nowIso(), mode: CONFIG.mode, schema: {}, pipeline: { feeds: {}, fresh: 0, filtered: {}, relevant: 0, fromQueue: 0, sent: 0, calls: [], proposals: 0, claimsAccepted: 0, claimsRejected: 0, changes: 0 }, trace: [], articles: [], applied: [], skipped: [], rejected: [], gemini: {} };
   const backup = { runStartedAt: report.startedAt, mode: CONFIG.mode, spaceId: null, environmentId: CONFIG.environmentId, changes: [] };
   const state = loadState(CONFIG.stateDir);
   const persistState = CONFIG.mode !== "dry-run"; // dry runs never mark anything as handled
@@ -800,12 +864,20 @@ export async function run() {
     const shortTitles = sourceEntries.filter((s) => (s.fields.title?.[L] || "").split(/\s+/).length <= 3).length;
     const sourceTitleStyle = shortTitles >= sourceEntries.length / 2 ? "outlet" : "article";
     const dateSuffix = dateSuffixFrom(entries, L);
+    // Public outputs (summary, logs, artifacts) may only show what the live site already shows:
+    // entries that are published with no unpublished edits. Everything else is labelled by ID only.
+    const isPublic = (e) => !!e.sys.publishedVersion && e.sys.version === e.sys.publishedVersion + 1;
+    const publicIds = new Set([...entries, ...sourceEntries].filter(isPublic).map((e) => e.sys.id));
+    const entryBySlug = Object.fromEntries(entries.map((e) => [e.fields.slug?.[L], e]));
+    labelFor = (id, slug) => (publicIds.has(id) ? slug : `unpublished entry ${id}`);
+    labelSlug = (slug) => (entryBySlug[slug] ? labelFor(entryBySlug[slug].sys.id, slug) : slug);
     report.schema.sample = {
       productCount: entries.length,
+      unpublishedOrEdited: entries.filter((e) => !isPublic(e)).length,
       sourceCount: sourceEntries.length,
       sourceTitleStyle,
-      sourceTitles: sourceEntries.slice(0, 5).map((s) => s.fields.title?.[L]),
-      slugs: entries.slice(0, 5).map((e) => e.fields.slug?.[L]),
+      sourceTitles: sourceEntries.filter(isPublic).slice(0, 5).map((s) => s.fields.title?.[L]),
+      slugs: entries.filter(isPublic).slice(0, 5).map((e) => e.fields.slug?.[L]),
       dateFormatExample: "2026-01-01" + dateSuffix,
     };
     info(`Contentful: ${entries.length} products, ${sourceEntries.length} sources, locale ${L}`);
@@ -835,14 +907,23 @@ export async function run() {
     // News analysis
     let articles = [];
     let filtered = [];
+    let fetchedCounts = {};
     try {
-      ({ candidates: articles, filtered } = selectNewArticles(await fetchFeeds(), state));
+      const fetched = await fetchFeeds();
+      fetchedCounts = fetched.feedCounts || {};
+      ({ candidates: articles, filtered } = selectNewArticles(fetched, state));
     } catch (e) {
       error(e.message);
       ({ candidates: articles } = selectNewArticles([], state)); // queue can still be worked
     }
-    for (const f of filtered) state.seen[f.key] = new Date().toISOString(); // never re-score
+    for (const f of filtered) state.seen[f.key] = nowIso(); // never re-score
     report.filtered = filtered;
+    const P = report.pipeline;
+    P.feeds = fetchedCounts;
+    P.fresh = filtered.length + articles.filter((a) => !a.fromQueue).length;
+    for (const f of filtered) P.filtered[f.reason] = (P.filtered[f.reason] || 0) + 1;
+    P.relevant = articles.length;
+    P.fromQueue = articles.filter((a) => a.fromQueue).length;
     // Only take as many as today's remaining Gemini calls can cover.
     const callsLeftToday = Math.max(0, CONFIG.maxGeminiCallsPerDay - (state.gemini.day === today() ? state.gemini.calls : 0));
     const calls = Math.min(CONFIG.maxGeminiCallsPerRun, callsLeftToday);
@@ -856,6 +937,7 @@ export async function run() {
     const take = articles.slice(0, calls * CONFIG.maxArticlesPerCall).sort((a, b) => modelKey(a).localeCompare(modelKey(b)));
     const batches = [];
     for (let i = 0; i < take.length; i += CONFIG.maxArticlesPerCall) batches.push(take.slice(i, i + CONFIG.maxArticlesPerCall));
+    P.sent = take.length;
     state.queue = articles.slice(take.length).map(({ key, title, url, date, text, outlet, tier, host, score, queuedAt }) => ({ key, title, url, date, text: text.slice(0, 900), outlet, tier, host, score, queuedAt }));
     report.queued = state.queue.map((a) => ({ outlet: a.outlet, title: a.title, score: a.score }));
     info(`${filtered.length} filtered out, ${articles.length} relevant (${take.length} to Gemini, ${state.queue.length} queued)`);
@@ -863,7 +945,7 @@ export async function run() {
 
     const acceptedKeys = new Set(); // claims confirmed this run (clears earlier "pending" notes)
     if (batches.length) {
-      const cutoffYear = new Date().getUTCFullYear() - 1;
+      const cutoffYear = new Date(nowMs()).getUTCFullYear() - 1;
       const promptProducts = products
         .filter((p) => p.status !== "released" || !p.releasedDate || +String(p.releasedDate).slice(0, 4) >= cutoffYear)
         .map((p) => ({ slug: p.slug, productName: p.productName, productLine: p.productLine, status: p.status, rumoredDate: p.rumoredDate?.slice(0, 10) || null, announcedDate: p.announcedDate?.slice(0, 10) || null, releasedDate: p.releasedDate?.slice(0, 10) || null, hasFeatures: p.features.length > 0, hasDescription: !!p.description }));
@@ -882,20 +964,31 @@ export async function run() {
           return { id, outlet: a.outlet, official: a.tier === "official", date: a.date?.slice(0, 10), title: a.title, text: a.text.slice(0, 900) };
         });
         try {
-          const { model, changes } = await callGemini(buildPrompt(promptProducts, promptArticles, schema.productLines), models, state);
+          const { model, changes, diag } = await callGemini(buildPrompt(promptProducts, promptArticles, schema.productLines), models, state);
           report.gemini.model = model;
           report.gemini.calls = (report.gemini.calls || 0) + 1;
-          info(`Gemini (${model}) proposed ${changes.length} change(s)`);
+          P.calls.push({ ...diag, articles: batch.length, proposals: changes.length });
+          P.proposals += changes.length;
+          info(`Gemini (${model}) proposed ${changes.length} change(s) for ${batch.length} article(s)`, diag);
+          const outcomes = {}; // articleId -> what happened to claims citing it
           for (const c of changes) {
             const v = verifyProposal(c, { products, articlesById, state, schema, acceptedKeys });
             if (v.ok) verified.push(v);
-            report.rejected.push(...v.rejected.map((r) => ({ product: c.slug || c.productName, ...r })));
+            const label = c.action === "update" ? labelSlug(c.slug) : c.productName;
+            const nAcc = v.ok ? Object.keys(v.accepted).length : 0;
+            P.claimsAccepted += nAcc;
+            P.claimsRejected += v.rejected.length;
+            report.rejected.push(...v.rejected.map((r) => ({ product: label, ...r })));
+            const line = `${label}: ${v.ok ? "accepted " + Object.keys(v.accepted).join(", ") : "rejected"}${v.rejected.length ? " | " + v.rejected.map((r) => `${r.field}: ${r.why}`).join("; ") : ""}`;
+            for (const id of new Set((c.evidence || []).map((e) => e.articleId))) (outcomes[id] ||= []).push(line);
           }
-          for (const a of batch) {
+          for (const [id, a] of Object.entries(articlesById)) {
+            report.trace.push({ outlet: a.outlet, title: a.title, score: a.score, fromQueue: !!a.fromQueue, outcome: outcomes[id] || ["Gemini proposed nothing from this article"] });
             report.articles.push({ outlet: a.outlet, title: a.title, url: a.url });
-            state.seen[a.key] = new Date().toISOString();
+            state.seen[a.key] = nowIso();
           }
         } catch (e) {
+          if (e.diag) P.calls.push({ ...e.diag, articles: batch.length, error: e.message });
           if (e.quota) warn(e.message);
           else error(`Gemini analysis failed: ${e.message}`);
           // Unprocessed articles go back to the front of the queue for the next run
@@ -921,6 +1014,7 @@ export async function run() {
       }
     }
     const plan = [...merged.values()];
+    report.pipeline.changes = plan.length;
 
     // Circuit breaker: an unusual burst of changes means something is off.
     if (plan.length > CONFIG.maxChangesPerRun) {
@@ -949,7 +1043,8 @@ export async function run() {
     }
 
     for (const ch of plan) {
-      const label = ch.entry ? ch.entry.slug : ch.proposal.productName;
+      const label = ch.entry ? labelFor(ch.entry.id, ch.entry.slug) : ch.proposal.productName;
+      const showOld = ch.entry ? publicIds.has(ch.entry.id) : true;
       try {
         if (ch.action === "update") {
           const e = await cf.get(`/entries/${ch.entry.id}`, `entry ${ch.entry.id}`); // fresh copy (latest version)
@@ -962,7 +1057,7 @@ export async function run() {
           const changes = {};
           for (const [f, v] of Object.entries(ch.accepted)) {
             const val = f.endsWith("Date") ? toDate(v) : v;
-            changes[f] = { from: fields[f]?.[L] ?? null, to: val };
+            changes[f] = { from: showOld ? fields[f]?.[L] ?? null : "(hidden: unpublished)", to: val };
             fields[f] = { ...(fields[f] || {}), [L]: val };
           }
           // Sources: append, deduplicated by URL
@@ -997,7 +1092,7 @@ export async function run() {
           // Create a new product entry
           const p = ch.proposal;
           let slug = slugify(p.productName);
-          if (products.some((x) => x.slug === slug)) slug = `${slug}-${new Date().getUTCFullYear()}`;
+          if (products.some((x) => x.slug === slug)) slug = `${slug}-${new Date(nowMs()).getUTCFullYear()}`;
           const fields = { productName: { [L]: p.productName }, slug: { [L]: slug }, productLine: { [L]: ch.productLine } };
           for (const [f, v] of Object.entries(ch.accepted)) fields[f] = { [L]: f.endsWith("Date") ? toDate(v) : v };
           const record = { product: p.productName, action: "create", slug, fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v[L]])), sources: ch.sources };
@@ -1032,14 +1127,14 @@ export async function run() {
     }
     report.pending = Object.entries(state.pending).map(([k, v]) => {
       const [subject, field] = k.split("|");
-      return { product: subject.replace(/^new:/, ""), claim: field, outlets: v.outlets, since: v.firstSeen.slice(0, 10) };
+      return { product: subject.startsWith("new:") ? subject.slice(4) : labelSlug(subject), claim: field, outlets: v.outlets, since: v.firstSeen.slice(0, 10) };
     });
-    report.finishedAt = new Date().toISOString();
+    report.finishedAt = nowIso();
     report.errors = errors;
     report.warnings = warnings;
     report.contentfulWrites = CONFIG.mode === "dry-run" ? 0 : undefined;
     fs.writeFileSync(path.join(CONFIG.outDir, "report.json"), JSON.stringify(report, null, 2));
-    fs.writeFileSync(path.join(CONFIG.outDir, "backup.json"), JSON.stringify(backup, null, 2));
+    fs.writeFileSync(path.join(CONFIG.outDir, "backup.json"), encryptJson(backup));
     fs.writeFileSync(path.join(CONFIG.outDir, "run.log"), logLines.join("\n"));
     const md = summaryMarkdown(report);
     fs.writeFileSync(path.join(CONFIG.outDir, "summary.md"), md);
@@ -1048,11 +1143,33 @@ export async function run() {
   return report;
 }
 
+// Names the first stage where everything dropped out.
+function whyZero(r) {
+  const P = r.pipeline;
+  if (r.errors.length) return `errors occurred (see Errors): ${r.errors[0]}`;
+  if (!Object.keys(P.feeds).length) return "no feed could be read.";
+  if (!P.relevant) return P.fresh ? "every new article was filtered out as irrelevant (see Filtered out)." : "no new articles since the last run.";
+  if (!P.sent) return "relevant articles exist but the Gemini cap for today is used up; they are queued.";
+  if (P.calls.every((c) => c.error)) return "every Gemini call failed (see Pipeline).";
+  if (!P.proposals) return "Gemini read the articles and proposed nothing: no article stated a new, specific change to a tracked or new product.";
+  if (!P.claimsAccepted) return "Gemini proposed changes, but none passed verification (see Rejected by verification / Article trace).";
+  if (r.skipped.length) return "verified changes were skipped (see Skipped).";
+  return "verified claims did not add anything new to Contentful.";
+}
+
 function summaryMarkdown(r) {
   const lines = [`## Apple Blueprints bot — ${r.mode}`, "", `Started ${r.startedAt}. Gemini: ${r.gemini.model || "not called"} (${r.gemini.calls || 0} call(s)).`, ""];
   if (r.schema?.space) {
     lines.push(`**Contentful:** space \`${r.schema.space}\`, environment \`${r.schema.environment}\`, locale \`${r.schema.locale}\`, ${r.schema.sample?.productCount ?? "?"} products.`);
     lines.push(`Source titles look like: ${(r.schema.sample?.sourceTitles || []).map((t) => `"${t}"`).join(", ")}. Dates written as \`${r.schema.sample?.dateFormatExample}\`.`, "");
+  }
+  const P = r.pipeline || {};
+  if (P.feeds) {
+    const feedsOk = Object.keys(P.feeds).length;
+    const filt = Object.entries(P.filtered || {}).map(([k, v]) => `${k} ${v}`).join(", ") || "none";
+    const g = (P.calls || []).map((c) => `${c.model}: ${c.error ? "FAILED (" + c.error + ")" : `${c.proposals} proposal(s)`}, finish ${c.finishReason ?? "?"}, ${c.promptTokens ?? "?"} in / ${c.outputTokens ?? "?"} out / ${c.thinkingTokens ?? 0} thinking tokens`).join("; ") || "not called";
+    lines.push("### Pipeline", `- Feeds: ${feedsOk}/${FEEDS.length} (${Object.entries(P.feeds).map(([k, v]) => `${k} ${v}`).join(", ")})`, `- New articles: ${P.fresh} → filtered out ${Object.values(P.filtered || {}).reduce((a, b) => a + b, 0)} (${filt})`, `- Relevant: ${P.relevant} (${P.fromQueue} from queue) → sent to Gemini: ${P.sent}`, `- Gemini: ${g}`, `- Claims: ${P.claimsAccepted} accepted, ${P.claimsRejected} rejected → changes: ${P.changes}`, "");
+    if (!r.applied.length) lines.push(`> **Why no changes:** ${whyZero(r)}`, "");
   }
   lines.push(`### ${r.mode === "dry-run" ? "Changes it WOULD make" : "Changes made"} (${r.applied.length})`);
   if (!r.applied.length) lines.push("_None._");
@@ -1065,6 +1182,7 @@ function summaryMarkdown(r) {
   if (r.skipped.length) lines.push("", "### Skipped", ...r.skipped.map((s) => `- ${s.product}: ${s.why}`));
   if (r.rejected.length) lines.push("", "### Rejected by verification", ...r.rejected.map((s) => `- ${s.product} · ${s.field}: ${s.why}`));
   lines.push("", `### Articles analysed (${r.articles.length})`, ...r.articles.map((a) => `- ${a.outlet}: [${a.title}](${a.url})`));
+  if (r.trace?.length) lines.push("", "<details><summary>Article trace (what happened to each article sent to Gemini)</summary>", "", ...r.trace.flatMap((t) => [`- (${t.score}) ${t.outlet}: ${t.title}${t.fromQueue ? " [from queue]" : ""}`, ...t.outcome.map((o) => `  - ${o}`)]), "", "</details>");
   if (r.queued?.length) lines.push("", `### Queued for later runs (${r.queued.length})`, ...r.queued.slice(0, 30).map((a) => `- (${a.score}) ${a.outlet}: ${a.title}`));
   if (r.filtered?.length) {
     const by = {};
@@ -1080,7 +1198,8 @@ function summaryMarkdown(r) {
 // 6. Rollback — undo one run using its backup.json (from the run's artifact)
 // ---------------------------------------------------------------------------
 export async function rollback(file) {
-  const bk = JSON.parse(fs.readFileSync(file, "utf8"));
+  resetLogs();
+  const bk = decryptJson(fs.readFileSync(file, "utf8"));
   const cfg = { ...CONFIG, spaceId: bk.spaceId || CONFIG.spaceId, environmentId: bk.environmentId || CONFIG.environmentId };
   const cf = contentful(cfg);
   const results = [];
