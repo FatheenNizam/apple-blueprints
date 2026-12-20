@@ -17,7 +17,7 @@ on:
         type: string
         required: false
       e2e_test:
-        description: "Run the Contentful end-to-end test in a sandbox environment (never production)"
+        description: "Run the Contentful end-to-end test (in-memory replica of production; never writes to production)"
         type: boolean
         default: false
 
@@ -46,8 +46,11 @@ jobs:
       GEMINI_MAX_RPM: ${{ vars.GEMINI_MAX_RPM || '10' }}
       GEMINI_MAX_INPUT_TPM: ${{ vars.GEMINI_MAX_INPUT_TPM || '200000' }}
       GEMINI_MAX_RPD: ${{ vars.GEMINI_MAX_RPD || '400' }}
-      # End-to-end test sandbox (created from production if missing, deleted afterwards unless kept)
-      CONTENTFUL_TEST_ENVIRONMENT_ID: ${{ vars.CONTENTFUL_TEST_ENVIRONMENT_ID || 'bot-e2e' }}
+      # End-to-end test target. Default (unset): in-memory replica of production built from a
+      # read-only snapshot, with a write firewall. Set CONTENTFUL_TEST_ENVIRONMENT_ID only to use an
+      # existing non-production environment. Environments are never created unless CREATE_TEST_ENVIRONMENT=true.
+      CONTENTFUL_TEST_ENVIRONMENT_ID: ${{ vars.CONTENTFUL_TEST_ENVIRONMENT_ID }}
+      CREATE_TEST_ENVIRONMENT: ${{ vars.CREATE_TEST_ENVIRONMENT || 'false' }}
       KEEP_TEST_ENVIRONMENT: ${{ vars.KEEP_TEST_ENVIRONMENT || 'false' }}
     steps:
       - uses: actions/checkout@v4
