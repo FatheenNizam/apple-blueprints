@@ -1,0 +1,88 @@
+name: Apple news bot
+
+# Twice daily (06:43 and 18:43 Toronto time in winter). Times are UTC.
+on:
+  schedule:
+    - cron: "43 11 * * *"
+    - cron: "43 23 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "default = use the BOT_MODE repository variable (dry-run if unset)"
+        type: choice
+        options: [default, dry-run, draft, publish]
+        default: default
+      rollback_run_id:
+        description: "Optional: run ID to undo (preview with dry-run, then rerun with publish)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read # lets rollback download an earlier run's backup
+
+concurrency:
+  group: apple-news-bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Publishing stays off until BOT_MODE is changed. Never commits to the repo, so no Netlify builds are triggered.
+      BOT_MODE: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode != 'default') && inputs.mode || vars.BOT_MODE || 'dry-run' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CONTENTFUL_MANAGEMENT_TOKEN: ${{ secrets.CONTENTFUL_MANAGEMENT_TOKEN }}
+      CONTENTFUL_SPACE_ID: ${{ vars.CONTENTFUL_SPACE_ID }}
+      CONTENTFUL_ENVIRONMENT_ID: ${{ vars.CONTENTFUL_ENVIRONMENT_ID || 'master' }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      PUBLISH_NEW_ENTRIES: ${{ vars.PUBLISH_NEW_ENTRIES || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      # Dedup + quota state carried between runs (free GitHub cache; safe if lost)
+      - uses: actions/cache/restore@v4
+        with:
+          path: .bot-state
+          key: apple-news-bot-state-${{ github.run_id }}
+          restore-keys: apple-news-bot-state-
+
+      - name: Download backup to roll back
+        if: inputs.rollback_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: apple-news-bot-${{ inputs.rollback_run_id }}
+          run-id: ${{ inputs.rollback_run_id }}
+          github-token: ${{ github.token }}
+          path: rollback-input
+
+      - name: Run bot
+        if: inputs.rollback_run_id == ''
+        run: node scripts/apple-news-bot.mjs
+
+      - name: Roll back
+        if: inputs.rollback_run_id != ''
+        run: node scripts/apple-news-bot.mjs --rollback rollback-input/backup.json
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .bot-state
+          key: apple-news-bot-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Report, log and per-entry backup (used for rollback), kept 90 days
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apple-news-bot-${{ github.run_id }}
+          path: bot-output/
+          retention-days: 90
+          if-no-files-found: ignore
