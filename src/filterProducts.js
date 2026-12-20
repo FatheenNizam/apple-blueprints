@@ -1,5 +1,6 @@
 import { productLinePriority } from "./productLinePriority";
 import { statusLabels } from "./statusLabels";
+import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch";
 
 export const DEFAULT_SORT = "newest";
 
@@ -81,7 +82,8 @@ export function productMatchesQuery(product, query) {
   }
 
   const haystack = getSearchableText(product);
-  return tokens.every((token) => haystack.includes(token));
+  const fuzzyWords = getFuzzySearchWords(product);
+  return tokens.every((token) => tokenMatchesHaystack(token, haystack, fuzzyWords));
 }
 
 function matchesSelectedValues(selectedValues, value) {
