@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { ProductFiltersContext } from "./ProductFiltersContext";
-import { FilterEmptyState } from "./ProductFilters";
+import { ActiveFilterStrip, FilterEmptyState, SearchFilterToolbar } from "./ProductFilters";
 import { ReleaseTimeline } from "./ReleaseTimeline";
 import { shouldShowBuyGuideSubline } from "./releaseCycle";
 
@@ -20,6 +20,8 @@ export function BuyGuide({ groups, categoryGroups }) {
           <h2>Buy Guide</h2>
           <p>See what's good to buy today and what's worth waiting for.</p>
         </div>
+        <SearchFilterToolbar />
+        <ActiveFilterStrip />
         <BuyGuideCategoryBar categories={categories} />
       </div>
       {groups?.length ? (

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { FILTER_PRESETS, SORT_OPTIONS, STATUS_OPTIONS, getActivePresetId } from "./filterProducts";
 import { ProductLineIcon } from "./ProductLineIcon";
@@ -13,8 +13,12 @@ export function ProductFilters() {
 
   return (
     <>
-      <SearchFilterToolbar />
-      <ActiveFilterStrip />
+      {filters.catalogView !== "buy-guide" && (
+        <>
+          <SearchFilterToolbar />
+          <ActiveFilterStrip />
+        </>
+      )}
       {filters.isFilterOpen && <FilterPanel />}
     </>
   );
@@ -34,35 +38,14 @@ export function FilterEmptyState() {
   );
 }
 
-function useIsMobileSearch() {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false,
-  );
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    const onChange = () => setIsMobile(media.matches);
-    onChange();
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-
-  return isMobile;
-}
-
-function SearchFilterToolbar() {
+export function SearchFilterToolbar() {
   const filters = useContext(ProductFiltersContext);
   const { query, setQuery, searchInputRef, activeFilterCount, isFilterOpen, openFilters, catalogView } = filters;
-  const isMobileSearch = useIsMobileSearch();
-  const searchPlaceholder =
-    catalogView === "buy-guide"
-      ? isMobileSearch
-        ? "Find MacBook Air or AirPods..."
-        : "Find a product, like MacBook Air or AirPods..."
-      : "Search products";
+  const isBuyGuide = catalogView === "buy-guide";
+  const searchPlaceholder = isBuyGuide ? "What do you want to buy?" : "Search products";
 
   return (
-    <div className="section search-filter-toolbar">
+    <div className={`section search-filter-toolbar ${isBuyGuide ? "is-buy-guide" : ""}`}>
       <div className="product-search">
         <label className="visually-hidden" htmlFor="product-search-input">
           Search products
@@ -117,7 +100,7 @@ function SearchFilterToolbar() {
   );
 }
 
-function ActiveFilterStrip() {
+export function ActiveFilterStrip() {
   const filters = useContext(ProductFiltersContext);
 
   if (!filters?.activeFilterCount || filters.isFilterOpen) {
