@@ -82,6 +82,36 @@ test("iPhone Duo is treated as its own iPhone sub-line", () => {
   assert.equal(productIcons["iPhone Duo"], "mobile_3");
 });
 
+test("distinct hardware categories map to their own sub-lines", () => {
+  assert.equal(
+    getEffectiveProductLine({ fields: { productName: "Apple Glasses", productLine: "Apple Vision Pro" } }),
+    "Apple Glasses",
+  );
+  assert.equal(
+    getEffectiveProductLine({ fields: { productName: "Apple HomeView Max", productLine: "HomePod" } }),
+    "Apple HomeView",
+  );
+  assert.equal(
+    getEffectiveProductLine({ fields: { productName: "HomePod mini 2", productLine: "HomePod" } }),
+    "HomePod mini",
+  );
+  assert.equal(
+    getEffectiveProductLine({ fields: { productName: "Siri Remote (3rd generation)", productLine: "Apple TV 4K" } }),
+    "Siri Remote",
+  );
+  assert.equal(
+    getEffectiveProductLine({ fields: { productName: "Studio Display XDR", productLine: "Studio Display" } }),
+    "Studio Display XDR",
+  );
+  assert.equal(
+    getEffectiveProductLine({ fields: { productName: "Apple Pencil Pro", productLine: "Apple Pencil" } }),
+    "Apple Pencil Pro",
+  );
+  assert.equal(getProductLineGroup("Apple Glasses")?.id, "vision");
+  assert.equal(getProductLineGroup("Apple HomeView")?.id, "home");
+  assert.equal(productIcons["Apple Glasses"], "eyeglasses");
+});
+
 test("every catalog product line maps to a main product line", () => {
   catalogLines.forEach((line) => {
     assert.ok(getProductLineGroup(line), `${line} should belong to a main product line`);

@@ -135,7 +135,6 @@ export function ProductCard({ product, onDismiss }) {
                 </div>
               )}
             </div>
-            <ReleaseCycleSection product={updatedProduct} />
             {updatedProduct.fields.features && (
               <div
                 className="product-header"
@@ -174,6 +173,7 @@ export function ProductCard({ product, onDismiss }) {
                 </tr>
               </tbody>
             </table>
+            <ReleaseCycleSection product={updatedProduct} />
             {updatedProduct.fields.sources && (
               <div className="product-header sources-header">
                 <h4>Sources:</h4>

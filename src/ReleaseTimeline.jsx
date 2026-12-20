@@ -24,19 +24,17 @@ export function ReleaseTimeline({ timeline, verdict, compact = false }) {
         {timeline.nodes.map((node) => (
           <div
             key={node.id}
-            className={`release-timeline-node is-${node.style} ${alignClass(node, timeline.nodes)}`}
+            className={`release-timeline-node is-${node.style} ${alignClass(node)}`}
             style={{ left: `${node.percent}%` }}
           >
             <span className={`release-timeline-dot verdict-${verdict}`} />
             {node.style === "today" && <span className="release-timeline-today-tick" />}
-            {!(compact && node.style === "today" && isCrowded(node, timeline.nodes)) && (
-              <span className="release-timeline-label">
-                <span className="release-timeline-date">{node.dateLabel}</span>
-                {!compact && node.caption && node.caption !== node.dateLabel && (
-                  <span className="release-timeline-caption">{node.caption}</span>
-                )}
-              </span>
-            )}
+            <span className={`release-timeline-label ${node.style === "today" ? "is-today-label" : ""}`}>
+              <span className="release-timeline-date">{node.style === "today" ? "Today" : node.dateLabel}</span>
+              {!compact && node.style !== "today" && node.caption && node.caption !== node.dateLabel && (
+                <span className="release-timeline-caption">{node.caption}</span>
+              )}
+            </span>
           </div>
         ))}
       </div>
@@ -44,17 +42,17 @@ export function ReleaseTimeline({ timeline, verdict, compact = false }) {
   );
 }
 
-function isCrowded(node, nodes) {
-  return nodes.some((other) => other.id !== node.id && Math.abs(other.percent - node.percent) < 24);
-}
-
-function alignClass(node, nodes) {
-  const endNode = nodes.find((item) => item.role === "end") ?? nodes[nodes.length - 1];
-  const nearEnd = node.style === "today" && endNode && endNode.id !== node.id && endNode.percent - node.percent < 22;
-
-  if (nearEnd) {
-    return "is-align-end is-near-end";
+function alignClass(node) {
+  if (node.style === "today") {
+    if (node.percent < 12) {
+      return "is-align-start";
+    }
+    if (node.percent > 88) {
+      return "is-align-end";
+    }
+    return "is-align-center";
   }
+
   if (node.percent <= 12 || node.role === "start") {
     return "is-align-start";
   }

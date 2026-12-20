@@ -21,7 +21,10 @@ export const PRODUCT_LINE_GROUPS = [
       "iPad Pro",
       "iPad mini",
       "Apple Pencil",
+      "Apple Pencil Pro",
       "Magic Keyboard",
+      "Magic Keyboard Folio",
+      "Magic Keyboard for iPad Air",
       "Magic Keyboard for iPad Pro",
     ],
   },
@@ -41,25 +44,34 @@ export const PRODUCT_LINE_GROUPS = [
     id: "vision",
     label: "Vision",
     iconProductLine: "Apple Vision Pro",
-    subLines: ["Apple Vision Pro", "Vision Pro"],
+    subLines: ["Apple Vision Pro", "Vision Pro", "Apple Glasses"],
   },
   {
     id: "home",
     label: "Home",
     iconProductLine: "HomePod",
-    subLines: ["HomePod", "Apple TV 4K", "Apple TV HD"],
+    subLines: ["HomePod", "HomePod mini", "Apple HomeView", "Apple TV 4K", "Apple TV HD", "Siri Remote"],
   },
   {
     id: "displays",
     label: "Displays",
     iconProductLine: "Studio Display",
-    subLines: ["Studio Display"],
+    subLines: ["Studio Display", "Studio Display XDR"],
   },
   {
     id: "accessories",
     label: "Accessories",
     iconProductLine: "AirTag",
-    subLines: ["AirTag", "Charging", "Accessory", "Magic Mouse", "Magic Trackpad"],
+    subLines: [
+      "AirTag",
+      "Charging",
+      "MagSafe Duo Charger",
+      "MagSafe Battery Pack",
+      "iPhone Air MagSafe Battery",
+      "Accessory",
+      "Magic Mouse",
+      "Magic Trackpad",
+    ],
   },
 ];
 
@@ -71,8 +83,52 @@ export function getEffectiveProductLine(product) {
   const line = product?.fields?.productLine;
   const name = product?.fields?.productName || "";
 
-  if (line === "iPhone" && /\biPhone Duo\b/i.test(name)) {
+  if (/\bApple Glasses\b/i.test(name)) {
+    return "Apple Glasses";
+  }
+
+  if (/\biPhone Duo\b/i.test(name)) {
     return "iPhone Duo";
+  }
+
+  if (/\bApple HomeView\b/i.test(name)) {
+    return "Apple HomeView";
+  }
+
+  if (/\bHomePod mini\b/i.test(name)) {
+    return "HomePod mini";
+  }
+
+  if (/\bSiri Remote\b/i.test(name)) {
+    return "Siri Remote";
+  }
+
+  if (/\bStudio Display XDR\b/i.test(name)) {
+    return "Studio Display XDR";
+  }
+
+  if (/\bApple Pencil Pro\b/i.test(name)) {
+    return "Apple Pencil Pro";
+  }
+
+  if (/\bMagic Keyboard Folio\b/i.test(name)) {
+    return "Magic Keyboard Folio";
+  }
+
+  if (/\bMagic Keyboard for iPad Air\b/i.test(name)) {
+    return "Magic Keyboard for iPad Air";
+  }
+
+  if (/\bMagSafe Duo\b/i.test(name)) {
+    return "MagSafe Duo Charger";
+  }
+
+  if (/\bMagSafe Battery Pack\b/i.test(name)) {
+    return "MagSafe Battery Pack";
+  }
+
+  if (/\biPhone Air MagSafe Battery\b/i.test(name)) {
+    return "iPhone Air MagSafe Battery";
   }
 
   return line;

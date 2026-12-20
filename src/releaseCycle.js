@@ -675,7 +675,10 @@ export function buildSubLineCycle(productLine, products, now = new Date()) {
     releaseCount: releasedEvents.length,
     upcomingSuccessor,
     verdict,
-    verdictLabel: VERDICT_LABELS[verdict] ?? "",
+    verdictLabel:
+      !latestEvent && upcomingSuccessor
+        ? (VERDICT_LABELS[upcomingSuccessor.status] ?? VERDICT_LABELS.upcoming)
+        : (VERDICT_LABELS[verdict] ?? ""),
     timingLabel: formatTimingLine(daysSinceRelease, typicalCycleDays),
     successorLabel: formatSuccessorLabel(upcomingSuccessor),
     progress: cycleProgress(daysSinceRelease, typicalCycleDays),
@@ -724,6 +727,12 @@ function compactFooterName(name, productLine) {
 export function formatBuyGuideFooter(cycle, now = new Date()) {
   const age = formatAgeShort(cycle?.daysSinceRelease);
   const successor = cycle?.upcomingSuccessor;
+
+  if (!cycle?.latestProduct && cycle?.daysSinceRelease == null && successor) {
+    const statusWord = successor.status === "announced" ? "Announced" : "Rumored";
+    const dateLabel = successor.estimatedDate ? formatCatalogMonthShort(successor.estimatedDate) : "";
+    return [statusWord, dateLabel].filter(Boolean).join(" · ");
+  }
 
   if (successor) {
     const statusWord = successor.status === "announced" ? "announced" : "rumored";
@@ -946,14 +955,14 @@ export function getBuyGuideGroups(products, now = new Date()) {
       ...group,
       subLines: group.subLines
         .map((productLine) => index.get(productLine))
-        .filter((cycle) => cycle?.latestProduct)
+        .filter((cycle) => cycle?.latestProduct || cycle?.upcomingSuccessor)
         .sort(compareSubLines),
     }))
     .filter((group) => group.subLines.length > 0);
 }
 
 function cycleMatchesFilters(cycle, filters, catalogProducts) {
-  if (!cycle?.latestProduct) {
+  if (!cycle?.latestProduct && !cycle?.upcomingSuccessor) {
     return false;
   }
 
@@ -962,7 +971,7 @@ function cycleMatchesFilters(cycle, filters, catalogProducts) {
   }
 
   if (filters.years?.length > 0) {
-    const yearMs = parseCatalogDate(cycle.latestReleaseDate);
+    const yearMs = parseCatalogDate(cycle.latestReleaseDate || cycle.upcomingSuccessor?.estimatedDate);
     const year = yearMs == null ? "" : String(new Date(yearMs).getUTCFullYear());
     if (!filters.years.includes(year)) {
       return false;
@@ -970,7 +979,7 @@ function cycleMatchesFilters(cycle, filters, catalogProducts) {
   }
 
   if (filters.statuses?.length > 0) {
-    const statuses = new Set([cycle.latestProduct.status, cycle.upcomingSuccessor?.status].filter(Boolean));
+    const statuses = new Set([cycle.latestProduct?.status, cycle.upcomingSuccessor?.status].filter(Boolean));
     if (!filters.statuses.some((status) => statuses.has(status))) {
       return false;
     }
@@ -980,7 +989,7 @@ function cycleMatchesFilters(cycle, filters, catalogProducts) {
     const related = (catalogProducts ?? []).filter((product) => getEffectiveProductLine(product) === cycle.productLine);
     const haystack = [
       cycle.productLine,
-      cycle.latestProduct.name,
+      cycle.latestProduct?.name,
       cycle.upcomingSuccessor?.name,
       cycle.verdictLabel,
       ...related.flatMap((product) => [

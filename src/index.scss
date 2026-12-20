@@ -1395,9 +1395,12 @@ body::before {
 .release-cycle {
   display: flex;
   flex-direction: column;
-  padding: 16px 0 0;
-  gap: 10px;
-  border-top: 1px solid var(--border);
+  padding: 16px;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  background-color: var(--footer-button-bg);
+  box-shadow: var(--box-shadow);
 }
 
 .release-cycle-header {
@@ -1420,13 +1423,13 @@ body::before {
 }
 
 .release-timeline {
-  padding: 8px 2px 58px;
+  padding: 26px 2px 46px;
 }
 
 .release-timeline-track {
   position: relative;
   height: 2px;
-  margin: 18px 6px 0;
+  margin: 0 6px;
   background-color: var(--counter-bg);
 }
 
@@ -1513,10 +1516,10 @@ body::before {
 
 .release-timeline-today-tick {
   position: absolute;
-  top: -11px;
+  top: -12px;
   left: 0;
   width: 1px;
-  height: 22px;
+  height: 12px;
   transform: translateX(-50%);
   background-color: var(--text-secondary);
   opacity: 0.7;
@@ -1535,6 +1538,16 @@ body::before {
   line-height: 1.25;
 }
 
+.release-timeline-label.is-today-label {
+  top: auto;
+  bottom: 14px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background-color: var(--month-card-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .release-timeline-node.is-align-start .release-timeline-label {
   left: 0;
   align-items: flex-start;
@@ -1549,10 +1562,6 @@ body::before {
   text-align: right;
 }
 
-.release-timeline-node.is-near-end .release-timeline-label {
-  right: 14px;
-}
-
 .release-timeline-node.is-align-center .release-timeline-label {
   left: 0;
   align-items: center;
@@ -1563,6 +1572,12 @@ body::before {
 .release-timeline-node.is-align-end .release-timeline-dot,
 .release-timeline-node.is-align-end .release-timeline-today-tick {
   transform: translate(-50%, -50%);
+}
+
+.release-timeline-node.is-today.is-align-start .release-timeline-today-tick,
+.release-timeline-node.is-today.is-align-end .release-timeline-today-tick,
+.release-timeline-node.is-today.is-align-center .release-timeline-today-tick {
+  transform: translateX(-50%);
 }
 
 .release-timeline-date {
@@ -1578,11 +1593,7 @@ body::before {
 }
 
 .release-timeline.is-compact {
-  padding: 2px 0 22px;
-}
-
-.release-timeline.is-compact .release-timeline-track {
-  margin-top: 8px;
+  padding: 20px 0 20px;
 }
 
 .release-timeline.is-compact .release-timeline-label {
@@ -1591,19 +1602,25 @@ body::before {
   font-size: 10px;
 }
 
+.release-timeline.is-compact .release-timeline-label.is-today-label {
+  top: auto;
+  bottom: 12px;
+  padding: 1px 5px;
+}
+
 .release-timeline.is-compact .release-timeline-dot {
   width: 8px;
   height: 8px;
 }
 
 .release-timeline.is-compact .release-timeline-today-tick {
-  top: -8px;
-  height: 16px;
+  top: -10px;
+  height: 10px;
 }
 
 @media (max-width: $mobileBreakpoint) {
   .release-timeline {
-    padding-bottom: 64px;
+    padding-bottom: 48px;
   }
 
   .release-timeline-label,
@@ -1613,6 +1630,16 @@ body::before {
 
   .release-timeline-detail {
     display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .release-cycle {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  .release-timeline-label.is-today-label {
+    background-color: #1a222b;
   }
 }
 

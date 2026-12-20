@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { productIcons, noFillProductLines } from "./productIcons";
+import { getEffectiveProductLine } from "./productLineHierarchy";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
 import { ContentfulLivePreview } from "@contentful/live-preview";
 
 export function ProductItem({ product, showMonths }) {
   const updatedProduct = useContentfulLiveUpdates(product);
-  const productLine = updatedProduct?.fields.productLine;
+  const productLine = getEffectiveProductLine(updatedProduct);
   const [isHovered, setIsHovered] = useState(false);
 
   return (

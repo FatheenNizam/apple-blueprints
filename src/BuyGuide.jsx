@@ -34,13 +34,13 @@ export function BuyGuide({ groups }) {
 }
 
 function BuyGuideRow({ cycle }) {
-  const latest = cycle.latestProduct;
+  const featured = cycle.latestProduct ?? cycle.upcomingSuccessor;
 
   return (
-    <Link to={`/product/${latest.slug}`} className="buy-guide-row">
+    <Link to={`/product/${featured.slug}`} className="buy-guide-row">
       <div className="buy-guide-row-main">
         <div className="buy-guide-row-copy">
-          <p className="buy-guide-model">{latest.name}</p>
+          <p className="buy-guide-model">{featured.name}</p>
           <p className="buy-guide-subline">{cycle.productLine}</p>
         </div>
         <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>

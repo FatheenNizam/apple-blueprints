@@ -419,6 +419,81 @@ test("iPhone Duo is tracked as its own foldable line, so base iPhone stays on th
   );
 });
 
+test("Apple Glasses stay separate from Apple Vision Pro and do not link as successor", () => {
+  const vision = createProduct({
+    name: "Apple Vision Pro (M5)",
+    productLine: "Apple Vision Pro",
+    releasedDate: "2025-10-22T00:00:00Z",
+  });
+  const glasses = createProduct({
+    name: "Apple Glasses",
+    productLine: "Apple Vision Pro",
+    status: "rumored",
+    releasedDate: "2027-12-15T00:00:00Z",
+  });
+  const products = [vision, glasses];
+  const index = buildReleaseCycleIndex(products, NOW);
+
+  assert.equal(index.get("Apple Vision Pro").latestProduct.name, "Apple Vision Pro (M5)");
+  assert.equal(index.get("Apple Vision Pro").upcomingSuccessor, null);
+  assert.equal(index.get("Apple Glasses").latestProduct, null);
+  assert.equal(index.get("Apple Glasses").upcomingSuccessor.name, "Apple Glasses");
+
+  const visionView = getProductReleaseCycle(vision, products, NOW);
+  const glassesView = getProductReleaseCycle(glasses, products, NOW);
+  assert.equal(visionView.upcomingSuccessor, null);
+  assert.equal(glassesView.latestProduct, null);
+  assert.match(glassesView.summary.text, /first model we're tracking in this lineup/);
+});
+
+test("HomeView, HomePod mini, and Siri Remote stay in their own sub-lines", () => {
+  const products = [
+    createProduct({ name: "HomePod (2nd generation)", productLine: "HomePod", releasedDate: "2023-02-03T00:00:00Z" }),
+    createProduct({ name: "HomePod mini 2", productLine: "HomePod", releasedDate: "2026-10-30T00:00:00Z" }),
+    createProduct({ name: "Apple HomeView", productLine: "HomePod", releasedDate: "2026-11-13T00:00:00Z" }),
+    createProduct({
+      name: "Apple HomeView Max",
+      productLine: "HomePod",
+      status: "rumored",
+      releasedDate: "2027-12-15T00:00:00Z",
+    }),
+    createProduct({
+      name: "Apple TV 4K (4th generation)",
+      productLine: "Apple TV 4K",
+      releasedDate: "2026-11-13T00:00:00Z",
+    }),
+    createProduct({
+      name: "Siri Remote (3rd generation)",
+      productLine: "Apple TV 4K",
+      releasedDate: "2022-11-04T00:00:00Z",
+    }),
+  ];
+  const index = buildReleaseCycleIndex(products, NOW);
+
+  assert.equal(index.get("HomePod").latestProduct.name, "HomePod (2nd generation)");
+  assert.equal(index.get("HomePod mini").latestProduct.name, "HomePod mini 2");
+  assert.equal(index.get("Apple HomeView").latestProduct.name, "Apple HomeView");
+  assert.equal(index.get("Apple HomeView").upcomingSuccessor.name, "Apple HomeView Max");
+  assert.equal(index.get("Apple TV 4K").latestProduct.name, "Apple TV 4K (4th generation)");
+  assert.equal(index.get("Siri Remote").latestProduct.name, "Siri Remote (3rd generation)");
+});
+
+test("Studio Display XDR is not treated as the next Studio Display", () => {
+  const products = [
+    createProduct({
+      name: "Studio Display (2026)",
+      productLine: "Studio Display",
+      releasedDate: "2026-03-11T00:00:00Z",
+    }),
+    createProduct({ name: "Studio Display XDR", productLine: "Studio Display", releasedDate: "2026-03-11T00:00:00Z" }),
+  ];
+  const index = buildReleaseCycleIndex(products, NOW);
+
+  assert.equal(index.get("Studio Display").latestProduct.name, "Studio Display (2026)");
+  assert.equal(index.get("Studio Display XDR").latestProduct.name, "Studio Display XDR");
+  assert.equal(index.get("Studio Display").upcomingSuccessor, null);
+});
+
 test("buy guide groups current sub-lines and respects product-line filters", () => {
   const products = [
     createProduct({ name: "iPhone 18 Pro", productLine: "iPhone Pro", releasedDate: "2026-09-18T00:00:00Z" }),
