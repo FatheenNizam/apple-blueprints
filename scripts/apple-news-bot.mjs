@@ -637,6 +637,32 @@ async function callGemini(prompt, models, state) {
 }
 
 // --- claim matching helpers -------------------------------------------------
+// Gemini's "supports" tags, normalised: "Status", "rumored", "productName" -> "status", etc.
+// Unknown or missing tags mean "not specified" (each claim's own check still applies).
+const SUPPORT_ALIASES = {
+  status: /^(status|rumou?r(s|ed)?|existence|exists|product|product ?name|name|create|new product|announcement|announced|release|released|launch)$/,
+  announcedDate: /^(announced ?date|announcement ?date|announce ?date)$/,
+  releasedDate: /^(released? ?date|launch ?date|availability|availability ?date|ship ?date)$/,
+  features: /^(features?|specs?|specifications?)$/,
+  description: /^(description|summary)$/,
+};
+export function normalizeSupports(tags) {
+  if (!Array.isArray(tags)) return null;
+  const out = new Set();
+  for (const t of tags) {
+    const k = String(t).toLowerCase().replace(/[_-]/g, " ").trim();
+    for (const [field, rx] of Object.entries(SUPPORT_ALIASES)) if (rx.test(k)) out.add(field);
+  }
+  return out.size ? [...out] : null;
+}
+
+// Semantic cues (not our labels): what makes a quote evidence of each status.
+const CUE = {
+  rumored: /\b(will|would|could|may|might|expected|expects?|plans?|planning|planned|reportedly|reports?|reported|rumou?r(s|ed)?|leak(s|ed|er)?|said to|claims?|claimed|according to|sources?|upcoming|coming|next[- ](year|spring|fall|autumn|month)|later this year|in development|developing|working on|prototypes?|set to|tipped|analyst|supply chain|in the works|preparing|prepares|readying|slated|due (in|next|out)|on track|aims? to|intends? to|in the pipeline|launch(es|ing)? (in|next|later|this))\b/,
+  announced: /\b(announc(e|es|ed|ing)|introduc(e|es|ed|ing)|unveil(s|ed|ing)?|launch(es|ed)?|today)\b/,
+  released: /\b(available (today|now)|now available|in stores|on sale|arriv(e|es|ing) (today|in stores)|ships? today|begins? shipping|availability)\b/,
+};
+
 const VARIANT_WORDS = new Set(["pro", "max", "plus", "ultra", "mini", "air", "se", "studio", "fold", "lite", "slim", "e"]);
 const ORDINALS = { 2: ["2", "second", "2nd", "ii"], 3: ["3", "third", "3rd", "iii"], 4: ["4", "fourth", "4th"], 5: ["5", "fifth", "5th"] };
 const NAME_STOP = new Set(["apple", "the", "new", "generation", "gen", "rumored", "rumoured", "announced", "released", "expected", "upcoming"]);
@@ -736,7 +762,11 @@ export function verifyProposal(p, ctx) {
   const { products, articlesById, state, schema } = ctx;
   const accepted = {};
   const rejected = [];
-  const reject = (field, why, key) => rejected.push({ field, why, key });
+  let notes = [];
+  const reject = (field, why, key) => {
+    rejected.push({ field, why, key, evidence: notes.length ? [...notes] : undefined });
+    notes = []; // notes belong to the claim just decided
+  };
   ctx.acceptedKeys ||= new Set();
 
   // Resolve the target entry (dedup: never create a second entry for an existing product)
@@ -770,7 +800,7 @@ export function verifyProposal(p, ctx) {
     if (!(q.length >= 15 && norm(body).includes(q))) continue;
     quoteOk++;
     if (!mentionsProduct(body, name)) continue;
-    ev.push({ a, quote: e.quote, supports: Array.isArray(e.supports) && e.supports.length ? e.supports : null });
+    ev.push({ a, quote: e.quote, supports: normalizeSupports(e.supports) });
   }
   if (!ev.length) return { ok: false, accepted, rejected: [{ field: "*", why: quoteOk ? `cited articles don't name ${entry ? "this product" : `"${name}"`} specifically` : "no verifiable quote from a fetched article" }] }; // never echo an entry's own (maybe unpublished) name
 
@@ -780,7 +810,19 @@ export function verifyProposal(p, ctx) {
   const consumed = []; // pending claims, cleared only if this proposal is accepted
 
   // Which evidence supports this specific claim?
-  const supporting = (field, test) => ev.filter((e) => (!e.supports || e.supports.includes(field)) && test(e.quote, e));
+  // Which evidence supports this specific claim? test() returns true, or a reason string.
+  // Evidence that doesn't count is kept (with its reason) for the run summary.
+  const supporting = (field, test) => {
+    notes = [];
+    return ev.filter((e) => {
+      const ex = `${e.a.outlet}: "${String(e.quote).slice(0, 160)}"`;
+      if (e.supports && !e.supports.includes(field)) return notes.push(`${ex} — tagged for ${e.supports.join("/")}, not ${field}`), false;
+      const r = test(e.quote, e);
+      if (r === true) return true;
+      notes.push(`${ex} — ${r || "doesn't state this"}`);
+      return false;
+    });
+  };
 
   // Decide one claim. official=true needs Apple Newsroom; otherwise N independent outlets
   // stating the same detail, now or within the last 14 days (pending store).
@@ -789,6 +831,7 @@ export function verifyProposal(p, ctx) {
     if (official) {
       const off = sup.filter((e) => e.a.tier === "official");
       if (off.length) {
+        notes = [];
         off.forEach((e) => sources.add(e.a.url));
         ctx.acceptedKeys.add(key);
         return true;
@@ -800,6 +843,7 @@ export function verifyProposal(p, ctx) {
     for (const e of sup) if (!pend.outlets.includes(e.a.outlet)) pend.outlets.push(e.a.outlet), pend.urls.push(e.a.url);
     if (pend.outlets.length) state.pending[key] = pend; // kept until the change is accepted
     if (pend.outlets.length >= CONFIG.rumorCorroboration) {
+      notes = [];
       pend.urls.forEach((u) => sources.add(u));
       consumed.push(key);
       return true;
@@ -816,7 +860,23 @@ export function verifyProposal(p, ctx) {
     if (!schema.statusValues.includes(p.status) || to === -1) reject("status", `invalid status "${p.status}"`);
     else if (from > to) reject("status", `would move status backwards (to ${p.status})`);
     else {
-      const sup = supporting("status", (q) => mentionsProduct(q, name));
+      // A quote supports "<model> is <status>" if (a) the quote names the exact model, or it names
+      // no model at all and the article's headline names the exact model; and (b) it carries the
+      // status's meaning (upcoming / announced / on sale). A quote naming a different model never counts.
+      const fam = nameTokens(name)[0];
+      const statusTest = (q, e) => {
+        const nq = norm(q);
+        const own = mentionsProduct(q, name);
+        if (!own) {
+          const otherModel = new RegExp(`\\b${fam}\\b`).test(nq) || words(q).some((w) => VARIANT_WORDS.has(w) && w !== "e" && !nameTokens(name).includes(w));
+          if (otherModel) return "quote is about a different model";
+          if (!mentionsProduct(e.a.title, name)) return "neither the quote nor the headline names this exact model";
+        }
+        // The meaning may come from the quote or the same article's headline (both verbatim from that article)
+        if (!CUE[p.status].test(nq + " " + norm(e.a.title))) return `no ${p.status === "rumored" ? "forward-looking / reported" : p.status} language`;
+        return true;
+      };
+      const sup = supporting("status", statusTest);
       if (decide("status", p.status, sup, p.status !== "rumored")) {
         accepted.status = newStatus = p.status;
         // First-rumoured date = earliest supporting article (a fact about the articles, not a claim)
@@ -850,7 +910,7 @@ export function verifyProposal(p, ctx) {
     }
     // "Apple today announced…" / "available today" in an article dated that day also states the date.
     const todayWord = f === "announcedDate" ? /\b(announc|introduc|unveil)/ : /\b(available|availability|on sale|in stores|ships?)\b/;
-    const statesDate = (q, e) => quoteHasDate(q, v) || (e.a.date?.slice(0, 10) === v && /\btoday\b/.test(norm(q)) && todayWord.test(norm(q)));
+    const statesDate = (q, e) => quoteHasDate(q, v) || (e.a.date?.slice(0, 10) === v && /\btoday\b/.test(norm(q)) && todayWord.test(norm(q))) || `quote doesn't state ${v}`;
     if (decide(f, v, supporting(f, statesDate), officialStage)) accepted[f] = v;
   }
   const finalAnn = accepted.announcedDate || current.announcedDate;
@@ -870,7 +930,7 @@ export function verifyProposal(p, ctx) {
     if (current.features?.length) reject("features", "already has features (not overwritten)");
     else {
       const feats = [...new Set(p.features.map((f) => String(f).trim()).filter((f) => f && f.length <= 80))].slice(0, 6);
-      const ok = feats.filter((f) => decide(`feature:${featureKey(f)}`, "1", supporting("features", (q) => quoteHasFeature(q, f)), officialStage));
+      const ok = feats.filter((f) => decide(`feature:${featureKey(f)}`, "1", supporting("features", (q) => quoteHasFeature(q, f) || `quote doesn't state "${f}"`), officialStage));
       if (ok.length) accepted.features = ok;
     }
   }
@@ -1269,7 +1329,7 @@ function summaryMarkdown(r) {
   }
   if (r.pending?.length) lines.push("", `### Rumours waiting for another outlet (${r.pending.length})`, ...r.pending.map((x) => `- ${x.product} · ${x.claim}: ${x.outlets.join(", ")} (since ${x.since})`));
   if (r.skipped.length) lines.push("", "### Skipped", ...r.skipped.map((s) => `- ${s.product}: ${s.why}`));
-  if (r.rejected.length) lines.push("", "### Rejected by verification", ...r.rejected.map((s) => `- ${s.product} · ${s.field}: ${s.why}`));
+  if (r.rejected.length) lines.push("", "### Rejected by verification", ...r.rejected.flatMap((s) => [`- ${s.product} · ${s.field}: ${s.why}`, ...(s.evidence || []).map((n) => `  - ${n}`)]));
   lines.push("", `### Articles analysed (${r.articles.length})`, ...r.articles.map((a) => `- ${a.outlet}: [${a.title}](${a.url})`));
   if (r.trace?.length) lines.push("", "<details><summary>Article trace (what happened to each article sent to Gemini)</summary>", "", ...r.trace.flatMap((t) => [`- (${t.score}) ${t.outlet}: ${t.title}${t.fromQueue ? " [from queue]" : ""}`, ...t.outcome.map((o) => `  - ${o}`)]), "", "</details>");
   if (r.queued?.length) lines.push("", `### Queued for later runs (${r.queued.length})`, ...r.queued.slice(0, 30).map((a) => `- (${a.score}) ${a.outlet}: ${a.title}`));
