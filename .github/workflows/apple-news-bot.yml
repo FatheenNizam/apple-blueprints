@@ -28,7 +28,7 @@ concurrency:
 jobs:
   bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       # Publishing stays off until BOT_MODE is changed. Never commits to the repo, so no Netlify builds are triggered.
       BOT_MODE: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode != 'default') && inputs.mode || vars.BOT_MODE || 'dry-run' }}
@@ -38,6 +38,10 @@ jobs:
       CONTENTFUL_ENVIRONMENT_ID: ${{ vars.CONTENTFUL_ENVIRONMENT_ID || 'master' }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       PUBLISH_NEW_ENTRIES: ${{ vars.PUBLISH_NEW_ENTRIES || 'false' }}
+      # Gemini free-tier safety limits (capped in code at 15 / 250000 / 500, the free-tier values)
+      GEMINI_MAX_RPM: ${{ vars.GEMINI_MAX_RPM || '10' }}
+      GEMINI_MAX_INPUT_TPM: ${{ vars.GEMINI_MAX_INPUT_TPM || '200000' }}
+      GEMINI_MAX_RPD: ${{ vars.GEMINI_MAX_RPD || '400' }}
     steps:
       - uses: actions/checkout@v4
 
