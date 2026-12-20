@@ -703,7 +703,7 @@ const CUE = {
   released: /\b(available (today|now)|now available|in stores|on sale|arriv(e|es|ing) (today|in stores)|ships? today|begins? shipping|availability)\b/,
 };
 
-const VARIANT_WORDS = new Set(["pro", "max", "plus", "ultra", "mini", "air", "se", "studio", "fold", "lite", "slim", "e"]);
+const VARIANT_WORDS = new Set(["pro", "max", "plus", "ultra", "mini", "air", "se", "studio", "fold", "lite", "slim", "e", "xdr", "neo", "duo", "flip"]);
 const ORDINALS = { 2: ["2", "second", "2nd", "ii"], 3: ["3", "third", "3rd", "iii"], 4: ["4", "fourth", "4th"], 5: ["5", "fifth", "5th"] };
 const NAME_STOP = new Set(["apple", "the", "new", "generation", "gen", "rumored", "rumoured", "announced", "released", "expected", "upcoming"]);
 const words = (s) => norm(s).split(" ").filter(Boolean);
@@ -759,6 +759,93 @@ export function quoteHasDate(quote, iso) {
   if (m === 9) forms.push(`sept ${d}`);
   const q = ` ${norm(quote)} `;
   return forms.some((f) => q.includes(` ${f} `) || q.includes(` ${f}th `) || q.includes(` ${f}st `) || q.includes(` ${f}nd `) || q.includes(` ${f}rd `));
+}
+
+// --- Which product does a date (or "today") belong to? ----------------------------------------
+// Within its clause, a date belongs to the nearest preceding product mention (or a list of models
+// joined by "and"/commas); a clause with no product inherits the previous clause's/sentence's subject.
+// For release dates, the nearest keyword before the date must be about availability, not ordering.
+const SENT_SPLIT = /(?<=[.!?])\s+/;
+const CLAUSE_SPLIT = /;|,\s*(?:and|but|while|whereas)\s+|\s+(?:while|whereas)\s+|\s+\(/i;
+export function datePattern(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const full = MONTHS[m - 1], ab = full.slice(0, 3);
+  return new RegExp(`\\b(?:(?:${full}|${ab}\\.?${m === 9 ? "|sept\\.?" : ""})\\s+${d}(?:st|nd|rd|th)?\\b|${d}(?:st|nd|rd|th)?\\s+${full}\\b|${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}\\b)`, "i");
+}
+const gapIsList = (gap) => gap.length < 40 && words(gap).every((w) => /^\d+[a-z]?$/.test(w) || VARIANT_WORDS.has(w) || /^[ams]\d+$/.test(w) || ["and", "or", "the", "new", "inch", "generation", "with"].includes(w));
+function mentionGroups(clause) {
+  const re = new RegExp(RX.hardware.source, "gi");
+  const groups = [];
+  let m, prevEnd = -1;
+  while ((m = re.exec(clause))) {
+    if (/^([am]\d|apple silicon)/i.test(m[0])) continue; // chips aren't products
+    // include up to two words before the product name ("the 16-inch MacBook Pro") and six after
+    const lead = clause.slice(0, m.index).trim().split(/\s+/).slice(-2).filter((w) => /^\d+(\.\d+)?[- ]?inch$|^\d+(\.\d+)?-$/i.test(w)).join(" ");
+    const mention = { at: m.index, text: (lead ? lead + " " : "") + clause.slice(m.index).split(/\s+/).slice(0, 7).join(" ") };
+    const g = groups[groups.length - 1];
+    if (g && gapIsList(clause.slice(prevEnd, m.index))) g.push(mention);
+    else groups.push([mention]);
+    prevEnd = m.index + m[0].length;
+  }
+  return groups;
+}
+const RELEASE_WORD = /\b(availability|available|in stores|arriv\w*|ships?|shipping|on sale)\b/gi;
+const ORDER_WORD = /\b(pre-?orders?|available to (?:pre-?)?order|orders? (?:begin|start)\w*|order(?:ing)? (?:begins|starts))\b/gi;
+function keywords(text) {
+  const out = [];
+  for (const [role, rx] of [["release", RELEASE_WORD], ["order", ORDER_WORD]]) {
+    rx.lastIndex = 0;
+    let m;
+    while ((m = rx.exec(text))) out.push({ role, at: m.index });
+  }
+  // "order" wins ties ("available to order" also contains "available")
+  return out.sort((a, b) => a.at - b.at || (a.role === "order" ? 1 : -1)).filter((k, i, arr) => !(arr[i + 1] && arr[i + 1].at === k.at));
+}
+// Role of a date: nearest keyword before it in the clause, else the first after it, else the previous clause's verb
+function roleAt(clause, pos, inherited) {
+  const ks = keywords(clause);
+  return ks.filter((k) => k.at < pos).at(-1)?.role || ks.find((k) => k.at > pos)?.role || inherited || null;
+}
+export function subjectMatches(context, tokenRx, names, { role } = {}) {
+  const list = [].concat(names);
+  let inherited = null;
+  let lastRole = null;
+  for (const sentence of String(context).split(SENT_SPLIT)) {
+    for (const clause of sentence.split(CLAUSE_SPLIT)) {
+      const groups = mentionGroups(clause);
+      const dm = clause.match(tokenRx);
+      const r = dm ? roleAt(clause, dm.index, lastRole) : null;
+      lastRole = keywords(clause).at(-1)?.role || lastRole;
+      if (dm && !(role === "release" && r !== "release")) {
+        const group = groups.filter((g) => g[0].at < dm.index).at(-1) || groups[0] || inherited;
+        if (group && group.some((mn) => list.some((n) => mentionIs(mn.text, n)))) return true;
+      }
+      if (groups.length) inherited = groups.at(-1);
+    }
+  }
+  return false;
+}
+// A mention refers to `name` if it names it exactly, or names its family without a conflicting chip/size
+// ("The new MacBook Air is available…" refers to "MacBook Air (M4)"; "MacBook Air with M3…" does not).
+function mentionIs(text, name) {
+  if (mentionsProduct(text, name)) return true;
+  const P = parseModelName(name);
+  if (!(P.chips.length || P.size || P.extra) || !mentionsProduct(text, P.family + (P.gen ? ` ${P.gen}` : ""))) return false;
+  const mine = new Set(P.chips.map(norm));
+  const chips = [...String(text).matchAll(/\b([AMS]\d{1,2}(?: (?:Pro|Max|Ultra|Bionic))?)\b/g)].map((m) => norm(m[1]));
+  const sizes = [...String(text).matchAll(/(\d+(?:\.\d+)?)[- ]inch/gi)].map((m) => m[1]);
+  return !(mine.size && chips.some((c) => !mine.has(c))) && !(P.size && sizes.some((z) => z !== P.size));
+}
+// Does the text mention a product other than `name`? ("…the new Mac Studio and Mac Pro…")
+export function mentionsOtherProduct(text, name) {
+  return mentionGroups(String(text)).flat().some((mn) => !mentionIs(mn.text, name) && !mentionsProduct(mn.text, parseModelName(name).family));
+}
+export const dateBelongsTo = (context, iso, names, opts) => subjectMatches(context, datePattern(iso), names, opts);
+// The quote's sentence plus the one before it (and the headline), for subject inheritance
+export function quoteContext(quote, article) {
+  const sents = String(article.text || "").split(SENT_SPLIT);
+  const i = sents.findIndex((x) => norm(x).includes(norm(quote)));
+  return `${article.title}. ${i < 0 ? quote : sents.slice(Math.max(0, i - 1), i + 1).join(" ")}`;
 }
 
 // The quote must state the same feature: most of its key words, and every number in it.
@@ -862,12 +949,14 @@ const sizesIn = (t) => {
 // Returns why `text` (a quote, or the detail itself) can't be credited to `name`, or null.
 export function variantConflict(quote, detail, name) {
   const P = parseModelName(name);
-  const myChip = P.chip ? norm(P.chip) : null;
-  if (myChip && chipsIn(detail).some((c) => c !== myChip)) return "detail belongs to a different chip configuration";
+  const mine = new Set(P.chips.map(norm));
+  if (mine.size && chipsIn(detail).some((c) => !mine.has(c))) return "detail belongs to a different chip configuration";
   const qChips = chipsIn(quote);
-  if (myChip && qChips.length) {
-    if (!qChips.includes(myChip)) return "quote describes a different chip configuration";
-    if (qChips.some((c) => c !== myChip) && !chipsIn(detail).includes(myChip)) return "quote covers several chip configurations";
+  if (mine.size && qChips.length) {
+    if (!qChips.some((c) => mine.has(c))) return "quote describes a different chip configuration";
+    if (qChips.some((c) => !mine.has(c)) && !chipsIn(detail).some((c) => mine.has(c))) return "quote covers several chip configurations";
+    // A product offered with several chips: a detail stated for only some of them isn't the whole product's
+    if (mine.size > 1 && !chipsIn(detail).length && [...mine].some((c) => !qChips.includes(c))) return `detail applies only to the ${qChips.filter((c) => mine.has(c)).map((c) => c.toUpperCase()).join(" / ")} configuration`;
   }
   if (P.size) {
     const qs = sizesIn(quote);
@@ -903,8 +992,11 @@ export function verifyProposal(p, ctx) {
     entry = products.find((x) => x.slug === p.slug);
     if (!entry) return { ok: false, accepted, rejected: [{ field: "*", why: `unknown slug "${p.slug}"` }] };
   } else {
-    entry = products.find((x) => norm(x.productName) === norm(p.productName) || (p.slug && x.slug === p.slug)) || null;
+    p.productName = normalizeProductName(p.productName);
+    entry = products.find((x) => x.productName && (norm(x.productName) === norm(p.productName) || (p.slug && x.slug === p.slug) || compareModels(x.productName, null, p.productName, null) === "same")) || null;
     if (entry) action = "update";
+    else if (products.some((x) => x.productName && compareModels(x.productName, null, p.productName, null) === "maybe"))
+      return { ok: false, accepted, rejected: [{ field: "*", why: "possible duplicate of an existing entry (same model family, unclear qualifiers): not created, please review" }] };
   }
   const name = entry?.productName || p.productName || "";
   // Structural checks first, so a bad proposal never touches the pending-evidence store.
@@ -1004,11 +1096,11 @@ export function verifyProposal(p, ctx) {
       const fam = nameTokens(name)[0];
       const statusTest = (q, e) => {
         const nq = norm(q);
-        const own = mentionsProduct(q, name);
+        const own = mentionsProduct(q, name) || mentionIs(q, name);
         if (!own) {
           const otherModel = new RegExp(`\\b${fam}\\b`).test(nq) || words(q).some((w) => VARIANT_WORDS.has(w) && w !== "e" && !nameTokens(name).includes(w));
           if (otherModel) return "quote is about a different model";
-          if (!mentionsProduct(e.a.title, name)) return "neither the quote nor the headline names this exact model";
+          if (!mentionsProduct(e.a.title, name) && !mentionIs(e.a.title, name)) return "neither the quote nor the headline names this exact model";
         }
         // The meaning may come from the quote or the same article's headline (both verbatim from that article)
         if (!CUE[p.status].test(nq + " " + norm(e.a.title))) return `no ${p.status === "rumored" ? "forward-looking / reported" : p.status} language`;
@@ -1048,7 +1140,14 @@ export function verifyProposal(p, ctx) {
     }
     // "Apple today announced…" / "available today" in an article dated that day also states the date.
     const todayWord = f === "announcedDate" ? /\b(announc|introduc|unveil)/ : /\b(available|availability|on sale|in stores|ships?)\b/;
-    const statesDate = (q, e) => quoteHasDate(q, v) || (e.a.date?.slice(0, 10) === v && /\btoday\b/.test(norm(q)) && todayWord.test(norm(q))) || `quote doesn't state ${v}`;
+    const role = f === "releasedDate" ? "release" : null;
+    const statesDate = (q, e) => {
+      const ctx = quoteContext(q, e.a);
+      if (quoteHasDate(q, v)) return dateBelongsTo(ctx, v, name, { role }) || `${v} in this quote belongs to another product${role ? " or to pre-orders" : ""}`;
+      if (e.a.date?.slice(0, 10) === v && /\btoday\b/.test(norm(q)) && todayWord.test(norm(q)))
+        return subjectMatches(ctx, /\btoday\b/i, name, { role }) || `"today" in this quote refers to another product${role ? " or to ordering" : ""}`;
+      return `quote doesn't state ${v}`;
+    };
     if (decide(f, v, supporting(f, statesDate), officialStage)) accepted[f] = v;
   }
   const finalAnn = accepted.announcedDate || current.announcedDate;
@@ -1079,7 +1178,7 @@ export function verifyProposal(p, ctx) {
     if (current.description) reject("description", "already has a description (not overwritten)");
     else if (!officialStage) reject("description", "rumoured products get no auto description");
     else if (d.length > max) reject("description", "too long");
-    else if (decide("description", "1", supporting("description", (q, e) => (!(mentionsProduct(q, name) || mentionsProduct(e.a.title, name)) ? "doesn't name this exact model" : descriptionSupported(d, e.a.title + " " + e.a.text) ? variantConflict(d, d, name) || true : "description says things Apple's text doesn't")), true)) accepted.description = d;
+    else if (decide("description", "1", supporting("description", (q, e) => (!(mentionsProduct(q, name) || mentionsProduct(e.a.title, name)) ? "doesn't name this exact model" : descriptionSupported(d, e.a.title + " " + e.a.text) ? variantConflict(d, d, name) || (mentionsOtherProduct(d, name) ? "description also covers another product" : true) : "description says things Apple's text doesn't")), true)) accepted.description = d;
   }
 
   // New products need a verified status (other claims above stay recorded as pending)
@@ -2016,7 +2115,10 @@ async function removeEntry(cf, e) {
 // Official Apple Newsroom only. dry-run: report only. draft: creates drafts (never publishes).
 // ---------------------------------------------------------------------------
 const NEWSROOM = "https://www.apple.com/newsroom";
-const LAUNCH_VERB = /\b(introduc|unveil|announc|debut|launch|reveal|meet|new|arriv|available)/i;
+const LAUNCH_VERB = /\b(introduc|unveil|announc|debut|launch|reveal|meet)\w*/i;
+const NOT_LAUNCH = /\b(available|availability|arriv\w*|get ready|in stores|now shipping|manufacturing|partners?|program|possibilities|tips|how to)\b/i;
+const ANNOUNCE = /\b(introduc\w*|unveil\w*|announc\w*|debut\w*|meet)\b/i;
+export const isLaunchPost = (it) => /PRESS RELEASE|UPDATE/.test(it.category) && LAUNCH_VERB.test(it.title) && !(NOT_LAUNCH.test(it.title) && !/\b(introduc|unveil|debut)/i.test(it.title)) && scoreArticle({ title: it.title, text: "", tier: "official" }).reason === "relevant";
 
 // --- Audit refinements -----------------------------------------------------------
 // Scope: fashion / carry accessories (no electronics) are outside the site's hardware scope.
@@ -2024,20 +2126,27 @@ const OUT_OF_SCOPE = /\b(pocket|case|cases|band|bands|strap|straps|sleeve|pouch|
 const MONTHS_RX = "(January|February|March|April|May|June|July|August|September|October|November|December)";
 const ordinalOf = (n) => `${n}${["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th"}`;
 
-// "MacBook Pro 14-inch (M4 Pro chip)" -> { family: "MacBook Pro", chip: "M4 Pro", size: "14", gen: null, year: null }
+// "MacBook Pro 14-inch (M5 Pro / M5 Max)" -> { family: "MacBook Pro", chips: ["M5 Pro","M5 Max"], chip: "M5 Pro / M5 Max", size: "14", ... }
+// "Apple Pencil (USB-C)" -> { family: "Apple Pencil", extra: "USB-C" }
+const CHIP_G = /\b([AMS]\d{1,2}(?: (?:Pro|Max|Ultra|Bionic))?)(?: chips?)?\b/g;
 export function parseModelName(name) {
-  let rest = String(name || "");
+  let rest = String(name || "").replace(/[\u2010-\u2013]/g, "-");
   const size = (rest.match(/(\d+(?:\.\d+)?)[- ]?inch/i) || [])[1] || null;
-  rest = rest.replace(/\(?\b\d+(?:\.\d+)?[- ]?inch\b\)?,?/gi, " ");
+  rest = rest.replace(/\b\d+(?:\.\d+)?[- ]?inch\b,?/gi, " ");
   const gen = (rest.match(/\b(\d+)(?:st|nd|rd|th)[- ]generation\b/i) || [])[1] || null;
-  rest = rest.replace(/\(?\b\d+(?:st|nd|rd|th)[- ]generation\b\)?/gi, " ");
+  rest = rest.replace(/\b\d+(?:st|nd|rd|th)[- ]generation\b/gi, " ");
   const year = (rest.match(/\((20\d\d)\)/) || [])[1] || null;
   rest = rest.replace(/\(20\d\d\)/g, " ");
-  const cm = rest.match(/\b([AMS]\d{1,2}(?: (?:Pro|Max|Ultra|Bionic))?)(?: chip)?\b/);
-  const chip = cm ? cm[1] : null;
-  if (cm) rest = rest.replace(cm[0], " ");
-  const family = rest.replace(/[()]/g, " ").replace(/\b(with|and|the|new)\b/gi, " ").replace(/\s+/g, " ").trim();
-  return { family, chip, size, gen: gen ? +gen : null, year };
+  const chips = [];
+  rest = rest.replace(CHIP_G, (m, c) => (chips.includes(c) || chips.push(c), " "));
+  let extra = null;
+  rest = rest.replace(/\(([^)]*)\)/g, (m, inner) => {
+    const t = inner.replace(/[\/,&]|\band\b/gi, " ").replace(/\s+/g, " ").trim();
+    if (t) extra = extra ? `${extra} ${t}` : t;
+    return " ";
+  });
+  const family = rest.replace(/[\/,()]/g, " ").replace(/\b(with|and|the|new)\b/gi, " ").replace(/\s+/g, " ").trim();
+  return { family, chip: chips.length ? chips.join(" / ") : null, chips, size, gen: gen ? +gen : null, year, extra };
 }
 
 // Naming conventions learned from the site's published entries, per product line.
@@ -2052,6 +2161,7 @@ export function learnConventions(products) {
       chipSuffix: chipNames.length ? chipNames.filter((n) => /\([AMS]\d[^)]* chip\)/i.test(n)).length > chipNames.length / 2 : null,
       sizePos: sized.length ? (sized.filter((n) => /^\d/.test(n)).length > sized.length / 2 ? "prefix" : "suffix") : null,
       genStyle: gens || yrs ? (yrs > gens ? "year" : "ordinal") : null,
+      usesChip: names.length >= 2 ? chipNames.length > names.length / 2 : null, // one old example isn't a convention
       examples: names.slice(0, 4),
     };
   };
@@ -2060,23 +2170,68 @@ export function learnConventions(products) {
   for (const p of pub) (byLine[p.productLine] ||= []).push(p.productName);
   return (line) => {
     const l = byLine[line] ? learn(byLine[line]) : {};
-    return { chipSuffix: l.chipSuffix ?? all.chipSuffix ?? false, sizePos: l.sizePos ?? null, genStyle: l.genStyle ?? all.genStyle ?? null, examples: l.examples || [] };
+    // Lines with no entries yet: Macs and iPads are named by chip, other lines aren't
+    const usesChip = l.usesChip ?? /^(Mac|MacBook|iMac|iPad)/.test(String(line || ""));
+    return { chipSuffix: l.chipSuffix ?? all.chipSuffix ?? false, sizePos: l.sizePos ?? null, genStyle: l.genStyle ?? all.genStyle ?? null, usesChip, examples: l.examples || [] };
   };
 }
 export function conformName(parsed, conv, announceYear) {
-  const qual = parsed.chip ? (conv.chipSuffix ? `${parsed.chip} chip` : parsed.chip) : parsed.gen ? (conv.genStyle === "year" ? String(announceYear) : `${ordinalOf(parsed.gen)} generation`) : parsed.year || (conv.genStyle === "year" ? String(announceYear) : null);
+  const chips = conv.usesChip === false ? [] : parsed.chips || (parsed.chip ? [parsed.chip] : []);
+  const chipQ = chips.length === 1 ? (conv.chipSuffix ? `${chips[0]} chip` : chips[0]) : chips.length ? chips.join(" / ") : null;
+  const qual = chipQ ? chipQ : parsed.extra ? parsed.extra : parsed.gen ? (conv.genStyle === "year" ? String(announceYear) : `${ordinalOf(parsed.gen)} generation`) : parsed.year || (conv.genStyle === "year" ? String(announceYear) : null);
   const size = parsed.size ? `${parsed.size}-inch` : "";
   const base = size && conv.sizePos === "prefix" ? `${size} ${parsed.family}` : size ? `${parsed.family} ${size}` : parsed.family;
   return qual ? `${base} (${qual})` : base;
 }
-// same | different | maybe — family + chip + size + generation + year; dates break ties
+// Product names, canonicalised for comparison:
+//   "Apple Vision Pro" = "Vision Pro"; "AirPods Pro (2nd generation)" = "AirPods Pro 2";
+//   "iPhone 16 e" = "iPhone 16e"; "(GPS + Cellular)" ignored; chip/size/year kept as qualifiers.
+const CONFIG_WORDS = new Set(["gps", "cellular", "wifi", "wi", "fi", "lte", "5g"]);
+export function canonicalModel(name) {
+  const P = parseModelName(String(name || "").replace(/\((?:GPS|Wi-?Fi)[^)]*\)/gi, " "));
+  const toks = [];
+  for (const t of nameTokens(P.family + (P.extra ? " " + P.extra : "")).filter((x) => !CONFIG_WORDS.has(x))) {
+    if (t === "e" && /^\d+$/.test(toks[toks.length - 1] || "")) toks[toks.length - 1] += "e";
+    else toks.push(t);
+  }
+  if (P.gen && toks[toks.length - 1] !== String(P.gen)) toks.push(String(P.gen));
+  return { toks, chip: P.chips.length ? P.chips.map(norm).sort().join(" | ") : null, size: P.size || null, year: P.year || null, idByGen: !!(P.gen || P.year) };
+}
+// Clean an extracted name without changing what it says: spacing, "Apple iPhone" -> "iPhone".
+export function normalizeProductName(name) {
+  return String(name || "").replace(/\s+/g, " ").trim().replace(/^Apple (?!Watch|TV|Pencil|Vision)(?=[A-Za-z])/, "");
+}
+// same | different | maybe — family + chip + size + year; dates break ties
 export function compareModels(a, aYear, b, bYear) {
-  const A = parseModelName(a), B = parseModelName(b);
-  if (norm(A.family) !== norm(B.family)) return "different";
-  const q = ["chip", "size", "gen", "year"];
-  if (q.some((k) => A[k] && B[k] && norm(String(A[k])) !== norm(String(B[k])))) return "different";
-  if (q.every((k) => norm(String(A[k] || "")) === norm(String(B[k] || "")))) return aYear && bYear && aYear !== bYear ? "different" : "same";
-  return aYear && bYear && aYear !== bYear ? "different" : "maybe";
+  const A = canonicalModel(a), B = canonicalModel(b);
+  if (A.chip && B.chip && A.chip !== B.chip) return "different";
+  if (A.size && B.size && A.size !== B.size) return "different";
+  if (A.year && B.year && A.year !== B.year) return "different";
+  const yA = A.year || aYear, yB = B.year || bYear; // a "(2022)" label counts as that entry's year
+  const sameYear = !!(yA && yB) && String(yA) === String(yB);
+  const yearsDiffer = !!(yA && yB) && !sameYear;
+  let ta = A.toks, tb = B.toks;
+  // Same year: "iPad" = "iPad (10th generation)", "iPhone SE" = "iPhone SE (2nd generation)"
+  if (sameYear && Math.abs(ta.length - tb.length) === 1) {
+    const [short, long] = ta.length < tb.length ? [ta, tb] : [tb, ta];
+    if (/^\d+$/.test(long[long.length - 1]) && long.slice(0, -1).join(" ") === short.join(" ")) ta = tb = short;
+  }
+  if (ta.join(" ") === tb.join(" ")) {
+    if (yearsDiffer) return "different";
+    const sizeAsym = !!A.size !== !!B.size, chipAsym = !!A.chip !== !!B.chip;
+    if (!sizeAsym && !chipAsym) return "same";
+    if (!sameYear) return "maybe";
+    // A missing chip in a same-year name is just the site's naming style; a missing size is only
+    // safe when the bare name is pinned by a generation/year label (one product that year).
+    const bare = !!A.size ? B : A;
+    return !sizeAsym || bare.idByGen ? "same" : "maybe";
+  }
+  // One name only adds descriptive words (not a model word like Pro/Max/mini/2) -> review
+  const [small, big] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+  const extra = big.filter((t) => !small.includes(t));
+  if (small.length && small.every((t) => big.includes(t)) && extra.every((t) => !VARIANT_WORDS.has(t) && !/\d/.test(t)) && big.slice(0, small.length).join(" ") === small.join(" "))
+    return yearsDiffer ? "different" : "maybe";
+  return "different";
 }
 // A description is "official" only if nearly all its words appear in Apple's own text.
 export function descriptionSupported(desc, text) {
@@ -2099,16 +2254,17 @@ export function composeOfficialDescription(name, features, announcedDate, maxLen
 }
 // Availability day stated in an official text for this model (sentence must name it)
 export function availabilityIn(text, pageDate, announceDate, names) {
-  for (const sentence of String(text).split(/(?<=[.!?])\s+/)) {
-    if (!names.some((n) => mentionsProduct(sentence, n))) continue;
-    if (/\b(available (today|now)|now available|available to (order|buy)( starting)? today|arriv(e|es|ing) (today|in stores)|in stores today|on sale today)\b/i.test(sentence) && !/pre-?order/i.test(sentence.match(/available[^.]*/i)?.[0] || "")) return { date: pageDate, quote: sentence };
-    const m = sentence.match(new RegExp(`\\b(availability|available|arriv\\w*|in stores|ships?|shipping)\\b[^.]*?\\b${MONTHS_RX} (\\d{1,2})\\b`, "i"));
-    if (m) {
-      const mi = MONTHS.indexOf(m[2].toLowerCase()) + 1;
-      let y = +announceDate.slice(0, 4);
-      let d = `${y}-${String(mi).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
+  const sents = String(text).split(SENT_SPLIT);
+  for (let i = 0; i < sents.length; i++) {
+    const sentence = sents[i];
+    const ctx = (sents[i - 1] ? sents[i - 1] + " " : "") + sentence;
+    if (/\b(available (today|now)|now available|arriv(e|es|ing) (today|in stores)|in stores today|on sale today)\b/i.test(sentence) && subjectMatches(ctx, /\b(today|now available|available now)\b/i, names, { role: "release" })) return { date: pageDate, quote: sentence };
+    for (const m of sentence.matchAll(new RegExp(`\\b${MONTHS_RX} (\\d{1,2})\\b`, "gi"))) {
+      const mi = MONTHS.indexOf(m[1].toLowerCase()) + 1;
+      const y = +announceDate.slice(0, 4);
+      let d = `${y}-${String(mi).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`;
       if (d < announceDate) d = `${y + 1}${d.slice(4)}`;
-      if (isIsoDate(d)) return { date: d, quote: sentence };
+      if (isIsoDate(d) && dateBelongsTo(ctx, d, names, { role: "release" })) return { date: d, quote: sentence };
     }
   }
   return null;
@@ -2223,7 +2379,7 @@ export async function auditMissing() {
       }
       state.auditArchive = { items: archiveItems, crawledAt: nowIso(), fromYear };
     }
-    const candidates = archiveItems.filter((it) => /PRESS RELEASE|UPDATE/.test(it.category) && LAUNCH_VERB.test(it.title) && scoreArticle({ title: it.title, text: "", tier: "official" }).reason === "relevant");
+    const candidates = archiveItems.filter(isLaunchPost);
     out.candidates = candidates.length;
     info(`${candidates.length} hardware launch release(s) found in Apple's Newsroom archive.`);
 
@@ -2282,7 +2438,7 @@ export async function auditMissing() {
       out.analysed++;
       const body = art.title + " " + art.text;
       for (const ch of cached.proposals) {
-        const raw = ch.productName || "";
+        const raw = normalizeProductName(ch.productName || "");
         if (!raw) continue;
         if (OUT_OF_SCOPE.test(raw) && !(include && include.test(raw))) {
           if (!out.outOfScope.some((x) => x.product === raw)) out.outOfScope.push({ product: raw, why: "fashion/carry accessory without electronics (the site tracks hardware); set AUDIT_INCLUDE to include it", url: c.url });
@@ -2290,14 +2446,22 @@ export async function auditMissing() {
         }
         // Keep only qualifiers Apple's text supports: chip (text or verified feature), size (text), generation (text); else none
         const parsed = parseModelName(raw);
-        if (parsed.chip && !new RegExp(`\\b${parsed.chip.replace(/ /g, "\\s+")}\\b`, "i").test(body)) parsed.chip = null;
-        if (parsed.gen && !new RegExp(`\\b${ordinalOf(parsed.gen)}[- ]generation\\b`, "i").test(body)) parsed.gen = null;
+        parsed.chips = parsed.chips.filter((c) => new RegExp(`\\b${c.replace(/ /g, "\\s+")}\\b`, "i").test(body));
+        parsed.chip = parsed.chips.length ? parsed.chips.join(" / ") : null;
+        if (parsed.gen && !new RegExp(`\\b${ordinalOf(parsed.gen)}[- ]generation\\b`, "i").test(body) && !mentionsProduct(body, `${parsed.family} ${parsed.gen}`)) parsed.gen = null;
+        if (!parsed.gen && /\b\d+$/.test(raw) === false) {
+          const m = body.match(new RegExp(`${parsed.family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} (\\d{1,2})\\b(?![- ]?inch)`, "i"));
+          if (m && !parsed.family.match(/\d$/)) parsed.gen = +m[1]; // "AirPods Pro 3" in Apple's text
+        }
+        if (parsed.extra && !norm(body).includes(norm(parsed.extra))) parsed.extra = null;
         if (parsed.size && !new RegExp(`\\b${parsed.size.replace(".", "\\.")}[- ]?inch`, "i").test(body)) parsed.size = null;
         parsed.year = null; // a year label comes only from the verified announcement date (see conformName)
-        const verifyName = parsed.chip && mentionsProduct(body, `${parsed.family} (${parsed.chip})`) ? `${parsed.family} (${parsed.chip})` : parsed.family;
+        const fam = parsed.family + (parsed.gen ? ` ${parsed.gen}` : "");
+        const verifyName = parsed.chips.length === 1 && mentionsProduct(body, `${fam} (${parsed.chips[0]})`) ? `${fam} (${parsed.chips[0]})` : fam;
         const v = verifyProposal({ ...ch, productName: verifyName, action: "create", status: "announced", announcedDate: c.date }, { products: [], articlesById: { R: art }, state: { pending: {} }, schema, acceptedKeys: new Set() });
         const why = (f) => v.rejected.filter((r) => r.field === f).map((r) => r.why).join("; ");
         if (!v.ok || !v.accepted.status) { out.skipped.push({ product: raw, why: why("*") || why("status") || "not verified against Apple's text", url: c.url }); continue; }
+        if (!v.accepted.announcedDate && (ANNOUNCE.test(art.title) || (ch.evidence || []).some((e) => ANNOUNCE.test(e.quote || "")))) v.accepted.announcedDate = c.date; // a launch post's date is the announcement date
         if (!v.accepted.announcedDate) { out.skipped.push({ product: raw, why: `announcement date not verified: ${why("announcedDate")}`, url: c.url }); continue; }
         if (!parsed.chip) {
           const chipFeat = (v.accepted.features || []).map((f) => parseModelName(f).chip).find(Boolean);
@@ -2305,6 +2469,7 @@ export async function auditMissing() {
           const famRx = new RegExp(parsed.family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
           const chipText = art.text.split(/(?<=[.!?])\s+/).filter((x) => famRx.test(x)).map((x) => (x.match(/\b([AMS]\d{1,2}(?: (?:Pro|Max|Ultra|Bionic))?) chip\b/) || [])[1]).find(Boolean);
           parsed.chip = chipFeat || chipText || null;
+          parsed.chips = parsed.chip ? [parsed.chip] : [];
         }
         const conv = conventions(v.productLine);
         const year = +c.date.slice(0, 4);
@@ -2346,25 +2511,37 @@ export async function auditMissing() {
         const quotes = (ch.evidence || []).map((e) => e.quote).filter((q) => q && norm(body).includes(norm(q)));
         const featsFor = (variant) => (v.accepted.features || []).filter((f) => quotes.some((q) => quoteHasFeature(q, f) && !variantConflict(q, f, variant)));
         for (const size of sizes) {
-          const name = conformName({ ...parsed, size }, conv, year);
+          let name = conformName({ ...parsed, size }, conv, year);
+          // Same name as an older, different product (e.g. the 2022 "Mac Studio"): add the chip, else the year
+          const clash = (nm) => products.some((p) => norm(p.productName) === norm(nm) && compareModels(p.productName, p.year, nm, year) === "different");
+          if (clash(name)) name = parsed.chips.length ? conformName({ ...parsed, size }, { ...conv, usesChip: true }, year) : `${name} (${year})`;
           const feats = featsFor(name);
           const dropped = (v.accepted.features || []).filter((f) => !feats.includes(f));
           if (decided.includes(norm(name))) continue;
           decided.push(norm(name));
-          const same = products.find((p) => compareModels(p.productName, p.year, name, year) === "same" || p.slug === slugify(name));
+          const same = products.find((p) => compareModels(p.productName, p.year, name, year) === "same" || (p.slug === slugify(name) && compareModels(p.productName, p.year, name, year) !== "different"));
           if (same) { out.existing.push({ product: name, matches: same.public ? same.productName : `unpublished entry ${same.id}` }); continue; }
           const maybe = products.find((p) => p.productName && compareModels(p.productName, p.year, name, year) === "maybe");
           if (maybe) { out.possibleDuplicates.push({ product: name, similarTo: maybe.public ? maybe.productName : `unpublished entry ${maybe.id}`, url: c.url }); continue; }
           // Description: Apple's own words for this exact variant, else composed from this variant's features
           const official = v.accepted.description && !variantConflict(v.accepted.description, v.accepted.description, name) && !(sizes.length > 1 && sizesIn(v.accepted.description).length !== 1) ? v.accepted.description : null;
           const description = official || composeOfficialDescription(name, feats, c.date, descMax);
-          const fields = { productName: name, slug: slugify(name), productLine: v.productLine, status, announcedDate: v.accepted.announcedDate + dateSuffix, releasedDate: rel + dateSuffix };
+          let slug = slugify(name);
+          if (products.some((p) => p.slug === slug) || out.missing.some((m) => m.fields.slug === slug)) slug = `${slug}-${year}`;
+          const fields = { productName: name, slug, productLine: v.productLine, status, announcedDate: v.accepted.announcedDate + dateSuffix, releasedDate: rel + dateSuffix };
           if (feats.length) fields.features = feats;
           if (description) fields.description = description;
           out.missing.push({ fields, url: c.url, sources, naming: raw !== name ? `named "${name}" (extracted as "${raw}") using only qualifiers Apple's text states, in the style of the site's ${v.productLine} entries` : null, unverified: [...v.rejected.filter((r) => !["*", "status"].includes(r.field)).map((r) => `${r.field.startsWith("feature:") ? `feature "${(ch.features || []).find((f) => featureKey(f) === r.field.slice(8)) || r.field.slice(8)}"` : r.field}: ${r.evidence?.length ? r.evidence[0].split(" — ").pop() : r.why}`), ...dropped.map((f) => `feature "${f}": stated for a different configuration in Apple's release, not ${name}`)] });
         }
       }
     }
+    const handled = [...out.missing.map((m) => m.fields.productName), ...out.existing.map((x) => x.product), ...out.possibleDuplicates.map((x) => x.product)];
+    const seenSkip = new Set();
+    out.skipped = out.skipped.filter((sk) => {
+      if (handled.some((h) => compareModels(h, null, normalizeProductName(sk.product), null) !== "different")) return false;
+      const k = norm(sk.product);
+      return seenSkip.has(k) ? false : seenSkip.add(k);
+    });
     info(`Missing: ${out.missing.length}; already on the site: ${out.existing.length}; possible duplicates: ${out.possibleDuplicates.length}; skipped: ${out.skipped.length}.`);
 
     // 4. Draft creation (draft mode only), validated before writing
