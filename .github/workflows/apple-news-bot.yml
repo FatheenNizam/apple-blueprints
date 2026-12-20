@@ -16,6 +16,10 @@ on:
         description: "Optional: run ID to undo (preview with dry-run, then rerun with publish)"
         type: string
         required: false
+      e2e_test:
+        description: "Run the Contentful end-to-end test in a sandbox environment (never production)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,6 +46,9 @@ jobs:
       GEMINI_MAX_RPM: ${{ vars.GEMINI_MAX_RPM || '10' }}
       GEMINI_MAX_INPUT_TPM: ${{ vars.GEMINI_MAX_INPUT_TPM || '200000' }}
       GEMINI_MAX_RPD: ${{ vars.GEMINI_MAX_RPD || '400' }}
+      # End-to-end test sandbox (created from production if missing, deleted afterwards unless kept)
+      CONTENTFUL_TEST_ENVIRONMENT_ID: ${{ vars.CONTENTFUL_TEST_ENVIRONMENT_ID || 'bot-e2e' }}
+      KEEP_TEST_ENVIRONMENT: ${{ vars.KEEP_TEST_ENVIRONMENT || 'false' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -60,7 +67,7 @@ jobs:
           restore-keys: apple-news-bot-state-
 
       - name: Download backup to roll back
-        if: inputs.rollback_run_id != ''
+        if: inputs.rollback_run_id != '' && !inputs.e2e_test
         uses: actions/download-artifact@v4
         with:
           name: apple-news-bot-${{ inputs.rollback_run_id }}
@@ -69,12 +76,16 @@ jobs:
           path: rollback-input
 
       - name: Run bot
-        if: inputs.rollback_run_id == ''
+        if: inputs.rollback_run_id == '' && !inputs.e2e_test
         run: node scripts/apple-news-bot.mjs
 
       - name: Roll back
-        if: inputs.rollback_run_id != ''
+        if: inputs.rollback_run_id != '' && !inputs.e2e_test
         run: node scripts/apple-news-bot.mjs --rollback rollback-input/backup.json
+
+      - name: Contentful end-to-end test (sandbox)
+        if: inputs.e2e_test
+        run: node scripts/apple-news-bot.mjs --e2e
 
       - uses: actions/cache/save@v4
         if: always()
