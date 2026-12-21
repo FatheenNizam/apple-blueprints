@@ -27,7 +27,7 @@ export function ProductAvailabilityBadge({ availability, label, tone, entryId, s
   const fieldProps = entryId ? ContentfulLivePreview.getProps({ entryId, fieldId: "availability" }) : undefined;
 
   return (
-    <span className={`product-availability-badge is-${resolvedTone}`} {...fieldProps}>
+    <span className={`product-availability-badge is-${resolvedTone}`} title={resolvedLabel} {...fieldProps}>
       {showDot && <span className="product-status-dot" aria-hidden="true" />}
       <span className="visually-hidden">Availability: </span>
       {resolvedLabel}

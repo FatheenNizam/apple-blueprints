@@ -23,7 +23,7 @@ test("at a glance omits empty rows and hides rumored price and availability", ()
   );
   assert.equal(released.find((row) => row.label === "Chip").value, "M5");
   assert.equal(released.find((row) => row.label === "Starting price").value, "From $1,299");
-  assert.equal(released.find((row) => row.label === "Availability").value, "Latest model");
+  assert.equal(released.find((row) => row.label === "Availability").value, "Available · Latest");
 
   const rumored = getAtAGlanceRows({
     fields: {

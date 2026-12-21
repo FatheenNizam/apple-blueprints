@@ -20,20 +20,25 @@ export function getProductStatusLabel(status = "") {
   return "";
 }
 
-export const PREVIOUS_MODEL_LABEL = "Previous model";
+export const AVAILABLE_LATEST_LABEL = "Available · Latest";
+export const AVAILABLE_OLDER_GEN_LABEL = "Available · Older gen";
 
 export function getProductModalStatusPill(status, availability, lineage = {}) {
   if (status === "released" && availability === "discontinued") {
     return { label: getAvailabilityLabel("discontinued"), tone: "discontinued", dot: false, field: "availability" };
   }
 
-  if (status === "released" && lineage?.isSuperseded) {
-    return { label: PREVIOUS_MODEL_LABEL, tone: "previous", dot: false, field: "availability" };
+  if (
+    status === "released" &&
+    availability === "current" &&
+    (lineage?.isSuperseded || lineage?.isLatestGeneration === false)
+  ) {
+    return { label: AVAILABLE_OLDER_GEN_LABEL, tone: "older-gen", dot: true, field: "availability" };
   }
 
   if (status === "released" && availability === "current" && lineage?.isLatestGeneration !== false) {
     if (lineage?.isLatestGeneration === true || lineage?.isLatestGeneration == null) {
-      return { label: getAvailabilityLabel("current"), tone: "current", dot: true, field: "availability" };
+      return { label: AVAILABLE_LATEST_LABEL, tone: "current", dot: true, field: "availability" };
     }
   }
 

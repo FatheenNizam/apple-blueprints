@@ -57,6 +57,10 @@ $tabletBreakpoint: 1023px;
   --rumored-product-text-color: #171a1d;
   --current-badge-bg: #bef9c6;
   --current-badge-text: #0f4a21;
+  --current-badge-dot: #0f4a21;
+  --older-gen-badge-bg: #f4e1c4;
+  --older-gen-badge-text: #6b3b08;
+  --older-gen-badge-dot: #6b3b08;
   --discontinued-badge-bg: #e6e8ec;
   --discontinued-badge-text: #2a3038;
 
@@ -214,6 +218,10 @@ $tabletBreakpoint: 1023px;
     --rumored-product-text-color: #ffffff;
     --current-badge-bg: #152a19;
     --current-badge-text: #93f5a5;
+    --current-badge-dot: #93f5a5;
+    --older-gen-badge-bg: #3a2c18;
+    --older-gen-badge-text: #f0c48a;
+    --older-gen-badge-dot: #f0c48a;
     --discontinued-badge-bg: #343c46;
     --discontinued-badge-text: #f4f6f8;
 
@@ -1615,6 +1623,7 @@ body::before {
 }
 
 .product-status-dot {
+  flex-shrink: 0;
   width: 7px;
   height: 7px;
   border-radius: 999px;
@@ -1623,6 +1632,7 @@ body::before {
 
 .product-availability-badge {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   padding: 4px 8px;
   gap: 6px;
@@ -1635,9 +1645,21 @@ body::before {
   &.is-current {
     background-color: var(--current-badge-bg);
     color: var(--current-badge-text);
+
+    .product-status-dot {
+      background-color: var(--current-badge-dot);
+    }
   }
 
-  &.is-previous,
+  &.is-older-gen {
+    background-color: var(--older-gen-badge-bg);
+    color: var(--older-gen-badge-text);
+
+    .product-status-dot {
+      background-color: var(--older-gen-badge-dot);
+    }
+  }
+
   &.is-discontinued {
     background-color: var(--discontinued-badge-bg);
     color: var(--discontinued-badge-text);
@@ -2585,7 +2607,7 @@ body::before {
   flex: 0 0 auto;
   flex-direction: column;
   align-items: flex-end;
-  max-width: 46%;
+  max-width: 58%;
   gap: 4px;
 }
 
@@ -3790,9 +3812,15 @@ td {
 }
 
 .explore-product-card .verdict-pill,
-.explore-product-card .product-status-label {
+.explore-product-card .product-status-label,
+.explore-product-card .product-availability-badge,
+.buy-guide-guidance .product-availability-badge {
   max-width: 100%;
-  white-space: normal;
+}
+
+.explore-product-card .product-availability-badge,
+.buy-guide-guidance .product-availability-badge {
+  white-space: nowrap;
 }
 
 .explore-budget-controls {

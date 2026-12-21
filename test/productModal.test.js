@@ -18,13 +18,13 @@ import { getFeatureIconId } from "../src/featureIcons.js";
 
 test("product modal shows one status pill", () => {
   assert.deepEqual(getProductModalStatusPill("released", "current"), {
-    label: "Latest model",
+    label: "Available · Latest",
     tone: "current",
     dot: true,
     field: "availability",
   });
   assert.deepEqual(getProductModalStatusPill("released", "current", { isLatestGeneration: true }), {
-    label: "Latest model",
+    label: "Available · Latest",
     tone: "current",
     dot: true,
     field: "availability",
@@ -32,9 +32,9 @@ test("product modal shows one status pill", () => {
   assert.deepEqual(
     getProductModalStatusPill("released", "current", { isSuperseded: true, isLatestGeneration: false }),
     {
-      label: "Previous model",
-      tone: "previous",
-      dot: false,
+      label: "Available · Older gen",
+      tone: "older-gen",
+      dot: true,
       field: "availability",
     },
   );

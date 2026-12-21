@@ -17,8 +17,9 @@ import {
   groupExploreProductsByCategory,
 } from "./exploreCatalog";
 import { getProductImageUrl } from "./productFacts";
-import { formatProductHeroDate, getProductStatusLabel } from "./productModal";
+import { formatProductHeroDate, getProductStatusBadge, getProductStatusLabel } from "./productModal";
 import { formatProductStartingPrice } from "./productPricing";
+import { ProductAvailabilityBadge } from "./ProductCommercial";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { buildReleaseCycleIndex, getProductReleaseCycle } from "./releaseCycle";
 
@@ -143,11 +144,7 @@ export function Explore({ products }) {
         </div>
         <div className="explore-budget-controls">
           <div className="explore-pill-row" role="tablist" aria-label="Budget categories">
-            <BudgetCategoryButton
-              label="All"
-              selected={!budgetCategoryId}
-              onClick={() => setBudgetCategoryId(null)}
-            />
+            <BudgetCategoryButton label="All" selected={!budgetCategoryId} onClick={() => setBudgetCategoryId(null)} />
             {categories.map((group) => (
               <BudgetCategoryButton
                 key={group.id}
@@ -250,6 +247,7 @@ function ExploreProductCard({ product, cycleIndex, pathname, variant }) {
   const isComingSoon = variant === "coming-soon";
   const priceLabel = isComingSoon ? "" : formatProductStartingPrice(product);
   const cycle = isComingSoon ? null : getProductReleaseCycle(product, cycleIndex);
+  const availabilityBadge = isComingSoon ? null : getProductStatusBadge(product, cycle);
   const statusLabel = isComingSoon ? getProductStatusLabel(product.fields.status) : "";
   const windowLabel = isComingSoon ? formatProductHeroDate(product) : "";
 
@@ -272,9 +270,15 @@ function ExploreProductCard({ product, cycleIndex, pathname, variant }) {
       <span className="explore-product-copy">
         <span className="explore-product-name">{name.replace(/-/g, "\u2011")}</span>
         {priceLabel && <span className="explore-product-price">{priceLabel}</span>}
-        {cycle?.verdictLabel && (
-          <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
+        {availabilityBadge?.field === "availability" && (
+          <ProductAvailabilityBadge
+            availability={product.fields.availability}
+            label={availabilityBadge.label}
+            tone={availabilityBadge.tone}
+            showDot={availabilityBadge.dot}
+          />
         )}
+        {cycle?.verdictLabel && <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>}
         {statusLabel && (
           <span className={`product-status-label ${product.fields.status}-product`}>
             <span className="product-status-dot" />

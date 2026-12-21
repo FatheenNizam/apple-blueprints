@@ -71,20 +71,21 @@ test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 b
   const iphone16Badge = getProductStatusBadge(iphone16, iphone16Cycle);
   assert.equal(iphone16Cycle.verdictLabel, "Newer model out");
   assert.equal(getBuyerGuideHeading(iphone16Cycle, iphone16), "Newer model out");
-  assert.notEqual(iphone16Badge.label, "Latest model");
-  assert.equal(iphone16Badge.label, "Previous model");
-  assert.equal(iphone16Badge.tone, "previous");
+  assert.notEqual(iphone16Badge.label, "Available · Latest");
+  assert.equal(iphone16Badge.label, "Available · Older gen");
+  assert.equal(iphone16Badge.tone, "older-gen");
+  assert.equal(iphone16Badge.dot, true);
   assert.equal(iphone16Cycle.releaseAgeLabel, "2 years, 3 months");
   assert.equal(
     getAtAGlanceRows(iphone16, products, NOW).find((row) => row.label === "Availability").value,
-    "Previous model",
+    "Available · Older gen",
   );
 
   for (const latest of [iphone17, airpodsMax2]) {
     const cycle = getProductReleaseCycle(latest, products, NOW);
     const badge = getProductStatusBadge(latest, cycle);
     assert.equal(cycle.isLatestGeneration, true);
-    assert.equal(badge.label, "Latest model");
+    assert.equal(badge.label, "Available · Latest");
     assert.notEqual(cycle.verdictLabel, "Newer model out");
   }
 
@@ -93,7 +94,7 @@ test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 b
   assert.equal(getBuyerGuideHeading(rumoredCycle, iphone18), "Not released yet");
 });
 
-test("catalog-wide invariants: own release age and Latest model only for the newest generation", async () => {
+test("catalog-wide invariants: own release age and Available · Latest only for the newest generation", async () => {
   const products = await loadCatalogProducts();
   assert.equal(products.length, 163);
 
@@ -114,26 +115,31 @@ test("catalog-wide invariants: own release age and Latest model only for the new
     const status = product.fields.status;
     const availability = getAvailability(product);
 
-    if (badge?.label === "Latest model" && (heading === "Newer model out" || cycle?.isSuperseded)) {
+    if (badge?.label === "Available · Latest" && (heading === "Newer model out" || cycle?.isSuperseded)) {
       contradictions.push(`${product.fields.slug}: ${badge.label} + ${heading}`);
     }
-    if (glance === "Latest model" && heading === "Newer model out") {
-      contradictions.push(`${product.fields.slug}: glance Latest model + ${heading}`);
+    if (glance === "Available · Latest" && heading === "Newer model out") {
+      contradictions.push(`${product.fields.slug}: glance Available · Latest + ${heading}`);
     }
-    if (status === "released" && cycle?.isSuperseded && badge?.label === "Latest model") {
-      contradictions.push(`${product.fields.slug}: superseded product still labeled Latest model`);
+    if (status === "released" && cycle?.isSuperseded && badge?.label === "Available · Latest") {
+      contradictions.push(`${product.fields.slug}: superseded product still labeled Available · Latest`);
     }
     if (status === "released" && availability === "current" && cycle?.isSuperseded) {
       stillSoldSuperseded.push(product.fields.slug);
-      if (badge?.label !== "Previous model" || glance !== "Previous model") {
+      if (badge?.label !== "Available · Older gen" || glance !== "Available · Older gen") {
         contradictions.push(`${product.fields.slug}: still-sold superseded product labeled ${badge?.label}/${glance}`);
       }
     }
     if (
-      badge?.label === "Latest model" &&
+      badge?.label === "Available · Latest" &&
       !(status === "released" && availability === "current" && cycle?.isLatestGeneration)
     ) {
-      contradictions.push(`${product.fields.slug}: Latest model shown without being the newest current generation`);
+      contradictions.push(
+        `${product.fields.slug}: Available · Latest shown without being the newest current generation`,
+      );
+    }
+    if (badge?.label === "Previous model" || glance === "Previous model") {
+      contradictions.push(`${product.fields.slug}: badge still uses Previous model`);
     }
     if (status === "released" && ["Rumored", "Announced", "Coming soon", "Not released yet"].includes(heading)) {
       verdictIssues.push(`${product.fields.slug}: released product has verdict ${heading}`);
@@ -142,7 +148,7 @@ test("catalog-wide invariants: own release age and Latest model only for the new
       verdictIssues.push(`${product.fields.slug}: upcoming product has verdict ${heading}`);
     }
     if (status === "released" && cycle?.isLatestGeneration && getAvailability(product) === "current") {
-      assert.equal(badge.label, "Latest model", `${product.fields.slug} should be Latest model`);
+      assert.equal(badge.label, "Available · Latest", `${product.fields.slug} should be Available · Latest`);
     }
 
     if (status === "released") {

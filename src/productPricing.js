@@ -15,13 +15,18 @@
  */
 
 export const availabilityLabels = {
-  current: "Latest model",
+  current: "Available · Latest",
+  discontinued: "Discontinued",
+};
+
+export const availabilityFilterLabels = {
+  current: "Available",
   discontinued: "Discontinued",
 };
 
 export const AVAILABILITY_OPTIONS = [
-  { id: "current", label: availabilityLabels.current },
-  { id: "discontinued", label: availabilityLabels.discontinued },
+  { id: "current", label: availabilityFilterLabels.current },
+  { id: "discontinued", label: availabilityFilterLabels.discontinued },
 ];
 
 const AVAILABILITY_VALUES = new Set(AVAILABILITY_OPTIONS.map((option) => option.id));
