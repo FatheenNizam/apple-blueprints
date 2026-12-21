@@ -1644,21 +1644,39 @@ body::before {
 }
 
 .product-hero-action {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  height: 36px;
   min-height: 36px;
-  padding: 6px 12px;
+  padding: 0 12px;
+  gap: 6px;
   border: 1px solid var(--control-border);
   border-radius: 999px;
   background: transparent;
   color: var(--text-primary);
+  font-weight: 500;
   font-size: var(--text-xs);
+  line-height: 1;
   font-family: var(--font-body);
   text-decoration: none;
+  appearance: none;
+  cursor: pointer;
 }
 
-.product-hero-action:hover {
+.product-hero-action i {
+  flex: 0 0 auto;
+  width: 12px;
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+}
+
+.product-hero-action:hover,
+.product-hero-action:focus-visible {
   background: var(--footer-button-bg);
+  color: var(--text-primary);
   text-decoration: none;
 }
 

@@ -190,7 +190,11 @@ export function ProductProfile({ product, onDismiss }) {
                   )}
                   <div className="product-hero-actions">
                     <button type="button" className="product-hero-action" onClick={handleCopyLink}>
-                      {copyState === "copied" ? "Copied" : "Copy link"}
+                      <i
+                        className={`fa-solid ${copyState === "copied" ? "fa-check" : "fa-link"}`}
+                        aria-hidden="true"
+                      ></i>
+                      <span>{copyState === "copied" ? "Copied" : "Copy link"}</span>
                     </button>
                     <a
                       href={`mailto:appleblueprints@gmail.com?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
@@ -199,7 +203,8 @@ export function ProductProfile({ product, onDismiss }) {
                       className="product-hero-action"
                       id="suggest-button"
                     >
-                      Suggest edit
+                      <i className="fa-solid fa-pencil" aria-hidden="true"></i>
+                      <span>Suggest edit</span>
                     </a>
                     <span className="visually-hidden" aria-live="polite">
                       {copyState === "copied" ? "Product link copied" : ""}

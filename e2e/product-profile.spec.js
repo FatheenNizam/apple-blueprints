@@ -36,6 +36,10 @@ test("released product modal keeps catalog context, facts, related products, and
   await expect(dialog.getByRole("heading", { name: "Related products" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Copy link" })).toBeVisible();
   await expect(dialog.locator("#suggest-button")).toBeVisible();
+  const copyBox = await dialog.getByRole("button", { name: "Copy link" }).boundingBox();
+  const suggestBox = await dialog.locator("#suggest-button").boundingBox();
+  expect(Math.abs(copyBox.height - suggestBox.height)).toBeLessThanOrEqual(1);
+  expect(Math.abs(copyBox.y - suggestBox.y)).toBeLessThanOrEqual(1);
   await expect(dialog.locator(".product-facts-table")).toContainText("From $1,199");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Announced");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Released");
@@ -88,10 +92,14 @@ for (const { viewport, colorScheme } of screenshotCases) {
     });
 
     test("released and rumored modals, overflow, and WCAG AA", async ({ page }) => {
-      await page.goto("/product/iphone-18-pro");
-      await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
+      await page.goto("/product/airpods-pro-3rd-generation");
+      const releasedDialog = page.getByRole("dialog");
+      await expect(releasedDialog.getByRole("heading", { name: "AirPods Pro (3rd generation)" })).toBeVisible();
       await expectNoHorizontalOverflow(page);
       await expectNoAxeViolations(page);
+      await releasedDialog.locator(".product-hero-actions").screenshot({
+        path: `${ARTIFACTS}/modal-actions-${viewport.name}-${colorScheme}.png`,
+      });
       await page.screenshot({
         path: `${ARTIFACTS}/modal-released-${viewport.name}-${colorScheme}.png`,
       });
