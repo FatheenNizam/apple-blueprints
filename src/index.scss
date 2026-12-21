@@ -1557,6 +1557,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   padding: 4px 8px;
+  gap: 6px;
   border-radius: 999px;
   font-weight: 500;
   font-size: var(--text-xs);

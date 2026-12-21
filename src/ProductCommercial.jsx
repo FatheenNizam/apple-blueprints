@@ -17,7 +17,7 @@ export function ProductStartingPrice({ amount, entryId, className = "product-sta
   );
 }
 
-export function ProductAvailabilityBadge({ availability, entryId }) {
+export function ProductAvailabilityBadge({ availability, entryId, showDot = false }) {
   const label = getAvailabilityLabel(availability);
   if (!label) {
     return null;
@@ -27,6 +27,7 @@ export function ProductAvailabilityBadge({ availability, entryId }) {
 
   return (
     <span className={`product-availability-badge is-${availability}`} {...fieldProps}>
+      {showDot && <span className="product-status-dot" aria-hidden="true" />}
       <span className="visually-hidden">Availability: </span>
       {label}
     </span>

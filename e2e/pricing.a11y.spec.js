@@ -181,18 +181,27 @@ for (const colorScheme of ["light", "dark"]) {
         await page.goto(`/product/${product.slug}`);
         const dialog = page.getByRole("dialog");
         await expect(dialog.getByRole("heading", { name: product.name })).toBeVisible();
-        await expect(dialog.getByText(product.status, { exact: true }).first()).toBeVisible();
+        const heroMeta = dialog.locator(".product-hero-meta");
+        const statusPills = heroMeta.locator(".product-status-label");
+        const availabilityPills = heroMeta.locator(".product-availability-badge");
 
         if (product.price) {
           await expect(dialog.getByText(product.price)).toBeVisible();
-          const badge = dialog.locator(`.product-availability-badge.is-${product.availability}`);
-          await expect(badge).toBeVisible();
-          await expect(badge).toContainText(product.availabilityLabel);
-          await assertBadgeFits(badge);
+          await expect(statusPills).toHaveCount(0);
+          await expect(availabilityPills).toHaveCount(1);
+          await expect(availabilityPills).toContainText(product.availabilityLabel);
+          if (product.availability === "current") {
+            await expect(availabilityPills.locator(".product-status-dot")).toBeVisible();
+          } else {
+            await expect(availabilityPills.locator(".product-status-dot")).toHaveCount(0);
+          }
+          await assertBadgeFits(availabilityPills);
         } else {
           await expect(dialog.getByText(/From \$/)).toHaveCount(0);
-          await expect(dialog.locator(".product-availability-badge")).toHaveCount(0);
-          await expect(dialog.locator(".product-status-label.rumored-product")).toBeVisible();
+          await expect(availabilityPills).toHaveCount(0);
+          await expect(statusPills).toHaveCount(1);
+          await expect(statusPills).toContainText(product.status);
+          await expect(statusPills.locator(".product-status-dot")).toBeVisible();
         }
 
         const media = dialog.locator(".product-hero-media");
