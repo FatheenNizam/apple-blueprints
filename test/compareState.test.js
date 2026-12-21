@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatCompareLead, formatCompareTiming, formatReleaseGap, getNewerCompareSide } from "../src/compareState.js";
+import {
+  formatCompareApart,
+  formatCompareLead,
+  formatCompareTiming,
+  formatReleaseGap,
+  getNewerCompareSide,
+} from "../src/compareState.js";
+import { buildCompareTable, buildQuantityDelta, getVisibleCompareRows } from "../src/compareTable.js";
 import {
   canCompareProduct,
   getDefaultCompareTarget,
@@ -173,4 +180,24 @@ test("compare timing is a plain sentence and baseline traits never appear as New
     ["M6 chip (up from M5)"],
   );
   assert.equal(macRows.some((row) => /fanless|launch window/i.test(row.takeaway)), false);
+});
+
+test("compare table matches verified specs and only computes comparable deltas", () => {
+  assert.equal(formatCompareApart(catalog[2], catalog[1]), "12 months apart");
+  assert.deepEqual(buildQuantityDelta("8 hr", "6 hr"), { text: "+2 hr", tone: "up" });
+  assert.deepEqual(buildQuantityDelta("6 hr", "12 hr"), { text: "-6 hr", tone: "down" });
+  assert.equal(buildQuantityDelta("48MP Fusion Main camera", "48MP telephoto camera"), null);
+  assert.equal(buildQuantityDelta("120Hz refresh rate", "A18 chip"), null);
+
+  const rows = buildCompareTable(catalog[2], catalog[1]);
+  const chip = rows.find((row) => row.label === "Chip");
+  const cameraMain = rows.find((row) => row.label === "Main camera");
+  const telephoto = rows.find((row) => row.label === "Telephoto camera");
+  assert.equal(chip.currentValue, "A20 Pro chip");
+  assert.equal(chip.selectedValue, "A19 Pro chip");
+  assert.equal(cameraMain.currentValue.includes("Fusion Main"), true);
+  assert.equal(telephoto.selectedValue, "48MP telephoto camera");
+  assert.equal(telephoto.currentValue, "—");
+  assert.equal(getVisibleCompareRows(rows, true).every((row) => row.differs), true);
+  assert.equal(getVisibleCompareRows(rows, false).length >= getVisibleCompareRows(rows, true).length, true);
 });

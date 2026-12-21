@@ -36,6 +36,33 @@ export function formatReleaseGap(leftProduct, rightProduct) {
   return newer ? `${amount} newer` : `${amount} older`;
 }
 
+export function formatCompareApart(leftProduct, rightProduct) {
+  const leftMs = parseCatalogDate(getProductDateValue(leftProduct));
+  const rightMs = parseCatalogDate(getProductDateValue(rightProduct));
+  if (leftMs == null || rightMs == null) {
+    return "";
+  }
+
+  const leftYear = new Date(leftMs).getUTCFullYear();
+  const rightYear = new Date(rightMs).getUTCFullYear();
+  if (leftYear === rightYear) {
+    return "Same year";
+  }
+
+  const days = Math.abs(daysBetween(leftMs, rightMs) ?? 0);
+  if (days < 60) {
+    const weeks = Math.max(1, Math.round(days / 7));
+    return weeks === 1 ? "1 week apart" : `${weeks} weeks apart`;
+  }
+  if (days < 730) {
+    const months = Math.max(1, Math.round(days / 30.44));
+    return months === 1 ? "1 month apart" : `${months} months apart`;
+  }
+
+  const years = Math.max(1, Math.round(days / 365.25));
+  return years === 1 ? "1 year apart" : `${years} years apart`;
+}
+
 export function formatCompareLead(currentProduct, comparedProduct) {
   const newerSide = getNewerCompareSide(currentProduct, comparedProduct);
   const currentIsNewer = newerSide === "left";
