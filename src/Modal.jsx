@@ -1,15 +1,19 @@
-import React, { useRef, useEffect } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 export function Modal({ onDismiss, children }) {
-  const element = useRef(document.createElement("div"));
+  const element = useRef(null);
 
-  useEffect(() => {
+  if (!element.current) {
+    element.current = document.createElement("div");
+  }
+
+  useLayoutEffect(() => {
     const parentNode = document.querySelector("#modal");
     parentNode.appendChild(element.current);
 
     return () => element.current.remove();
-  });
+  }, []);
 
   return createPortal(
     <>
@@ -17,11 +21,10 @@ export function Modal({ onDismiss, children }) {
         className="overlay"
         onClick={() => {
           onDismiss();
-          // document.querySelector("#modal").style.pointerEvents = "none";
         }}
       />
       {children}
     </>,
-    element.current
+    element.current,
   );
 }

@@ -322,30 +322,37 @@ export function App() {
         <SiteContentContext.Provider value={siteContentData}>
           <ProductFiltersContext.Provider value={productFiltersValue}>
             <div className="app">
-              <Navbar />
-              <CatalogViewToggle view={catalogView} onChange={setCatalogView} />
-              <ProductFilters />
-              {catalogView === "buy-guide" ? (
-                <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
-              ) : (
-                <div id="product-timeline">
-                  {showEmptyState ? (
-                    <FilterEmptyState />
-                  ) : (
-                    <>
-                      <YearJumpBar years={visibleTimelineYears} />
-                      <div className="section year-list">
-                        {filteredYears.map(({ yearName, months }) => (
-                          <YearCard key={yearName} year={yearName} months={months} />
-                        ))}
-                        {filteredUnknownProducts.length > 0 && (
-                          <YearCard key="unknown" year="unknown" months={unknownMonths} />
-                        )}
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
+              <a className="skip-link" href="#main-content">
+                Skip to main content
+              </a>
+              <header>
+                <Navbar />
+              </header>
+              <main id="main-content" tabIndex={-1}>
+                <CatalogViewToggle view={catalogView} onChange={setCatalogView} />
+                <ProductFilters />
+                {catalogView === "buy-guide" ? (
+                  <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
+                ) : (
+                  <div id="product-timeline" role="tabpanel" aria-labelledby="catalog-view-timeline">
+                    {showEmptyState ? (
+                      <FilterEmptyState />
+                    ) : (
+                      <>
+                        <YearJumpBar years={visibleTimelineYears} />
+                        <div className="section year-list">
+                          {filteredYears.map(({ yearName, months }) => (
+                            <YearCard key={yearName} year={yearName} months={months} />
+                          ))}
+                          {filteredUnknownProducts.length > 0 && (
+                            <YearCard key="unknown" year="unknown" months={unknownMonths} />
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </main>
               <Footer lastUpdated={lastUpdated} />
               <Outlet />
             </div>

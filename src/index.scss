@@ -27,12 +27,12 @@ $tabletBreakpoint: 1023px;
 }
 
 :root {
-  --apple-system-blue: #007aff;
-  --apple-system-gray: #828282;
-  --apple-system-green: #248a3d;
+  --apple-system-blue: #0066d6;
+  --apple-system-gray: #6b6b6b;
+  --apple-system-green: #1f7a34;
   --apple-system-red: #ff3b30;
   --apple-system-yellow: #ffcc00;
-  --apple-system-orange: #ff9500;
+  --apple-system-orange: #b45309;
   --apple-system-purple: #af52de;
   --apple-system-pink: #ff2d55;
   --apple-system-teal: #5ac8fa;
@@ -46,6 +46,7 @@ $tabletBreakpoint: 1023px;
   --product-nav-button-bg-hover: rgb(220, 220, 220);
   --product-nav-button-icon-color: rgb(0);
   --border: #e9ebed;
+  --control-border: #8a8f96;
   --counter-bg: rgba(0, 0, 0, 0.05);
 
   --released-product-bg: #bef9c6;
@@ -66,9 +67,9 @@ $tabletBreakpoint: 1023px;
   --footer-button-highlight-hover: var(--apple-system-blue);
   --close-button-bg: rgb(232, 232, 238);
   --footer-bg: var(--month-card-bg);
-  --underline: rgb(169, 169, 169);
+  --underline: rgb(97, 97, 97);
   --text-highlight: var(--apple-system-blue);
-  --focus-color: rgba(255, 153, 0, 0.8);
+  --focus-color: #005fcc;
   --blur-value: 20px;
   --border-radius: 18px;
   --border-radius-navbar: 12px;
@@ -109,8 +110,8 @@ $tabletBreakpoint: 1023px;
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --apple-system-blue: #0b84ff;
-    --apple-system-gray: #7f7f82;
+    --apple-system-blue: #5aa8ff;
+    --apple-system-gray: #a0a0a6;
     --apple-system-green: #30d158;
     --apple-system-red: #ff453a;
     --apple-system-yellow: #ffd60a;
@@ -120,7 +121,7 @@ $tabletBreakpoint: 1023px;
     --apple-system-teal: #64d2ff;
 
     --site-bg: #0a1016;
-    --navbar-bg: var(--apple-system-blue);
+    --navbar-bg: #0870dc;
     --text-primary: rgb(245, 245, 247);
     --text-secondary: rgb(158, 158, 158);
     --text-tertiary: rgb(64, 64, 64);
@@ -129,6 +130,7 @@ $tabletBreakpoint: 1023px;
     --product-nav-button-bg-hover: rgba(255, 255, 255, 0.3);
     --product-nav-button-icon-color: rgb(255);
     --border: #1e242c;
+    --control-border: #6e7782;
     --counter-bg: rgba(255, 255, 255, 0.05);
 
     --released-product-bg: #152a19;
@@ -143,13 +145,50 @@ $tabletBreakpoint: 1023px;
     --footer-button-bg-hover: rgba(0, 122, 255, 0.05);
     --footer-button-highlight-hover: var(--apple-system-blue);
     --close-button-bg: rgb(36, 36, 30);
-    --underline: rgb(86, 86, 86);
+    --underline: rgb(158, 158, 158);
     --text-highlight: var(--apple-system-blue);
+    --focus-color: #8ec5ff;
   }
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.skip-link {
+  z-index: 2000;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 10px 14px;
+  transform: translateY(-160%);
+  border-radius: var(--border-radius-button);
+  background: var(--month-card-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
 }
 
 h1,
@@ -378,7 +417,7 @@ body::before {
   align-items: center;
   padding: 6px 12px;
   gap: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--border-radius-button);
   background: var(--footer-button-bg);
   color: var(--text-primary);
@@ -426,7 +465,7 @@ body::before {
   max-width: 100%;
   padding: 3px;
   gap: 2px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--border-radius-navbar);
   background-color: var(--month-card-bg);
   box-shadow: var(--box-shadow);
@@ -548,7 +587,7 @@ body::before {
   height: 44px;
   padding: 0 14px;
   gap: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--border-radius-navbar);
   background-color: var(--month-card-bg);
   box-shadow: var(--box-shadow);
@@ -639,7 +678,7 @@ body::before {
   max-width: 100%;
   padding: 4px 8px;
   gap: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 9999px;
   background: var(--footer-button-bg);
   color: var(--text-secondary);
@@ -706,7 +745,7 @@ body::before {
   width: 100%;
   height: 44px;
   padding: 0 72px 0 40px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--border-radius-navbar);
   background-color: var(--month-card-bg);
   box-shadow: var(--box-shadow);
@@ -899,7 +938,7 @@ body::before {
   min-height: 36px;
   padding: 7px 11px;
   gap: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 9999px;
   background: var(--footer-button-bg);
   color: var(--text-secondary);
@@ -958,7 +997,7 @@ body::before {
 .filter-apply-button {
   padding: 8px 14px;
   border-radius: 9999px;
-  background-color: var(--apple-system-blue);
+  background-color: var(--navbar-bg);
   color: white;
   font-size: var(--text-sm);
 }
@@ -1054,7 +1093,7 @@ body::before {
   justify-content: center;
   min-height: 36px;
   padding: 7px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 9999px;
   background: var(--month-card-bg);
   color: var(--text-secondary);
@@ -1166,9 +1205,8 @@ body::before {
   text-transform: lowercase;
 }
 
-.product-list-container {
+.product-list-item {
   display: flex;
-  flex-direction: column;
   align-items: start;
 }
 
@@ -1842,8 +1880,11 @@ body::before {
 }
 
 .release-cycle-summary a,
-.buy-guide-row:hover .buy-guide-model {
+.buy-guide-row:hover .buy-guide-model,
+.disclaimer-text a {
   color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .verdict-pill {
@@ -1882,7 +1923,7 @@ body::before {
 .verdict-pill.verdict-wait,
 .verdict-pill.verdict-superseded {
   background-color: rgba(255, 59, 48, 0.12);
-  color: var(--apple-system-red);
+  color: #b42318;
 }
 
 .buy-guide {
@@ -1915,7 +1956,7 @@ body::before {
 
 .search-filter-toolbar.is-buy-guide .product-search-input {
   padding-left: 44px;
-  border-color: #d5dbe1;
+  border-color: var(--control-border);
   background-color: #fff;
   box-shadow:
     0 1px 2px rgba(15, 23, 32, 0.06),
@@ -1935,7 +1976,7 @@ body::before {
 }
 
 .search-filter-toolbar.is-buy-guide .filters-toggle-button {
-  border-color: #d5dbe1;
+  border-color: var(--control-border);
   background-color: #fff;
   box-shadow:
     0 1px 2px rgba(15, 23, 32, 0.06),
@@ -1945,7 +1986,8 @@ body::before {
 .search-filter-toolbar.is-buy-guide .product-search-input:focus,
 .search-filter-toolbar.is-buy-guide .product-search-input:focus-visible {
   border-color: var(--apple-system-blue);
-  outline: none;
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
   box-shadow:
     0 0 0 3px rgba(0, 122, 255, 0.22),
     0 8px 20px rgba(15, 23, 32, 0.05);
@@ -1954,7 +1996,7 @@ body::before {
 @media (prefers-color-scheme: dark) {
   .search-filter-toolbar.is-buy-guide .product-search-input,
   .search-filter-toolbar.is-buy-guide .filters-toggle-button {
-    border-color: rgba(255, 255, 255, 0.16);
+    border-color: var(--control-border);
     background-color: #171e27;
     box-shadow: none;
   }
@@ -1966,6 +2008,8 @@ body::before {
   .search-filter-toolbar.is-buy-guide .product-search-input:focus,
   .search-filter-toolbar.is-buy-guide .product-search-input:focus-visible {
     border-color: var(--apple-system-blue);
+    outline: 3px solid var(--focus-color);
+    outline-offset: 2px;
     box-shadow: 0 0 0 3px rgba(11, 132, 255, 0.28);
   }
 }
@@ -1997,7 +2041,7 @@ body::before {
   min-height: 36px;
   padding: 7px 12px;
   gap: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 9999px;
   background: var(--month-card-bg);
   color: var(--text-secondary);
@@ -2193,7 +2237,7 @@ body::before {
   .verdict-pill.verdict-wait,
   .verdict-pill.verdict-superseded {
     background-color: rgba(255, 69, 58, 0.16);
-    color: var(--apple-system-red);
+    color: #ff8a84;
   }
 }
 
@@ -2289,7 +2333,7 @@ td {
 .footer-button,
 .product-card-button {
   padding: 6px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--border-radius-button);
   color: var(--text-secondary);
   font-size: var(--text-xs);
@@ -2332,6 +2376,9 @@ td {
 }
 
 .last-updated-time {
+  padding: 0;
+  color: inherit;
+  font: inherit;
   text-decoration: underline;
   text-decoration-style: dotted;
   text-decoration-color: var(--underline);
@@ -2342,6 +2389,15 @@ td {
 :focus-visible {
   outline: 3px solid var(--focus-color);
   outline-offset: 2px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+#main-content:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 4px;
 }
 
 ::selection {
