@@ -3,7 +3,6 @@ import { ProductFiltersContext } from "./ProductFiltersContext";
 import { FILTER_PRESETS, SORT_OPTIONS, STATUS_OPTIONS, getActivePresetId } from "./filterProducts";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { isMainProductLinePartial, isMainProductLineSelected } from "./productLineHierarchy";
-import { StatusLegend } from "./StatusLegend";
 
 export function ProductFilters() {
   const filters = useContext(ProductFiltersContext);
@@ -17,7 +16,6 @@ export function ProductFilters() {
       {filters.catalogView !== "buy-guide" && (
         <>
           <SearchFilterToolbar />
-          <StatusLegend />
           <ActiveFilterStrip />
         </>
       )}
