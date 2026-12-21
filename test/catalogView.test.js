@@ -9,7 +9,7 @@ import {
   isBuyersGuidePath,
 } from "../src/catalogView.js";
 
-test("buyer's guide paths include the dedicated route and trailing slash", () => {
+test("Buyer's Guide paths include the dedicated route and trailing slash", () => {
   assert.equal(isBuyersGuidePath("/buyers-guide"), true);
   assert.equal(isBuyersGuidePath("/buyers-guide/"), true);
   assert.equal(isBuyersGuidePath("/buyers-guide/product/iphone-18-pro"), true);
@@ -26,7 +26,7 @@ test("product and close paths stay on the current catalog view", () => {
   assert.equal(getCatalogHomePath("/product/iphone-17e"), "/");
 });
 
-test("legacy buy or wait query params redirect to the dedicated buyer's guide route", () => {
+test("legacy buy or wait query params redirect to the dedicated Buyer's Guide route", () => {
   assert.equal(getLegacyBuyGuideRedirect("?view=buy-or-wait"), "/buyers-guide");
   assert.equal(getLegacyBuyGuideRedirect("view=buy-guide"), "/buyers-guide");
   assert.equal(getLegacyBuyGuideRedirect("?view=timeline"), null);

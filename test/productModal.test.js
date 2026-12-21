@@ -72,7 +72,7 @@ test("sources parse publisher titles and pluralize report counts by status", () 
   );
 });
 
-test("buyer guide stays on released products and is omitted for rumored products", () => {
+test("Buyer's Guide stays on released products and is omitted for rumored products", () => {
   assert.equal(shouldShowReleaseCycleCard({ fields: { status: "released" } }), true);
   assert.equal(shouldShowReleaseCycleCard({ fields: { status: "announced" } }), true);
   assert.equal(shouldShowReleaseCycleCard({ fields: { status: "rumored" } }), false);
