@@ -4,13 +4,11 @@ import { CatalogContext } from "./CatalogContext";
 import { buildBuyerTakeaways } from "./compareDiff";
 import {
   canCompareProduct,
-  getGenerationChipLabel,
   getInlineCompareSelection,
   getOpenGenerationLabel,
   getProductYear,
-  getShortGenerationLabel,
 } from "./generationLineage";
-import { formatCompareTiming, getNewerCompareSide } from "./compareState";
+import { formatCompareLead } from "./compareState";
 
 export function HowItCompares({ product }) {
   const catalogProducts = useContext(CatalogContext);
@@ -31,13 +29,7 @@ export function HowItCompares({ product }) {
   }
 
   const takeaways = buildBuyerTakeaways(product, selected);
-  const timingSentence = formatCompareTiming(product, selected);
-  const selectedChip = getGenerationChipLabel(selected.fields.productName);
-  const currentIsNewer = getNewerCompareSide(product, selected) === "left";
-  const newerProduct = currentIsNewer ? product : selected;
-  const newerLabel =
-    getGenerationChipLabel(newerProduct.fields.productName) ||
-    getShortGenerationLabel(newerProduct.fields.productName);
+  const leadLine = formatCompareLead(product, selected);
   const openName = getOpenGenerationLabel(selected.fields.productName);
 
   return (
@@ -64,22 +56,14 @@ export function HowItCompares({ product }) {
         </div>
       </div>
 
-      {timingSentence && <p className="how-it-compares-timing">{timingSentence}</p>}
+      {leadLine && <p className="how-it-compares-timing">{leadLine}</p>}
 
       {takeaways.length > 0 && (
         <ul className="how-it-compares-takeaways">
           {takeaways.map((row) => (
             <li key={row.id} className="how-it-compares-takeaway">
               <span className="how-it-compares-takeaway-label">{row.label}</span>
-              <span className="how-it-compares-takeaway-copy">
-                {row.kind === "new" && (
-                  <span className="compare-new-badge">{newerLabel ? `New in ${newerLabel}` : "New"}</span>
-                )}
-                {row.kind === "missing" && (
-                  <span className="compare-later-badge">{selectedChip ? `In ${selectedChip}` : "Later"}</span>
-                )}
-                {row.takeaway}
-              </span>
+              <span className="how-it-compares-takeaway-copy">{row.takeaway}</span>
             </li>
           ))}
         </ul>

@@ -2575,26 +2575,6 @@ td {
   overflow-wrap: anywhere;
 }
 
-.compare-new-badge,
-.compare-later-badge {
-  flex-shrink: 0;
-  padding: 1px 6px;
-  border-radius: 9999px;
-  font-weight: 600;
-  font-size: 11px;
-}
-
-.compare-new-badge {
-  background: var(--released-product-bg);
-  color: var(--released-product-text-color);
-}
-
-.compare-later-badge {
-  border: 1px solid var(--control-border);
-  background: var(--month-card-bg);
-  color: var(--text-secondary);
-}
-
 @media (max-width: 639px) {
   .how-it-compares-takeaways {
     gap: 0;

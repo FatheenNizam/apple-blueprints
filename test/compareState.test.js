@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatCompareTiming, formatReleaseGap, getNewerCompareSide } from "../src/compareState.js";
+import { formatCompareLead, formatCompareTiming, formatReleaseGap, getNewerCompareSide } from "../src/compareState.js";
 import {
   canCompareProduct,
   getDefaultCompareTarget,
@@ -146,17 +146,15 @@ test("buyer takeaways stay capped, prioritized, and free of empty placeholders",
     newerRows.map((row) => row.id),
     ["chip", "display", "camera"],
   );
-  assert.equal(newerRows[0].takeaway, "A19 Pro → A20 Pro");
-  assert.equal(newerRows[1].kind, "new");
+  assert.equal(newerRows[0].takeaway, "A20 Pro chip (up from A19 Pro)");
   assert.equal(newerRows[1].takeaway, "Smaller Dynamic Island");
-  assert.equal(newerRows[2].kind, "upgrade");
-  assert.equal(newerRows[2].takeaway.includes("48MP Fusion Main camera"), true);
-  assert.equal(newerRows.some((row) => row.takeaway.includes("—") || row.takeaway === ""), false);
+  assert.equal(newerRows[2].takeaway, "48MP Fusion Main camera");
+  assert.equal(newerRows.some((row) => row.takeaway.includes("→") || row.takeaway.includes("—") || row.takeaway === ""), false);
 
   const olderRows = buildBuyerTakeaways(catalog[0], catalog[1]);
   assert.equal(olderRows.length <= 4, true);
-  assert.equal(olderRows[0].takeaway, "A18 Pro → A19 Pro");
-  assert.equal(olderRows.some((row) => row.kind === "missing" && !row.takeaway.startsWith("Adds ")), true);
+  assert.equal(olderRows[0].takeaway, "A19 Pro chip (up from A18 Pro)");
+  assert.equal(olderRows.some((row) => row.takeaway.includes("48MP telephoto camera")), true);
 });
 
 test("compare timing is a plain sentence and baseline traits never appear as New upgrades", () => {
@@ -166,11 +164,13 @@ test("compare timing is a plain sentence and baseline traits never appear as New
     formatCompareTiming(catalog[2], catalog[1]),
     "12 months newer than iPhone 17 Pro.",
   );
+  assert.equal(formatCompareLead(catalog[2], catalog[1]), "What's new in iPhone 18 Pro (12 months newer)");
+  assert.equal(formatCompareLead(catalog[1], catalog[2]), "What iPhone 18 Pro adds (12 months newer)");
 
   const macRows = buildBuyerTakeaways(catalog[7], catalog[6]);
   assert.deepEqual(
     macRows.map((row) => row.takeaway),
-    ["M5 → M6"],
+    ["M6 chip (up from M5)"],
   );
   assert.equal(macRows.some((row) => /fanless|launch window/i.test(row.takeaway)), false);
 });

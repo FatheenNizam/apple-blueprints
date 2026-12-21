@@ -281,6 +281,21 @@ export function shortenChipPhrase(feature = "") {
     .trim();
 }
 
+function formatChipTakeaway(newerFeature, olderFeature) {
+  const newerChip = shortenChipPhrase(newerFeature);
+  if (!newerChip) {
+    return "";
+  }
+
+  const newerLabel = /\bchip\b/i.test(newerChip) ? newerChip : `${newerChip} chip`;
+  const olderChip = olderFeature ? shortenChipPhrase(olderFeature) : "";
+  if (olderChip && olderChip !== newerChip) {
+    return `${newerLabel} (up from ${olderChip})`;
+  }
+
+  return newerLabel;
+}
+
 export function shortenBuyerPhrase(feature = "") {
   const shortened = String(feature)
     .replace(/\s+with variable aperture/gi, "")
@@ -382,32 +397,16 @@ export function buildBuyerTakeaways(currentProduct, comparedProduct, { limit = 4
       continue;
     }
 
-    let kind = "new";
-    let takeaway = "";
-
-    const currentHighlight = pickHighlight(currentOnly, id);
-    const comparedHighlight = pickHighlight(comparedOnly, id);
-    const shorten = id === "chip" ? shortenChipPhrase : shortenBuyerPhrase;
-
-    if (currentIsNewer) {
-      if (currentHighlight && comparedHighlight && canPairUpgrade(comparedHighlight, currentHighlight, id)) {
-        kind = "upgrade";
-        takeaway = `${shorten(comparedHighlight)} → ${shorten(currentHighlight)}`;
-      } else if (currentHighlight) {
-        kind = "new";
-        takeaway = shorten(currentHighlight);
-      } else {
-        continue;
-      }
-    } else if (currentHighlight && comparedHighlight && canPairUpgrade(currentHighlight, comparedHighlight, id)) {
-      kind = "upgrade";
-      takeaway = `${shorten(currentHighlight)} → ${shorten(comparedHighlight)}`;
-    } else if (comparedHighlight) {
-      kind = "missing";
-      takeaway = shorten(comparedHighlight);
-    } else {
+    const newerOnly = currentIsNewer ? currentOnly : comparedOnly;
+    const olderOnly = currentIsNewer ? comparedOnly : currentOnly;
+    const newerHighlight = pickHighlight(newerOnly, id);
+    const olderHighlight = pickHighlight(olderOnly, id);
+    if (!newerHighlight) {
       continue;
     }
+
+    const takeaway =
+      id === "chip" ? formatChipTakeaway(newerHighlight, olderHighlight) : shortenBuyerPhrase(newerHighlight);
 
     if (!takeaway) {
       continue;
@@ -417,7 +416,6 @@ export function buildBuyerTakeaways(currentProduct, comparedProduct, { limit = 4
       id,
       label: SHORT_CATEGORY_LABELS[id],
       takeaway,
-      kind,
     });
 
     if (rows.length >= limit) {

@@ -36,6 +36,27 @@ export function formatReleaseGap(leftProduct, rightProduct) {
   return newer ? `${amount} newer` : `${amount} older`;
 }
 
+export function formatCompareLead(currentProduct, comparedProduct) {
+  const newerSide = getNewerCompareSide(currentProduct, comparedProduct);
+  const currentIsNewer = newerSide === "left";
+  const newerProduct = currentIsNewer ? currentProduct : comparedProduct;
+  const olderProduct = currentIsNewer ? comparedProduct : currentProduct;
+  const newerName = newerProduct?.fields?.productName;
+  const olderName = olderProduct?.fields?.productName;
+  if (!newerName || !olderName) {
+    return "";
+  }
+
+  const newerYear = getProductYearSafe(newerProduct);
+  const olderYear = getProductYearSafe(olderProduct);
+  const gap = formatReleaseGap(olderProduct, newerProduct);
+  if (!gap || gap === "Released the same day" || (newerYear && olderYear && newerYear === olderYear)) {
+    return `How ${newerName} differs from ${olderName}`;
+  }
+
+  return currentIsNewer ? `What's new in ${newerName} (${gap})` : `What ${newerName} adds (${gap})`;
+}
+
 export function formatCompareTiming(currentProduct, comparedProduct) {
   const comparedName = comparedProduct?.fields?.productName;
   if (!comparedName) {
