@@ -1,5 +1,4 @@
 import React from "react";
-import { StatusLegend } from "./StatusLegend";
 
 export function CatalogViewToggle({ view, onChange }) {
   return (
@@ -28,7 +27,6 @@ export function CatalogViewToggle({ view, onChange }) {
           Buy or Wait
         </button>
       </div>
-      {view === "timeline" && <StatusLegend />}
     </div>
   );
 }
