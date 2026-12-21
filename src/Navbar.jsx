@@ -56,7 +56,7 @@ export function Navbar() {
             id="site-title"
             href="#top"
             aria-current="page"
-            aria-label="Jump to top of the page"
+            aria-label={`${siteContentData?.fields.siteTitle || "Apple Blueprints"}, jump to top of the page`}
             title="Scroll to the top of the page"
           >
             {siteContentData?.fields.siteTitle}

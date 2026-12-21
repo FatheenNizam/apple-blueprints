@@ -15,15 +15,15 @@ export function MonthCard({ month, products, year, showMonths }) {
   const isCurrentMonth = monthDate.getFullYear() === currentYear && monthDate.getMonth() + 1 === currentMonth;
 
   return (
-    <ul className="month-card" role="list">
-      <li>
-        <h3 className={`month-label ${isCurrentMonth ? "text-highlight" : ""}`}>{month}</h3>
-      </li>
-      <div className="product-list-container">
+    <div className="month-card">
+      <h3 className={`month-label ${isCurrentMonth ? "text-highlight" : ""}`}>{month}</h3>
+      <ul className="product-list-container">
         {products.map((product) => (
-          <ProductItem key={product.sys.id} product={product} showMonths={showMonths} role="listitem" />
+          <li key={product.sys.id}>
+            <ProductItem product={product} showMonths={showMonths} />
+          </li>
         ))}
-      </div>
-    </ul>
+      </ul>
+    </div>
   );
 }

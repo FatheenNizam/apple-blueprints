@@ -86,7 +86,10 @@ export function YearCard({ months, year }) {
           } fa-solid fa-chevron-right`}
         ></i>
       </button>
-      <div className={`month-card-container ${showMonths ? "expanded" : "collapsed"} ${isHidden ? "hidden" : ""}`}>
+      <div
+        id={`months-${year}`}
+        className={`month-card-container ${showMonths ? "expanded" : "collapsed"} ${isHidden ? "hidden" : ""}`}
+      >
         {months.map(({ name, products }) => (
           <MonthCard key={name ?? "unknown"} month={name} products={products} year={year} showMonths={showMonths} />
         ))}

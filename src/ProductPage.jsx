@@ -18,8 +18,9 @@ export function ProductPage() {
     allProducts?.find((item) => item.fields.slug === slug);
 
   const closeModal = useCallback(() => {
-    router.navigate("/");
-  });
+    const search = window.location.search || "";
+    router.navigate({ pathname: "/", search });
+  }, []);
 
   return (
     <Modal onDismiss={closeModal}>

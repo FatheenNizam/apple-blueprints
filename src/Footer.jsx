@@ -40,12 +40,6 @@ function LastUpdated({ lastUpdated }) {
     setShowRelativeTime(!showRelativeTime);
   };
 
-  const handleKeyPress = (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      handleClick();
-    }
-  };
-
   const siteContentData = useContext(SiteContentContext);
 
   return (
@@ -57,19 +51,14 @@ function LastUpdated({ lastUpdated }) {
         </a>
         .
       </p>
-      <button className="footer-text last-updated-text" tabIndex="-1">
+      <button
+        type="button"
+        className="footer-text last-updated-text"
+        onClick={handleClick}
+        title="Click to toggle"
+      >
         Last updated{" "}
-        <span
-          className="last-updated-time"
-          onClick={handleClick}
-          onKeyDown={handleKeyPress}
-          title="Click to toggle"
-          role="button"
-          aria-label="Toggle time format"
-          tabIndex="0"
-        >
-          {showRelativeTime ? relativeTime : actualDate}
-        </span>
+        <span className="last-updated-time">{showRelativeTime ? relativeTime : actualDate}</span>
       </button>
     </div>
   );

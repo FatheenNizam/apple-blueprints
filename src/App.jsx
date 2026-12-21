@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { YearCard } from "./YearCard";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { transformProductsData } from "./transformProductsData";
@@ -29,6 +29,9 @@ import { CatalogContext } from "./CatalogContext";
 import { CatalogViewToggle } from "./CatalogViewToggle";
 import { BuyGuide } from "./BuyGuide";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
+import { CompareContext } from "./CompareContext";
+import { CompareModal } from "./CompareModal";
+import { clearCompareSearch, readCompareState, writeCompareSearch } from "./compareState";
 
 export function App() {
   const [productsData, setProductsData] = useState(null);
@@ -37,6 +40,9 @@ export function App() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [catalogView, setCatalogView] = useState("timeline");
   const searchInputRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const compareState = useMemo(() => readCompareState(location.search), [location.search]);
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
     () => (productsData ? transformProductsData(productsData) : {}),
@@ -250,6 +256,64 @@ export function App() {
     closeFilters,
   });
 
+  const openCompare = useCallback(
+    ({ leftSlug, rightSlug } = {}) => {
+      navigate({
+        pathname: location.pathname,
+        search: writeCompareSearch(location.search, leftSlug, rightSlug),
+      });
+    },
+    [location.pathname, location.search, navigate],
+  );
+
+  const closeCompare = useCallback(() => {
+    navigate(
+      {
+        pathname: location.pathname,
+        search: clearCompareSearch(location.search),
+      },
+      { replace: true },
+    );
+  }, [location.pathname, location.search, navigate]);
+
+  const setCompareProduct = useCallback(
+    (side, slug) => {
+      const nextLeft = side === "left" ? slug : compareState?.leftSlug;
+      const nextRight = side === "right" ? slug : compareState?.rightSlug;
+      navigate(
+        {
+          pathname: location.pathname,
+          search: writeCompareSearch(location.search, nextLeft, nextRight),
+        },
+        { replace: true },
+      );
+    },
+    [compareState, location.pathname, location.search, navigate],
+  );
+
+  const swapCompareProducts = useCallback(() => {
+    navigate(
+      {
+        pathname: location.pathname,
+        search: writeCompareSearch(location.search, compareState?.rightSlug, compareState?.leftSlug),
+      },
+      { replace: true },
+    );
+  }, [compareState, location.pathname, location.search, navigate]);
+
+  const compareContextValue = useMemo(
+    () => ({
+      isOpen: Boolean(compareState),
+      leftSlug: compareState?.leftSlug ?? null,
+      rightSlug: compareState?.rightSlug ?? null,
+      openCompare,
+      closeCompare,
+      setCompareProduct,
+      swapCompareProducts,
+    }),
+    [compareState, openCompare, closeCompare, setCompareProduct, swapCompareProducts],
+  );
+
   const productFiltersValue = useMemo(
     () => ({
       ...filters,
@@ -315,6 +379,7 @@ export function App() {
       <CatalogContext.Provider value={catalogProducts}>
         <SiteContentContext.Provider value={siteContentData}>
           <ProductFiltersContext.Provider value={productFiltersValue}>
+            <CompareContext.Provider value={compareContextValue}>
             <div className="app">
               <Navbar />
               <CatalogViewToggle view={catalogView} onChange={setCatalogView} />
@@ -339,7 +404,9 @@ export function App() {
               )}
               <Footer lastUpdated={lastUpdated} />
               <Outlet />
+              {compareContextValue.isOpen && <CompareModal />}
             </div>
+            </CompareContext.Provider>
           </ProductFiltersContext.Provider>
         </SiteContentContext.Provider>
       </CatalogContext.Provider>

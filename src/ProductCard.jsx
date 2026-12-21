@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useState, useEffect, useRef } from "react";
 import { statusLabels } from "./statusLabels";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { ProductFiltersContext } from "./ProductFiltersContext";
@@ -9,15 +9,23 @@ import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getStatusMessage } from "./statusMessages";
-import { FocusTrap } from "focus-trap-react";
+import FocusTrap from "focus-trap-react";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
+import { GenerationNav } from "./GenerationNav";
+import { CompareContext } from "./CompareContext";
 
 export function ProductCard({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
   const updatedProduct = useContentfulLiveUpdates(product);
+  const compare = useContext(CompareContext);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     const handler = (event) => {
+      if (compare.isOpen) {
+        return;
+      }
+
       switch (event.key) {
         case "Escape":
           onDismiss();
@@ -36,7 +44,7 @@ export function ProductCard({ product, onDismiss }) {
     return () => {
       document.removeEventListener("keydown", handler);
     };
-  }, []);
+  }, [compare.isOpen, goToNextProduct, goToPreviousProduct, onDismiss]);
 
   const [showRelativeTime, setShowRelativeTime] = useState(true);
 
@@ -45,11 +53,6 @@ export function ProductCard({ product, onDismiss }) {
 
   const handleClick = () => {
     setShowRelativeTime(!showRelativeTime);
-  };
-  const handleKeyPress = (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      handleClick();
-    }
   };
 
   const focusRef = useFocusOnUpdate();
@@ -79,7 +82,16 @@ export function ProductCard({ product, onDismiss }) {
             <i className="fa-solid fa-chevron-right"></i>
           </button>
         </div>
-        <div className="product-card" role="dialog" aria-labelledby="product-title" aria-modal="true">
+        <FocusTrap
+          active={!compare.isOpen}
+          focusTrapOptions={{
+            allowOutsideClick: true,
+            escapeDeactivates: false,
+            fallbackFocus: () => dialogRef.current,
+            returnFocusOnDeactivate: true,
+          }}
+        >
+        <div ref={dialogRef} className="product-card" role="dialog" aria-labelledby="product-title" aria-modal="true" tabIndex={-1}>
           <div className="top-buttons-container">
             <div className="mobile-nav-buttons-container mobile-nav">
               <button
@@ -174,6 +186,7 @@ export function ProductCard({ product, onDismiss }) {
               </tbody>
             </table>
             <ReleaseCycleSection product={updatedProduct} />
+            <GenerationNav product={updatedProduct} />
             {updatedProduct.fields.sources && (
               <div className="product-header sources-header">
                 <h4>Sources:</h4>
@@ -193,19 +206,9 @@ export function ProductCard({ product, onDismiss }) {
               </div>
             )}
             <div>
-              <button className="footer-text last-updated-text" tabIndex="-1">
+              <button type="button" className="footer-text last-updated-text" onClick={handleClick} title="Click to toggle">
                 Last updated{" "}
-                <span
-                  className="last-updated-time"
-                  onClick={handleClick}
-                  onKeyDown={handleKeyPress}
-                  title="Click to toggle"
-                  role="button"
-                  aria-label="Toggle time format"
-                  tabIndex="0"
-                >
-                  {showRelativeTime ? relativeTime : actualDate}
-                </span>
+                <span className="last-updated-time">{showRelativeTime ? relativeTime : actualDate}</span>
               </button>
             </div>
             <div>
@@ -221,6 +224,7 @@ export function ProductCard({ product, onDismiss }) {
             </div>
           </div>
         </div>
+        </FocusTrap>
       </div>
     </div>
   );
