@@ -41,10 +41,10 @@ function formatSlugLabel(slug) {
     .join(" ");
 }
 
-export function getRouteSeo({ pathname = "/", productName } = {}) {
+export function getRouteSeo({ pathname = "/", productName, productMissing = false } = {}) {
   const path = normalizePathname(pathname);
 
-  if (!isKnownAppPath(path)) {
+  if (!isKnownAppPath(path) || productMissing) {
     return {
       title: NOT_FOUND_TITLE,
       description: NOT_FOUND_DESCRIPTION,

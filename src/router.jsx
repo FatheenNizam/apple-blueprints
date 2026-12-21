@@ -10,6 +10,10 @@ export const router = createBrowserRouter([
     element: <App />,
     children: [
       {
+        path: "/product/magsafe-charger-25w-qi2",
+        element: <Navigate to="/product/magsafe-charger-25w" replace />,
+      },
+      {
         path: "/product/:product",
         element: <ProductPage />,
       },
@@ -20,6 +24,10 @@ export const router = createBrowserRouter([
       {
         path: "/buyers-guide/",
         element: <Navigate to="/buyers-guide" replace />,
+      },
+      {
+        path: "/buyers-guide/product/magsafe-charger-25w-qi2",
+        element: <Navigate to="/buyers-guide/product/magsafe-charger-25w" replace />,
       },
       {
         path: "/buyers-guide/product/:product",

@@ -29,6 +29,20 @@ test("web app manifest uses the Apple Blueprints name and real icon paths", asyn
   );
 });
 
+test("Netlify redirects send the archived MagSafe charger slug to the published product", async () => {
+  const redirects = await readFile(join(root, "public/_redirects"), "utf8");
+  const netlify = await readFile(join(root, "netlify.toml"), "utf8");
+  assert.match(redirects, /\/product\/magsafe-charger-25w-qi2\s+\/product\/magsafe-charger-25w\s+301/);
+  assert.match(
+    redirects,
+    /\/buyers-guide\/product\/magsafe-charger-25w-qi2\s+\/buyers-guide\/product\/magsafe-charger-25w\s+301/,
+  );
+  assert.match(netlify, /from = "\/product\/magsafe-charger-25w-qi2"/);
+  assert.match(netlify, /to = "\/product\/magsafe-charger-25w"/);
+  assert.match(netlify, /from = "\/buyers-guide\/product\/magsafe-charger-25w-qi2"/);
+  assert.match(netlify, /status = 301/);
+});
+
 test("index.html includes default SEO tags and drops legacy trackers", async () => {
   const html = await readFile(join(root, "src/index.html"), "utf8");
   assert.match(html, /<meta name="description"/);

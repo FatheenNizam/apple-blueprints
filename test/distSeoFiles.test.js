@@ -25,6 +25,9 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   assert.equal(existsSync(join(dist, "favicon.ico")), true);
   assert.equal(existsSync(join(dist, "icons/android-chrome-192x192.png")), true);
   assert.equal(existsSync(join(dist, "_headers")), true);
+  assert.equal(existsSync(join(dist, "_redirects")), true);
+  const redirects = await readFile(join(dist, "_redirects"), "utf8");
+  assert.match(redirects, /\/product\/magsafe-charger-25w-qi2\s+\/product\/magsafe-charger-25w\s+301/);
   assert.doesNotMatch(html, /pagead2\.googlesyndication\.com/);
   assert.doesNotMatch(html, /UA-136496029-2/);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/contentful/);

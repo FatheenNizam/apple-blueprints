@@ -46,3 +46,22 @@ export function getLegacyBuyGuideRedirect(search = "") {
   const view = params.get("view");
   return view && LEGACY_BUY_GUIDE_VIEWS.has(view) ? BUYERS_GUIDE_PATH : null;
 }
+
+const LEGACY_PRODUCT_SLUGS = {
+  "magsafe-charger-25w-qi2": "magsafe-charger-25w",
+};
+
+export function getLegacyProductRedirect(pathname = "/") {
+  const path = normalizePathname(pathname);
+  const match = path.match(/^(?:\/buyers-guide)?\/product\/([^/]+)$/);
+  if (!match) {
+    return null;
+  }
+
+  const nextSlug = LEGACY_PRODUCT_SLUGS[decodeURIComponent(match[1])];
+  if (!nextSlug) {
+    return null;
+  }
+
+  return getProductDetailPath(nextSlug, path);
+}

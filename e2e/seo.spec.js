@@ -44,6 +44,30 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   );
 });
 
+test("archived MagSafe charger slug redirects to the published product", async ({ page }) => {
+  await page.goto("/product/magsafe-charger-25w-qi2");
+  await expect(page).toHaveURL(/\/product\/magsafe-charger-25w$/);
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "MagSafe Charger (25W)" })).toBeVisible();
+  await expect(page).toHaveTitle("MagSafe Charger (25W) | Apple Blueprints");
+
+  await page.goto("/buyers-guide/product/magsafe-charger-25w-qi2");
+  await expect(page).toHaveURL(/\/buyers-guide\/product\/magsafe-charger-25w$/);
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "MagSafe Charger (25W)" })).toBeVisible();
+});
+
+test("unknown product slugs show the themed not found page after catalog load", async ({ page }) => {
+  await page.goto("/product/does-not-exist-slug");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByText("Loading product..")).toHaveCount(0);
+  await expect(page).toHaveTitle("Page not found | Apple Blueprints");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.goto("/buyers-guide/product/does-not-exist-slug");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByText("Loading product..")).toHaveCount(0);
+  await expect(page).toHaveTitle("Page not found | Apple Blueprints");
+});
+
 test("product routes update the document title after catalog data loads", async ({ page }) => {
   await page.goto("/product/mac-mini-m6-m5-pro");
   await expect(page.getByRole("dialog").getByRole("heading", { name: "Mac mini (M6 / M5 Pro)" })).toBeVisible();
@@ -113,4 +137,7 @@ test("production build emits robots.txt, sitemap.xml, favicon, and manifest", as
   expect(manifest.name).toBe("Apple Blueprints");
   expect(existsSync(resolve(dist, "favicon.ico"))).toBeTruthy();
   expect(existsSync(resolve(dist, "icons/android-chrome-192x192.png"))).toBeTruthy();
+  expect(readFileSync(resolve(dist, "_redirects"), "utf8")).toContain(
+    "/product/magsafe-charger-25w-qi2  /product/magsafe-charger-25w  301",
+  );
 });

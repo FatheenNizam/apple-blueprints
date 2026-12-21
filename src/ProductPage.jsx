@@ -12,6 +12,7 @@ export function ProductPage() {
   const catalogProducts = useContext(CatalogContext);
   const location = useLocation();
 
+  const isCatalogLoaded = Array.isArray(productsData);
   const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products));
   const { product: slug } = useParams();
 
@@ -35,6 +36,10 @@ export function ProductPage() {
   const closeModal = useCallback(() => {
     router.navigate(getCatalogHomePath(location.pathname));
   }, [location.pathname]);
+
+  if (isCatalogLoaded && !product) {
+    return null;
+  }
 
   return (
     <Modal onDismiss={closeModal}>

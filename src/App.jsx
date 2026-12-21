@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { getCatalogViewFromPath, getLegacyBuyGuideRedirect } from "./catalogView";
+import { getCatalogViewFromPath, getLegacyBuyGuideRedirect, getLegacyProductRedirect } from "./catalogView";
 import { applyRouteSeo, getProductSlugFromPath, getRouteSeo, isKnownAppPath } from "./seo";
 import { CatalogSkeleton } from "./CatalogSkeleton";
 import { NotFound } from "./NotFound";
@@ -43,7 +43,6 @@ export function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const catalogView = getCatalogViewFromPath(location.pathname);
-  const isNotFound = !isKnownAppPath(location.pathname);
   const isCatalogLoading = productsData === null;
   const searchInputRef = useRef(null);
 
@@ -62,19 +61,28 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const redirectPath = getLegacyBuyGuideRedirect(location.search);
+    const redirectPath = getLegacyBuyGuideRedirect(location.search) || getLegacyProductRedirect(location.pathname);
     if (redirectPath) {
       navigate(redirectPath, { replace: true });
     }
-  }, [location.search, navigate]);
+  }, [location.pathname, location.search, navigate]);
 
   const catalogProducts = productsData?.items ?? [];
   const productSlug = getProductSlugFromPath(location.pathname);
-  const activeProductName = catalogProducts.find((item) => item.fields.slug === productSlug)?.fields.productName;
+  const activeProduct = catalogProducts.find((item) => item.fields.slug === productSlug);
+  const activeProductName = activeProduct?.fields.productName;
+  const isUnknownProduct = Boolean(productSlug) && !isCatalogLoading && !activeProduct;
+  const isNotFound = !isKnownAppPath(location.pathname) || isUnknownProduct;
 
   useEffect(() => {
-    applyRouteSeo(getRouteSeo({ pathname: location.pathname, productName: activeProductName }));
-  }, [location.pathname, activeProductName]);
+    applyRouteSeo(
+      getRouteSeo({
+        pathname: location.pathname,
+        productName: activeProductName,
+        productMissing: isUnknownProduct,
+      }),
+    );
+  }, [location.pathname, activeProductName, isUnknownProduct]);
 
   const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
   const catalogProductLineGroups = useMemo(
@@ -407,7 +415,7 @@ export function App() {
                 )}
               </main>
               <Footer lastUpdated={lastUpdated} />
-              <Outlet />
+              {!isNotFound && <Outlet />}
             </div>
           </ProductFiltersContext.Provider>
         </SiteContentContext.Provider>

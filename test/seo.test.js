@@ -36,5 +36,7 @@ test("route SEO covers timeline, buyers guide, products, and 404", () => {
   );
   assert.equal(getRouteSeo({ pathname: "/does-not-exist" }).title, NOT_FOUND_TITLE);
   assert.equal(getRouteSeo({ pathname: "/does-not-exist" }).robots, "noindex,follow");
+  assert.equal(getRouteSeo({ pathname: "/product/missing-slug", productMissing: true }).title, NOT_FOUND_TITLE);
+  assert.equal(getRouteSeo({ pathname: "/product/missing-slug", productMissing: true }).robots, "noindex,follow");
   assert.equal(getCanonicalUrl("/buyers-guide/"), "https://appleblueprints.com/buyers-guide");
 });
