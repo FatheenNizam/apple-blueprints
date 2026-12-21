@@ -410,6 +410,7 @@ body::before {
 }
 
 .catalog-view-toggle {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: stretch;
   width: fit-content;
