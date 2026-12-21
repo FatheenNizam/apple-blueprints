@@ -13,6 +13,6 @@ test("feature icons match the subject of verified catalog copy", () => {
   assert.equal(getFeatureIconId("Improved Active Noise Cancellation"), "audio");
   assert.equal(getFeatureIconId("Heart rate monitoring"), "health");
   assert.equal(getFeatureIconId("Wi-Fi 7 support"), "connectivity");
-  assert.equal(getFeatureIconId("New Lavender, Sage, and Mist Blue color options"), "design");
-  assert.equal(getFeatureIconId("iOS 27 with Apple Intelligence and Siri AI"), "spark");
+  assert.equal(getFeatureIconId("New Lavender, Sage, and Mist Blue color options"), "finishes");
+  assert.equal(getFeatureIconId("iOS 27 with Apple Intelligence and Siri AI"), "software");
 });

@@ -1,4 +1,4 @@
-import { getProductDateValue, parseCatalogDate } from "./releaseCycle.js";
+import { formatFriendlyAge, formatFriendlyCycle, getProductDateValue, parseCatalogDate } from "./releaseCycle.js";
 
 export function getProductStatusLabel(status = "") {
   if (status === "released") {
@@ -14,6 +14,14 @@ export function getProductStatusLabel(status = "") {
 }
 
 export function formatProductHeroDate(product) {
+  const status = product?.fields?.status;
+  if (status === "rumored") {
+    const windowLabel = getRumoredWindowLabel(product);
+    if (windowLabel) {
+      return windowLabel;
+    }
+  }
+
   const value = getProductDateValue(product);
   const ms = parseCatalogDate(value);
   if (ms == null) {
@@ -21,10 +29,23 @@ export function formatProductHeroDate(product) {
   }
 
   return new Intl.DateTimeFormat("en-US", {
-    month: "short",
+    month: "long",
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(ms));
+}
+
+export function getRumoredWindowLabel(product) {
+  const features = product?.fields?.features ?? [];
+  const match = features.find((feature) => /\b(launch window|expected)\b/i.test(feature) && /\b20\d{2}\b/.test(feature));
+  if (!match) {
+    return "";
+  }
+
+  return String(match)
+    .replace(/^Expected\s+/i, "")
+    .replace(/\s+launch window$/i, "")
+    .trim();
 }
 
 export function getProductShareUrl(slug, origin = "") {
@@ -36,7 +57,112 @@ export function getProductShareUrl(slug, origin = "") {
   return `${base}/product/${slug}`;
 }
 
-export function getPrimaryProductSource(product) {
-  const sources = product?.fields?.sources ?? [];
-  return sources.find((source) => source?.fields?.url) ?? null;
+export function parseSourceEntry(source) {
+  const rawTitle = String(source?.fields?.title ?? "").trim();
+  const url = String(source?.fields?.url ?? "").trim();
+  const separator = rawTitle.indexOf(" - ");
+  if (separator > 0) {
+    return {
+      publisher: rawTitle.slice(0, separator).trim(),
+      title: rawTitle.slice(separator + 3).trim(),
+      url,
+    };
+  }
+
+  let hostname = "";
+  try {
+    hostname = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    hostname = "";
+  }
+
+  return {
+    publisher: hostname || "Source",
+    title: rawTitle || url,
+    url,
+  };
+}
+
+export function formatSourcesCountLabel(sources = [], status = "") {
+  const count = sources.length;
+  const official = status === "released" || status === "announced";
+  if (official) {
+    return count === 1 ? "1 official report" : `${count} official reports`;
+  }
+  return count === 1 ? "1 report" : `${count} reports`;
+}
+
+export function formatElapsedDuration(days) {
+  if (days == null) {
+    return "";
+  }
+  if (days <= 0) {
+    return "Today";
+  }
+
+  return formatFriendlyAge(days).replace(/ ago$/, "");
+}
+
+export function getBuyerGuideHeading(cycle, product) {
+  const status = product?.fields?.status;
+  if (status === "rumored") {
+    return "Not released yet";
+  }
+  if (status === "announced") {
+    return "Announced";
+  }
+  if (cycle?.kind === "superseded") {
+    return "Newer model out";
+  }
+  if (cycle?.verdict === "buy") {
+    return "Good time to buy";
+  }
+  if (cycle?.verdict === "mid-cycle") {
+    return "Neutral";
+  }
+  if (cycle?.verdict === "caution") {
+    return "Maybe wait";
+  }
+  if (cycle?.verdict === "wait") {
+    return "Worth waiting";
+  }
+  return cycle?.verdictLabel || "";
+}
+
+export function buildBuyerGuideSummary(cycle, product) {
+  const status = product?.fields?.status;
+  if (status === "rumored" || status === "announced") {
+    const current = cycle?.latestProduct;
+    if (!current?.name) {
+      return {
+        text: `${product.fields.productName} is the first model we are tracking in this lineup. It has not been confirmed.`,
+        linkProduct: null,
+        linkLabel: null,
+      };
+    }
+
+    const age = formatElapsedDuration(cycle.daysSinceRelease);
+    const ageText = age ? `${age} old` : "already out";
+    return {
+      text: `The current ${current.name} is ${ageText}. The next model has not been confirmed.`,
+      linkProduct: current,
+      linkLabel: current.name,
+    };
+  }
+
+  const age = formatFriendlyAge(cycle?.daysSinceRelease);
+  const cycleLabel = formatFriendlyCycle(cycle?.typicalCycleDays);
+  const sentences = [];
+  if (age) {
+    sentences.push(cycleLabel ? `Came out ${age}, and this line ${cycleLabel}.` : `Came out ${age}.`);
+  }
+  if (cycle?.summary?.text) {
+    sentences.push(cycle.summary.text);
+  }
+
+  return {
+    text: sentences.join(" "),
+    linkProduct: cycle?.summary?.linkProduct ?? null,
+    linkLabel: cycle?.summary?.linkLabel ?? null,
+  };
 }

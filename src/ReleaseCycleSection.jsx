@@ -3,6 +3,12 @@ import { Link } from "react-router-dom";
 import { CatalogContext } from "./CatalogContext";
 import { getProductReleaseCycle } from "./releaseCycle";
 import { ReleaseTimeline } from "./ReleaseTimeline";
+import {
+  buildBuyerGuideSummary,
+  formatElapsedDuration,
+  formatProductHeroDate,
+  getBuyerGuideHeading,
+} from "./productModal";
 
 export function ReleaseCycleSection({ product }) {
   const catalogProducts = useContext(CatalogContext);
@@ -12,23 +18,38 @@ export function ReleaseCycleSection({ product }) {
     return null;
   }
 
+  const status = product?.fields?.status;
+  const isOutlook = status === "rumored" || status === "announced";
   const showTimeline = Boolean(cycle.timeline?.nodes?.length);
-  const showTiming = Boolean(cycle.timingLabel) && cycle.kind !== "upcoming";
+  const heading = getBuyerGuideHeading(cycle, product);
+  const summary = buildBuyerGuideSummary(cycle, product);
+  const rightEyebrow = isOutlook ? "Expected" : "Time since release";
+  const rightValue = isOutlook ? formatProductHeroDate(product) : formatElapsedDuration(cycle.daysSinceRelease);
 
   return (
-    <section className="release-cycle" aria-labelledby="release-cycle-heading">
+    <section className={`release-cycle verdict-${cycle.verdict}`} aria-labelledby="release-cycle-heading">
       <div className="release-cycle-header">
-        <h4 id="release-cycle-heading">Should you buy?</h4>
-        <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
+        <div>
+          <p className="release-cycle-eyebrow">{isOutlook ? "Release outlook" : "Buyer's guide"}</p>
+          <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
+            {heading}
+          </h3>
+        </div>
+        {rightValue && (
+          <div className="release-cycle-metric">
+            <p className="release-cycle-eyebrow">{rightEyebrow}</p>
+            <p className="release-cycle-metric-value">{rightValue}</p>
+          </div>
+        )}
       </div>
 
-      {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={cycle.verdict} />}
+      {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={isOutlook ? "upcoming" : cycle.verdict} />}
 
-      {showTiming && <p className="release-cycle-progress-label">{cycle.timingLabel}</p>}
-
-      <p className="release-cycle-summary">
-        <CycleSummary summary={cycle.summary} />
-      </p>
+      {summary.text && (
+        <p className="release-cycle-summary">
+          <CycleSummary summary={summary} />
+        </p>
+      )}
     </section>
   );
 }

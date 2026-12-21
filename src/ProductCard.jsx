@@ -11,13 +11,9 @@ import FocusTrap from "focus-trap-react";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
 import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
+import { SourcesSection } from "./SourcesSection";
 import { getEffectiveProductLine } from "./productLineHierarchy";
-import {
-  formatProductHeroDate,
-  getPrimaryProductSource,
-  getProductShareUrl,
-  getProductStatusLabel,
-} from "./productModal";
+import { formatProductHeroDate, getProductShareUrl, getProductStatusLabel } from "./productModal";
 
 export function ProductCard({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
@@ -45,19 +41,12 @@ export function ProductCard({ product, onDismiss }) {
     };
   }, [goToNextProduct, goToPreviousProduct, onDismiss]);
 
-  const [showRelativeTime, setShowRelativeTime] = useState(true);
   const [copyState, setCopyState] = useState("idle");
-
   const relativeTime = formatDistanceToNow(new Date(updatedProduct?.sys.updatedAt), { addSuffix: true });
-  const actualDate = format(new Date(updatedProduct?.sys.updatedAt), "MMMM d, yyyy, h:mm a");
   const statusLabel = getProductStatusLabel(updatedProduct.fields.status);
   const heroDate = formatProductHeroDate(updatedProduct);
   const productLine = getEffectiveProductLine(updatedProduct);
-  const primarySource = getPrimaryProductSource(updatedProduct);
-
-  const handleClick = () => {
-    setShowRelativeTime(!showRelativeTime);
-  };
+  const familyLabel = productLine;
 
   const handleCopyLink = async () => {
     const shareUrl = getProductShareUrl(updatedProduct.fields.slug, window.location.origin);
@@ -119,7 +108,7 @@ export function ProductCard({ product, onDismiss }) {
             </button>
           </div>
           <div className="product-card" role="dialog" aria-labelledby="product-title" aria-modal="true" tabIndex={-1}>
-            <div className="top-buttons-container">
+            <div className="product-card-chrome">
               <div className="mobile-nav-buttons-container mobile-nav">
                 <button
                   className="fa-solid fa-chevron-left mobile-nav-button"
@@ -134,20 +123,11 @@ export function ProductCard({ product, onDismiss }) {
                   aria-label="Next product"
                 />
               </div>
+              {familyLabel && <p className="product-card-family">{familyLabel}</p>}
               <button type="button" className="fa-solid fa-xmark close-button" onClick={onDismiss} aria-label="Close" />
             </div>
             <div className="product-card-content">
               <header className="product-hero">
-                {updatedProduct.fields.images && (
-                  <div
-                    className="product-hero-media"
-                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "images" })}
-                  >
-                    {updatedProduct.fields.images.map((image) => (
-                      <ProductImage key={image.sys.id} image={image} product={product} />
-                    ))}
-                  </div>
-                )}
                 <div className="product-hero-copy">
                   <div className="product-hero-meta">
                     {statusLabel && (
@@ -155,11 +135,11 @@ export function ProductCard({ product, onDismiss }) {
                         className={`product-status-label ${updatedProduct.fields.status}-product`}
                         {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "status" })}
                       >
-                        <div className="product-status-label-text">{statusLabel}</div>
+                        <span className="product-status-dot" aria-hidden="true" />
+                        <span className="product-status-label-text">{statusLabel}</span>
                       </div>
                     )}
                     {heroDate && <span className="product-hero-date">{heroDate}</span>}
-                    {productLine && <span className="product-hero-line">{productLine}</span>}
                   </div>
                   <h2
                     className="product-name"
@@ -174,31 +154,24 @@ export function ProductCard({ product, onDismiss }) {
                   >
                     {updatedProduct.fields.description}
                   </p>
-                  <div className="product-hero-actions">
-                    {primarySource && (
-                      <a
-                        className="product-hero-action"
-                        href={primarySource.fields.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Official source, ${primarySource.fields.title}`}
-                      >
-                        Official source ↗
-                      </a>
-                    )}
-                    <button type="button" className="product-hero-action" onClick={handleCopyLink}>
-                      {copyState === "copied" ? "Copied" : "Copy link"}
-                    </button>
-                    <span className="visually-hidden" aria-live="polite">
-                      {copyState === "copied" ? "Product link copied" : ""}
-                      {copyState === "error" ? "Unable to copy product link" : ""}
-                    </span>
-                  </div>
                 </div>
+                {updatedProduct.fields.images && (
+                  <div
+                    className="product-hero-media"
+                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "images" })}
+                  >
+                    {updatedProduct.fields.images.map((image) => (
+                      <ProductImage key={image.sys.id} image={image} product={product} />
+                    ))}
+                  </div>
+                )}
               </header>
+
+              <ReleaseCycleSection product={updatedProduct} />
+
               {updatedProduct.fields.features && (
                 <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "features" })}>
-                  <WhatsNew features={updatedProduct.fields.features} />
+                  <WhatsNew features={updatedProduct.fields.features} status={updatedProduct.fields.status} />
                 </div>
               )}
 
@@ -228,52 +201,35 @@ export function ProductCard({ product, onDismiss }) {
                   </tr>
                 </tbody>
               </table>
-              <ReleaseCycleSection product={updatedProduct} />
-              {updatedProduct.fields.sources && (
-                <div className="product-header sources-header">
-                  <h4>Sources</h4>
-                  <ul
-                    className="product-sources"
-                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "sources" })}
-                  >
-                    {updatedProduct.fields.sources.map((source) => (
-                      <li key={source.fields.url}>
-                        <a href={source.fields.url} target="_blank" rel="noopener noreferrer" className="source-link">
-                          <span className="source-link-text">{source.fields.title}</span>
-                          <i className="fa-solid fa-arrow-up-right-from-square source-link-icon" aria-hidden="true"></i>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div>
-                <p className="footer-text last-updated-text">
-                  Last updated{" "}
-                  <button
-                    type="button"
-                    className="last-updated-time"
-                    onClick={handleClick}
-                    title="Click to toggle"
-                    aria-label={`Toggle time format, ${showRelativeTime ? relativeTime : actualDate}`}
-                  >
-                    {showRelativeTime ? relativeTime : actualDate}
-                  </button>
-                </p>
+
+              <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "sources" })}>
+                <SourcesSection sources={updatedProduct.fields.sources} status={updatedProduct.fields.status} />
               </div>
-              <div>
+            </div>
+            <footer className="product-card-footer">
+              <GenerationNav product={updatedProduct} />
+              <div className="product-footer-meta">
+                <span>Updated {relativeTime}</span>
+                <span aria-hidden="true">·</span>
+                <button type="button" className="product-footer-action" onClick={handleCopyLink}>
+                  {copyState === "copied" ? "Copied" : "Copy link"}
+                </button>
+                <span aria-hidden="true">·</span>
                 <a
                   href={`mailto:appleblueprints@gmail.com?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="product-card-button"
+                  className="product-footer-action"
                   id="suggest-button"
                 >
-                  <i className="fas fa-wrench" aria-hidden="true"></i>&nbsp;&nbsp;Suggest edit
+                  Suggest edit
                 </a>
+                <span className="visually-hidden" aria-live="polite">
+                  {copyState === "copied" ? "Product link copied" : ""}
+                  {copyState === "error" ? "Unable to copy product link" : ""}
+                </span>
               </div>
-            </div>
-            <GenerationNav product={updatedProduct} />
+            </footer>
           </div>
         </div>
       </div>
@@ -314,6 +270,7 @@ function useProductNavigation(product) {
 
 function ProductImage({ image, product }) {
   const updatedProduct = useContentfulLiveUpdates(product);
+  const imageSource = image?.fields?.description;
 
   return (
     <>
@@ -328,16 +285,16 @@ function ProductImage({ image, product }) {
         srcSet={`${image.fields.file.url}?fm=webp&h=300 1x, ${image.fields.file.url}?fm=webp&h=600 2x, ${image.fields.file.url}?fm=webp&h=900 3x`}
         alt={`${updatedProduct.fields.productName} product image`}
       />
-      <a
-        className="product-image-source-link"
-        href={image?.fields.description}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="View image source"
-      >
-        <span className="source-link-text">View image source</span>
-        <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-      </a>
+      {imageSource && (
+        <a
+          className="product-image-source-link"
+          href={imageSource}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Image source
+        </a>
+      )}
     </>
   );
 }

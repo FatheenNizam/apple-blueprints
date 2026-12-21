@@ -15,10 +15,10 @@ function GenerationStep({ product, direction }) {
     >
       <span className="generation-nav-kicker">{kicker}</span>
       <span className="generation-nav-desktop">
-        {isNext ? `${name}${year ? ` · ${year}` : ""} →` : `← ${name}${year ? ` · ${year}` : ""}`}
+        {isNext ? `Next model${year ? ` · ${year}` : ""} →` : `← ${name}${year ? ` · ${year}` : ""}`}
       </span>
       <span className="generation-nav-mobile">
-        {isNext ? `${name}${year ? ` · ${year}` : ""} →` : `← ${name}${year ? ` · ${year}` : ""}`}
+        {isNext ? `Next model${year ? ` · ${year}` : ""} →` : `← ${name}${year ? ` · ${year}` : ""}`}
       </span>
     </Link>
   );
@@ -35,7 +35,7 @@ export function GenerationNav({ product }) {
   }
 
   return (
-    <nav className="generation-nav is-compact product-card-footer" aria-label="Generation navigation">
+    <nav className="generation-nav is-compact" aria-label="Generation navigation">
       {neighbors.previous ? (
         <GenerationStep product={neighbors.previous} direction="previous" />
       ) : (
