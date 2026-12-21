@@ -3052,6 +3052,7 @@ td {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   gap: 12px;
 }
 
@@ -3073,14 +3074,26 @@ td {
 }
 
 .generation-nav-step {
+  box-sizing: border-box;
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
+  min-height: 38px;
+  padding: 6px 12px;
   gap: 0.45rem;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--month-card-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: var(--text-xs);
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    color var(--transition-time) ease;
 }
 
 .generation-nav-arrow {
@@ -3094,32 +3107,21 @@ td {
 
 .generation-nav-step.is-empty {
   visibility: hidden;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
-.generation-nav-step:hover {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.generation-nav-kicker,
-.generation-nav-mobile {
-  display: none;
+.generation-nav-step:not(.is-empty):hover,
+.generation-nav-step:not(.is-empty):focus-visible {
+  border-color: var(--footer-button-highlight-hover);
+  background: var(--footer-button-bg-hover);
+  color: var(--text-primary);
+  text-decoration: none;
 }
 
 @media (max-width: $mobileBreakpoint) {
-  .generation-nav-desktop {
-    display: none;
-  }
-
-  .generation-nav-mobile {
-    display: inline;
-  }
-
-  .generation-nav-kicker {
-    display: none;
-  }
-
   .generation-nav.is-compact {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3128,33 +3130,16 @@ td {
   }
 
   .generation-nav-step {
-    box-sizing: border-box;
-    display: inline-flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
-    min-height: 38px;
     padding: 6px 10px;
-    gap: 0.45rem;
-    border: 1px solid var(--control-border);
-    border-radius: 10px;
-    background: var(--month-card-bg);
-    color: var(--text-primary);
-    font-weight: 600;
-    font-size: var(--text-xs);
-    text-decoration: none;
-    white-space: nowrap;
   }
 
   .generation-nav-step.is-next {
     justify-content: center;
     margin-left: 0;
     text-align: center;
-  }
-
-  .generation-nav-step:hover {
-    text-decoration: none;
   }
 
   .generation-nav-step.is-empty {
