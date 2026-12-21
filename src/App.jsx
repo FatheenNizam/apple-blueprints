@@ -35,6 +35,7 @@ import { CatalogContext } from "./CatalogContext";
 import { BuyGuide } from "./BuyGuide";
 import { Explore } from "./Explore";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
+import { useScrollRestoration } from "./useScrollRestoration";
 
 export function App() {
   const [productsData, setProductsData] = useState(null);
@@ -46,6 +47,7 @@ export function App() {
   const catalogView = getCatalogViewFromPath(location.pathname);
   const isCatalogLoading = productsData === null;
   const searchInputRef = useRef(null);
+  useScrollRestoration();
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
     () => (productsData ? transformProductsData(productsData) : {}),

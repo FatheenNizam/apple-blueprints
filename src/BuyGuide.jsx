@@ -12,9 +12,7 @@ export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
 
   if (!categories?.length) {
-    return (
-      <div id="buy-guide" className="section buy-guide" />
-    );
+    return <div id="buy-guide" className="section buy-guide" />;
   }
 
   return (
@@ -30,7 +28,7 @@ export function BuyGuide({ groups, categoryGroups }) {
       </div>
       {groups?.length ? (
         groups.map((group) => (
-          <section key={group.id} className="buy-guide-group" aria-labelledby={`buy-guide-${group.id}`}>
+          <section key={group.id} id={group.id} className="buy-guide-group" aria-labelledby={`buy-guide-${group.id}`}>
             <h3 id={`buy-guide-${group.id}`} className="buy-guide-group-title">
               <ProductLineIcon productLine={group.iconProductLine} />
               {group.label}

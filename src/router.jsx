@@ -1,8 +1,26 @@
 import React from "react";
-import { Navigate, createBrowserRouter } from "react-router-dom";
+import { Navigate, createBrowserRouter, useLocation } from "react-router-dom";
 import { ProductPage } from "./ProductPage";
 import { NewsArticle } from "./NewsArticle";
 import { App } from "./App";
+
+function locationSuffix(location) {
+  return `${location.search}${location.hash}`;
+}
+
+function PreserveHashRedirect({ to }) {
+  const location = useLocation();
+  return <Navigate to={`${to}${locationSuffix(location)}`} replace />;
+}
+
+function TrailingSlashRedirect({ to }) {
+  const location = useLocation();
+  if (!location.pathname.endsWith("/") || location.pathname === "/") {
+    return null;
+  }
+
+  return <Navigate to={`${to}${locationSuffix(location)}`} replace />;
+}
 
 export const router = createBrowserRouter([
   {
@@ -11,7 +29,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/product/magsafe-charger-25w-qi2",
-        element: <Navigate to="/product/magsafe-charger-25w" replace />,
+        element: <PreserveHashRedirect to="/product/magsafe-charger-25w" />,
       },
       {
         path: "/product/:product",
@@ -23,11 +41,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "/buyers-guide/",
-        element: <Navigate to="/buyers-guide" replace />,
+        element: <TrailingSlashRedirect to="/buyers-guide" />,
       },
       {
         path: "/buyers-guide/product/magsafe-charger-25w-qi2",
-        element: <Navigate to="/buyers-guide/product/magsafe-charger-25w" replace />,
+        element: <PreserveHashRedirect to="/buyers-guide/product/magsafe-charger-25w" />,
       },
       {
         path: "/buyers-guide/product/:product",
@@ -39,11 +57,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "/explore/",
-        element: <Navigate to="/explore" replace />,
+        element: <TrailingSlashRedirect to="/explore" />,
       },
       {
         path: "/explore/product/magsafe-charger-25w-qi2",
-        element: <Navigate to="/explore/product/magsafe-charger-25w" replace />,
+        element: <PreserveHashRedirect to="/explore/product/magsafe-charger-25w" />,
       },
       {
         path: "/explore/product/:product",
