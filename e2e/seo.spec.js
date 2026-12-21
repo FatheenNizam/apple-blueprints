@@ -47,12 +47,12 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
 test("archived MagSafe charger slug redirects to the published product", async ({ page }) => {
   await page.goto("/product/magsafe-charger-25w-qi2");
   await expect(page).toHaveURL(/\/product\/magsafe-charger-25w$/);
-  await expect(page.getByRole("heading", { name: "MagSafe Charger (25W)" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "MagSafe Charger (25W)" })).toBeVisible();
   await expect(page).toHaveTitle("MagSafe Charger (25W): Release Date, Price, and Features | Apple Blueprints");
 
   await page.goto("/buyers-guide/product/magsafe-charger-25w-qi2");
   await expect(page).toHaveURL(/\/buyers-guide\/product\/magsafe-charger-25w$/);
-  await expect(page.getByRole("heading", { name: "MagSafe Charger (25W)" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "MagSafe Charger (25W)" })).toBeVisible();
 });
 
 test("unknown product slugs show the themed not found page after catalog load", async ({ page }) => {
@@ -61,7 +61,7 @@ test("unknown product slugs show the themed not found page after catalog load", 
   await expect(page.getByText("Loading product..")).toHaveCount(0);
   await expect(page).toHaveTitle("Page not found | Apple Blueprints");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,follow");
-  await expect(page.locator(".product-profile")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto("/buyers-guide/product/does-not-exist-slug");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
@@ -71,7 +71,7 @@ test("unknown product slugs show the themed not found page after catalog load", 
 
 test("product routes update the document title after catalog data loads", async ({ page }) => {
   await page.goto("/product/mac-mini-m6-m5-pro");
-  await expect(page.getByRole("heading", { name: "Mac mini (M6 / M5 Pro)" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Mac mini (M6 / M5 Pro)" })).toBeVisible();
   await expect(page).toHaveTitle("Mac mini (M6 / M5 Pro): Release Date, Price, and Features | Apple Blueprints");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
@@ -80,7 +80,7 @@ test("product routes update the document title after catalog data loads", async 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index,follow");
 
   await page.goto("/buyers-guide/product/iphone-18-pro");
-  await expect(page.getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
   await expect(page).toHaveTitle("iPhone 18 Pro: Release Date, Price, and Features | Apple Blueprints");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",

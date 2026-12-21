@@ -19,7 +19,7 @@ test("at a glance omits empty rows and hides rumored price and availability", ()
 
   assert.deepEqual(
     released.map((row) => row.label),
-    ["Product line", "Chip", "Generation", "Announced", "Released", "Starting price", "Availability"],
+    ["Product line", "Chip", "Generation", "Starting price", "Availability"],
   );
   assert.equal(released.find((row) => row.label === "Chip").value, "M5");
   assert.equal(released.find((row) => row.label === "Starting price").value, "From $1,299");
@@ -38,9 +38,8 @@ test("at a glance omits empty rows and hides rumored price and availability", ()
 
   assert.deepEqual(
     rumored.map((row) => row.label),
-    ["Product line", "Expected"],
+    ["Product line"],
   );
-  assert.equal(rumored.find((row) => row.label === "Expected").value, "Early 2027");
 });
 
 test("dates table omits missing dates and labels rumored release dates as expected", () => {

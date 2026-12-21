@@ -1,12 +1,17 @@
-import React, { useContext } from "react";
-import { useParams } from "react-router-dom";
+import React, { useCallback, useContext, useEffect, useRef } from "react";
+import { useLocation, useParams } from "react-router-dom";
+import { router } from "./router";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { CatalogContext } from "./CatalogContext";
+import { Modal } from "./Modal";
 import { ProductProfile } from "./ProductProfile";
+import { getCatalogHomePath } from "./catalogView";
 
 export function ProductPage() {
   const productsData = useContext(ProductsDataContext);
   const catalogProducts = useContext(CatalogContext);
+  const location = useLocation();
+
   const isCatalogLoaded = Array.isArray(productsData);
   const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products));
   const { product: slug } = useParams();
@@ -15,9 +20,34 @@ export function ProductPage() {
     catalogProducts?.find((item) => item.fields.slug === slug) ??
     allProducts?.find((item) => item.fields.slug === slug);
 
-  if (!isCatalogLoaded || !product) {
+  const previouslyFocusedRef = useRef(null);
+
+  useEffect(() => {
+    previouslyFocusedRef.current = document.activeElement;
+
+    return () => {
+      const previouslyFocused = previouslyFocusedRef.current;
+      if (previouslyFocused instanceof HTMLElement) {
+        previouslyFocused.focus();
+      }
+    };
+  }, []);
+
+  const closeModal = useCallback(() => {
+    router.navigate(getCatalogHomePath(location.pathname));
+  }, [location.pathname]);
+
+  if (isCatalogLoaded && !product) {
     return null;
   }
 
-  return <ProductProfile key={product.sys.id} product={product} />;
+  return (
+    <Modal onDismiss={closeModal}>
+      {product ? (
+        <ProductProfile key={product.sys.id} product={product} onDismiss={closeModal} />
+      ) : (
+        <div id="loading-text">Loading product..</div>
+      )}
+    </Modal>
+  );
 }

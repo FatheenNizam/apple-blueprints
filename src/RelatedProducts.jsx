@@ -18,7 +18,7 @@ export function RelatedProducts({ product }) {
 
   return (
     <section className="related-products" aria-labelledby="related-products-heading">
-      <h2 id="related-products-heading">Related products</h2>
+      <h3 id="related-products-heading">Related products</h3>
       <ul className="related-products-grid">
         {related.map((item) => {
           const name = item.fields.productName;

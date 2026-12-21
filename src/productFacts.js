@@ -1,4 +1,3 @@
-import { formatProductHeroDate } from "./productModal.js";
 import { getEffectiveProductLine } from "./productLineHierarchy.js";
 import { formatProductStartingPrice, getAvailability, getAvailabilityLabel } from "./productPricing.js";
 
@@ -56,10 +55,6 @@ export function getAtAGlanceRows(product) {
   const productLine = getEffectiveProductLine(product);
   const spec = formatProductSpec(product);
   const generation = Number.isInteger(fields.generation) ? String(fields.generation) : "";
-  const announced = formatCatalogDate(fields.announcedDate);
-  const releasedOrExpected = isRumored
-    ? formatProductHeroDate(product) || formatCatalogDate(fields.releasedDate) || formatCatalogDate(fields.rumoredDate)
-    : formatCatalogDate(fields.releasedDate);
   const price = isRumored ? "" : formatProductStartingPrice(product);
   const availability = isRumored ? "" : getAvailabilityLabel(getAvailability(product));
 
@@ -67,8 +62,6 @@ export function getAtAGlanceRows(product) {
     { label: "Product line", value: productLine },
     { label: "Chip", value: spec },
     { label: "Generation", value: generation },
-    { label: "Announced", value: announced },
-    { label: isRumored ? "Expected" : "Released", value: releasedOrExpected },
     { label: "Starting price", value: price },
     { label: "Availability", value: availability },
   ].filter((row) => row.value);

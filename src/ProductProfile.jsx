@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
 import { ContentfulLivePreview } from "@contentful/live-preview";
 import { formatDistanceToNow } from "date-fns";
-import { getCatalogHomePath, isBuyersGuidePath } from "./catalogView";
+import FocusTrap from "focus-trap-react";
+import { ProductsDataContext } from "./ProductsDataContext";
+import { ProductFiltersContext } from "./ProductFiltersContext";
+import { router } from "./router";
+import { getProductDetailPath } from "./catalogView";
 import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy";
 import { formatProductHeroDate, getProductModalStatusPill, getProductShareUrl } from "./productModal";
 import { ProductAvailabilityBadge, ProductStartingPrice } from "./ProductCommercial";
@@ -13,13 +17,12 @@ import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
 import { SourcesSection } from "./SourcesSection";
 import { RelatedProducts } from "./RelatedProducts";
+import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getAtAGlanceRows, getProductDateRows, getProductImageSrcSet, getProductImageUrl } from "./productFacts";
 
-export function ProductProfile({ product }) {
+export function ProductProfile({ product, onDismiss }) {
+  const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
   const updatedProduct = useContentfulLiveUpdates(product);
-  const location = useLocation();
-  const catalogHomePath = getCatalogHomePath(location.pathname);
-  const catalogLabel = isBuyersGuidePath(location.pathname) ? "Buyer's Guide" : "Timeline";
   const productLine = getEffectiveProductLine(updatedProduct);
   const categoryLabel = getMainProductLineLabel(productLine);
   const availability = getAvailability(updatedProduct);
@@ -34,10 +37,33 @@ export function ProductProfile({ product }) {
     ? formatDistanceToNow(new Date(updatedProduct.sys.updatedAt), { addSuffix: true })
     : "";
   const [copyState, setCopyState] = useState("idle");
+  const focusRef = useFocusOnUpdate();
+  const [isFocusTrapActive, setIsFocusTrapActive] = useState(false);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [updatedProduct?.fields?.slug]);
+    setIsFocusTrapActive(true);
+  }, []);
+
+  useEffect(() => {
+    const handler = (event) => {
+      switch (event.key) {
+        case "Escape":
+          onDismiss();
+          break;
+        case "ArrowLeft":
+          goToPreviousProduct();
+          break;
+        case "ArrowRight":
+          goToNextProduct();
+          break;
+        default:
+          break;
+      }
+    };
+
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [goToNextProduct, goToPreviousProduct, onDismiss]);
 
   useEffect(() => {
     if (copyState === "idle") {
@@ -59,161 +85,228 @@ export function ProductProfile({ product }) {
   };
 
   return (
-    <article className="section product-profile">
-      <div className="product-profile-toolbar">
-        <Link className="product-profile-back" to={catalogHomePath}>
-          Back to {catalogLabel}
-        </Link>
-        <nav className="product-breadcrumb" aria-label="Breadcrumb">
-          <ol>
-            <li>
-              <Link to={catalogHomePath}>{catalogLabel}</Link>
-            </li>
-            {categoryLabel && (
-              <li>
-                <span>{categoryLabel}</span>
-              </li>
-            )}
-            <li aria-current="page">{updatedProduct.fields.productName}</li>
-          </ol>
-        </nav>
-      </div>
-
-      <div className="product-profile-panel">
-        <header className="product-hero">
-          <div className="product-hero-copy">
-            <div className="product-hero-meta">
-              {statusPill?.field === "status" && (
-                <div
-                  className={`product-status-label ${statusPill.tone}-product`}
-                  {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "status" })}
-                >
-                  {statusPill.dot && <span className="product-status-dot" aria-hidden="true" />}
-                  <span className="product-status-label-text">{statusPill.label}</span>
-                </div>
-              )}
-              {statusPill?.field === "availability" && !isRumored && (
-                <ProductAvailabilityBadge
-                  availability={availability}
-                  entryId={product.sys.id}
-                  showDot={statusPill.dot}
+    <FocusTrap
+      active={isFocusTrapActive}
+      focusTrapOptions={{
+        escapeDeactivates: false,
+        allowOutsideClick: true,
+        fallbackFocus: ".product-card-container",
+      }}
+    >
+      <div ref={focusRef} tabIndex="0" className="section product-card-container product-profile">
+        <div className="product-card-wrapper">
+          <div id="previous-button" className="button-container">
+            <button
+              className="product-nav-button"
+              onClick={goToPreviousProduct}
+              style={{ visibility: previousProductSlug ? "visible" : "hidden" }}
+              aria-label="Previous product"
+              disabled={!previousProductSlug}
+            >
+              <i className="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div id="next-button" className="button-container">
+            <button
+              className="product-nav-button"
+              onClick={goToNextProduct}
+              style={{ visibility: nextProductSlug ? "visible" : "hidden" }}
+              aria-label="Next product"
+              disabled={!nextProductSlug}
+            >
+              <i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div className="product-card" role="dialog" aria-labelledby="product-title" aria-modal="true" tabIndex={-1}>
+            <div className="product-card-chrome">
+              <div className="mobile-nav-buttons-container mobile-nav">
+                <button
+                  className="fa-solid fa-chevron-left mobile-nav-button"
+                  onClick={goToPreviousProduct}
+                  disabled={!previousProductSlug}
+                  aria-label="Previous product"
                 />
-              )}
-              {(heroDate || priceLabel) && (
-                <div className="product-hero-facts">
-                  {heroDate && <span className="product-hero-date">{heroDate}</span>}
-                  {!isRumored && (
-                    <ProductStartingPrice
-                      amount={updatedProduct.fields.startingPrice}
-                      entryId={product.sys.id}
-                      className="product-hero-price"
-                    />
+                <button
+                  className="fa-solid fa-chevron-right mobile-nav-button"
+                  onClick={goToNextProduct}
+                  disabled={!nextProductSlug}
+                  aria-label="Next product"
+                />
+              </div>
+              {categoryLabel && <p className="product-card-family">{categoryLabel}</p>}
+              <button type="button" className="fa-solid fa-xmark close-button" onClick={onDismiss} aria-label="Close" />
+            </div>
+            <div className="product-card-content">
+              <div className="product-hero">
+                <div className="product-hero-copy">
+                  <div className="product-hero-meta">
+                    {statusPill?.field === "status" && (
+                      <div
+                        className={`product-status-label ${statusPill.tone}-product`}
+                        {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "status" })}
+                      >
+                        {statusPill.dot && <span className="product-status-dot" aria-hidden="true" />}
+                        <span className="product-status-label-text">{statusPill.label}</span>
+                      </div>
+                    )}
+                    {statusPill?.field === "availability" && !isRumored && (
+                      <ProductAvailabilityBadge
+                        availability={availability}
+                        entryId={product.sys.id}
+                        showDot={statusPill.dot}
+                      />
+                    )}
+                    {(heroDate || priceLabel) && (
+                      <div className="product-hero-facts">
+                        {heroDate && <span className="product-hero-date">{heroDate}</span>}
+                        {!isRumored && (
+                          <ProductStartingPrice
+                            amount={updatedProduct.fields.startingPrice}
+                            entryId={product.sys.id}
+                            className="product-hero-price"
+                          />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <h2
+                    className="product-name"
+                    id="product-title"
+                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "productName" })}
+                  >
+                    {updatedProduct.fields.productName}
+                  </h2>
+                  <p
+                    className="product-description"
+                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "description" })}
+                  >
+                    {updatedProduct.fields.description}
+                  </p>
+                  {isRumored && (
+                    <p className="product-rumor-note">
+                      This product is rumored. Details can change, and Apple has not confirmed it.
+                      {heroDate ? ` Expected window: ${heroDate}.` : ""}
+                    </p>
                   )}
+                  <div className="product-hero-actions">
+                    <button type="button" className="product-hero-action" onClick={handleCopyLink}>
+                      {copyState === "copied" ? "Copied" : "Copy link"}
+                    </button>
+                    <a
+                      href={`mailto:appleblueprints@gmail.com?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="product-hero-action"
+                      id="suggest-button"
+                    >
+                      Suggest edit
+                    </a>
+                    <span className="visually-hidden" aria-live="polite">
+                      {copyState === "copied" ? "Product link copied" : ""}
+                      {copyState === "error" ? "Unable to copy product link" : ""}
+                    </span>
+                  </div>
+                </div>
+                {imageUrl && (
+                  <div
+                    className="product-hero-media"
+                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "images" })}
+                  >
+                    <img
+                      className="product-image"
+                      src={`${imageUrl}?fm=webp&h=300`}
+                      srcSet={getProductImageSrcSet(imageUrl)}
+                      alt={`${updatedProduct.fields.productName} product image`}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <ReleaseCycleSection product={updatedProduct} />
+
+              {updatedProduct.fields.features && (
+                <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "features" })}>
+                  <WhatsNew features={updatedProduct.fields.features} status={updatedProduct.fields.status} />
                 </div>
               )}
+
+              {glanceRows.length > 0 && (
+                <section className="product-facts" aria-labelledby="product-facts-heading">
+                  <h3 id="product-facts-heading">At a glance</h3>
+                  <table className="product-facts-table">
+                    <tbody>
+                      {glanceRows.map((row) => (
+                        <tr key={row.label}>
+                          <th scope="row">{row.label}</th>
+                          <td>{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+              )}
+
+              {dateRows.length > 0 && (
+                <section className="product-dates" aria-labelledby="product-dates-heading">
+                  <h3 id="product-dates-heading">Dates</h3>
+                  <table className="product-dates-table">
+                    <tbody>
+                      {dateRows.map((row) => (
+                        <tr key={row.label}>
+                          <th scope="row">{row.label}</th>
+                          <td>{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+              )}
+
+              <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "sources" })}>
+                <SourcesSection product={updatedProduct} />
+              </div>
+
+              <RelatedProducts product={updatedProduct} />
+              {relativeTime && <p className="product-profile-updated">Updated {relativeTime}</p>}
             </div>
-            <h2
-              className="product-name"
-              id="product-title"
-              {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "productName" })}
-            >
-              {updatedProduct.fields.productName}
-            </h2>
-            <p
-              className="product-description"
-              {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "description" })}
-            >
-              {updatedProduct.fields.description}
-            </p>
-            {isRumored && (
-              <p className="product-rumor-note">
-                This product is rumored. Details can change, and Apple has not confirmed it.
-                {heroDate ? ` Expected window: ${heroDate}.` : ""}
-              </p>
-            )}
-            <div className="product-hero-actions">
-              <button type="button" className="product-hero-action" onClick={handleCopyLink}>
-                {copyState === "copied" ? "Copied" : "Copy link"}
-              </button>
-              <a
-                href={`mailto:appleblueprints@gmail.com?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="product-hero-action"
-                id="suggest-button"
-              >
-                Suggest edit
-              </a>
-              <span className="visually-hidden" aria-live="polite">
-                {copyState === "copied" ? "Product link copied" : ""}
-                {copyState === "error" ? "Unable to copy product link" : ""}
-              </span>
+            <div className="product-card-footer">
+              <GenerationNav product={updatedProduct} />
             </div>
           </div>
-          {imageUrl && (
-            <div
-              className="product-hero-media"
-              {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "images" })}
-            >
-              <img
-                className="product-image"
-                src={`${imageUrl}?fm=webp&h=360`}
-                srcSet={getProductImageSrcSet(imageUrl)}
-                alt={`${updatedProduct.fields.productName} product image`}
-              />
-            </div>
-          )}
-        </header>
-
-        <ReleaseCycleSection product={updatedProduct} />
-
-        {updatedProduct.fields.features && (
-          <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "features" })}>
-            <WhatsNew features={updatedProduct.fields.features} status={updatedProduct.fields.status} />
-          </div>
-        )}
-
-        {glanceRows.length > 0 && (
-          <section className="product-facts" aria-labelledby="product-facts-heading">
-            <h2 id="product-facts-heading">At a glance</h2>
-            <table className="product-facts-table">
-              <tbody>
-                {glanceRows.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row">{row.label}</th>
-                    <td>{row.value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
-
-        {dateRows.length > 0 && (
-          <section className="product-dates" aria-labelledby="product-dates-heading">
-            <h2 id="product-dates-heading">Dates</h2>
-            <table className="product-dates-table">
-              <tbody>
-                {dateRows.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row">{row.label}</th>
-                    <td>{row.value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
-
-        <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "sources" })}>
-          <SourcesSection product={updatedProduct} />
         </div>
-
-        <GenerationNav product={updatedProduct} />
-        <RelatedProducts product={updatedProduct} />
-
-        {relativeTime && <p className="product-profile-updated">Updated {relativeTime}</p>}
       </div>
-    </article>
+    </FocusTrap>
   );
+}
+
+function useProductNavigation(product) {
+  const location = useLocation();
+  const productsData = useContext(ProductsDataContext);
+  const productFilters = useContext(ProductFiltersContext);
+  const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products)) ?? [];
+  const visibleProducts = productFilters?.visibleProducts ?? [];
+  const currentSlug = product.fields.slug;
+  const useFilteredNavigation =
+    Boolean(productFilters?.isFiltered || productFilters?.sortOrder === "oldest") &&
+    visibleProducts.some((item) => item.fields.slug === currentSlug);
+  const navigationProducts = useFilteredNavigation ? visibleProducts : allProducts;
+  const productSlugs = navigationProducts.map((item) => item.fields.slug);
+
+  const currentProductIndex = productSlugs.indexOf(product.fields.slug);
+  const nextProductSlug = productSlugs[currentProductIndex + 1];
+  const previousProductSlug = productSlugs[currentProductIndex - 1];
+
+  const goToNextProduct = () => {
+    if (nextProductSlug) {
+      router.navigate(getProductDetailPath(nextProductSlug, location.pathname));
+    }
+  };
+
+  const goToPreviousProduct = () => {
+    if (previousProductSlug) {
+      router.navigate(getProductDetailPath(previousProductSlug, location.pathname));
+    }
+  };
+
+  return { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug };
 }

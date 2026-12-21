@@ -174,14 +174,14 @@ for (const colorScheme of ["light", "dark"]) {
 
       for (const product of PRODUCTS) {
         await page.goto(`/product/${product.slug}`);
-        const profile = page.locator(".product-profile");
-        await expect(profile.getByRole("heading", { name: product.name })).toBeVisible();
-        const heroMeta = profile.locator(".product-hero-meta");
+        const dialog = page.getByRole("dialog");
+        await expect(dialog.getByRole("heading", { name: product.name })).toBeVisible();
+        const heroMeta = dialog.locator(".product-hero-meta");
         const statusPills = heroMeta.locator(".product-status-label");
         const availabilityPills = heroMeta.locator(".product-availability-badge");
 
         if (product.price) {
-          await expect(profile.getByText(product.price).first()).toBeVisible();
+          await expect(dialog.getByText(product.price).first()).toBeVisible();
           await expect(statusPills).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(1);
           await expect(availabilityPills).toContainText(product.availabilityLabel);
@@ -192,23 +192,24 @@ for (const colorScheme of ["light", "dark"]) {
           }
           await assertBadgeFits(availabilityPills);
         } else {
-          await expect(profile.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
-          await expect(profile.locator(".product-facts-table").getByText(/From \$/)).toHaveCount(0);
+          await expect(dialog.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
+          await expect(dialog.locator(".product-facts-table").getByText(/From \$/)).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(0);
           await expect(statusPills).toHaveCount(1);
           await expect(statusPills).toContainText(product.status);
           await expect(statusPills.locator(".product-status-dot")).toBeVisible();
         }
 
-        const media = profile.locator(".product-hero-media");
+        const media = dialog.locator(".product-hero-media");
         if ((await media.count()) > 0) {
           const box = await media.boundingBox();
           expect(box.height).toBeGreaterThan(150);
-          expect(box.height).toBeLessThan(240);
+          expect(box.height).toBeLessThan(180);
+          expect(box.width).toBeLessThanOrEqual(242);
           expect(box.width).toBeGreaterThan(120);
         }
 
-        const facts = profile.locator(".product-hero-facts");
+        const facts = dialog.locator(".product-hero-facts");
         if ((await facts.count()) > 0) {
           const factsBox = await facts.boundingBox();
           expect(factsBox.x).toBeGreaterThanOrEqual(-1);
@@ -227,25 +228,26 @@ for (const width of [375, 430]) {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of ["mac-mini-m6-m5-pro", "iphone-14", "iphone-18", "studio-display-xdr"]) {
       await page.goto(`/product/${slug}`);
-      const profile = page.locator(".product-profile");
-      await expect(profile).toBeVisible();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
       await assertNoPageOverflow(page);
-      const hero = profile.locator(".product-hero");
+      const hero = dialog.locator(".product-hero");
       const heroBox = await hero.boundingBox();
       expect(heroBox.x).toBeGreaterThanOrEqual(0);
       expect(heroBox.x + heroBox.width).toBeLessThanOrEqual(width + 1);
-      const badge = profile.locator(".product-availability-badge");
+      const badge = dialog.locator(".product-availability-badge");
       if ((await badge.count()) > 0) {
         await assertBadgeFits(badge);
         const label = (await badge.innerText()).replace(/\s+/g, " ").trim();
         expect(label).toMatch(/Latest model|Discontinued/);
         expect(label.includes("\n")).toBeFalsy();
       }
-      const media = profile.locator(".product-hero-media");
+      const media = dialog.locator(".product-hero-media");
       if ((await media.count()) > 0) {
         const box = await media.boundingBox();
         expect(box.height).toBeGreaterThan(150);
-        expect(box.height).toBeLessThan(240);
+        expect(box.height).toBeLessThan(180);
+        expect(box.width).toBeLessThanOrEqual(242);
       }
     }
 
