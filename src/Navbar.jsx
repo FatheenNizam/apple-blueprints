@@ -1,6 +1,12 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BUYERS_GUIDE_PATH, getCatalogHomePath, isBuyersGuidePath } from "./catalogView";
+import {
+  BUYERS_GUIDE_PATH,
+  EXPLORE_PATH,
+  getCatalogHomePath,
+  isBuyersGuidePath,
+  isExplorePath,
+} from "./catalogView";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
@@ -13,6 +19,7 @@ const SEARCH_INPUT_ID = "product-search-input";
 const FALLBACK_MENU_ITEMS = [
   { title: "Timeline", url: "/" },
   { title: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
+  { title: "Explore", url: EXPLORE_PATH },
 ];
 
 function normalizeMenuItems(menuItems) {
@@ -25,10 +32,6 @@ function normalizeMenuItems(menuItems) {
       return { title: String(title), url: url || "#" };
     })
     .filter(Boolean);
-
-  if (fromContent.length >= 2) {
-    return fromContent;
-  }
 
   const seen = new Set(fromContent.map((item) => item.title.trim().toLowerCase()));
   const extras = FALLBACK_MENU_ITEMS.filter((item) => !seen.has(item.title.toLowerCase()));
@@ -58,11 +61,16 @@ function isNavItemCurrent(url, pathname) {
       .split("#")[0] || "/";
 
   if (path === "/") {
-    return !isBuyersGuidePath(pathname);
+    const currentPath = String(pathname || "/");
+    return currentPath === "/" || currentPath.startsWith("/product/");
   }
 
   if (path === BUYERS_GUIDE_PATH) {
     return isBuyersGuidePath(pathname);
+  }
+
+  if (path === EXPLORE_PATH) {
+    return isExplorePath(pathname);
   }
 
   return pathname === path;
@@ -199,7 +207,8 @@ export function Navbar() {
     const canFocusInPlace = !onProductPage && isElementVisible(input);
 
     if (!canFocusInPlace) {
-      const destination = onProductPage ? getCatalogHomePath(location.pathname) : "/";
+      const homePath = onProductPage ? getCatalogHomePath(location.pathname) : "/";
+      const destination = isExplorePath(homePath) || isExplorePath(location.pathname) ? "/" : homePath;
       if (location.pathname !== destination) {
         navigate(destination);
       }

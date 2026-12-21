@@ -45,7 +45,7 @@ export function injectProductSeo(html, seo) {
   next = replaceTag(
     next,
     /<meta property="og:type" content="[^"]*"\s*\/?>/,
-    `<meta property="og:type" content="product" />`,
+    `<meta property="og:type" content="${escapeHtml(seo.ogType || "product")}" />`,
   );
   next = replaceTag(
     next,
@@ -173,4 +173,15 @@ export async function writeProductHtmlPages({ outDir, env = {}, fetchImpl = fetc
   }
 
   return { outDir, pages };
+}
+
+export async function writeExploreHtmlPage({ outDir } = {}) {
+  const indexPath = join(outDir, "index.html");
+  const template = await readFile(indexPath, "utf8");
+  const seo = getRouteSeo({ pathname: "/explore" });
+  const html = injectProductSeo(template, seo);
+  const outFile = join(outDir, "explore", "index.html");
+  await mkdir(dirname(outFile), { recursive: true });
+  await writeFile(outFile, html, "utf8");
+  return { outFile, title: seo.title, html };
 }

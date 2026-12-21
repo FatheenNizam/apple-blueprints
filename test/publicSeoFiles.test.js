@@ -13,10 +13,11 @@ test("public robots.txt references the production sitemap", async () => {
   assert.match(robots, /Sitemap: https:\/\/appleblueprints.com\/sitemap.xml/);
 });
 
-test("public sitemap.xml lists the canonical timeline and buyers guide URLs", async () => {
+test("public sitemap.xml lists the canonical timeline, buyers guide, and explore URLs", async () => {
   const sitemap = await readFile(join(root, "public/sitemap.xml"), "utf8");
   assert.match(sitemap, /<loc>https:\/\/appleblueprints.com\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/appleblueprints.com\/buyers-guide<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/appleblueprints.com\/explore<\/loc>/);
 });
 
 test("web app manifest uses the Apple Blueprints name and real icon paths", async () => {
@@ -36,6 +37,10 @@ test("Netlify redirects send the archived MagSafe charger slug to the published 
   assert.match(
     redirects,
     /\/buyers-guide\/product\/magsafe-charger-25w-qi2\s+\/buyers-guide\/product\/magsafe-charger-25w\s+301/,
+  );
+  assert.match(
+    redirects,
+    /\/explore\/product\/magsafe-charger-25w-qi2\s+\/explore\/product\/magsafe-charger-25w\s+301/,
   );
   assert.match(netlify, /from = "\/product\/magsafe-charger-25w-qi2"/);
   assert.match(netlify, /to = "\/product\/magsafe-charger-25w"/);

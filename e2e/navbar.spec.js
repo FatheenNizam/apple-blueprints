@@ -112,6 +112,8 @@ for (const viewport of viewports) {
           await expect(menuButton).toHaveAttribute("aria-expanded", "true");
           await expect(menu.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
           await expect(menu.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
+          await expect(menu.getByRole("link", { name: "Explore" })).toBeVisible();
+          await expect(menu.getByRole("link", { name: "Compare" })).toHaveCount(0);
           await expectNoAxeViolations(page);
 
           await page.keyboard.press("Escape");
@@ -124,7 +126,12 @@ for (const viewport of viewports) {
           await expect(menu).toBeHidden();
 
           await menuButton.click();
-          await menu.getByRole("link", { name: "Buyer's Guide" }).click();
+          await menu.getByRole("link", { name: "Explore" }).click();
+          await expect(page).toHaveURL(/\/explore$/);
+          await expect(menu).toBeHidden();
+          await expect(page.getByRole("heading", { name: "Explore" })).toBeVisible();
+          await page.getByRole("button", { name: "Menu" }).click();
+          await page.locator("#navbar-menu").getByRole("link", { name: "Buyer's Guide" }).click();
           await expect(page).toHaveURL(/\/buyers-guide$/);
           await expect(menu).toBeHidden();
           await expect(page.getByRole("heading", { name: "Buyer's Guide" })).toBeVisible();
@@ -136,7 +143,19 @@ for (const viewport of viewports) {
           const links = page.locator(".navbar-links");
           await expect(links.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
           await expect(links.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
-          await links.getByRole("link", { name: "Buyer's Guide" }).click();
+          await expect(links.getByRole("link", { name: "Explore" })).toBeVisible();
+          await expect(links.getByRole("link", { name: "Compare" })).toHaveCount(0);
+          await links.getByRole("link", { name: "Explore" }).click();
+          await expect(page).toHaveURL(/\/explore$/);
+          await expect(page.locator(".navbar-links").getByRole("link", { name: "Explore" })).toHaveAttribute(
+            "aria-current",
+            "page",
+          );
+          await expect(page.locator(".navbar-links").getByRole("link", { name: "Timeline" })).not.toHaveAttribute(
+            "aria-current",
+            "page",
+          );
+          await page.locator(".navbar-links").getByRole("link", { name: "Buyer's Guide" }).click();
           await expect(page).toHaveURL(/\/buyers-guide$/);
           await expect(page.locator(".navbar-links").getByRole("link", { name: "Buyer's Guide" })).toHaveAttribute(
             "aria-current",

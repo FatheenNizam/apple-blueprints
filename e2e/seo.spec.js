@@ -42,6 +42,15 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   expect(await readMeta(page, 'meta[name="description"]')).toBe(
     "See what's good to buy today and what's worth waiting for.",
   );
+
+  await page.goto("/explore");
+  await expect(page).toHaveTitle("Explore Apple Products | Apple Blueprints");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://appleblueprints.com/explore");
+  expect(await readMeta(page, 'meta[name="description"]')).toBe(
+    "Browse Apple products by category, budget, or what's coming next.",
+  );
+  expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/explore");
+  expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
 });
 
 test("archived MagSafe charger slug redirects to the published product", async ({ page }) => {
@@ -80,6 +89,14 @@ test("product routes update the document title after catalog data loads", async 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index,follow");
 
   await page.goto("/buyers-guide/product/iphone-18-pro");
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
+  await expect(page).toHaveTitle("iPhone 18 Pro: Release Date, Price, and Features | Apple Blueprints");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://appleblueprints.com/product/iphone-18-pro",
+  );
+
+  await page.goto("/explore/product/iphone-18-pro");
   await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
   await expect(page).toHaveTitle("iPhone 18 Pro: Release Date, Price, and Features | Apple Blueprints");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -141,6 +158,13 @@ test("production build emits robots.txt, sitemap.xml, favicon, and manifest", as
   expect(robots).toContain("Sitemap: https://appleblueprints.com/sitemap.xml");
   expect(sitemap).toContain("https://appleblueprints.com/");
   expect(sitemap).toContain("https://appleblueprints.com/buyers-guide");
+  expect(sitemap).toContain("https://appleblueprints.com/explore");
+  if (existsSync(resolve(dist, "explore/index.html"))) {
+    const exploreHtml = readFileSync(resolve(dist, "explore/index.html"), "utf8");
+    expect(exploreHtml).toContain("Explore Apple Products | Apple Blueprints");
+    expect(exploreHtml).toContain('rel="canonical" href="https://appleblueprints.com/explore"');
+    expect(exploreHtml).toContain("CollectionPage");
+  }
   if (existsSync(resolve(dist, "product/iphone-18-pro/index.html"))) {
     const productHtml = readFileSync(resolve(dist, "product/iphone-18-pro/index.html"), "utf8");
     expect(productHtml).toContain("iPhone 18 Pro: Release Date, Price, and Features | Apple Blueprints");

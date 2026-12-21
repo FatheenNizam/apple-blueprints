@@ -1,14 +1,15 @@
 import { resolve } from "node:path";
 import { loadEnv } from "vite";
-import { writeProductHtmlPages } from "./prerender.js";
+import { writeExploreHtmlPage, writeProductHtmlPages } from "./prerender.js";
 
 const env = {
   ...loadEnv("production", process.cwd(), ""),
   ...process.env,
 };
 
+const outDir = resolve(process.cwd(), "src/dist");
 const result = await writeProductHtmlPages({
-  outDir: resolve(process.cwd(), "src/dist"),
+  outDir,
   env,
 });
 
@@ -17,3 +18,6 @@ if (result.pages.length === 0) {
 } else {
   console.log(`Product HTML prerender wrote ${result.pages.length} pages.`);
 }
+
+const explorePage = await writeExploreHtmlPage({ outDir });
+console.log(`Explore HTML prerender wrote ${explorePage.outFile}.`);

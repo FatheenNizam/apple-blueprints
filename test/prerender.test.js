@@ -3,7 +3,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { injectProductSeo, writeProductHtmlPages } from "../scripts/prerender.js";
+import { injectProductSeo, writeExploreHtmlPage, writeProductHtmlPages } from "../scripts/prerender.js";
 import { getRouteSeo } from "../src/seo.js";
 
 const template = `<!doctype html>
@@ -100,6 +100,19 @@ test("product HTML prerender writes per-product files when Contentful responds",
   assert.equal(result.pages.length, 1);
   const html = await readFile(join(dir, "product/iphone-18-pro/index.html"), "utf8");
   assert.match(html, /iPhone 18 Pro: Release Date, Price, and Features/);
+});
+
+test("explore HTML prerender writes collection metadata without Contentful", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-explore-prerender-"));
+  await writeFile(join(dir, "index.html"), template, "utf8");
+  const result = await writeExploreHtmlPage({ outDir: dir });
+  const html = await readFile(join(dir, "explore/index.html"), "utf8");
+  assert.equal(result.title, "Explore Apple Products | Apple Blueprints");
+  assert.match(html, /<title>Explore Apple Products \| Apple Blueprints<\/title>/);
+  assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/explore"/);
+  assert.match(html, /property="og:type" content="website"/);
+  assert.match(html, /"CollectionPage"/);
+  assert.match(html, /Browse Apple products by category, budget, or what's coming next\./);
 });
 
 test("product HTML prerender never throws when Contentful fails", async () => {

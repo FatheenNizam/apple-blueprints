@@ -1,8 +1,11 @@
 export const TIMELINE_VIEW = "timeline";
 export const BUY_GUIDE_VIEW = "buy-guide";
+export const EXPLORE_VIEW = "explore";
 export const BUYERS_GUIDE_PATH = "/buyers-guide";
+export const EXPLORE_PATH = "/explore";
 export const DEFAULT_DOCUMENT_TITLE = "Apple Blueprints | Keeping track of Apple's upcoming products";
 export const BUYERS_GUIDE_DOCUMENT_TITLE = "Buyer's Guide | Apple Blueprints";
+export const EXPLORE_DOCUMENT_TITLE = "Explore Apple Products | Apple Blueprints";
 
 const LEGACY_BUY_GUIDE_VIEWS = new Set(["buy-or-wait", "buy-guide", "buyers-guide"]);
 
@@ -21,12 +24,33 @@ export function isBuyersGuidePath(pathname = "/") {
   return path === BUYERS_GUIDE_PATH || path.startsWith(`${BUYERS_GUIDE_PATH}/`);
 }
 
+export function isExplorePath(pathname = "/") {
+  const path = normalizePathname(pathname);
+  return path === EXPLORE_PATH || path.startsWith(`${EXPLORE_PATH}/`);
+}
+
 export function getCatalogViewFromPath(pathname = "/") {
-  return isBuyersGuidePath(pathname) ? BUY_GUIDE_VIEW : TIMELINE_VIEW;
+  if (isBuyersGuidePath(pathname)) {
+    return BUY_GUIDE_VIEW;
+  }
+
+  if (isExplorePath(pathname)) {
+    return EXPLORE_VIEW;
+  }
+
+  return TIMELINE_VIEW;
 }
 
 export function getCatalogHomePath(pathname = "/") {
-  return isBuyersGuidePath(pathname) ? BUYERS_GUIDE_PATH : "/";
+  if (isBuyersGuidePath(pathname)) {
+    return BUYERS_GUIDE_PATH;
+  }
+
+  if (isExplorePath(pathname)) {
+    return EXPLORE_PATH;
+  }
+
+  return "/";
 }
 
 export function getProductDetailPath(slug, pathname = "/") {
@@ -34,11 +58,27 @@ export function getProductDetailPath(slug, pathname = "/") {
     return getCatalogHomePath(pathname);
   }
 
-  return isBuyersGuidePath(pathname) ? `${BUYERS_GUIDE_PATH}/product/${slug}` : `/product/${slug}`;
+  if (isBuyersGuidePath(pathname)) {
+    return `${BUYERS_GUIDE_PATH}/product/${slug}`;
+  }
+
+  if (isExplorePath(pathname)) {
+    return `${EXPLORE_PATH}/product/${slug}`;
+  }
+
+  return `/product/${slug}`;
 }
 
 export function getCatalogDocumentTitle(pathname = "/") {
-  return isBuyersGuidePath(pathname) ? BUYERS_GUIDE_DOCUMENT_TITLE : DEFAULT_DOCUMENT_TITLE;
+  if (isBuyersGuidePath(pathname)) {
+    return BUYERS_GUIDE_DOCUMENT_TITLE;
+  }
+
+  if (isExplorePath(pathname)) {
+    return EXPLORE_DOCUMENT_TITLE;
+  }
+
+  return DEFAULT_DOCUMENT_TITLE;
 }
 
 export function getLegacyBuyGuideRedirect(search = "") {
@@ -53,7 +93,7 @@ const LEGACY_PRODUCT_SLUGS = {
 
 export function getLegacyProductRedirect(pathname = "/") {
   const path = normalizePathname(pathname);
-  const match = path.match(/^(?:\/buyers-guide)?\/product\/([^/]+)$/);
+  const match = path.match(/^(?:\/(?:buyers-guide|explore))?\/product\/([^/]+)$/);
   if (!match) {
     return null;
   }

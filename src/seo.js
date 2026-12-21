@@ -2,7 +2,10 @@ import {
   BUYERS_GUIDE_DOCUMENT_TITLE,
   BUYERS_GUIDE_PATH,
   DEFAULT_DOCUMENT_TITLE,
+  EXPLORE_DOCUMENT_TITLE,
+  EXPLORE_PATH,
   isBuyersGuidePath,
+  isExplorePath,
   normalizePathname,
 } from "./catalogView.js";
 import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy.js";
@@ -13,6 +16,7 @@ export const SITE_ORIGIN = "https://appleblueprints.com";
 export const SITE_NAME = "Apple Blueprints";
 export const DEFAULT_DESCRIPTION = "Track rumored, announced, and released Apple products by year.";
 export const BUYERS_GUIDE_DESCRIPTION = "See what's good to buy today and what's worth waiting for.";
+export const EXPLORE_DESCRIPTION = "Browse Apple products by category, budget, or what's coming next.";
 export const NOT_FOUND_TITLE = "Page not found | Apple Blueprints";
 export const NOT_FOUND_DESCRIPTION = "This page could not be found on Apple Blueprints.";
 export const PRODUCT_TITLE_SUFFIX = "Release Date, Price, and Features | Apple Blueprints";
@@ -20,17 +24,32 @@ export const META_DESCRIPTION_MAX_LENGTH = 155;
 
 export function getProductSlugFromPath(pathname = "/") {
   const path = normalizePathname(pathname);
-  const match = path.match(/^(?:\/buyers-guide)?\/product\/([^/]+)$/);
+  const match = path.match(/^(?:\/(?:buyers-guide|explore))?\/product\/([^/]+)$/);
   return match ? decodeURIComponent(match[1]) : null;
 }
 
 export function isKnownAppPath(pathname = "/") {
   const path = normalizePathname(pathname);
-  if (path === "/" || path === BUYERS_GUIDE_PATH || path === "/news") {
+  if (path === "/" || path === BUYERS_GUIDE_PATH || path === EXPLORE_PATH || path === "/news") {
     return true;
   }
 
   return Boolean(getProductSlugFromPath(path));
+}
+
+export function getExploreJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": ["WebPage", "CollectionPage"],
+    name: "Explore Apple Products",
+    description: EXPLORE_DESCRIPTION,
+    url: `${SITE_ORIGIN}${EXPLORE_PATH}`,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: `${SITE_ORIGIN}/`,
+    },
+  };
 }
 
 export function getCanonicalUrl(pathname = "/") {
@@ -149,6 +168,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       robots: "noindex,follow",
       imageUrl: "",
       jsonLd: [],
+      ogType: "website",
     };
   }
 
@@ -171,6 +191,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       robots: "index,follow",
       imageUrl,
       jsonLd,
+      ogType: "product",
     };
   }
 
@@ -182,6 +203,19 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       robots: "index,follow",
       imageUrl: "",
       jsonLd: [],
+      ogType: "website",
+    };
+  }
+
+  if (isExplorePath(path) && path === EXPLORE_PATH) {
+    return {
+      title: EXPLORE_DOCUMENT_TITLE,
+      description: EXPLORE_DESCRIPTION,
+      canonicalUrl: `${SITE_ORIGIN}${EXPLORE_PATH}`,
+      robots: "index,follow",
+      imageUrl: "",
+      jsonLd: [getExploreJsonLd()],
+      ogType: "website",
     };
   }
 
@@ -192,6 +226,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
     robots: "index,follow",
     imageUrl: "",
     jsonLd: [],
+    ogType: "website",
   };
 }
 
@@ -248,7 +283,7 @@ export function applyRouteSeo(seo) {
   upsertCanonical(seo.canonicalUrl);
   upsertMeta("property", "og:title", seo.title);
   upsertMeta("property", "og:description", seo.description);
-  upsertMeta("property", "og:type", seo.jsonLd?.length ? "product" : "website");
+  upsertMeta("property", "og:type", seo.ogType || (seo.jsonLd?.[0]?.["@type"] === "Product" ? "product" : "website"));
   upsertMeta("property", "og:url", seo.canonicalUrl);
   upsertMeta("property", "og:site_name", SITE_NAME);
   upsertMeta("property", "og:image", seo.imageUrl || "");

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
 export const SITE_ORIGIN = "https://appleblueprints.com";
-export const STATIC_SITEMAP_PATHS = ["/", "/buyers-guide"];
+export const STATIC_SITEMAP_PATHS = ["/", "/buyers-guide", "/explore"];
 
 export function escapeXml(value) {
   return String(value)

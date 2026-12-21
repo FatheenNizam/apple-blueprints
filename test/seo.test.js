@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   BUYERS_GUIDE_DESCRIPTION,
   DEFAULT_DESCRIPTION,
+  EXPLORE_DESCRIPTION,
   NOT_FOUND_TITLE,
   getCanonicalUrl,
   getProductDocumentTitle,
@@ -31,9 +32,12 @@ test("known catalog and product paths are recognized", () => {
   assert.equal(isKnownAppPath("/buyers-guide/"), true);
   assert.equal(isKnownAppPath("/product/iphone-18-pro"), true);
   assert.equal(isKnownAppPath("/buyers-guide/product/iphone-18-pro"), true);
+  assert.equal(isKnownAppPath("/explore"), true);
+  assert.equal(isKnownAppPath("/explore/product/iphone-18-pro"), true);
   assert.equal(isKnownAppPath("/missing-page"), false);
   assert.equal(getProductSlugFromPath("/product/mac-mini-m6-m5-pro"), "mac-mini-m6-m5-pro");
   assert.equal(getProductSlugFromPath("/buyers-guide/product/iphone-14"), "iphone-14");
+  assert.equal(getProductSlugFromPath("/explore/product/iphone-18-pro"), "iphone-18-pro");
 });
 
 test("route SEO covers timeline, buyers guide, products, and 404", () => {
@@ -44,6 +48,7 @@ test("route SEO covers timeline, buyers guide, products, and 404", () => {
     robots: "index,follow",
     imageUrl: "",
     jsonLd: [],
+    ogType: "website",
   });
   assert.equal(getRouteSeo({ pathname: "/buyers-guide" }).description, BUYERS_GUIDE_DESCRIPTION);
   assert.equal(getRouteSeo({ pathname: "/buyers-guide" }).canonicalUrl, "https://appleblueprints.com/buyers-guide");
@@ -57,6 +62,23 @@ test("route SEO covers timeline, buyers guide, products, and 404", () => {
   assert.equal(getRouteSeo({ pathname: "/product/missing-slug", productMissing: true }).robots, "noindex,follow");
   assert.equal(getCanonicalUrl("/buyers-guide/"), "https://appleblueprints.com/buyers-guide");
   assert.equal(getCanonicalUrl("/buyers-guide/product/iphone-18-pro"), "https://appleblueprints.com/product/iphone-18-pro");
+  assert.equal(getCanonicalUrl("/explore/product/iphone-18-pro"), "https://appleblueprints.com/product/iphone-18-pro");
+});
+
+test("explore route SEO includes collection metadata and keeps product canonicals", () => {
+  const seo = getRouteSeo({ pathname: "/explore" });
+  assert.equal(seo.title, "Explore Apple Products | Apple Blueprints");
+  assert.equal(seo.description, EXPLORE_DESCRIPTION);
+  assert.equal(seo.canonicalUrl, "https://appleblueprints.com/explore");
+  assert.equal(seo.ogType, "website");
+  assert.deepEqual(seo.jsonLd[0]["@type"], ["WebPage", "CollectionPage"]);
+
+  const productSeo = getRouteSeo({
+    pathname: "/explore/product/iphone-18-pro",
+    product: releasedProduct,
+  });
+  assert.equal(productSeo.canonicalUrl, "https://appleblueprints.com/product/iphone-18-pro");
+  assert.equal(productSeo.ogType, "product");
 });
 
 test("product SEO uses the catalog description, image, canonical product URL, and JSON-LD", () => {
