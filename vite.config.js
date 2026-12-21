@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import { writeSitemap } from "./scripts/sitemap.js";
+import { writeProductHtmlPages } from "./scripts/prerender.js";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -12,8 +13,13 @@ export default defineConfig(({ mode }) => {
       {
         name: "apple-blueprints-sitemap",
         async closeBundle() {
+          const outDir = resolve(process.cwd(), "src/dist");
           await writeSitemap({
-            outFile: resolve(process.cwd(), "src/dist/sitemap.xml"),
+            outFile: resolve(outDir, "sitemap.xml"),
+            env,
+          });
+          await writeProductHtmlPages({
+            outDir,
             env,
           });
         },

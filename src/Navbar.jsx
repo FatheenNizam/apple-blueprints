@@ -58,7 +58,7 @@ function isNavItemCurrent(url, pathname) {
       .split("#")[0] || "/";
 
   if (path === "/") {
-    return !isBuyersGuidePath(pathname);
+    return pathname === "/" || pathname === "";
   }
 
   if (path === BUYERS_GUIDE_PATH) {

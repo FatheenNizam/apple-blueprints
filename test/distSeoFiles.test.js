@@ -32,4 +32,13 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   assert.doesNotMatch(html, /UA-136496029-2/);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/contentful/);
   assert.match(html, /name="mobile-web-app-capable"/);
+
+  const prerendered = join(dist, "product/iphone-18-pro/index.html");
+  if (existsSync(prerendered)) {
+    const productHtml = await readFile(prerendered, "utf8");
+    assert.match(productHtml, /iPhone 18 Pro: Release Date, Price, and Features \| Apple Blueprints/);
+    assert.match(productHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/product\/iphone-18-pro"/);
+    assert.match(productHtml, /"@type":"Product"/);
+    assert.match(productHtml, /"@type":"BreadcrumbList"/);
+  }
 });

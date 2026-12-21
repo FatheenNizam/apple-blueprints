@@ -73,16 +73,18 @@ export function App() {
   const activeProductName = activeProduct?.fields.productName;
   const isUnknownProduct = Boolean(productSlug) && !isCatalogLoading && !activeProduct;
   const isNotFound = !isKnownAppPath(location.pathname) || isUnknownProduct;
+  const isProductRoute = Boolean(productSlug) && !isUnknownProduct;
 
   useEffect(() => {
     applyRouteSeo(
       getRouteSeo({
         pathname: location.pathname,
+        product: activeProduct,
         productName: activeProductName,
         productMissing: isUnknownProduct,
       }),
     );
-  }, [location.pathname, activeProductName, isUnknownProduct]);
+  }, [location.pathname, activeProduct, activeProductName, isUnknownProduct]);
 
   const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
   const catalogProductLineGroups = useMemo(
@@ -377,6 +379,12 @@ export function App() {
               <main id="main-content" tabIndex={-1}>
                 {isNotFound ? (
                   <NotFound />
+                ) : isProductRoute ? (
+                  isCatalogLoading ? (
+                    <CatalogSkeleton view="product" />
+                  ) : (
+                    <Outlet />
+                  )
                 ) : (
                   <>
                     <ProductFilters />
@@ -411,11 +419,11 @@ export function App() {
                         )}
                       </div>
                     )}
+                    <Outlet />
                   </>
                 )}
               </main>
               <Footer lastUpdated={lastUpdated} />
-              {!isNotFound && <Outlet />}
             </div>
           </ProductFiltersContext.Provider>
         </SiteContentContext.Provider>

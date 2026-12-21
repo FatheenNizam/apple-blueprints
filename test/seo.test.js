@@ -5,10 +5,25 @@ import {
   DEFAULT_DESCRIPTION,
   NOT_FOUND_TITLE,
   getCanonicalUrl,
+  getProductDocumentTitle,
   getProductSlugFromPath,
   getRouteSeo,
   isKnownAppPath,
+  trimMetaDescription,
 } from "../src/seo.js";
+
+const releasedProduct = {
+  fields: {
+    productName: "iPhone 18 Pro",
+    description:
+      "The iPhone 18 Pro introduces a 48MP Fusion Main camera with variable aperture, the A20 Pro chip with a next-generation vapor chamber, a smaller Dynamic Island, and Siri AI in iOS 27.",
+    slug: "iphone-18-pro",
+    status: "released",
+    startingPrice: 1199,
+    productLine: "iPhone Pro",
+    images: [{ fields: { file: { url: "//images.ctfassets.net/example/iphone-18-pro.png" } } }],
+  },
+};
 
 test("known catalog and product paths are recognized", () => {
   assert.equal(isKnownAppPath("/"), true);
@@ -27,16 +42,63 @@ test("route SEO covers timeline, buyers guide, products, and 404", () => {
     description: DEFAULT_DESCRIPTION,
     canonicalUrl: "https://appleblueprints.com/",
     robots: "index,follow",
+    imageUrl: "",
+    jsonLd: [],
   });
   assert.equal(getRouteSeo({ pathname: "/buyers-guide" }).description, BUYERS_GUIDE_DESCRIPTION);
   assert.equal(getRouteSeo({ pathname: "/buyers-guide" }).canonicalUrl, "https://appleblueprints.com/buyers-guide");
   assert.equal(
     getRouteSeo({ pathname: "/product/iphone-18-pro", productName: "iPhone 18 Pro" }).title,
-    "iPhone 18 Pro | Apple Blueprints",
+    "iPhone 18 Pro: Release Date, Price, and Features | Apple Blueprints",
   );
   assert.equal(getRouteSeo({ pathname: "/does-not-exist" }).title, NOT_FOUND_TITLE);
   assert.equal(getRouteSeo({ pathname: "/does-not-exist" }).robots, "noindex,follow");
   assert.equal(getRouteSeo({ pathname: "/product/missing-slug", productMissing: true }).title, NOT_FOUND_TITLE);
   assert.equal(getRouteSeo({ pathname: "/product/missing-slug", productMissing: true }).robots, "noindex,follow");
   assert.equal(getCanonicalUrl("/buyers-guide/"), "https://appleblueprints.com/buyers-guide");
+  assert.equal(getCanonicalUrl("/buyers-guide/product/iphone-18-pro"), "https://appleblueprints.com/product/iphone-18-pro");
+});
+
+test("product SEO uses the catalog description, image, canonical product URL, and JSON-LD", () => {
+  const seo = getRouteSeo({
+    pathname: "/buyers-guide/product/iphone-18-pro",
+    product: releasedProduct,
+  });
+
+  assert.equal(seo.title, getProductDocumentTitle("iPhone 18 Pro"));
+  assert.equal(seo.canonicalUrl, "https://appleblueprints.com/product/iphone-18-pro");
+  assert.equal(seo.robots, "index,follow");
+  assert.equal(seo.imageUrl, "https://images.ctfassets.net/example/iphone-18-pro.png");
+  assert.ok(seo.description.length <= 155);
+  assert.equal(seo.jsonLd[0]["@type"], "Product");
+  assert.equal(seo.jsonLd[0].offers.priceCurrency, "USD");
+  assert.equal(seo.jsonLd[0].offers.price, 1199);
+  assert.equal(seo.jsonLd[1]["@type"], "BreadcrumbList");
+});
+
+test("rumored products omit offer structured data", () => {
+  const seo = getRouteSeo({
+    pathname: "/product/iphone-18",
+    product: {
+      fields: {
+        productName: "iPhone 18",
+        description: "The iPhone 18 is rumored to launch in early 2027.",
+        slug: "iphone-18",
+        status: "rumored",
+        productLine: "iPhone",
+      },
+    },
+  });
+
+  assert.equal(seo.jsonLd[0].offers, undefined);
+  assert.equal(seo.title, "iPhone 18: Release Date, Price, and Features | Apple Blueprints");
+});
+
+test("meta descriptions trim at a word boundary near 155 characters", () => {
+  const description = trimMetaDescription(
+    "The iPhone 18 Pro introduces a 48MP Fusion Main camera with variable aperture, the A20 Pro chip with a next-generation vapor chamber, a smaller Dynamic Island, and Siri AI in iOS 27.",
+  );
+  assert.ok(description.length <= 155);
+  assert.equal(description.includes("iOS 27"), false);
+  assert.equal(description.endsWith(" "), false);
 });

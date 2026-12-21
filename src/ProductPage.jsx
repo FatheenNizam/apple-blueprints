@@ -1,17 +1,13 @@
-import React, { useCallback, useContext, useEffect, useRef } from "react";
-import { useLocation, useParams } from "react-router-dom";
-import { router } from "./router";
+import React, { useContext } from "react";
+import { useParams } from "react-router-dom";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { CatalogContext } from "./CatalogContext";
-import { Modal } from "./Modal";
-import { ProductCard } from "./ProductCard";
-import { getCatalogHomePath } from "./catalogView";
+import { ProductProfile } from "./ProductProfile";
+import { ProductProfileSkeleton } from "./ProductProfileSkeleton";
 
 export function ProductPage() {
   const productsData = useContext(ProductsDataContext);
   const catalogProducts = useContext(CatalogContext);
-  const location = useLocation();
-
   const isCatalogLoaded = Array.isArray(productsData);
   const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products));
   const { product: slug } = useParams();
@@ -20,34 +16,13 @@ export function ProductPage() {
     catalogProducts?.find((item) => item.fields.slug === slug) ??
     allProducts?.find((item) => item.fields.slug === slug);
 
-  const previouslyFocusedRef = useRef(null);
+  if (!isCatalogLoaded) {
+    return <ProductProfileSkeleton />;
+  }
 
-  useEffect(() => {
-    previouslyFocusedRef.current = document.activeElement;
-
-    return () => {
-      const previouslyFocused = previouslyFocusedRef.current;
-      if (previouslyFocused instanceof HTMLElement) {
-        previouslyFocused.focus();
-      }
-    };
-  }, []);
-
-  const closeModal = useCallback(() => {
-    router.navigate(getCatalogHomePath(location.pathname));
-  }, [location.pathname]);
-
-  if (isCatalogLoaded && !product) {
+  if (!product) {
     return null;
   }
 
-  return (
-    <Modal onDismiss={closeModal}>
-      {product ? (
-        <ProductCard key={product.sys.id} product={product} onDismiss={closeModal} />
-      ) : (
-        <div id="loading-text">Loading product..</div>
-      )}
-    </Modal>
-  );
+  return <ProductProfile key={product.sys.id} product={product} />;
 }
