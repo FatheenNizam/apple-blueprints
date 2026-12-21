@@ -114,13 +114,8 @@ for (const colorScheme of ["light", "dark"]) {
       await expect(rumored).toHaveAttribute("aria-label", "iPhone 18, Rumored");
 
       await expect(page.locator('a[href="/product/iphone-14"]')).toBeVisible();
-
-      const legendItems = page.getByRole("list", { name: "Product status key" }).getByRole("listitem");
-      await expect(legendItems).toHaveCount(3);
-      await assertSingleRow(legendItems);
-      const legendBox = await page.getByRole("list", { name: "Product status key" }).boundingBox();
-      expect(legendBox.x).toBeGreaterThanOrEqual(0);
-      expect(legendBox.x + legendBox.width).toBeLessThanOrEqual(viewport.width + 1);
+      await expect(page.getByRole("list", { name: "Product status key" })).toHaveCount(0);
+      await expect(page.locator(".catalog-view-toggle")).toHaveCount(0);
 
       if (viewport.name === "desktop" && colorScheme === "light") {
         await page.screenshot({ path: `${ARTIFACTS}/timeline-desktop-light.png` });

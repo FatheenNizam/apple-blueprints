@@ -24,13 +24,16 @@ export function shouldShowYearJumpBar(years, catalogView = "timeline") {
   return catalogView === "timeline" && (years?.length ?? 0) >= YEAR_JUMP_MIN_YEARS;
 }
 
-export function getYearJumpScrollOffset(barHeight, extraGap = 20) {
+export function getYearJumpScrollOffset(barHeight, extraGap = 20, leadingOffset = 0) {
   const height = Number(barHeight);
+  const lead = Number(leadingOffset);
+  const leadPx = Number.isFinite(lead) && lead > 0 ? Math.ceil(lead) : 0;
+
   if (!Number.isFinite(height) || height <= 0) {
-    return YEAR_JUMP_DEFAULT_OFFSET;
+    return YEAR_JUMP_DEFAULT_OFFSET + leadPx;
   }
 
-  return Math.ceil(height + extraGap);
+  return Math.ceil(height + extraGap + leadPx);
 }
 
 export function getActiveTimelineYear(

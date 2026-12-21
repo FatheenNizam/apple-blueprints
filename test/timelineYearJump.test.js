@@ -119,4 +119,6 @@ test("clicking a year pill scrolls to that year heading", () => {
 test("year headings keep enough scroll margin to clear the sticky jump bar", () => {
   assert.equal(getYearJumpScrollOffset(52), 72);
   assert.equal(getYearJumpScrollOffset(0), 76);
+  assert.equal(getYearJumpScrollOffset(52, 20, 76), 148);
+  assert.equal(getYearJumpScrollOffset(0, 20, 64), 140);
 });

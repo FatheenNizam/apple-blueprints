@@ -12,7 +12,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "npm run serve -- --host 127.0.0.1 --port 4173 --strictPort",
+    command:
+      "bash -lc 'set -a; [ -f .env ] && . ./.env; set +a; npm run serve -- --host 127.0.0.1 --port 4173 --strictPort'",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: true,
     timeout: 120000,
