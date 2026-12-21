@@ -1233,9 +1233,9 @@ body::before {
 .product-item {
   box-sizing: border-box;
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   align-items: flex-start;
-  width: 100%;
+  width: max-content;
   min-width: 0;
   max-width: 100%;
   padding: 6px 8px;
@@ -1263,6 +1263,9 @@ body::before {
         background-color: var(--released-product-bg-hover);
       }
     }
+    &:focus-visible {
+      background-color: var(--released-product-bg-hover);
+    }
   }
   &.announced-product {
     color: var(--apple-system-orange);
@@ -1271,6 +1274,9 @@ body::before {
         background-color: var(--announced-product-bg-hover);
       }
     }
+    &:focus-visible {
+      background-color: var(--announced-product-bg-hover);
+    }
   }
   &.rumored-product {
     color: var(--apple-system-gray);
@@ -1278,6 +1284,9 @@ body::before {
       &:hover {
         background-color: var(--rumored-product-bg-hover);
       }
+    }
+    &:focus-visible {
+      background-color: var(--rumored-product-bg-hover);
     }
   }
 }
@@ -1291,6 +1300,7 @@ body::before {
 }
 
 .product-item-text {
+  flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
   text-align: left;
