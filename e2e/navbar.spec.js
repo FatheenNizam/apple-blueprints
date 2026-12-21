@@ -62,7 +62,8 @@ for (const viewport of viewports) {
         expect(backdrop).toContain("blur");
 
         const logoHeight = await logo.evaluate((image) => Number.parseFloat(getComputedStyle(image).height));
-        expect(logoHeight).toBeGreaterThanOrEqual(viewport.name === "mobile" ? 38 : 46);
+        expect(logoHeight).toBeGreaterThanOrEqual(viewport.name === "mobile" ? 32 : 38);
+        expect(logoHeight).toBeLessThanOrEqual(viewport.name === "mobile" ? 34.5 : 40.5);
 
         const timelineTitle = page.getByRole("heading", { level: 2, name: "Timeline" });
         await expect(timelineTitle).toBeVisible();
