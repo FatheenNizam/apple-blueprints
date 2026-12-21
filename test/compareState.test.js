@@ -8,7 +8,7 @@ import {
   getInlineCompareSelection,
   getInlineCompareTargets,
 } from "../src/generationLineage.js";
-import { buildCompareDiff, categorizeFeature } from "../src/compareDiff.js";
+import { buildBuyerTakeaways, buildCompareDiff, categorizeFeature, shortenBuyerPhrase } from "../src/compareDiff.js";
 
 function createProduct({ name, productLine, status = "released", releasedDate, slug, features }) {
   return {
@@ -35,7 +35,15 @@ const catalog = [
     name: "iPhone 17 Pro",
     productLine: "iPhone Pro",
     releasedDate: "2025-09-19T00:00:00Z",
-    features: ["A19 Pro chip", "Improved battery life", "Wi-Fi 7 support", "48MP telephoto camera"],
+    features: [
+      "A19 Pro chip",
+      "Vapor chamber cooling system",
+      "Improved battery life",
+      "Wi-Fi 7 support",
+      "48MP telephoto camera",
+      "Thinner display bezels",
+      "Redesigned aluminum-and-glass body",
+    ],
   }),
   createProduct({
     name: "iPhone 18 Pro",
@@ -43,6 +51,7 @@ const catalog = [
     releasedDate: "2026-09-18T00:00:00Z",
     features: [
       "A20 Pro chip",
+      "Next-generation vapor chamber cooling for highest sustained performance",
       "48MP Fusion Main camera with variable aperture",
       "Smaller Dynamic Island",
       "Improved battery life",
@@ -101,4 +110,26 @@ test("feature diffs categorize customer-facing upgrades and keep shared bullets 
   assert.equal(chip.leftOnly.includes("A20 Pro chip"), true);
   assert.equal(getNewerCompareSide(catalog[2], catalog[1]), "left");
   assert.equal(formatReleaseGap(catalog[1], catalog[2]), "12 months newer");
+});
+
+test("buyer takeaways stay capped, prioritized, and free of empty placeholders", () => {
+  assert.equal(shortenBuyerPhrase("48MP Fusion Main camera with variable aperture"), "48MP Fusion Main camera");
+
+  const newerRows = buildBuyerTakeaways(catalog[2], catalog[1]);
+  assert.equal(newerRows.length <= 4, true);
+  assert.deepEqual(
+    newerRows.map((row) => row.id),
+    ["chip", "display", "camera"],
+  );
+  assert.equal(newerRows[0].takeaway, "A19 Pro chip → A20 Pro chip");
+  assert.equal(newerRows[1].kind, "new");
+  assert.equal(newerRows[1].takeaway, "Smaller Dynamic Island");
+  assert.equal(newerRows[2].kind, "upgrade");
+  assert.equal(newerRows[2].takeaway.includes("48MP Fusion Main camera"), true);
+  assert.equal(newerRows.some((row) => row.takeaway.includes("—") || row.takeaway === ""), false);
+
+  const olderRows = buildBuyerTakeaways(catalog[0], catalog[1]);
+  assert.equal(olderRows.length <= 4, true);
+  assert.equal(olderRows[0].takeaway, "A18 Pro chip → A19 Pro chip");
+  assert.equal(olderRows.some((row) => row.kind === "missing" && row.takeaway.startsWith("Adds ")), true);
 });
