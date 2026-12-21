@@ -5,6 +5,7 @@ import {
   getCatalogHomePath,
   getCatalogViewFromPath,
   getLegacyBuyGuideRedirect,
+  getLegacyProductRedirect,
   getProductDetailPath,
   isBuyersGuidePath,
 } from "../src/catalogView.js";
@@ -31,8 +32,15 @@ test("legacy buy or wait query params redirect to the dedicated Buyer's Guide ro
   assert.equal(getLegacyBuyGuideRedirect("view=buy-guide"), "/buyers-guide");
   assert.equal(getLegacyBuyGuideRedirect("?view=timeline"), null);
   assert.equal(getCatalogDocumentTitle("/buyers-guide"), "Buyer's Guide | Apple Blueprints");
+  assert.equal(getCatalogDocumentTitle("/"), "Apple Blueprints | Keeping track of Apple's upcoming products");
+});
+
+test("archived MagSafe charger slug redirects to the published product route", () => {
+  assert.equal(getLegacyProductRedirect("/product/magsafe-charger-25w-qi2"), "/product/magsafe-charger-25w");
   assert.equal(
-    getCatalogDocumentTitle("/"),
-    "Apple Blueprints | Keeping track of Apple's upcoming products",
+    getLegacyProductRedirect("/buyers-guide/product/magsafe-charger-25w-qi2"),
+    "/buyers-guide/product/magsafe-charger-25w",
   );
+  assert.equal(getLegacyProductRedirect("/product/magsafe-charger-25w"), null);
+  assert.equal(getLegacyProductRedirect("/product/iphone-18-pro"), null);
 });

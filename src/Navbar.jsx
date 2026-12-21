@@ -52,7 +52,10 @@ function prefersReducedMotion() {
 }
 
 function isNavItemCurrent(url, pathname) {
-  const path = String(url || "").split("?")[0].split("#")[0] || "/";
+  const path =
+    String(url || "")
+      .split("?")[0]
+      .split("#")[0] || "/";
 
   if (path === "/") {
     return !isBuyersGuidePath(pathname);
@@ -236,8 +239,8 @@ export function Navbar() {
                   className="navbar-logo"
                   src={logoLight}
                   alt="Apple Blueprints"
-                  width="1848"
-                  height="343"
+                  width="862"
+                  height="160"
                   decoding="async"
                 />
               </picture>
