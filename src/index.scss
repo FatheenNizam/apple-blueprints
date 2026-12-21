@@ -1179,7 +1179,9 @@ body::before {
   display: flex;
   position: relative;
   flex-direction: column;
-  align-items: start;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
   margin-block-end: 0;
   padding: 12px 18px;
   gap: 6px;
@@ -1193,6 +1195,8 @@ body::before {
   }
 
   & li {
+    min-width: 0;
+    max-width: 100%;
     list-style: none;
   }
 }
@@ -1208,19 +1212,28 @@ body::before {
 .product-list-item {
   display: flex;
   align-items: start;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .product-item {
+  box-sizing: border-box;
   display: flex;
-  flex-shrink: 0;
-  align-items: center;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 6px 8px;
   gap: 6px;
   translate: -8px 0;
   border-radius: var(--border-radius-button);
   font-size: var(--text-base);
   line-height: 1.3;
+  text-align: left;
   text-decoration: none;
+  white-space: normal;
   transition:
     translate var(--transition-time) ease,
     background-color var(--transition-time) ease;
@@ -1264,6 +1277,14 @@ body::before {
   text-underline-offset: 4px;
 }
 
+.product-item-text {
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 .product-item:hover .product-item-text,
 .source-link:hover .source-link-text,
 .product-image-source-link:hover {
@@ -1273,6 +1294,7 @@ body::before {
 }
 
 .product-item-icon {
+  flex-shrink: 0;
   align-self: start;
 }
 
@@ -2139,6 +2161,8 @@ body::before {
   display: flex;
   flex-direction: column;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   height: 100%;
   padding: 14px 16px 12px;
   gap: 8px;
@@ -2162,6 +2186,8 @@ body::before {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  min-width: 0;
+  max-width: 100%;
   gap: 10px;
 }
 
@@ -2193,10 +2219,14 @@ body::before {
 }
 
 .buy-guide-model {
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   color: var(--text-primary);
   font-weight: 600;
   font-size: var(--text-base);
+  text-align: left;
+  white-space: normal;
   overflow-wrap: break-word;
 }
 
