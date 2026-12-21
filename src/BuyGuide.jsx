@@ -13,12 +13,12 @@ export function BuyGuide({ groups, categoryGroups }) {
 
   if (!categories?.length) {
     return (
-      <div id="buy-guide" className="section buy-guide" role="tabpanel" aria-labelledby="catalog-view-buy-guide" />
+      <div id="buy-guide" className="section buy-guide" />
     );
   }
 
   return (
-    <div id="buy-guide" className="section buy-guide" role="tabpanel" aria-labelledby="catalog-view-buy-guide">
+    <div id="buy-guide" className="section buy-guide">
       <div className="buy-guide-header">
         <div className="buy-guide-intro">
           <h2>Buyer's Guide</h2>

@@ -61,9 +61,14 @@ for (const viewport of viewports) {
         const backdrop = await navbar.evaluate((element) => getComputedStyle(element).backdropFilter);
         expect(backdrop).toContain("blur");
 
+        const logoHeight = await logo.evaluate((image) => Number.parseFloat(getComputedStyle(image).height));
+        expect(logoHeight).toBeGreaterThanOrEqual(viewport.name === "mobile" ? 38 : 46);
+
         const searchField = page.locator("#product-search-input");
         const searchBox = await searchField.boundingBox();
-        expect(searchBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
+        expect(searchBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height + 16);
+        await expect(page.locator(".catalog-view-toggle")).toHaveCount(0);
+        await expect(page.getByRole("list", { name: "Product status key" })).toHaveCount(0);
 
         const searchButton = page.getByRole("button", { name: "Search products" });
         const searchButtonBox = await searchButton.boundingBox();
@@ -84,9 +89,6 @@ for (const viewport of viewports) {
             expect(yearTop).toBeLessThanOrEqual(1);
           }
           await page.evaluate(() => window.scrollTo(0, 0));
-
-          const toggleBox = await page.locator(".catalog-view-toggle").boundingBox();
-          expect(toggleBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
 
           const menuButton = page.getByRole("button", { name: "Menu" });
           await expect(menuButton).toBeVisible();
@@ -117,9 +119,11 @@ for (const viewport of viewports) {
           await menu.getByRole("link", { name: "Buyer's Guide" }).click();
           await expect(page).toHaveURL(/\/buyers-guide$/);
           await expect(menu).toBeHidden();
-          await expect(page.locator("#catalog-view-buy-guide")).toHaveAttribute("aria-selected", "true");
+          await expect(page.getByRole("heading", { name: "Buyer's Guide" })).toBeVisible();
+          const guideSearch = await page.locator("#product-search-input").boundingBox();
+          const guideNav = await page.locator("#navbar").boundingBox();
+          expect(guideSearch.y).toBeGreaterThanOrEqual(guideNav.y + guideNav.height + 16);
         } else {
-          await expect(page.locator(".catalog-view-toggle")).toBeHidden();
           await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
           const links = page.locator(".navbar-links");
           await expect(links.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");

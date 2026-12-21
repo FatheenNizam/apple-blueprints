@@ -350,14 +350,14 @@ body::before {
 .navbar-logo {
   display: block;
   width: auto;
-  max-width: min(196px, 48vw);
-  height: 26px;
+  max-width: min(260px, 62vw);
+  height: 40px;
   object-fit: contain;
   object-position: left center;
 
   @media (min-width: ($mobileBreakpoint + 1px)) {
-    max-width: 240px;
-    height: 32px;
+    max-width: 340px;
+    height: 48px;
   }
 }
 
@@ -568,160 +568,11 @@ body::before {
   white-space: nowrap;
 }
 
-.catalog-view-toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 20px;
-  gap: 12px;
-
-  @media (max-width: $mobileBreakpoint) {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  @media (min-width: ($mobileBreakpoint + 1px)) {
-    justify-content: flex-start;
-    margin-top: 16px;
-
-    .catalog-view-toggle {
-      display: none;
-    }
-
-    .status-legend-pill {
-      margin-left: 0;
-    }
-
-    &:not(:has(.status-legend-pill)) {
-      display: none;
-    }
-  }
-}
-
-.catalog-view-toggle {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: stretch;
-  width: fit-content;
-  max-width: 100%;
-  padding: 3px;
-  gap: 2px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--border-radius-navbar);
-  background-color: var(--month-card-bg);
-  box-shadow: var(--box-shadow);
-
-  @media (max-width: $mobileBreakpoint) {
-    display: flex;
-    width: 100%;
-  }
-}
-
-.catalog-view-toggle-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 108px;
-  padding: 8px 14px;
-  border-radius: calc(var(--border-radius-navbar) - 3px);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color var(--transition-time) ease,
-    color var(--transition-time) ease;
-
-  &.is-selected {
-    background-color: var(--footer-button-bg);
-    color: var(--text-primary);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: var(--text-primary);
-      text-decoration: none;
-    }
-  }
-
-  @media (max-width: $mobileBreakpoint) {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
 .search-filter-toolbar {
   display: flex;
   align-items: stretch;
-  padding-top: 12px;
+  padding-top: 28px;
   gap: 10px;
-}
-
-.status-legend-pill {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  margin: 0 0 0 auto;
-  padding: 6px 14px;
-  gap: 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background-color: var(--month-card-bg);
-  list-style: none;
-
-  @media (max-width: $mobileBreakpoint) {
-    align-self: flex-start;
-    width: fit-content;
-    margin-left: 0;
-    padding: 6px 12px;
-    gap: 14px;
-  }
-}
-
-.status-legend-item {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-weight: 500;
-  font-size: 13px;
-  line-height: 1.2;
-  white-space: nowrap;
-
-  @media (max-width: $mobileBreakpoint) {
-    gap: 5px;
-    font-size: 12px;
-  }
-}
-
-.status-legend-dot {
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-
-  @media (max-width: $mobileBreakpoint) {
-    width: 7px;
-    height: 7px;
-  }
-}
-
-.status-legend-item.released-product .status-legend-dot {
-  background-color: var(--apple-system-green);
-}
-
-.status-legend-item.announced-product .status-legend-dot {
-  background-color: var(--apple-system-orange);
-}
-
-.status-legend-item.rumored-product .status-legend-dot {
-  background-color: var(--apple-system-gray);
-}
-
-.status-legend-label {
-  color: var(--text-secondary);
-  text-decoration: none;
 }
 
 .filters-toggle-button {
@@ -2348,12 +2199,11 @@ body::before {
 .buy-guide {
   display: flex;
   flex-direction: column;
-  padding-top: 4px;
+  padding-top: 28px;
   padding-bottom: var(--vertical-padding);
   gap: 36px;
 
   @media (max-width: $mobileBreakpoint) {
-    padding-top: 16px;
     gap: 32px;
   }
 }
@@ -2361,7 +2211,7 @@ body::before {
 .buy-guide-header {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .buy-guide-header .search-filter-toolbar,

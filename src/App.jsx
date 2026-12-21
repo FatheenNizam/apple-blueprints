@@ -29,7 +29,6 @@ import {
 import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLine } from "./productLineHierarchy";
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 import { CatalogContext } from "./CatalogContext";
-import { CatalogViewToggle } from "./CatalogViewToggle";
 import { BuyGuide } from "./BuyGuide";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 
@@ -356,12 +355,11 @@ export function App() {
                 <Navbar />
               </header>
               <main id="main-content" tabIndex={-1}>
-                <CatalogViewToggle view={catalogView} />
                 <ProductFilters />
                 {catalogView === "buy-guide" ? (
                   <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
                 ) : (
-                  <div id="product-timeline" role="tabpanel" aria-labelledby="catalog-view-timeline">
+                  <div id="product-timeline">
                     {showEmptyState ? (
                       <FilterEmptyState />
                     ) : (
