@@ -32,7 +32,8 @@ export function YearJumpBar({ years }) {
     }
 
     const updateOffset = () => {
-      const nextOffset = getYearJumpScrollOffset(stickyRef.current?.getBoundingClientRect().height);
+      const navbarBottom = document.getElementById("navbar")?.getBoundingClientRect().bottom ?? 0;
+      const nextOffset = getYearJumpScrollOffset(stickyRef.current?.getBoundingClientRect().height, 20, navbarBottom);
       setScrollOffset(nextOffset);
       document.documentElement.style.setProperty("--year-jump-offset", `${nextOffset}px`);
     };
@@ -57,11 +58,12 @@ export function YearJumpBar({ years }) {
       return undefined;
     }
 
+    const navbarClearance = Math.ceil(document.getElementById("navbar")?.getBoundingClientRect().bottom ?? 0);
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsStuck(!entry.isIntersecting);
       },
-      { threshold: 1 },
+      { rootMargin: `-${navbarClearance}px 0px 0px 0px`, threshold: 1 },
     );
 
     observer.observe(sentinel);

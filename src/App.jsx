@@ -343,7 +343,7 @@ export function App() {
               <a className="skip-link" href="#main-content">
                 Skip to main content
               </a>
-              <header>
+              <header id="top">
                 <Navbar />
               </header>
               <main id="main-content" tabIndex={-1}>

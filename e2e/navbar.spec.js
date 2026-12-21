@@ -1,0 +1,114 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const viewports = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1440, height: 900 },
+];
+
+const colorSchemes = ["light", "dark"];
+
+async function expectNoHorizontalOverflow(page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function expectNoAxeViolations(page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+}
+
+test("search on a product page returns to the catalog search field", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/product/example");
+  await page.locator("#navbar [aria-label='Search products']").evaluate((button) => button.click());
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("#product-search-input")).toBeFocused();
+  await expectNoHorizontalOverflow(page);
+});
+
+for (const viewport of viewports) {
+  for (const colorScheme of colorSchemes) {
+    test.describe(`navbar ${viewport.name} ${colorScheme}`, () => {
+      test.use({
+        viewport: { width: viewport.width, height: viewport.height },
+        colorScheme,
+      });
+
+      test("floating pill, search, menu, overflow, and WCAG AA", async ({ page }) => {
+        await page.goto("/");
+        const navbar = page.locator("#navbar");
+        await expect(navbar).toBeVisible();
+
+        const logo = page.locator(".navbar-logo");
+        await expect(logo).toBeVisible();
+        await expect(logo).toHaveAttribute("alt", "Apple Blueprints");
+        await expect(page.getByRole("heading", { level: 1, name: "Apple Blueprints" })).toBeVisible();
+        const currentSrc = await logo.evaluate((image) => image.currentSrc);
+        expect(currentSrc).toContain(colorScheme === "dark" ? "logo-dark" : "logo-light");
+
+        const navBox = await navbar.boundingBox();
+        expect(navBox.y).toBeGreaterThan(0);
+        expect(navBox.y).toBeLessThan(20);
+        expect(navBox.x).toBeGreaterThanOrEqual(8);
+        expect(navBox.x + navBox.width).toBeLessThanOrEqual(viewport.width - 8);
+        await expect(navbar).toHaveCSS("border-radius", "9999px");
+        const backdrop = await navbar.evaluate((element) => getComputedStyle(element).backdropFilter);
+        expect(backdrop).toContain("blur");
+
+        const toggleBox = await page.locator(".catalog-view-toggle").boundingBox();
+        expect(toggleBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
+
+        const searchButton = page.getByRole("button", { name: "Search products" });
+        const searchButtonBox = await searchButton.boundingBox();
+        expect(searchButtonBox.width).toBeGreaterThanOrEqual(40);
+        expect(searchButtonBox.height).toBeGreaterThanOrEqual(40);
+        await searchButton.click();
+        await expect(page.locator("#product-search-input")).toBeFocused();
+
+        if (viewport.name === "mobile") {
+          const menuButton = page.getByRole("button", { name: "Menu" });
+          await expect(menuButton).toBeVisible();
+          const menuButtonBox = await menuButton.boundingBox();
+          expect(menuButtonBox.width).toBeGreaterThanOrEqual(40);
+          expect(menuButtonBox.height).toBeGreaterThanOrEqual(40);
+
+          await menuButton.click();
+          const menu = page.locator("#navbar-menu");
+          await expect(menu).toBeVisible();
+          await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+          await expect(menu.getByRole("link", { name: "Timeline" })).toBeVisible();
+          await expect(menu.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
+          await expectNoAxeViolations(page);
+
+          await page.keyboard.press("Escape");
+          await expect(menu).toBeHidden();
+          await expect(menuButton).toBeFocused();
+          await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+          await menuButton.click();
+          await page.mouse.click(8, viewport.height - 24);
+          await expect(menu).toBeHidden();
+
+          await menuButton.click();
+          await menu.getByRole("link", { name: "Buyer's Guide" }).click();
+          await expect(page).toHaveURL(/\/buyers-guide$/);
+          await expect(menu).toBeHidden();
+        } else {
+          await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
+          const links = page.locator(".navbar-links");
+          await expect(links.getByRole("link", { name: "Timeline" })).toBeVisible();
+          await expect(links.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
+          await links.getByRole("link", { name: "Buyer's Guide" }).click();
+          await expect(page).toHaveURL(/\/buyers-guide$/);
+        }
+
+        await expectNoHorizontalOverflow(page);
+        await expectNoAxeViolations(page);
+      });
+    });
+  }
+}

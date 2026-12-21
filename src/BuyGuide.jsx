@@ -11,7 +11,9 @@ export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
 
   if (!categories?.length) {
-    return null;
+    return (
+      <div id="buy-guide" className="section buy-guide" role="tabpanel" aria-labelledby="catalog-view-buy-guide" />
+    );
   }
 
   return (
