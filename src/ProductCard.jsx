@@ -15,7 +15,9 @@ import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
 import { SourcesSection } from "./SourcesSection";
 import { getEffectiveProductLine } from "./productLineHierarchy";
-import { formatProductHeroDate, getProductShareUrl, getProductStatusLabel } from "./productModal";
+import { formatProductHeroDate, getProductModalStatusPill, getProductShareUrl } from "./productModal";
+import { ProductAvailabilityBadge, ProductStartingPrice } from "./ProductCommercial";
+import { formatProductStartingPrice, getAvailability } from "./productPricing";
 
 export function ProductCard({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
@@ -45,8 +47,10 @@ export function ProductCard({ product, onDismiss }) {
 
   const [copyState, setCopyState] = useState("idle");
   const relativeTime = formatDistanceToNow(new Date(updatedProduct?.sys.updatedAt), { addSuffix: true });
-  const statusLabel = getProductStatusLabel(updatedProduct.fields.status);
   const heroDate = formatProductHeroDate(updatedProduct);
+  const availability = getAvailability(updatedProduct);
+  const statusPill = getProductModalStatusPill(updatedProduct.fields.status, availability);
+  const priceLabel = formatProductStartingPrice(updatedProduct);
   const productLine = getEffectiveProductLine(updatedProduct);
   const familyLabel = productLine;
 
@@ -129,19 +133,35 @@ export function ProductCard({ product, onDismiss }) {
               <button type="button" className="fa-solid fa-xmark close-button" onClick={onDismiss} aria-label="Close" />
             </div>
             <div className="product-card-content">
-              <header className="product-hero">
+              <div className="product-hero">
                 <div className="product-hero-copy">
                   <div className="product-hero-meta">
-                    {statusLabel && (
+                    {statusPill?.field === "status" && (
                       <div
-                        className={`product-status-label ${updatedProduct.fields.status}-product`}
+                        className={`product-status-label ${statusPill.tone}-product`}
                         {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "status" })}
                       >
-                        <span className="product-status-dot" aria-hidden="true" />
-                        <span className="product-status-label-text">{statusLabel}</span>
+                        {statusPill.dot && <span className="product-status-dot" aria-hidden="true" />}
+                        <span className="product-status-label-text">{statusPill.label}</span>
                       </div>
                     )}
-                    {heroDate && <span className="product-hero-date">{heroDate}</span>}
+                    {statusPill?.field === "availability" && (
+                      <ProductAvailabilityBadge
+                        availability={availability}
+                        entryId={product.sys.id}
+                        showDot={statusPill.dot}
+                      />
+                    )}
+                    {(heroDate || priceLabel) && (
+                      <div className="product-hero-facts">
+                        {heroDate && <span className="product-hero-date">{heroDate}</span>}
+                        <ProductStartingPrice
+                          amount={updatedProduct.fields.startingPrice}
+                          entryId={product.sys.id}
+                          className="product-hero-price"
+                        />
+                      </div>
+                    )}
                   </div>
                   <h2
                     className="product-name"
@@ -167,7 +187,7 @@ export function ProductCard({ product, onDismiss }) {
                     ))}
                   </div>
                 )}
-              </header>
+              </div>
 
               <ReleaseCycleSection product={updatedProduct} />
 
@@ -208,7 +228,7 @@ export function ProductCard({ product, onDismiss }) {
                 <SourcesSection product={updatedProduct} />
               </div>
             </div>
-            <footer className="product-card-footer">
+            <div className="product-card-footer">
               <GenerationNav product={updatedProduct} />
               <div className="product-footer-meta">
                 <span>Updated {relativeTime}</span>
@@ -231,7 +251,7 @@ export function ProductCard({ product, onDismiss }) {
                   {copyState === "error" ? "Unable to copy product link" : ""}
                 </span>
               </div>
-            </footer>
+            </div>
           </div>
         </div>
       </div>

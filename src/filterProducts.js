@@ -1,11 +1,12 @@
-import { productLinePriority } from "./productLinePriority";
-import { statusLabels } from "./statusLabels";
-import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch";
+import { productLinePriority } from "./productLinePriority.js";
+import { statusLabels } from "./statusLabels.js";
+import { availabilityLabels, AVAILABILITY_OPTIONS, getAvailability } from "./productPricing.js";
+import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
 import {
   getCatalogProductLineGroups,
   getEffectiveProductLine,
   getProductLineFilterChips,
-} from "./productLineHierarchy";
+} from "./productLineHierarchy.js";
 
 export const DEFAULT_SORT = "newest";
 
@@ -14,6 +15,8 @@ export const STATUS_OPTIONS = [
   { id: "announced", label: "Announced" },
   { id: "released", label: "Released" },
 ];
+
+export { AVAILABILITY_OPTIONS };
 
 export const SORT_OPTIONS = [
   { id: "newest", label: "Newest first" },
@@ -45,6 +48,7 @@ export function createDefaultFilters() {
   return {
     query: "",
     statuses: [],
+    availabilities: [],
     productLines: [],
     years: [],
     sortOrder: DEFAULT_SORT,
@@ -104,6 +108,13 @@ export function productMatchesFilters(product, filters, { ignore = [] } = {}) {
   }
 
   if (!ignore.includes("statuses") && !matchesSelectedValues(filters.statuses, product?.fields?.status)) {
+    return false;
+  }
+
+  if (
+    !ignore.includes("availabilities") &&
+    !matchesSelectedValues(filters.availabilities ?? [], getAvailability(product) ?? "")
+  ) {
     return false;
   }
 
@@ -188,7 +199,9 @@ export function getFacetCounts(products, filters, facet) {
         ? getEffectiveProductLine(product)
         : facet === "statuses"
           ? product?.fields?.status
-          : getProductReleaseYear(product);
+          : facet === "availabilities"
+            ? getAvailability(product)
+            : getProductReleaseYear(product);
 
     if (!value) {
       return;
@@ -218,7 +231,8 @@ export function getActivePresetId(filters) {
     (preset) =>
       arraysEqual(filters.statuses, preset.filters.statuses) &&
       arraysEqual(filters.productLines, preset.filters.productLines) &&
-      arraysEqual(filters.years, preset.filters.years),
+      arraysEqual(filters.years, preset.filters.years) &&
+      (filters.availabilities ?? []).length === 0,
   );
 
   return matchingPreset?.id ?? null;
@@ -231,7 +245,11 @@ export function getActiveFilterCount(filters, catalogProductLines = []) {
   ).length;
 
   return (
-    filters.statuses.length + productLineChipCount + filters.years.length + (filters.sortOrder !== DEFAULT_SORT ? 1 : 0)
+    filters.statuses.length +
+    (filters.availabilities ?? []).length +
+    productLineChipCount +
+    filters.years.length +
+    (filters.sortOrder !== DEFAULT_SORT ? 1 : 0)
   );
 }
 
@@ -252,6 +270,15 @@ export function getActiveFilterChips(filters, catalogProductLines = []) {
       type: "statuses",
       value: status,
       label: statusLabels[status] ?? status,
+    });
+  });
+
+  (filters.availabilities ?? []).forEach((availability) => {
+    chips.push({
+      id: `availability-${availability}`,
+      type: "availabilities",
+      value: availability,
+      label: availabilityLabels[availability] ?? availability,
     });
   });
 

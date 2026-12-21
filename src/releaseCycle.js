@@ -1,4 +1,5 @@
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
+import { getAvailability, getStartingPrice } from "./productPricing.js";
 import { getCatalogProductLineGroups, getEffectiveProductLine, getProductLineGroup } from "./productLineHierarchy.js";
 import { productLinePriority } from "./productLinePriority.js";
 
@@ -606,6 +607,8 @@ function summarizeProduct(product) {
     releasedDate: product.fields?.releasedDate ?? null,
     announcedDate: product.fields?.announcedDate ?? null,
     rumoredDate: product.fields?.rumoredDate ?? null,
+    startingPrice: getStartingPrice(product),
+    availability: getAvailability(product),
     imageUrl: getProductThumbnailUrl(product),
   };
 }
@@ -1001,6 +1004,13 @@ function cycleMatchesFilters(cycle, filters, catalogProducts) {
   if (filters.statuses?.length > 0) {
     const statuses = new Set([cycle.latestProduct?.status, cycle.upcomingSuccessor?.status].filter(Boolean));
     if (!filters.statuses.some((status) => statuses.has(status))) {
+      return false;
+    }
+  }
+
+  if ((filters.availabilities ?? []).length > 0) {
+    const featured = cycle.latestProduct ?? cycle.upcomingSuccessor;
+    if (!filters.availabilities.includes(featured?.availability)) {
       return false;
     }
   }

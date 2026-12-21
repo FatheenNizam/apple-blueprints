@@ -1,4 +1,5 @@
 import { formatFriendlyAge, formatFriendlyCycle, getProductDateValue, parseCatalogDate } from "./releaseCycle.js";
+import { getAvailabilityLabel } from "./productPricing.js";
 
 export function getProductStatusLabel(status = "") {
   if (status === "released") {
@@ -11,6 +12,22 @@ export function getProductStatusLabel(status = "") {
     return "Rumored";
   }
   return "";
+}
+
+export function getProductModalStatusPill(status, availability) {
+  if (status === "released" && availability === "current") {
+    return { label: getAvailabilityLabel("current"), tone: "current", dot: true, field: "availability" };
+  }
+  if (status === "released" && availability === "discontinued") {
+    return { label: getAvailabilityLabel("discontinued"), tone: "discontinued", dot: false, field: "availability" };
+  }
+
+  const label = getProductStatusLabel(status);
+  if (!label) {
+    return null;
+  }
+
+  return { label, tone: status, dot: true, field: "status" };
 }
 
 export function formatProductHeroDate(product) {
@@ -56,7 +73,9 @@ export function formatProductHeroDate(product) {
 
 export function getRumoredWindowLabel(product) {
   const features = product?.fields?.features ?? [];
-  const match = features.find((feature) => /\b(launch window|expected)\b/i.test(feature) && /\b20\d{2}\b/.test(feature));
+  const match = features.find(
+    (feature) => /\b(launch window|expected)\b/i.test(feature) && /\b20\d{2}\b/.test(feature),
+  );
   if (!match) {
     return "";
   }

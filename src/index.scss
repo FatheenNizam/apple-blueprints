@@ -55,6 +55,10 @@ $tabletBreakpoint: 1023px;
   --announced-product-text-color: #603408;
   --rumored-product-bg: #e9ebed;
   --rumored-product-text-color: #171a1d;
+  --current-badge-bg: #bef9c6;
+  --current-badge-text: #0f4a21;
+  --discontinued-badge-bg: #e6e8ec;
+  --discontinued-badge-text: #2a3038;
 
   --released-product-bg-hover: rgba(8, 127, 6, 0.1);
   --announced-product-bg-hover: rgba(230, 125, 6, 0.1);
@@ -139,6 +143,10 @@ $tabletBreakpoint: 1023px;
     --announced-product-text-color: #facd6f;
     --rumored-product-bg: #4d565f;
     --rumored-product-text-color: #ffffff;
+    --current-badge-bg: #152a19;
+    --current-badge-text: #93f5a5;
+    --discontinued-badge-bg: #343c46;
+    --discontinued-badge-text: #f4f6f8;
 
     --link: var(--apple-system-blue);
     --footer-button-bg: rgba(255, 255, 255, 0.05);
@@ -985,6 +993,18 @@ body::before {
     background-color: var(--released-product-bg);
     color: var(--released-product-text-color);
   }
+
+  &.is-selected.availability-current {
+    border-color: var(--apple-system-green);
+    background-color: var(--current-badge-bg);
+    color: var(--current-badge-text);
+  }
+
+  &.is-selected.availability-discontinued {
+    border-color: #6d7480;
+    background-color: var(--discontinued-badge-bg);
+    color: var(--discontinued-badge-text);
+  }
 }
 
 .filter-panel-footer {
@@ -1290,6 +1310,15 @@ body::before {
   overflow-wrap: break-word;
 }
 
+.buy-guide-price {
+  color: var(--text-secondary);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
 .product-item:hover .product-item-text,
 .source-link:hover .source-link-text {
   @media (hover: hover) and (pointer: fine) {
@@ -1326,8 +1355,8 @@ body::before {
   > div {
     box-sizing: border-box;
     width: 100%;
-    max-width: 100%;
     min-width: 0;
+    max-width: 100%;
   }
 }
 #loading-text {
@@ -1354,11 +1383,11 @@ body::before {
   gap: var(--vertical-padding);
   pointer-events: none;
   @media screen and (max-width: $mobileBreakpoint) {
+    position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
     left: 0;
-    position: fixed;
     width: 100%;
     max-width: 100%;
     height: 100dvh;
@@ -1476,8 +1505,8 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   padding: 14px 20px;
+  gap: 12px;
   border-bottom: 1px solid var(--border);
   @media (max-width: $mobileBreakpoint) {
     padding-top: calc(12px + env(safe-area-inset-top, 0px));
@@ -1497,8 +1526,8 @@ body::before {
 .product-status-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   padding: 4px 8px;
+  gap: 6px;
   border-radius: 999px;
   font-weight: 400;
   font-size: var(--text-xs);
@@ -1524,6 +1553,28 @@ body::before {
   background: currentColor;
 }
 
+.product-availability-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  gap: 6px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  white-space: nowrap;
+
+  &.is-current {
+    background-color: var(--current-badge-bg);
+    color: var(--current-badge-text);
+  }
+
+  &.is-discontinued {
+    background-color: var(--discontinued-badge-bg);
+    color: var(--discontinued-badge-text);
+  }
+}
+
 .product-name {
   margin: 0;
   font-weight: 600;
@@ -1544,13 +1595,13 @@ body::before {
 }
 
 .product-hero-media {
-  display: grid;
-  place-items: center;
   box-sizing: border-box;
+  display: grid;
   flex-shrink: 0;
+  place-items: center;
   width: 220px;
-  height: 168px;
   min-width: 0;
+  height: 168px;
   min-height: 0;
   margin-left: auto;
   padding: 0;
@@ -1570,13 +1621,31 @@ body::before {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  max-width: 100%;
   gap: 8px 10px;
+}
+
+.product-hero-facts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+  gap: 4px 10px;
 }
 
 .product-hero-date,
 .product-hero-line {
   color: var(--text-secondary);
   font-size: var(--text-xs);
+}
+
+.product-hero-price {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
 .product-hero-actions {
@@ -1601,18 +1670,18 @@ body::before {
 }
 
 .product-hero-action:hover {
-  text-decoration: none;
   background: var(--footer-button-bg);
+  text-decoration: none;
 }
 
 .product-image {
   display: block;
   width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
   min-width: 0;
+  max-width: 100%;
+  height: 100%;
   min-height: 0;
+  max-height: 100%;
   object-fit: contain;
   object-position: center;
 }
@@ -1704,8 +1773,8 @@ body::before {
 }
 
 .product-description {
-  margin: 0;
   max-width: 42rem;
+  margin: 0;
   color: var(--text-secondary);
   font-size: var(--text-sm);
   line-height: 1.55;
@@ -1759,7 +1828,14 @@ body::before {
 
 .release-cycle-verdict.verdict-wait,
 .release-cycle-verdict.verdict-superseded {
-  color: var(--apple-system-red);
+  color: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  .release-cycle-verdict.verdict-wait,
+  .release-cycle-verdict.verdict-superseded {
+    color: var(--apple-system-red);
+  }
 }
 
 .release-cycle-verdict.verdict-upcoming,
@@ -2379,6 +2455,19 @@ body::before {
   gap: 10px;
 }
 
+.buy-guide-guidance {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 46%;
+  gap: 4px;
+}
+
+.buy-guide-price {
+  white-space: nowrap;
+}
+
 .buy-guide-row-identity {
   display: flex;
   align-items: center;
@@ -2499,9 +2588,9 @@ body::before {
 }
 
 .whats-new-tile {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  box-sizing: border-box;
   min-width: 0;
   padding: 10px 12px;
   gap: 10px;
@@ -2565,9 +2654,9 @@ body::before {
 .product-sources-chevron {
   width: 8px;
   height: 8px;
+  transform: rotate(45deg);
   border-right: 2px solid var(--text-secondary);
   border-bottom: 2px solid var(--text-secondary);
-  transform: rotate(45deg);
   transition: transform var(--transition-time) ease;
 }
 
@@ -2787,15 +2876,15 @@ td {
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
   padding: 14px 32px 18px;
+  gap: 16px;
   border-top: 1px solid var(--border);
   background: var(--month-card-bg);
   @media (max-width: $mobileBreakpoint) {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
     padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
   }
 }
 
@@ -2834,7 +2923,6 @@ td {
   display: none;
 }
 
-
 @media (max-width: $mobileBreakpoint) {
   .generation-nav-desktop {
     display: none;
@@ -2856,15 +2944,15 @@ td {
   }
 
   .generation-nav-step {
-    display: inline-flex;
     box-sizing: border-box;
+    display: inline-flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
     min-width: 0;
     min-height: 38px;
     padding: 6px 10px;
+    gap: 0.45rem;
     border: 1px solid var(--control-border);
     border-radius: 10px;
     background: var(--month-card-bg);
@@ -2876,8 +2964,8 @@ td {
   }
 
   .generation-nav-step.is-next {
-    margin-left: 0;
     justify-content: center;
+    margin-left: 0;
     text-align: center;
   }
 
