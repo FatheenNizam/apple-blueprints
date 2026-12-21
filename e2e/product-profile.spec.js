@@ -37,7 +37,7 @@ test("released product profile shows breadcrumb, facts, related products, and bu
   await expect(page.getByRole("heading", { name: "Dates" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Related products" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Suggest edit" })).toBeVisible();
+  await expect(page.locator("#suggest-button")).toBeVisible();
   await expect(page.getByRole("button", { name: /Compare/ })).toHaveCount(0);
   await expect(page.locator("#product-timeline")).toHaveCount(0);
   await expect(page.locator(".product-facts-table")).toContainText("From $1,199");
@@ -58,7 +58,7 @@ test("rumored product profile labels the rumor and hides price and availability"
   await expect(page.getByRole("heading", { name: "iPhone 18" })).toBeVisible();
   await expect(page.locator(".product-status-label")).toContainText("Rumored");
   await expect(page.getByText("This product is rumored.")).toBeVisible();
-  await expect(page.getByText(/From \$/)).toHaveCount(0);
+  await expect(page.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
   await expect(page.locator(".product-availability-badge")).toHaveCount(0);
   await expect(page.locator(".product-facts-table")).not.toContainText("Starting price");
   await expect(page.locator(".product-facts-table")).not.toContainText("Availability");

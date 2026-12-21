@@ -29,11 +29,7 @@ export function RelatedProducts({ product }) {
 
           return (
             <li key={item.sys.id}>
-              <Link
-                className="related-product-card"
-                to={getProductDetailPath(item.fields.slug, location.pathname)}
-                aria-label={`${name}${statusLabel ? `, ${statusLabel}` : ""}`}
-              >
+              <Link className="related-product-card" to={getProductDetailPath(item.fields.slug, location.pathname)}>
                 {imageUrl ? (
                   <img
                     className="related-product-image"

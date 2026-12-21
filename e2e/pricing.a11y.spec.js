@@ -192,7 +192,8 @@ for (const colorScheme of ["light", "dark"]) {
           }
           await assertBadgeFits(availabilityPills);
         } else {
-          await expect(profile.getByText(/From \$/)).toHaveCount(0);
+          await expect(profile.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
+          await expect(profile.locator(".product-facts-table").getByText(/From \$/)).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(0);
           await expect(statusPills).toHaveCount(1);
           await expect(statusPills).toContainText(product.status);

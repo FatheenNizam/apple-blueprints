@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { CatalogContext } from "./CatalogContext";
 import { ProductProfile } from "./ProductProfile";
-import { ProductProfileSkeleton } from "./ProductProfileSkeleton";
 
 export function ProductPage() {
   const productsData = useContext(ProductsDataContext);
@@ -16,11 +15,7 @@ export function ProductPage() {
     catalogProducts?.find((item) => item.fields.slug === slug) ??
     allProducts?.find((item) => item.fields.slug === slug);
 
-  if (!isCatalogLoaded) {
-    return <ProductProfileSkeleton />;
-  }
-
-  if (!product) {
+  if (!isCatalogLoaded || !product) {
     return null;
   }
 
