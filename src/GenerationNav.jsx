@@ -15,9 +15,17 @@ function GenerationStep({ product, direction }) {
       aria-label={accessibleName}
       title={accessibleName}
     >
-      {!isNext && <span aria-hidden="true">← </span>}
-      {isNext ? "Next model" : "Previous model"}
-      {isNext && <span aria-hidden="true"> →</span>}
+      {!isNext && (
+        <span className="generation-nav-arrow" aria-hidden="true">
+          ←
+        </span>
+      )}
+      <span>{isNext ? "Next model" : "Previous model"}</span>
+      {isNext && (
+        <span className="generation-nav-arrow" aria-hidden="true">
+          →
+        </span>
+      )}
     </Link>
   );
 }

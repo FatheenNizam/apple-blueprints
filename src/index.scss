@@ -2728,10 +2728,18 @@ td {
 }
 
 .generation-nav-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   color: var(--text-secondary);
   font-size: var(--text-sm);
   text-decoration: none;
   white-space: nowrap;
+}
+
+.generation-nav-arrow {
+  flex: 0 0 auto;
 }
 
 .generation-nav-step.is-next {
@@ -2776,11 +2784,12 @@ td {
   }
 
   .generation-nav-step {
-    display: flex;
+    display: inline-flex;
     box-sizing: border-box;
     flex-direction: row;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
+    gap: 0.45rem;
     min-width: 0;
     min-height: 38px;
     padding: 6px 10px;
@@ -2796,8 +2805,8 @@ td {
 
   .generation-nav-step.is-next {
     margin-left: 0;
-    justify-content: flex-end;
-    text-align: right;
+    justify-content: center;
+    text-align: center;
   }
 
   .generation-nav-step:hover {
