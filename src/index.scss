@@ -1827,7 +1827,7 @@ body::before {
   flex-direction: column;
   padding-top: 20px;
   padding-bottom: var(--vertical-padding);
-  gap: 28px;
+  gap: 38px;
 }
 
 .buy-guide-header {
@@ -1971,7 +1971,7 @@ body::before {
 .buy-guide-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
 }
 
 .buy-guide-group-title {
@@ -1979,7 +1979,14 @@ body::before {
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  font-size: var(--text-base);
+  font-size: 24px;
+  line-height: 1.15;
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+
+  @media (max-width: $mobileBreakpoint) {
+    font-size: 20px;
+  }
 }
 
 .buy-guide-group-title .material-symbols-outlined.product-line-icon {
@@ -1988,6 +1995,13 @@ body::before {
   height: 22px;
   font-size: 22px;
   line-height: 22px;
+
+  @media (max-width: $mobileBreakpoint) {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+  }
 }
 
 .buy-guide-list {
