@@ -1,5 +1,5 @@
 import React from "react";
-import { getFeatureCategory } from "./featureIcons";
+import { getFeatureIconId } from "./featureIcons";
 
 const ICON_PATHS = {
   chip: (
@@ -78,6 +78,23 @@ const ICON_PATHS = {
       <circle cx="12" cy="15" r="2.2" />
     </>
   ),
+  location: (
+    <>
+      <path d="M12 21s6.4-5.1 6.4-10.1A6.4 6.4 0 0 0 5.6 10.9C5.6 15.9 12 21 12 21Z" />
+      <circle cx="12" cy="10.7" r="2.15" />
+    </>
+  ),
+  security: (
+    <>
+      <path d="M12 3.4 19.2 6v5.4c0 4.5-3 7.6-7.2 9.1-4.2-1.5-7.2-4.6-7.2-9.1V6L12 3.4Z" />
+    </>
+  ),
+  pricing: (
+    <>
+      <path d="M3.7 12.3 12.1 3.9h6.4v6.4L10.1 18.7a1.7 1.7 0 0 1-2.4 0L3.7 14.7a1.7 1.7 0 0 1 0-2.4Z" />
+      <circle cx="15.7" cy="8.3" r="1.05" />
+    </>
+  ),
   spark: (
     <>
       <path d="M12 3.5 13.2 8 18 9.2 13.2 10.4 12 15l-1.2-4.6L6 9.2 10.8 8 12 3.5Z" />
@@ -90,11 +107,11 @@ function FeatureIcon({ id }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width="16"
-      height="16"
+      width="18"
+      height="18"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.7"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -115,20 +132,14 @@ export function WhatsNew({ features, status }) {
     <section className="whats-new" aria-labelledby="whats-new-heading">
       <h3 id="whats-new-heading">{heading}</h3>
       <ul className="whats-new-grid" role="list">
-        {features.map((feature) => {
-          const category = getFeatureCategory(feature);
-          return (
-            <li key={feature} className="whats-new-tile">
-              <span className="whats-new-meta">
-                <span className="whats-new-icon" aria-hidden="true">
-                  <FeatureIcon id={category.id} />
-                </span>
-                <span className="whats-new-category">{category.label}</span>
-              </span>
-              <span className="whats-new-copy">{feature}</span>
-            </li>
-          );
-        })}
+        {features.map((feature) => (
+          <li key={feature} className="whats-new-tile">
+            <span className="whats-new-icon" aria-hidden="true">
+              <FeatureIcon id={getFeatureIconId(feature)} />
+            </span>
+            <span className="whats-new-copy">{feature}</span>
+          </li>
+        ))}
       </ul>
     </section>
   );

@@ -2454,19 +2454,13 @@ body::before {
 
 .whats-new-tile {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   min-width: 0;
-  padding: 12px;
-  gap: 8px;
+  min-height: 56px;
+  padding: 12px 14px;
+  gap: 12px;
   border: 1px solid var(--border);
   border-radius: 12px;
-}
-
-.whats-new-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
 }
 
 .whats-new-icon {
@@ -2474,17 +2468,12 @@ body::before {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--footer-button-bg);
   color: var(--text-secondary);
-}
-
-.whats-new-category {
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
 }
 
 .whats-new-copy {
@@ -2492,7 +2481,7 @@ body::before {
   color: var(--text-primary);
   font-weight: 400;
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 

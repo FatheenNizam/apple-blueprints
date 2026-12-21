@@ -11,7 +11,7 @@ import {
   parseSourceEntry,
   shouldShowReleaseCycleCard,
 } from "../src/productModal.js";
-import { getFeatureCategory } from "../src/featureIcons.js";
+import { getFeatureIconId } from "../src/featureIcons.js";
 
 test("product modal metadata uses status labels and readable dates", () => {
   assert.equal(getProductStatusLabel("released"), "Released");
@@ -82,10 +82,10 @@ test("buyer guide stays on released products and is omitted for rumored products
   assert.equal(getBuyerGuideHeading({}, { fields: { status: "announced" } }), "Announced");
 });
 
-test("feature categories come from verified feature text", () => {
-  assert.equal(getFeatureCategory("A18 Pro chip").label, "Chip");
-  assert.equal(getFeatureCategory("12GB of RAM").label, "Memory");
-  assert.equal(getFeatureCategory("Available in Silver, Indigo, Blush, and Citrus colors").label, "Finishes");
-  assert.equal(getFeatureCategory("Apple Intelligence support").label, "Software");
-  assert.equal(getFeatureCategory("Starting price of $599 USD").label, "Highlight");
+test("feature icons come from verified feature text", () => {
+  assert.equal(getFeatureIconId("A18 Pro chip"), "chip");
+  assert.equal(getFeatureIconId("12GB of RAM"), "memory");
+  assert.equal(getFeatureIconId("Available in Silver, Indigo, Blush, and Citrus colors"), "finishes");
+  assert.equal(getFeatureIconId("Apple Intelligence support"), "software");
+  assert.equal(getFeatureIconId("Starting price of $599 USD"), "pricing");
 });
