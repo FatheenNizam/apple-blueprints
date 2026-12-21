@@ -8,6 +8,8 @@ import {
   getCurrentExploreProducts,
   getExploreCategoryCounts,
   getExploreCategoryGroups,
+  getExploreImageSrc,
+  getExploreImageSrcSet,
   groupExploreProductsByCategory,
   productMatchesBudgetTier,
 } from "../src/exploreCatalog.js";
@@ -144,6 +146,13 @@ test("budget tiers use starting price and can be narrowed by category", () => {
     getBudgetExploreProducts(catalog, { categoryId: "mac", tierId: "700-1199" }).map((item) => item.fields.slug),
     ["mac-mini-m6-m5-pro"],
   );
+});
+
+test("explore image URLs request resized transparent WebP assets", () => {
+  const url = "https://images.ctfassets.net/example/iphone-18-pro.png";
+  assert.equal(getExploreImageSrc(url), `${url}?w=360&fm=webp&q=80`);
+  assert.equal(getExploreImageSrcSet(url), `${url}?w=240&fm=webp&q=80 1x, ${url}?w=480&fm=webp&q=80 2x`);
+  assert.equal(getExploreImageSrc(""), "");
 });
 
 test("explore grouping keeps category order and drops empty groups", () => {

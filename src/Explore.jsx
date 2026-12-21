@@ -12,13 +12,15 @@ import {
   getCurrentExploreProducts,
   getExploreCategoryCounts,
   getExploreCategoryGroups,
+  getExploreImageSrc,
+  getExploreImageSrcSet,
   groupExploreProductsByCategory,
 } from "./exploreCatalog";
 import { getProductImageUrl } from "./productFacts";
 import { formatProductHeroDate, getProductStatusLabel } from "./productModal";
 import { formatProductStartingPrice } from "./productPricing";
 import { ProductLineIcon } from "./ProductLineIcon";
-import { getProductReleaseCycle } from "./releaseCycle";
+import { buildReleaseCycleIndex, getProductReleaseCycle } from "./releaseCycle";
 
 export function Explore({ products }) {
   const location = useLocation();
@@ -36,6 +38,7 @@ export function Explore({ products }) {
     () => getBudgetExploreProducts(catalog, { categoryId: budgetCategoryId, tierId: budgetTierId }),
     [catalog, budgetCategoryId, budgetTierId],
   );
+  const releaseCycleIndex = useMemo(() => buildReleaseCycleIndex(catalog), [catalog]);
   const selectedCategory = categories.find((group) => group.id === categoryId) ?? null;
 
   const selectCategory = (nextCategoryId) => {
@@ -101,7 +104,7 @@ export function Explore({ products }) {
             <ExploreProductGroup
               key={group.id}
               group={group}
-              products={catalog}
+              cycleIndex={releaseCycleIndex}
               pathname={location.pathname}
               variant="current"
               showHeading={!categoryId}
@@ -122,7 +125,7 @@ export function Explore({ products }) {
             <ExploreProductGroup
               key={group.id}
               group={group}
-              products={catalog}
+              cycleIndex={releaseCycleIndex}
               pathname={location.pathname}
               variant="coming-soon"
               showHeading={!categoryId}
@@ -174,7 +177,12 @@ export function Explore({ products }) {
           <ul className="explore-product-grid">
             {budgetProducts.map((product) => (
               <li key={product.sys.id}>
-                <ExploreProductCard product={product} catalog={catalog} pathname={location.pathname} variant="current" />
+                <ExploreProductCard
+                  product={product}
+                  cycleIndex={releaseCycleIndex}
+                  pathname={location.pathname}
+                  variant="current"
+                />
               </li>
             ))}
           </ul>
@@ -215,7 +223,7 @@ function BudgetCategoryButton({ label, iconProductLine, selected, onClick }) {
   );
 }
 
-function ExploreProductGroup({ group, products, pathname, variant, showHeading }) {
+function ExploreProductGroup({ group, cycleIndex, pathname, variant, showHeading }) {
   return (
     <div className="explore-product-group">
       {showHeading && (
@@ -227,7 +235,7 @@ function ExploreProductGroup({ group, products, pathname, variant, showHeading }
       <ul className="explore-product-grid">
         {group.products.map((product) => (
           <li key={product.sys.id}>
-            <ExploreProductCard product={product} catalog={products} pathname={pathname} variant={variant} />
+            <ExploreProductCard product={product} cycleIndex={cycleIndex} pathname={pathname} variant={variant} />
           </li>
         ))}
       </ul>
@@ -235,13 +243,13 @@ function ExploreProductGroup({ group, products, pathname, variant, showHeading }
   );
 }
 
-function ExploreProductCard({ product, catalog, pathname, variant }) {
+function ExploreProductCard({ product, cycleIndex, pathname, variant }) {
   const name = product.fields.productName;
   const imageUrl = getProductImageUrl(product);
   const href = getProductDetailPath(product.fields.slug, pathname);
   const isComingSoon = variant === "coming-soon";
   const priceLabel = isComingSoon ? "" : formatProductStartingPrice(product);
-  const cycle = isComingSoon ? null : getProductReleaseCycle(product, catalog);
+  const cycle = isComingSoon ? null : getProductReleaseCycle(product, cycleIndex);
   const statusLabel = isComingSoon ? getProductStatusLabel(product.fields.status) : "";
   const windowLabel = isComingSoon ? formatProductHeroDate(product) : "";
 
@@ -250,10 +258,11 @@ function ExploreProductCard({ product, catalog, pathname, variant }) {
       {imageUrl ? (
         <img
           className="explore-product-image"
-          src={`${imageUrl}?fm=webp&h=280`}
+          src={getExploreImageSrc(imageUrl)}
+          srcSet={getExploreImageSrcSet(imageUrl)}
           alt=""
-          width="140"
-          height="140"
+          width="180"
+          height="120"
           loading="lazy"
           decoding="async"
         />

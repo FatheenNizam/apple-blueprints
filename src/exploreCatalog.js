@@ -127,6 +127,22 @@ export function getBudgetExploreProducts(products = [], { categoryId = null, tie
     .sort(compareByPriceThenName);
 }
 
+export function getExploreImageSrc(url, width = 360) {
+  if (!url) {
+    return "";
+  }
+
+  return `${url}?w=${width}&fm=webp&q=80`;
+}
+
+export function getExploreImageSrcSet(url) {
+  if (!url) {
+    return "";
+  }
+
+  return `${getExploreImageSrc(url, 240)} 1x, ${getExploreImageSrc(url, 480)} 2x`;
+}
+
 export function groupExploreProductsByCategory(products = []) {
   const grouped = new Map(PRODUCT_LINE_GROUPS.map((group) => [group.id, []]));
 

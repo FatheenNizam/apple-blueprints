@@ -40,6 +40,12 @@ test("explore hub lists categories, current models, upcoming products, and budge
   await expect(page.getByRole("button", { name: /iPhone/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Available now" })).toBeVisible();
   await expect(page.locator("#explore-available .explore-product-card").first()).toBeVisible();
+  const firstImage = page.locator("#explore-available img.explore-product-image").first();
+  await expect(firstImage).toHaveAttribute("loading", "lazy");
+  await expect(firstImage).toHaveAttribute("decoding", "async");
+  await expect(firstImage).toHaveAttribute("src", /fm=webp/);
+  await expect(firstImage).toHaveAttribute("src", /w=\d+/);
+  await expect(firstImage).toHaveAttribute("srcset", /2x/);
   await expect(page.locator("#explore-available").getByText(/From \$/).first()).toBeVisible();
   await expect(page.locator("#explore-available .verdict-pill").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
@@ -155,6 +161,19 @@ for (const viewport of viewports) {
         await expectNoAxeViolations(page);
         await page.screenshot({
           path: `${ARTIFACTS}/explore-${viewport.name}-${colorScheme}.png`,
+        });
+
+        const firstCategoryHeading = page.locator("#explore-available .explore-group-title").first();
+        await firstCategoryHeading.scrollIntoViewIfNeeded();
+        await expect(firstCategoryHeading).toBeVisible();
+        await expect(page.locator("#explore-available .explore-group-title").nth(1)).toBeVisible();
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll("#explore-available img.explore-product-image")]
+            .slice(0, 4)
+            .every((img) => img.complete && img.naturalWidth > 0),
+        );
+        await page.screenshot({
+          path: `${ARTIFACTS}/explore-categories-${viewport.name}-${colorScheme}.png`,
         });
 
         const productLink = page.locator('#explore-available a[href="/explore/product/iphone-18-pro"]');
