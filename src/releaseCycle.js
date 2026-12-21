@@ -1,5 +1,5 @@
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
-import { getAvailability, getStartingPrice } from "./productPricing.js";
+import { formatProductStartingPrice, getAvailability, getStartingPrice } from "./productPricing.js";
 import { getCatalogProductLineGroups, getEffectiveProductLine, getProductLineGroup } from "./productLineHierarchy.js";
 import { productLinePriority } from "./productLinePriority.js";
 
@@ -707,6 +707,7 @@ function summarizeProduct(product) {
     announcedDate: product.fields?.announcedDate ?? null,
     rumoredDate: product.fields?.rumoredDate ?? null,
     startingPrice: getStartingPrice(product),
+    priceLabel: formatProductStartingPrice(product),
     availability: getAvailability(product),
     imageUrl: getProductThumbnailUrl(product),
   };

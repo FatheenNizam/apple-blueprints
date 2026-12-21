@@ -8,7 +8,7 @@ const PRODUCTS = [
   {
     slug: "mac-mini-m6-m5-pro",
     name: "Mac mini (M6 / M5 Pro)",
-    price: "From $899",
+    price: "From $899 USD",
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
@@ -17,7 +17,8 @@ const PRODUCTS = [
   {
     slug: "studio-display-xdr",
     name: "Studio Display XDR",
-    price: "From $2,899",
+    price: "From $2,899 USD",
+    launchPrice: "Launch price: $3,299 USD",
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
@@ -26,7 +27,7 @@ const PRODUCTS = [
   {
     slug: "iphone-18-pro",
     name: "iPhone 18 Pro",
-    price: "From $1,199",
+    price: "From $1,199 USD",
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
@@ -35,7 +36,7 @@ const PRODUCTS = [
   {
     slug: "airpods-max-2",
     name: "AirPods Max 2",
-    price: "From $549",
+    price: "From $549 USD",
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
@@ -44,7 +45,8 @@ const PRODUCTS = [
   {
     slug: "iphone-14",
     name: "iPhone 14",
-    price: "From $799",
+    price: "Launch price: $829 USD",
+    compactPrice: "Launched at $829 USD",
     availability: "discontinued",
     availabilityLabel: "Discontinued",
     status: "Released",
@@ -57,6 +59,48 @@ const PRODUCTS = [
     availability: null,
     status: "Rumored",
     heroDate: "Expected Early 2027",
+  },
+  {
+    slug: "iphone-16",
+    name: "iPhone 16",
+    price: "From $829 USD",
+    launchPrice: "Launch price: $799 USD",
+    carrierNote: "Unlocked · $799 USD with carrier activation",
+    availability: "current",
+    availabilityLabel: /Latest model|Previous model/,
+    status: "Released",
+    heroDate: /^Released /,
+  },
+  {
+    slug: "iphone-17",
+    name: "iPhone 17",
+    price: "From $929 USD",
+    launchPrice: "Launch price: $829 USD",
+    carrierNote: "Unlocked · $899 USD with carrier activation",
+    availability: "current",
+    availabilityLabel: "Latest model",
+    status: "Released",
+    heroDate: /^Released /,
+  },
+  {
+    slug: "macbook-air-13-inch-m5",
+    name: "MacBook Air 13-inch (M5)",
+    price: "From $1,299 USD",
+    launchPrice: "Launch price: $1,099 USD",
+    availability: "current",
+    availabilityLabel: "Latest model",
+    status: "Released",
+    heroDate: /^Released /,
+  },
+  {
+    slug: "iphone-13",
+    name: "iPhone 13",
+    price: "Launch price: $829 USD",
+    carrierNote: "Unlocked launch price · $799 USD with carrier activation",
+    availability: "discontinued",
+    availabilityLabel: "Discontinued",
+    status: "Released",
+    heroDate: /^Released /,
   },
 ];
 
@@ -117,7 +161,7 @@ for (const colorScheme of ["light", "dark"]) {
       await expect(
         timeline.locator(".product-starting-price, .product-availability-badge, .buy-guide-price"),
       ).toHaveCount(0);
-      await expect(timeline.getByText(/From \$/)).toHaveCount(0);
+      await expect(timeline.getByText(/From \$|Launched at \$|Launch price:/)).toHaveCount(0);
 
       const macMini = page.locator('a[href="/product/mac-mini-m6-m5-pro"]');
       await expect(macMini).toBeVisible();
@@ -170,7 +214,7 @@ for (const colorScheme of ["light", "dark"]) {
       await assertNoPageOverflow(page);
       await assertNoAxeViolations(page);
       const guideRow = page.locator(".buy-guide-row", { hasText: "Mac mini (M6 / M5 Pro)" });
-      await expect(guideRow.getByText("From $899")).toBeVisible();
+      await expect(guideRow.getByText("From $899 USD")).toBeVisible();
       await expect(guideRow.locator(".verdict-pill")).toBeVisible();
       const priceBox = await guideRow.locator(".buy-guide-price").boundingBox();
       const pillBox = await guideRow.locator(".verdict-pill").boundingBox();
@@ -196,18 +240,29 @@ for (const colorScheme of ["light", "dark"]) {
 
         if (product.price) {
           await expect(dialog.getByText(product.price).first()).toBeVisible();
+          if (product.launchPrice) {
+            await expect(dialog.getByText(product.launchPrice).first()).toBeVisible();
+          }
+          if (product.carrierNote) {
+            await expect(dialog.getByText(product.carrierNote).first()).toBeVisible();
+          }
           await expect(statusPills).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(1);
           await expect(availabilityPills).toContainText(product.availabilityLabel);
-          if (product.availability === "current") {
+          const badgeText = (await availabilityPills.innerText()).replace(/\s+/g, " ");
+          if (badgeText.includes("Latest model")) {
             await expect(availabilityPills.locator(".product-status-dot")).toBeVisible();
           } else {
             await expect(availabilityPills.locator(".product-status-dot")).toHaveCount(0);
           }
           await assertBadgeFits(availabilityPills);
         } else {
-          await expect(dialog.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
-          await expect(dialog.locator(".product-facts-table").getByText(/From \$/)).toHaveCount(0);
+          await expect(dialog.locator(".product-hero").getByText(/From \$|Launch price:|Launched at \$/)).toHaveCount(
+            0,
+          );
+          await expect(
+            dialog.locator(".product-facts-table").getByText(/From \$|Launch price|Launched at \$/),
+          ).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(0);
           await expect(statusPills).toHaveCount(1);
           await expect(statusPills).toContainText(product.status);
@@ -286,7 +341,7 @@ for (const width of [375, 430]) {
     await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();
     await assertNoPageOverflow(page);
     const row = page.locator(".buy-guide-row", { hasText: "Studio Display XDR" });
-    await expect(row.getByText("From $2,899")).toBeVisible();
+    await expect(row.getByText("From $2,899 USD")).toBeVisible();
     await expect(row.locator(".verdict-pill")).toBeVisible();
   });
 }

@@ -6,7 +6,6 @@ import { ActiveFilterStrip, FilterEmptyState, SearchFilterToolbar } from "./Prod
 import { ReleaseTimeline } from "./ReleaseTimeline";
 import { shouldShowBuyGuideSubline } from "./releaseCycle";
 import { getProductDetailPath } from "./catalogView";
-import { formatStartingPrice } from "./productPricing";
 
 export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
@@ -93,7 +92,7 @@ function BuyGuideCategoryBar({ categories }) {
 function BuyGuideRow({ cycle }) {
   const featured = cycle.latestProduct ?? cycle.upcomingSuccessor;
   const showSubline = shouldShowBuyGuideSubline(featured.name, cycle.productLine);
-  const priceLabel = formatStartingPrice(featured.startingPrice);
+  const priceLabel = featured.priceLabel || "";
 
   return (
     <Link to={getProductDetailPath(featured.slug, "/buyers-guide")} className="buy-guide-row">

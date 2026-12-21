@@ -1718,6 +1718,23 @@ body::before {
   font-variant-numeric: tabular-nums;
 }
 
+.product-price-notes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  margin: 2px 0 0;
+  gap: 2px;
+}
+
+.product-price-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .product-hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2590,7 +2607,9 @@ body::before {
 }
 
 .buy-guide-price {
-  white-space: nowrap;
+  max-width: 100%;
+  text-align: right;
+  white-space: normal;
 }
 
 .buy-guide-row-identity {
@@ -3508,6 +3527,7 @@ td {
 .related-product-status {
   color: var(--text-secondary);
   font-size: var(--text-xs);
+  overflow-wrap: anywhere;
 }
 
 .product-profile-updated {
@@ -3787,6 +3807,7 @@ td {
 .explore-product-window {
   color: var(--text-secondary);
   font-size: var(--text-xs);
+  overflow-wrap: anywhere;
 }
 
 .explore-product-card .verdict-pill,
