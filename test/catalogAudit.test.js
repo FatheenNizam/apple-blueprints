@@ -1,0 +1,214 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { getBuyerGuideHeading, getProductStatusBadge } from "../src/productModal.js";
+import { getAtAGlanceRows } from "../src/productFacts.js";
+import {
+  daysBetween,
+  findNextReleasedEvent,
+  formatProductReleaseAge,
+  getCalendarAgeParts,
+  getProductDateValue,
+  getProductReleaseCycle,
+  parseCatalogDate,
+  startOfUtcDay,
+} from "../src/releaseCycle.js";
+import { getAvailability } from "../src/productPricing.js";
+
+const NOW = new Date("2026-12-21T12:00:00Z");
+
+function loadLocalEnv() {
+  try {
+    const text = readFileSync(new URL("../.env", import.meta.url), "utf8");
+    for (const line of text.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#") || !trimmed.includes("=")) {
+        continue;
+      }
+      const separator = trimmed.indexOf("=");
+      const key = trimmed.slice(0, separator);
+      const value = trimmed.slice(separator + 1);
+      if (!process.env[key]) {
+        process.env[key] = value;
+      }
+    }
+  } catch {
+    // Local .env is optional when CI injects Contentful credentials.
+  }
+}
+
+async function loadCatalogProducts() {
+  loadLocalEnv();
+  const space = process.env.VITE_CONTENTFUL_SPACE_ID || process.env.CONTENTFUL_SPACE_ID;
+  const token = process.env.VITE_CONTENTFUL_ACCESS_TOKEN || process.env.CONTENTFUL_ACCESS_TOKEN;
+  const environment = process.env.VITE_CONTENTFUL_ENVIRONMENT_ID || process.env.CONTENTFUL_ENVIRONMENT_ID || "master";
+  assert.ok(space && token, "Contentful credentials are required for the catalog-wide audit");
+
+  const url = new URL(`https://cdn.contentful.com/spaces/${space}/environments/${environment}/entries`);
+  url.searchParams.set("content_type", "product");
+  url.searchParams.set("limit", "1000");
+  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(response.ok, true, `Contentful catalog request failed with ${response.status}`);
+  const data = await response.json();
+  return data.items ?? [];
+}
+
+function findProduct(products, slug) {
+  return products.find((product) => product.fields?.slug === slug);
+}
+
+test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 badges honest", async () => {
+  const products = await loadCatalogProducts();
+  assert.equal(products.length >= 163, true);
+
+  const iphone16 = findProduct(products, "iphone-16");
+  const iphone17 = findProduct(products, "iphone-17");
+  const airpodsMax2 = findProduct(products, "airpods-max-2");
+  const iphone18 = findProduct(products, "iphone-18");
+  assert.ok(iphone16 && iphone17 && airpodsMax2 && iphone18);
+
+  const iphone16Cycle = getProductReleaseCycle(iphone16, products, NOW);
+  const iphone16Badge = getProductStatusBadge(iphone16, iphone16Cycle);
+  assert.equal(iphone16Cycle.verdictLabel, "Newer model out");
+  assert.equal(getBuyerGuideHeading(iphone16Cycle, iphone16), "Newer model out");
+  assert.notEqual(iphone16Badge.label, "Latest model");
+  assert.equal(iphone16Badge.label, "Previous model");
+  assert.equal(iphone16Badge.tone, "previous");
+  assert.equal(iphone16Cycle.releaseAgeLabel, "2 years, 3 months");
+  assert.equal(
+    getAtAGlanceRows(iphone16, products, NOW).find((row) => row.label === "Availability").value,
+    "Previous model",
+  );
+
+  for (const latest of [iphone17, airpodsMax2]) {
+    const cycle = getProductReleaseCycle(latest, products, NOW);
+    const badge = getProductStatusBadge(latest, cycle);
+    assert.equal(cycle.isLatestGeneration, true);
+    assert.equal(badge.label, "Latest model");
+    assert.notEqual(cycle.verdictLabel, "Newer model out");
+  }
+
+  const rumoredCycle = getProductReleaseCycle(iphone18, products, NOW);
+  assert.equal(getProductStatusBadge(iphone18, rumoredCycle).label, "Rumored");
+  assert.equal(getBuyerGuideHeading(rumoredCycle, iphone18), "Not released yet");
+});
+
+test("catalog-wide invariants: own release age and Latest model only for the newest generation", async () => {
+  const products = await loadCatalogProducts();
+  assert.equal(products.length, 163);
+
+  const nowMs = startOfUtcDay(NOW);
+  const contradictions = [];
+  const ageMismatches = [];
+  const timelineIssues = [];
+  const verdictIssues = [];
+  const stillSoldSuperseded = [];
+  let supersededCount = 0;
+  let supersededAgeUsesOwnDate = 0;
+
+  for (const product of products) {
+    const cycle = getProductReleaseCycle(product, products, NOW);
+    const badge = getProductStatusBadge(product, cycle);
+    const heading = cycle ? getBuyerGuideHeading(cycle, product) : "";
+    const glance = getAtAGlanceRows(product, products, NOW).find((row) => row.label === "Availability")?.value ?? "";
+    const status = product.fields.status;
+    const availability = getAvailability(product);
+
+    if (badge?.label === "Latest model" && (heading === "Newer model out" || cycle?.isSuperseded)) {
+      contradictions.push(`${product.fields.slug}: ${badge.label} + ${heading}`);
+    }
+    if (glance === "Latest model" && heading === "Newer model out") {
+      contradictions.push(`${product.fields.slug}: glance Latest model + ${heading}`);
+    }
+    if (status === "released" && cycle?.isSuperseded && badge?.label === "Latest model") {
+      contradictions.push(`${product.fields.slug}: superseded product still labeled Latest model`);
+    }
+    if (status === "released" && availability === "current" && cycle?.isSuperseded) {
+      stillSoldSuperseded.push(product.fields.slug);
+      if (badge?.label !== "Previous model" || glance !== "Previous model") {
+        contradictions.push(`${product.fields.slug}: still-sold superseded product labeled ${badge?.label}/${glance}`);
+      }
+    }
+    if (
+      badge?.label === "Latest model" &&
+      !(status === "released" && availability === "current" && cycle?.isLatestGeneration)
+    ) {
+      contradictions.push(`${product.fields.slug}: Latest model shown without being the newest current generation`);
+    }
+    if (status === "released" && ["Rumored", "Announced", "Coming soon", "Not released yet"].includes(heading)) {
+      verdictIssues.push(`${product.fields.slug}: released product has verdict ${heading}`);
+    }
+    if ((status === "rumored" || status === "announced") && heading === "Newer model out") {
+      verdictIssues.push(`${product.fields.slug}: upcoming product has verdict ${heading}`);
+    }
+    if (status === "released" && cycle?.isLatestGeneration && getAvailability(product) === "current") {
+      assert.equal(badge.label, "Latest model", `${product.fields.slug} should be Latest model`);
+    }
+
+    if (status === "released") {
+      const releasedMs = parseCatalogDate(getProductDateValue(product));
+      const expectedDays = releasedMs == null ? null : daysBetween(releasedMs, nowMs);
+      const expectedAge = formatProductReleaseAge(product, NOW);
+      if (cycle?.daysSinceRelease !== expectedDays || cycle?.releaseAgeLabel !== expectedAge) {
+        ageMismatches.push(
+          `${product.fields.slug}: days ${cycle?.daysSinceRelease} vs ${expectedDays}, age ${cycle?.releaseAgeLabel} vs ${expectedAge}`,
+        );
+      }
+      if (cycle?.isSuperseded) {
+        supersededCount += 1;
+        const latestMs = parseCatalogDate(cycle.latestReleaseDate);
+        const latestDays = latestMs == null ? null : daysBetween(latestMs, nowMs);
+        if (cycle.daysSinceRelease === expectedDays && cycle.releaseAgeLabel === expectedAge) {
+          supersededAgeUsesOwnDate += 1;
+        }
+        if (
+          latestDays != null &&
+          expectedDays != null &&
+          latestDays !== expectedDays &&
+          cycle.daysSinceRelease === latestDays
+        ) {
+          ageMismatches.push(
+            `${product.fields.slug}: Time since release used the newest model's age (${latestDays} days) instead of ${expectedDays}`,
+          );
+        }
+      }
+      if (releasedMs != null) {
+        const parts = getCalendarAgeParts(releasedMs, nowMs);
+        assert.equal(parts.future, false, `${product.fields.slug} release date is in the future`);
+      }
+    }
+
+    const nodes = cycle?.timeline?.nodes ?? [];
+    if (nodes.length) {
+      const percents = nodes.map((node) => node.percent);
+      const ordered = percents.every((percent, index) => index === 0 || percent + 1e-9 >= percents[index - 1]);
+      const inBounds = percents.every((percent) => percent >= 0 && percent <= 100);
+      if (!ordered || !inBounds) {
+        timelineIssues.push(
+          `${product.fields.slug}: ${JSON.stringify(nodes.map((node) => [node.caption, node.percent]))}`,
+        );
+      }
+    }
+
+    if (cycle?.kind === "superseded") {
+      const successor = findNextReleasedEvent(cycle, product);
+      const newer = nodes.find((node) => node.id === "newer-model");
+      if (successor && newer) {
+        assert.equal(newer.detail, successor.primaryProduct.fields.productName);
+        assert.equal(newer.ms, successor.dateMs);
+      }
+    }
+  }
+
+  assert.deepEqual(contradictions, []);
+  assert.deepEqual(ageMismatches, []);
+  assert.deepEqual(timelineIssues, []);
+  assert.deepEqual(verdictIssues, []);
+  assert.equal(supersededCount, 104);
+  assert.equal(supersededAgeUsesOwnDate, 104);
+  assert.deepEqual(stillSoldSuperseded.sort(), [
+    "iphone-16",
+    "macbook-pro-14-inch-m5-pro-m5-max",
+    "macbook-pro-16-inch-m5-pro-m5-max",
+  ]);
+});

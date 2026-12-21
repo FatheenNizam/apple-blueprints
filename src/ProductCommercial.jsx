@@ -17,19 +17,20 @@ export function ProductStartingPrice({ amount, entryId, className = "product-sta
   );
 }
 
-export function ProductAvailabilityBadge({ availability, entryId, showDot = false }) {
-  const label = getAvailabilityLabel(availability);
-  if (!label) {
+export function ProductAvailabilityBadge({ availability, label, tone, entryId, showDot = false }) {
+  const resolvedLabel = label || getAvailabilityLabel(availability);
+  const resolvedTone = tone || availability;
+  if (!resolvedLabel) {
     return null;
   }
 
   const fieldProps = entryId ? ContentfulLivePreview.getProps({ entryId, fieldId: "availability" }) : undefined;
 
   return (
-    <span className={`product-availability-badge is-${availability}`} {...fieldProps}>
+    <span className={`product-availability-badge is-${resolvedTone}`} {...fieldProps}>
       {showDot && <span className="product-status-dot" aria-hidden="true" />}
       <span className="visually-hidden">Availability: </span>
-      {label}
+      {resolvedLabel}
     </span>
   );
 }

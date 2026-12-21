@@ -8,9 +8,13 @@ import {
   getBuyGuideGroups,
   buildReleaseTimeline,
   formatFriendlyAge,
+  formatCalendarDuration,
+  formatProductReleaseAge,
   formatFriendlyCycle,
   formatBuyGuideFooter,
   formatTimingLine,
+  parseCatalogDate,
+  startOfUtcDay,
   getBuyWaitVerdict,
   getProductReleaseCycle,
   getVariantStem,
@@ -545,4 +549,69 @@ test("buy guide hides sub-line labels that repeat the product title", () => {
   assert.equal(shouldShowBuyGuideSubline("MacBook Air 13-inch (M5)", "MacBook Air"), false);
   assert.equal(shouldShowBuyGuideSubline("iPhone 17", "iPhone"), false);
   assert.equal(shouldShowBuyGuideSubline("iPhone 18 Pro", "iPhone Pro"), true);
+});
+
+test("release age uses live calendar math instead of the latest model's age", () => {
+  const now = new Date("2026-12-21T12:00:00Z");
+  const iphone16 = createProduct({
+    name: "iPhone 16",
+    productLine: "iPhone",
+    releasedDate: "2024-09-20T00:00:00Z",
+  });
+  const iphone17 = createProduct({
+    name: "iPhone 17",
+    productLine: "iPhone",
+    releasedDate: "2025-09-19T00:00:00Z",
+  });
+  const cycle = getProductReleaseCycle(iphone16, [iphone16, iphone17], now);
+
+  assert.equal(cycle.kind, "superseded");
+  assert.equal(cycle.releaseAgeLabel, "2 years, 3 months");
+  assert.equal(cycle.daysSinceRelease, 822);
+  assert.equal(cycle.lineDaysSinceRelease, 458);
+  assert.equal(formatProductReleaseAge(iphone16, now), "2 years, 3 months");
+  assert.equal(formatProductReleaseAge(iphone17, now), "1 year, 3 months");
+});
+
+test("calendar duration handles leap days, month boundaries, and multiple clocks", () => {
+  const sep2024 = parseCatalogDate("2024-09-20");
+  assert.equal(formatCalendarDuration(sep2024, startOfUtcDay(new Date("2026-12-21T00:00:00Z"))), "2 years, 3 months");
+  assert.equal(formatCalendarDuration(sep2024, startOfUtcDay(new Date("2025-12-21T00:00:00Z"))), "1 year, 3 months");
+  assert.equal(formatCalendarDuration(parseCatalogDate("2024-02-29"), parseCatalogDate("2025-03-01")), "1 year");
+  assert.equal(formatCalendarDuration(parseCatalogDate("2024-02-29"), parseCatalogDate("2024-03-01")), "1 day");
+  assert.equal(formatCalendarDuration(parseCatalogDate("2024-02-29"), parseCatalogDate("2024-04-29")), "2 months");
+  assert.equal(formatCalendarDuration(parseCatalogDate("2026-01-15"), parseCatalogDate("2026-03-15")), "2 months");
+  assert.equal(formatCalendarDuration(parseCatalogDate("2026-12-21"), parseCatalogDate("2026-12-21")), "Today");
+  assert.equal(formatCalendarDuration(parseCatalogDate("2026-04-01"), parseCatalogDate("2026-12-21")), "8 months");
+});
+
+test("superseded timelines point at the immediate successor and keep ordered percents", () => {
+  const iphone15 = createProduct({
+    name: "iPhone 15",
+    productLine: "iPhone",
+    releasedDate: "2023-09-22T00:00:00Z",
+  });
+  const iphone16 = createProduct({
+    name: "iPhone 16",
+    productLine: "iPhone",
+    releasedDate: "2024-09-20T00:00:00Z",
+  });
+  const iphone17 = createProduct({
+    name: "iPhone 17",
+    productLine: "iPhone",
+    releasedDate: "2025-09-19T00:00:00Z",
+  });
+  const now = new Date("2026-12-21T12:00:00Z");
+  const cycle = getProductReleaseCycle(iphone15, [iphone15, iphone16, iphone17], now);
+  const percents = cycle.timeline.nodes.map((node) => node.percent);
+
+  assert.equal(cycle.timeline.nodes.find((node) => node.id === "newer-model").detail, "iPhone 16");
+  assert.equal(cycle.timeline.nodes.find((node) => node.id === "newer-model").dateLabel, "Sep 2024");
+  assert.deepEqual(
+    cycle.timeline.nodes.map((node) => node.caption),
+    ["This model", "Newer model out", "Today"],
+  );
+  assert.ok(percents.every((percent) => percent >= 0 && percent <= 100));
+  assert.ok(percents.every((percent, index) => index === 0 || percent >= percents[index - 1]));
+  assert.equal(cycle.latestProduct.name, "iPhone 17");
 });

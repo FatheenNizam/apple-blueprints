@@ -262,7 +262,7 @@ for (const width of [375, 430]) {
       if ((await badge.count()) > 0) {
         await assertBadgeFits(badge);
         const label = (await badge.innerText()).replace(/\s+/g, " ").trim();
-        expect(label).toMatch(/Latest model|Discontinued/);
+        expect(label).toMatch(/Latest model|Previous model|Discontinued/);
         expect(label.includes("\n")).toBeFalsy();
       }
       const media = dialog.locator(".product-hero-media");

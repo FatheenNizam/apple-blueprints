@@ -1,5 +1,11 @@
-import { formatFriendlyAge, formatFriendlyCycle, getProductDateValue, parseCatalogDate } from "./releaseCycle.js";
-import { getAvailabilityLabel } from "./productPricing.js";
+import {
+  formatFriendlyAge,
+  formatFriendlyCycle,
+  formatProductReleaseAge,
+  getProductDateValue,
+  parseCatalogDate,
+} from "./releaseCycle.js";
+import { getAvailability, getAvailabilityLabel } from "./productPricing.js";
 
 export function getProductStatusLabel(status = "") {
   if (status === "released") {
@@ -14,12 +20,21 @@ export function getProductStatusLabel(status = "") {
   return "";
 }
 
-export function getProductModalStatusPill(status, availability) {
-  if (status === "released" && availability === "current") {
-    return { label: getAvailabilityLabel("current"), tone: "current", dot: true, field: "availability" };
-  }
+export const PREVIOUS_MODEL_LABEL = "Previous model";
+
+export function getProductModalStatusPill(status, availability, lineage = {}) {
   if (status === "released" && availability === "discontinued") {
     return { label: getAvailabilityLabel("discontinued"), tone: "discontinued", dot: false, field: "availability" };
+  }
+
+  if (status === "released" && lineage?.isSuperseded) {
+    return { label: PREVIOUS_MODEL_LABEL, tone: "previous", dot: false, field: "availability" };
+  }
+
+  if (status === "released" && availability === "current" && lineage?.isLatestGeneration !== false) {
+    if (lineage?.isLatestGeneration === true || lineage?.isLatestGeneration == null) {
+      return { label: getAvailabilityLabel("current"), tone: "current", dot: true, field: "availability" };
+    }
   }
 
   const label = getProductStatusLabel(status);
@@ -28,6 +43,28 @@ export function getProductModalStatusPill(status, availability) {
   }
 
   return { label, tone: status, dot: true, field: "status" };
+}
+
+export function getProductStatusBadge(product, cycle) {
+  const status = product?.fields?.status;
+  const availability = getAvailability(product);
+  return getProductModalStatusPill(status, availability, {
+    isLatestGeneration: cycle?.isLatestGeneration,
+    isSuperseded: cycle?.isSuperseded,
+  });
+}
+
+export function getProductAvailabilityDisplayLabel(product, cycle) {
+  if (product?.fields?.status === "rumored") {
+    return "";
+  }
+
+  const badge = getProductStatusBadge(product, cycle);
+  if (badge?.field === "availability") {
+    return badge.label;
+  }
+
+  return getAvailabilityLabel(getAvailability(product));
 }
 
 const HERO_DATE_LABEL_PREFIX = /^(released|releases|announced|expected|rumored)\b/i;
@@ -227,6 +264,19 @@ export function formatElapsedDuration(days) {
   return formatFriendlyAge(days).replace(/ ago$/, "");
 }
 
+export function formatProductElapsedDuration(product, cycle, now = new Date()) {
+  if (cycle?.releaseAgeLabel) {
+    return cycle.releaseAgeLabel;
+  }
+
+  const calendarAge = formatProductReleaseAge(product, now);
+  if (calendarAge) {
+    return calendarAge;
+  }
+
+  return formatElapsedDuration(cycle?.daysSinceRelease);
+}
+
 export function shouldShowReleaseCycleCard(product) {
   return product?.fields?.status !== "rumored";
 }
@@ -278,7 +328,13 @@ export function buildBuyerGuideSummary(cycle, product) {
     };
   }
 
-  const age = formatFriendlyAge(cycle?.daysSinceRelease);
+  const age = cycle?.releaseAgeLabel
+    ? cycle.releaseAgeLabel === "Today"
+      ? "today"
+      : cycle.releaseAgeLabel === "1 day"
+        ? "yesterday"
+        : `${cycle.releaseAgeLabel} ago`
+    : formatFriendlyAge(cycle?.daysSinceRelease);
   const cycleLabel = formatFriendlyCycle(cycle?.typicalCycleDays);
   const sentences = [];
   if (age) {
