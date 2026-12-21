@@ -1,25 +1,23 @@
 import React, { useContext, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { CatalogContext } from "./CatalogContext";
-import { getGenerationNeighbors, getProductYear } from "./generationLineage";
+import { getGenerationNeighbors } from "./generationLineage";
+import { getGenerationNavAccessibleName } from "./generationNavLabels";
 
 function GenerationStep({ product, direction }) {
-  const year = getProductYear(product);
-  const name = product.fields.productName;
   const isNext = direction === "next";
-  const kicker = `${isNext ? "Next" : "Previous"}${year ? ` · ${year}` : ""}`;
+  const accessibleName = getGenerationNavAccessibleName(direction, product);
+
   return (
     <Link
       className={`generation-nav-step ${isNext ? "is-next" : "is-previous"}`}
       to={`/product/${product.fields.slug}`}
+      aria-label={accessibleName}
+      title={accessibleName}
     >
-      <span className="generation-nav-kicker">{kicker}</span>
-      <span className="generation-nav-desktop">
-        {isNext ? `Next model${year ? ` · ${year}` : ""} →` : `← ${name}${year ? ` · ${year}` : ""}`}
-      </span>
-      <span className="generation-nav-mobile">
-        {isNext ? `Next model${year ? ` · ${year}` : ""} →` : `← ${name}${year ? ` · ${year}` : ""}`}
-      </span>
+      {!isNext && <span aria-hidden="true">← </span>}
+      {isNext ? "Next model" : "Previous model"}
+      {isNext && <span aria-hidden="true"> →</span>}
     </Link>
   );
 }
