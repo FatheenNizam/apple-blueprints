@@ -2196,6 +2196,14 @@ body::before {
   color: #b42318;
 }
 
+.timeline-page {
+  padding-top: 28px;
+}
+
+.timeline-page .search-filter-toolbar {
+  padding-top: 4px;
+}
+
 .buy-guide {
   display: flex;
   flex-direction: column;

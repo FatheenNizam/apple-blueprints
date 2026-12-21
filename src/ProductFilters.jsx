@@ -18,17 +18,7 @@ export function ProductFilters() {
     return null;
   }
 
-  return (
-    <>
-      {filters.catalogView !== "buy-guide" && (
-        <>
-          <SearchFilterToolbar />
-          <ActiveFilterStrip />
-        </>
-      )}
-      {filters.isFilterOpen && <FilterPanel />}
-    </>
-  );
+  return filters.isFilterOpen ? <FilterPanel /> : null;
 }
 
 export function FilterEmptyState() {

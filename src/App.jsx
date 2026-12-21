@@ -12,7 +12,7 @@ import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 import { SiteContentContext } from "./SiteContentContext";
 import { ProductFiltersContext } from "./ProductFiltersContext";
-import { ProductFilters, FilterEmptyState } from "./ProductFilters";
+import { ActiveFilterStrip, FilterEmptyState, ProductFilters, SearchFilterToolbar } from "./ProductFilters";
 import {
   DEFAULT_SORT,
   FILTER_PRESETS,
@@ -359,7 +359,15 @@ export function App() {
                 {catalogView === "buy-guide" ? (
                   <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
                 ) : (
-                  <div id="product-timeline">
+                  <div id="product-timeline" className="section timeline-page">
+                    <div className="buy-guide-header">
+                      <div className="buy-guide-intro">
+                        <h2>Timeline</h2>
+                        <p>Track rumored, announced, and released Apple products by year.</p>
+                      </div>
+                      <SearchFilterToolbar />
+                      <ActiveFilterStrip />
+                    </div>
                     {showEmptyState ? (
                       <FilterEmptyState />
                     ) : (

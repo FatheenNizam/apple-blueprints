@@ -64,6 +64,13 @@ for (const viewport of viewports) {
         const logoHeight = await logo.evaluate((image) => Number.parseFloat(getComputedStyle(image).height));
         expect(logoHeight).toBeGreaterThanOrEqual(viewport.name === "mobile" ? 38 : 46);
 
+        const timelineTitle = page.getByRole("heading", { level: 2, name: "Timeline" });
+        await expect(timelineTitle).toBeVisible();
+        await expect(page.getByText("Track rumored, announced, and released Apple products by year.")).toBeVisible();
+        const titleBox = await timelineTitle.boundingBox();
+        expect(titleBox.y - (navBox.y + navBox.height)).toBeGreaterThanOrEqual(26);
+        expect(titleBox.y - (navBox.y + navBox.height)).toBeLessThanOrEqual(32);
+
         const searchField = page.locator("#product-search-input");
         const searchBox = await searchField.boundingBox();
         expect(searchBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height + 16);
