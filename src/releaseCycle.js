@@ -942,13 +942,33 @@ function joinNames(products) {
   return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }
 
+let cachedCycleProducts = null;
+let cachedCycleNowDay = null;
+let cachedCycleIndex = null;
+
+function getReleaseCycleIndex(products, now) {
+  if (products instanceof Map) {
+    return products;
+  }
+
+  const nowDay = startOfUtcDay(now);
+  if (products === cachedCycleProducts && nowDay === cachedCycleNowDay && cachedCycleIndex) {
+    return cachedCycleIndex;
+  }
+
+  cachedCycleProducts = products;
+  cachedCycleNowDay = nowDay;
+  cachedCycleIndex = buildReleaseCycleIndex(products, now);
+  return cachedCycleIndex;
+}
+
 export function getProductReleaseCycle(product, products, now = new Date()) {
   const productLine = getEffectiveProductLine(product);
   if (!productLine) {
     return null;
   }
 
-  const index = products instanceof Map ? products : buildReleaseCycleIndex(products, now);
+  const index = getReleaseCycleIndex(products, now);
   const cycle = index.get(productLine);
   if (!cycle) {
     return null;

@@ -82,7 +82,7 @@ test("commercial fields stay optional and strictly typed", () => {
   assert.equal(readAvailability("sold"), null);
   assert.equal(getStartingPrice({ fields: { startingPrice: 2899 } }), 2899);
   assert.equal(getAvailability({ fields: {} }), null);
-  assert.equal(getAvailabilityLabel("current"), "Latest model");
+  assert.equal(getAvailabilityLabel("current"), "Available · Latest model");
   assert.equal(getAvailabilityLabel("discontinued"), "Discontinued");
   assert.equal(getAvailabilityLabel(null), "");
   assert.equal(

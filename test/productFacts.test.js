@@ -25,7 +25,7 @@ test("at a glance omits empty rows and hides rumored price and availability", ()
   );
   assert.equal(released.find((row) => row.label === "Chip").value, "M5");
   assert.equal(released.find((row) => row.label === "Starting price").value, "From $1,299 USD");
-  assert.equal(released.find((row) => row.label === "Availability").value, "Latest model");
+  assert.equal(released.find((row) => row.label === "Availability").value, "Available · Latest model");
   assert.equal(
     released.some((row) => /launch price|carrier/i.test(`${row.label} ${row.value}`)),
     false,

@@ -4,8 +4,11 @@ import { ProductLineIcon } from "./ProductLineIcon";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { ActiveFilterStrip, FilterEmptyState, SearchFilterToolbar } from "./ProductFilters";
 import { ReleaseTimeline } from "./ReleaseTimeline";
-import { shouldShowBuyGuideSubline } from "./releaseCycle";
+import { getProductReleaseCycle, shouldShowBuyGuideSubline } from "./releaseCycle";
 import { getProductDetailPath } from "./catalogView";
+import { CatalogContext } from "./CatalogContext";
+import { getProductStatusBadge } from "./productModal";
+import { ProductAvailabilityPills } from "./ProductCommercial";
 
 export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
@@ -90,7 +93,15 @@ function BuyGuideCategoryBar({ categories }) {
 }
 
 function BuyGuideRow({ cycle }) {
+  const catalogProducts = useContext(CatalogContext);
   const featured = cycle.latestProduct ?? cycle.upcomingSuccessor;
+  const featuredProduct = catalogProducts.find((product) => product.fields?.slug === featured.slug) ?? {
+    fields: { ...featured, productName: featured.name },
+  };
+  const availabilityBadge = getProductStatusBadge(
+    featuredProduct,
+    getProductReleaseCycle(featuredProduct, catalogProducts),
+  );
   const showSubline = shouldShowBuyGuideSubline(featured.name, cycle.productLine);
   const priceLabel = featured.priceLabel || "";
 
@@ -106,6 +117,9 @@ function BuyGuideRow({ cycle }) {
         </div>
         <div className="buy-guide-guidance">
           {priceLabel && <span className="buy-guide-price">{priceLabel}</span>}
+          {availabilityBadge?.field === "availability" && (
+            <ProductAvailabilityPills pills={availabilityBadge.pills} label={availabilityBadge.label} />
+          )}
           <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
         </div>
       </div>
