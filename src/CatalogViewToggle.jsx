@@ -1,32 +1,32 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { StatusLegend } from "./StatusLegend";
+import { BUYERS_GUIDE_PATH } from "./catalogView";
 
-export function CatalogViewToggle({ view, onChange }) {
+export function CatalogViewToggle({ view }) {
   return (
     <div className="section catalog-view-toggle-row">
       <div className="catalog-view-toggle" role="tablist" aria-label="Catalog view">
-        <button
-          type="button"
+        <Link
           role="tab"
           id="catalog-view-timeline"
           aria-selected={view === "timeline"}
           aria-controls="product-timeline"
           className={`catalog-view-toggle-button ${view === "timeline" ? "is-selected" : ""}`}
-          onClick={() => onChange("timeline")}
+          to="/"
         >
           Timeline
-        </button>
-        <button
-          type="button"
+        </Link>
+        <Link
           role="tab"
           id="catalog-view-buy-guide"
           aria-selected={view === "buy-guide"}
           aria-controls="buy-guide"
           className={`catalog-view-toggle-button ${view === "buy-guide" ? "is-selected" : ""}`}
-          onClick={() => onChange("buy-guide")}
+          to={BUYERS_GUIDE_PATH}
         >
-          Buy or Wait
-        </button>
+          Buyer's Guide
+        </Link>
       </div>
       {view === "timeline" && <StatusLegend />}
     </div>

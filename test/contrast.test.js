@@ -35,6 +35,7 @@ test("light mode text and control colors meet WCAG AA contrast", () => {
   assert.ok(contrast([97, 97, 97], LIGHT_SITE) >= 4.5);
   assert.ok(contrast(parseHex("8a8f96"), LIGHT_CARD) >= 3);
   assert.ok(contrast(parseHex("005fcc"), LIGHT_CARD) >= 3);
+  assert.ok(contrast(parseHex("171a1d"), parseHex("e9ebed")) >= 4.5);
 });
 
 test("dark mode text and control colors meet WCAG AA contrast", () => {
@@ -48,4 +49,5 @@ test("dark mode text and control colors meet WCAG AA contrast", () => {
   assert.ok(contrast([158, 158, 158], DARK_CARD) >= 4.5);
   assert.ok(contrast(parseHex("6e7782"), DARK_CARD) >= 3);
   assert.ok(contrast(parseHex("8ec5ff"), DARK_CARD) >= 3);
+  assert.ok(contrast(parseHex("ffffff"), parseHex("4d565f")) >= 4.5);
 });

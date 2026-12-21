@@ -9,7 +9,7 @@ export function getStatusMessage(fields) {
 
   switch (status) {
     case "rumored":
-      return formattedAnnouncedDate ? `Rumoured (Announcement expected on ${formattedAnnouncedDate})` : "Rumoured";
+      return formattedAnnouncedDate ? `Rumored (Announcement expected on ${formattedAnnouncedDate})` : "Rumored";
 
     case "announced":
       return shortFormattedReleasedDate ? `Announced - Releases ${shortFormattedReleasedDate}` : "Announced";

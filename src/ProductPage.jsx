@@ -1,14 +1,16 @@
 import React, { useCallback, useContext, useEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { router } from "./router";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { CatalogContext } from "./CatalogContext";
 import { Modal } from "./Modal";
 import { ProductCard } from "./ProductCard";
+import { getCatalogHomePath } from "./catalogView";
 
 export function ProductPage() {
   const productsData = useContext(ProductsDataContext);
   const catalogProducts = useContext(CatalogContext);
+  const location = useLocation();
 
   const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products));
   const { product: slug } = useParams();
@@ -31,8 +33,8 @@ export function ProductPage() {
   }, []);
 
   const closeModal = useCallback(() => {
-    router.navigate("/");
-  }, []);
+    router.navigate(getCatalogHomePath(location.pathname));
+  }, [location.pathname]);
 
   return (
     <Modal onDismiss={closeModal}>

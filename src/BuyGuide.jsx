@@ -5,6 +5,7 @@ import { ProductFiltersContext } from "./ProductFiltersContext";
 import { ActiveFilterStrip, FilterEmptyState, SearchFilterToolbar } from "./ProductFilters";
 import { ReleaseTimeline } from "./ReleaseTimeline";
 import { shouldShowBuyGuideSubline } from "./releaseCycle";
+import { getProductDetailPath } from "./catalogView";
 
 export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
@@ -17,7 +18,7 @@ export function BuyGuide({ groups, categoryGroups }) {
     <div id="buy-guide" className="section buy-guide" role="tabpanel" aria-labelledby="catalog-view-buy-guide">
       <div className="buy-guide-header">
         <div className="buy-guide-intro">
-          <h2>Buy or Wait</h2>
+          <h2>Buyer's Guide</h2>
           <p>See what's good to buy today and what's worth waiting for.</p>
         </div>
         <SearchFilterToolbar />
@@ -53,7 +54,7 @@ function BuyGuideCategoryBar({ categories }) {
   const isAllSelected = selectedLines.length === 0;
 
   return (
-    <div className="buy-guide-categories" role="tablist" aria-label="Buy or Wait categories">
+    <div className="buy-guide-categories" role="tablist" aria-label="Buyer's Guide categories">
       <button
         type="button"
         role="tab"
@@ -93,7 +94,7 @@ function BuyGuideRow({ cycle }) {
   const showSubline = shouldShowBuyGuideSubline(featured.name, cycle.productLine);
 
   return (
-    <Link to={`/product/${featured.slug}`} className="buy-guide-row">
+    <Link to={getProductDetailPath(featured.slug, "/buyers-guide")} className="buy-guide-row">
       <div className="buy-guide-row-main">
         <div className="buy-guide-row-identity">
           <BuyGuideThumbnail src={featured.imageUrl} />
