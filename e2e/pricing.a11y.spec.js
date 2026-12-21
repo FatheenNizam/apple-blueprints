@@ -10,7 +10,7 @@ const PRODUCTS = [
     name: "Mac mini (M6 / M5 Pro)",
     price: "From $899",
     availability: "current",
-    availabilityLabel: "Latest model",
+    availabilityLabel: "Available · Latest model",
     status: "Released",
     heroDate: /^Released /,
   },
@@ -19,7 +19,7 @@ const PRODUCTS = [
     name: "Studio Display XDR",
     price: "From $2,899",
     availability: "current",
-    availabilityLabel: "Latest model",
+    availabilityLabel: "Available · Latest model",
     status: "Released",
     heroDate: /^Released /,
   },
@@ -28,7 +28,7 @@ const PRODUCTS = [
     name: "iPhone 18 Pro",
     price: "From $1,199",
     availability: "current",
-    availabilityLabel: "Latest model",
+    availabilityLabel: "Available · Latest model",
     status: "Released",
     heroDate: /^Released /,
   },
@@ -37,14 +37,34 @@ const PRODUCTS = [
     name: "AirPods Max 2",
     price: "From $549",
     availability: "current",
-    availabilityLabel: "Latest model",
+    availabilityLabel: "Available · Latest model",
     status: "Released",
     heroDate: "Released April 1, 2026",
   },
   {
+    slug: "iphone-16",
+    name: "iPhone 16",
+    price: "From $829",
+    availability: "current",
+    availabilityLabel: "Available · Older gen",
+    tone: "older-gen",
+    status: "Released",
+    heroDate: "Released September 20, 2024",
+  },
+  {
+    slug: "macbook-pro-14-inch-m5-pro-m5-max",
+    name: "MacBook Pro 14-inch (M5 Pro / M5 Max)",
+    price: /^From \$/,
+    availability: "current",
+    availabilityLabel: "Available · Older gen",
+    tone: "older-gen",
+    status: "Released",
+    heroDate: /^Released /,
+  },
+  {
     slug: "iphone-14",
     name: "iPhone 14",
-    price: "From $799",
+    price: "From $829",
     availability: "discontinued",
     availabilityLabel: "Discontinued",
     status: "Released",
@@ -79,6 +99,108 @@ async function assertBadgeFits(locator) {
   expect(box.height).toBeLessThan(40);
   const overflow = await locator.evaluate((node) => node.scrollWidth - node.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function assertAvailabilityBadgeSingleLine(locator) {
+  await assertBadgeFits(locator);
+  const metrics = await locator.evaluate((node) => {
+    const styles = getComputedStyle(node);
+    return {
+      whiteSpace: styles.whiteSpace,
+      height: node.getBoundingClientRect().height,
+    };
+  });
+  expect(metrics.whiteSpace).toBe("nowrap");
+  expect(metrics.height).toBeLessThan(32);
+}
+
+function parseRgb(value) {
+  const match = String(value).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+
+function lin(channel) {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance([red, green, blue]) {
+  return 0.2126 * lin(red) + 0.7152 * lin(green) + 0.0722 * lin(blue);
+}
+
+function contrastRatio(foreground, background) {
+  const lighter = Math.max(luminance(foreground), luminance(background));
+  const darker = Math.min(luminance(foreground), luminance(background));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+async function assertBadgeContrast(locator) {
+  const colors = await locator.evaluate((node) => {
+    const styles = getComputedStyle(node);
+    const dot = node.querySelector(".product-status-dot");
+    return {
+      color: styles.color,
+      background: styles.backgroundColor,
+      dot: dot ? getComputedStyle(dot).backgroundColor : null,
+    };
+  });
+  const foreground = parseRgb(colors.color);
+  const background = parseRgb(colors.background);
+  expect(foreground).toBeTruthy();
+  expect(background).toBeTruthy();
+  expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+  if (colors.dot) {
+    const dot = parseRgb(colors.dot);
+    expect(dot).toBeTruthy();
+    expect(contrastRatio(dot, background)).toBeGreaterThanOrEqual(3);
+  }
+  return colors;
+}
+
+async function assertPairedAvailabilityPills(scope, product, colorScheme) {
+  const group = scope.locator(".product-availability-pills");
+  const badges = scope.locator(".product-availability-badge");
+  if (product.availability === "discontinued") {
+    await expect(group).toHaveCount(1);
+    await expect(badges).toHaveCount(1);
+    await expect(badges).toContainText("Discontinued");
+    await expect(badges.locator(".product-status-dot")).toHaveCount(0);
+    await assertBadgeContrast(badges);
+    await assertAvailabilityBadgeSingleLine(badges);
+    return;
+  }
+
+  await expect(group).toHaveCount(1);
+  await expect(badges).toHaveCount(2);
+  await expect(badges.nth(0)).toContainText("Available");
+  await expect(badges.nth(0)).toHaveClass(/is-current/);
+  await expect(badges.nth(0).locator(".product-status-dot")).toBeVisible();
+  await assertBadgeContrast(badges.nth(0));
+  await assertAvailabilityBadgeSingleLine(badges.nth(0));
+
+  if (product.tone === "older-gen") {
+    await expect(badges.nth(1)).toContainText("Older gen");
+    await expect(badges.nth(1)).toHaveClass(/is-older-gen/);
+    await expect(badges.nth(1).locator(".product-status-dot")).toHaveCount(0);
+  } else {
+    await expect(badges.nth(1)).toContainText("Latest model");
+    await expect(badges.nth(1)).toHaveClass(/is-latest/);
+    await expect(badges.nth(1).locator(".product-status-dot")).toHaveCount(0);
+  }
+  await assertBadgeContrast(badges.nth(1));
+  await assertAvailabilityBadgeSingleLine(badges.nth(1));
+
+  const firstBox = await badges.nth(0).boundingBox();
+  const secondBox = await badges.nth(1).boundingBox();
+  expect(Math.abs(firstBox.y - secondBox.y)).toBeLessThan(2);
+  expect(secondBox.x).toBeGreaterThan(firstBox.x + firstBox.width - 1);
+
+  const availableDot = await badges
+    .nth(0)
+    .locator(".product-status-dot")
+    .evaluate((node) => getComputedStyle(node).backgroundColor);
+  const latestGreen = colorScheme === "dark" ? [147, 245, 165] : [15, 74, 33];
+  expect(parseRgb(availableDot)).toEqual(latestGreen);
 }
 
 async function assertSingleRow(locator) {
@@ -121,7 +243,11 @@ for (const colorScheme of ["light", "dark"]) {
 
       const macMini = page.locator('a[href="/product/mac-mini-m6-m5-pro"]');
       await expect(macMini).toBeVisible();
-      await expect(macMini).toHaveAttribute("aria-label", "Mac mini (M6 / M5 Pro), Released");
+      await expect(macMini).toHaveAttribute("aria-label", "Mac mini (M6 / M5 Pro), Available · Latest model");
+      await expect(page.locator('a[href="/product/iphone-16"]')).toHaveAttribute(
+        "aria-label",
+        "iPhone 16, Available · Older gen",
+      );
 
       const rumored = page.locator('a[href="/product/iphone-18"]');
       await expect(rumored).toBeVisible();
@@ -154,11 +280,11 @@ for (const colorScheme of ["light", "dark"]) {
         await page.screenshot({ path: `${ARTIFACTS}/filters-desktop-dark.png` });
       }
 
-      const latestModelPill = page
+      const availablePill = page
         .getByRole("group", { name: "Availability" })
-        .getByRole("button", { name: "Latest model" });
-      await assertBadgeFits(latestModelPill);
-      await latestModelPill.click();
+        .getByRole("button", { name: "Available" });
+      await assertBadgeFits(availablePill);
+      await availablePill.click();
       await expect(page).toHaveURL("/");
       await page.getByRole("button", { name: /Show \d+ products/ }).click();
       await expect(page.locator('a[href="/product/iphone-18"]')).toHaveCount(0);
@@ -172,10 +298,20 @@ for (const colorScheme of ["light", "dark"]) {
       const guideRow = page.locator(".buy-guide-row", { hasText: "Mac mini (M6 / M5 Pro)" });
       await expect(guideRow.getByText("From $899")).toBeVisible();
       await expect(guideRow.locator(".verdict-pill")).toBeVisible();
+      await assertPairedAvailabilityPills(guideRow, { availability: "current" }, colorScheme);
       const priceBox = await guideRow.locator(".buy-guide-price").boundingBox();
+      const availabilityBox = await guideRow.locator(".product-availability-pills").boundingBox();
       const pillBox = await guideRow.locator(".verdict-pill").boundingBox();
-      expect(Math.abs(pillBox.y - (priceBox.y + priceBox.height))).toBeLessThan(16);
-      expect(Math.abs(pillBox.x + pillBox.width - (priceBox.x + priceBox.width))).toBeLessThan(8);
+      const modelBox = await guideRow.locator(".buy-guide-model").boundingBox();
+      if (viewport.name === "desktop") {
+        expect(availabilityBox.y).toBeGreaterThanOrEqual(priceBox.y + priceBox.height - 1);
+        expect(pillBox.y).toBeGreaterThanOrEqual(availabilityBox.y + availabilityBox.height - 1);
+        expect(Math.abs(pillBox.x + pillBox.width - (priceBox.x + priceBox.width))).toBeLessThan(12);
+      } else {
+        expect(modelBox.height).toBeLessThan(28);
+        expect(availabilityBox.y).toBeGreaterThanOrEqual(modelBox.y + modelBox.height - 1);
+        expect(pillBox.y).toBeGreaterThanOrEqual(availabilityBox.y - 1);
+      }
 
       if (viewport.name === "desktop" && colorScheme === "light") {
         await guideRow.scrollIntoViewIfNeeded();
@@ -197,14 +333,13 @@ for (const colorScheme of ["light", "dark"]) {
         if (product.price) {
           await expect(dialog.getByText(product.price).first()).toBeVisible();
           await expect(statusPills).toHaveCount(0);
-          await expect(availabilityPills).toHaveCount(1);
-          await expect(availabilityPills).toContainText(product.availabilityLabel);
-          if (product.availability === "current") {
-            await expect(availabilityPills.locator(".product-status-dot")).toBeVisible();
-          } else {
-            await expect(availabilityPills.locator(".product-status-dot")).toHaveCount(0);
-          }
-          await assertBadgeFits(availabilityPills);
+          await assertPairedAvailabilityPills(heroMeta, product, colorScheme);
+          await expect(dialog.locator(".product-facts-table")).toContainText(product.availabilityLabel);
+          const metaBox = await heroMeta.boundingBox();
+          const badgeBox = await (
+            product.availability === "current" ? heroMeta.locator(".product-availability-pills") : availabilityPills
+          ).boundingBox();
+          expect(badgeBox.y + badgeBox.height).toBeLessThanOrEqual(metaBox.y + metaBox.height + 1);
         } else {
           await expect(dialog.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
           await expect(dialog.locator(".product-facts-table").getByText(/From \$/)).toHaveCount(0);
@@ -249,7 +384,7 @@ for (const colorScheme of ["light", "dark"]) {
 for (const width of [375, 430]) {
   test(`product profile hero stays aligned at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const slug of ["mac-mini-m6-m5-pro", "iphone-14", "iphone-18", "studio-display-xdr"]) {
+    for (const slug of ["mac-mini-m6-m5-pro", "iphone-16", "iphone-14", "iphone-18", "studio-display-xdr"]) {
       await page.goto(`/product/${slug}`);
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
@@ -258,12 +393,17 @@ for (const width of [375, 430]) {
       const heroBox = await hero.boundingBox();
       expect(heroBox.x).toBeGreaterThanOrEqual(0);
       expect(heroBox.x + heroBox.width).toBeLessThanOrEqual(width + 1);
-      const badge = dialog.locator(".product-availability-badge");
-      if ((await badge.count()) > 0) {
-        await assertBadgeFits(badge);
-        const label = (await badge.innerText()).replace(/\s+/g, " ").trim();
-        expect(label).toMatch(/Latest model|Previous model|Discontinued/);
-        expect(label.includes("\n")).toBeFalsy();
+      const badges = dialog.locator(".product-availability-badge");
+      if ((await badges.count()) > 0) {
+        const count = await badges.count();
+        for (let index = 0; index < count; index += 1) {
+          await assertAvailabilityBadgeSingleLine(badges.nth(index));
+        }
+        const label = (await dialog.locator(".product-hero-meta").innerText()).replace(/\s+/g, " ").trim();
+        expect(label).toMatch(/Available|Discontinued/);
+        if (count === 2) {
+          expect(label).toMatch(/Latest model|Older gen/);
+        }
       }
       const media = dialog.locator(".product-hero-media");
       if ((await media.count()) > 0) {
@@ -280,7 +420,7 @@ for (const width of [375, 430]) {
     await page.getByRole("button", { name: /^Filters/ }).click();
     const availabilityPills = page.getByRole("group", { name: "Availability" }).getByRole("button");
     await assertSingleRow(availabilityPills);
-    await assertBadgeFits(page.getByRole("button", { name: "Latest model" }));
+    await assertBadgeFits(page.getByRole("button", { name: "Available" }));
 
     await page.goto("/buyers-guide");
     await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();

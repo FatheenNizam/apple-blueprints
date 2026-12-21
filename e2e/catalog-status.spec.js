@@ -74,13 +74,22 @@ for (const colorScheme of ["light", "dark"]) {
       await page.goto("/product/iphone-16");
       const superseded = page.getByRole("dialog");
       await expect(superseded.getByRole("heading", { name: "iPhone 16" })).toBeVisible();
-      await expect(superseded.locator(".product-availability-badge")).toContainText("Previous model");
-      await expect(superseded.locator(".product-availability-badge")).not.toContainText("Latest model");
-      await expect(superseded.locator(".product-availability-badge")).toHaveClass(/is-previous/);
+      await expect(superseded.locator(".product-availability-badge")).toHaveCount(2);
+      await expect(superseded.locator(".product-availability-badge").nth(0)).toContainText("Available");
+      await expect(superseded.locator(".product-availability-badge").nth(0)).toHaveClass(/is-current/);
+      await expect(
+        superseded.locator(".product-availability-badge").nth(0).locator(".product-status-dot"),
+      ).toBeVisible();
+      await expect(superseded.locator(".product-availability-badge").nth(1)).toContainText("Older gen");
+      await expect(superseded.locator(".product-availability-badge").nth(1)).toHaveClass(/is-older-gen/);
+      await expect(superseded.locator(".product-availability-badge").nth(1).locator(".product-status-dot")).toHaveCount(
+        0,
+      );
+      await expect(superseded.locator(".product-availability-pills")).not.toContainText("Previous model");
       await expect(superseded.getByRole("heading", { name: "Newer model out" })).toBeVisible();
       await expect(superseded.locator(".release-cycle-metric-value")).toHaveText("2 years, 3 months");
-      await expect(superseded.locator(".product-facts-table")).toContainText("Previous model");
-      await expect(superseded.locator(".product-facts-table")).not.toContainText("Latest model");
+      await expect(superseded.locator(".product-facts-table")).toContainText("Available · Older gen");
+      await expect(superseded.locator(".product-facts-table")).not.toContainText("Available · Latest model");
       await expect(superseded.getByRole("button", { name: "Copy link" })).toBeVisible();
       await expect(superseded.locator("#suggest-button")).toBeVisible();
       await expect(superseded.locator(".product-hero-date")).toHaveText("Released September 20, 2024");
@@ -92,10 +101,31 @@ for (const colorScheme of ["light", "dark"]) {
       await expectNoHorizontalOverflow(page);
       await expectNoAxeViolations(page);
 
+      for (const slug of ["macbook-pro-14-inch-m5-pro-m5-max", "macbook-pro-16-inch-m5-pro-m5-max"]) {
+        await page.goto(`/product/${slug}`);
+        const macbook = page.getByRole("dialog");
+        await expect(macbook.locator(".product-availability-badge")).toHaveCount(2);
+        await expect(macbook.locator(".product-availability-badge").nth(0)).toContainText("Available");
+        await expect(macbook.locator(".product-availability-badge").nth(1)).toContainText("Older gen");
+        await expect(macbook.locator(".product-availability-badge").nth(1)).toHaveClass(/is-older-gen/);
+        await expect(
+          macbook.locator(".product-availability-badge").nth(0).locator(".product-status-dot"),
+        ).toBeVisible();
+        await expect(macbook.locator(".product-availability-badge").nth(1).locator(".product-status-dot")).toHaveCount(
+          0,
+        );
+        await expect(macbook.getByRole("heading", { name: "Newer model out" })).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+        await expectNoAxeViolations(page);
+      }
+
       await page.goto("/product/iphone-17");
       const latest = page.getByRole("dialog");
       await expect(latest.getByRole("heading", { name: "iPhone 17" })).toBeVisible();
-      await expect(latest.locator(".product-availability-badge")).toContainText("Latest model");
+      await expect(latest.locator(".product-availability-badge")).toHaveCount(2);
+      await expect(latest.locator(".product-availability-badge").nth(0)).toContainText("Available");
+      await expect(latest.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
+      await expect(latest.locator(".product-availability-badge").nth(1)).toHaveClass(/is-latest/);
       await expect(latest.getByRole("heading", { name: "Newer model out" })).toHaveCount(0);
       await expect(latest.locator(".release-cycle-metric-value")).toHaveText("1 year, 3 months");
       await expectTimelineLabelsFit(page);
@@ -104,7 +134,8 @@ for (const colorScheme of ["light", "dark"]) {
 
       await page.goto("/product/airpods-max-2");
       const airpods = page.getByRole("dialog");
-      await expect(airpods.locator(".product-availability-badge")).toContainText("Latest model");
+      await expect(airpods.locator(".product-availability-badge")).toHaveCount(2);
+      await expect(airpods.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
       await expectNoHorizontalOverflow(page);
       await expectNoAxeViolations(page);
 
@@ -142,11 +173,14 @@ test("every published product keeps badge and Buyer's Guide verdict aligned", as
     await page.goto(`/product/${slug}`);
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    const badge = dialog.locator(".product-availability-badge, .product-status-label").first();
+    const badge = dialog
+      .locator(".product-availability-pills, .product-availability-badge, .product-status-label")
+      .first();
     const badgeText = ((await badge.count()) > 0 ? await badge.innerText() : "").replace(/\s+/g, " ").trim();
     const verdict = dialog.locator(".release-cycle-verdict");
     const verdictText = (await verdict.count()) > 0 ? (await verdict.innerText()).trim() : "";
     expect(badgeText.includes("Latest model") && verdictText === "Newer model out").toBeFalsy();
+    expect(badgeText).not.toMatch(/Previous model/);
     if (verdictText === "Newer model out") {
       expect(badgeText).not.toMatch(/Latest model/);
     }

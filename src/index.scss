@@ -57,6 +57,11 @@ $tabletBreakpoint: 1023px;
   --rumored-product-text-color: #171a1d;
   --current-badge-bg: #bef9c6;
   --current-badge-text: #0f4a21;
+  --current-badge-dot: #0f4a21;
+  --older-gen-badge-bg: #f4e1c4;
+  --older-gen-badge-text: #6b3b08;
+  --latest-badge-bg: #e3f0ff;
+  --latest-badge-text: #0b4a8b;
   --discontinued-badge-bg: #e6e8ec;
   --discontinued-badge-text: #2a3038;
 
@@ -214,6 +219,11 @@ $tabletBreakpoint: 1023px;
     --rumored-product-text-color: #ffffff;
     --current-badge-bg: #152a19;
     --current-badge-text: #93f5a5;
+    --current-badge-dot: #93f5a5;
+    --older-gen-badge-bg: #3a2c18;
+    --older-gen-badge-text: #f0c48a;
+    --latest-badge-bg: #152840;
+    --latest-badge-text: #8ec5ff;
     --discontinued-badge-bg: #343c46;
     --discontinued-badge-text: #f4f6f8;
 
@@ -1615,14 +1625,24 @@ body::before {
 }
 
 .product-status-dot {
+  flex-shrink: 0;
   width: 7px;
   height: 7px;
   border-radius: 999px;
   background: currentColor;
 }
 
+.product-availability-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  gap: 6px;
+}
+
 .product-availability-badge {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   padding: 4px 8px;
   gap: 6px;
@@ -1635,9 +1655,22 @@ body::before {
   &.is-current {
     background-color: var(--current-badge-bg);
     color: var(--current-badge-text);
+
+    .product-status-dot {
+      background-color: var(--current-badge-dot);
+    }
   }
 
-  &.is-previous,
+  &.is-latest {
+    background-color: var(--latest-badge-bg);
+    color: var(--latest-badge-text);
+  }
+
+  &.is-older-gen {
+    background-color: var(--older-gen-badge-bg);
+    color: var(--older-gen-badge-text);
+  }
+
   &.is-discontinued {
     background-color: var(--discontinued-badge-bg);
     color: var(--discontinued-badge-text);
@@ -2578,6 +2611,10 @@ body::before {
   min-width: 0;
   max-width: 100%;
   gap: 10px;
+
+  @media (max-width: $mobileBreakpoint) {
+    flex-wrap: wrap;
+  }
 }
 
 .buy-guide-guidance {
@@ -2585,8 +2622,18 @@ body::before {
   flex: 0 0 auto;
   flex-direction: column;
   align-items: flex-end;
-  max-width: 46%;
+  max-width: 64%;
   gap: 4px;
+
+  @media (max-width: $mobileBreakpoint) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    gap: 6px;
+  }
 }
 
 .buy-guide-price {
@@ -3711,11 +3758,15 @@ td {
 
 .explore-product-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   gap: 12px;
   list-style: none;
+
+  @media (min-width: 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   @media (min-width: 768px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3790,9 +3841,15 @@ td {
 }
 
 .explore-product-card .verdict-pill,
-.explore-product-card .product-status-label {
+.explore-product-card .product-status-label,
+.explore-product-card .product-availability-pills,
+.buy-guide-guidance .product-availability-pills {
   max-width: 100%;
-  white-space: normal;
+}
+
+.explore-product-card .product-availability-badge,
+.buy-guide-guidance .product-availability-badge {
+  white-space: nowrap;
 }
 
 .explore-budget-controls {

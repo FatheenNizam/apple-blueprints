@@ -17,8 +17,8 @@ import {
   getProductStatusBadge,
 } from "./productModal";
 import { getProductReleaseCycle } from "./releaseCycle";
-import { ProductAvailabilityBadge, ProductStartingPrice } from "./ProductCommercial";
-import { formatProductStartingPrice, getAvailability } from "./productPricing";
+import { ProductAvailabilityPills, ProductStartingPrice } from "./ProductCommercial";
+import { formatProductStartingPrice } from "./productPricing";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
 import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
@@ -33,7 +33,6 @@ export function ProductProfile({ product, onDismiss }) {
   const catalogProducts = useContext(CatalogContext);
   const productLine = getEffectiveProductLine(updatedProduct);
   const categoryLabel = getMainProductLineLabel(productLine);
-  const availability = getAvailability(updatedProduct);
   const cycle = getProductReleaseCycle(updatedProduct, catalogProducts);
   const statusPill = getProductStatusBadge(updatedProduct, cycle);
   const isRumored = updatedProduct.fields.status === "rumored";
@@ -160,12 +159,10 @@ export function ProductProfile({ product, onDismiss }) {
                       </div>
                     )}
                     {statusPill?.field === "availability" && !isRumored && (
-                      <ProductAvailabilityBadge
-                        availability={availability}
+                      <ProductAvailabilityPills
+                        pills={statusPill.pills}
                         label={statusPill.label}
-                        tone={statusPill.tone}
                         entryId={product.sys.id}
-                        showDot={statusPill.dot}
                       />
                     )}
                     {(heroDateLabel || priceLabel) && (

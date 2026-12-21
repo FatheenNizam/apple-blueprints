@@ -69,7 +69,7 @@ test("availability chips count beside status filters and presets stay status-onl
   assert.equal(getActiveFilterCount(filters), 2);
   assert.deepEqual(
     getActiveFilterChips(filters).map((chip) => chip.label),
-    ["Released", "Latest model"],
+    ["Released", "Available"],
   );
   assert.equal(getActivePresetId(filters), null);
   assert.equal(getActivePresetId({ ...createDefaultFilters(), statuses: ["rumored", "announced"] }), "upcoming");

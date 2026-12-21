@@ -105,12 +105,12 @@ for (const viewport of viewports) {
 
       await page.goto("/");
       await waitForCatalog(page, "Timeline");
-      const timelineProduct = page.locator('a[href="/product/iphone-18-pro"]');
+      const timelineProduct = page.locator('a[href="/product/iphone-16"]');
       await timelineProduct.scrollIntoViewIfNeeded();
       const timelineScroll = await page.evaluate(() => window.scrollY);
       expect(timelineScroll).toBeGreaterThan(0);
       await timelineProduct.click();
-      await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
+      await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 16" })).toBeVisible();
       expect(await page.evaluate(() => window.scrollY)).toBe(timelineScroll);
       await page.keyboard.press("Escape");
       await expect(page).toHaveURL(/\/$/);

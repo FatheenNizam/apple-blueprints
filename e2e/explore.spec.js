@@ -46,8 +46,22 @@ test("explore hub lists categories, current models, upcoming products, and budge
   await expect(firstImage).toHaveAttribute("src", /fm=webp/);
   await expect(firstImage).toHaveAttribute("src", /w=\d+/);
   await expect(firstImage).toHaveAttribute("srcset", /2x/);
-  await expect(page.locator("#explore-available").getByText(/From \$/).first()).toBeVisible();
+  await expect(
+    page
+      .locator("#explore-available")
+      .getByText(/From \$/)
+      .first(),
+  ).toBeVisible();
   await expect(page.locator("#explore-available .verdict-pill").first()).toBeVisible();
+  await expect(page.locator("#explore-available .product-availability-badge").first()).toBeVisible();
+  const olderCard = page.locator('#explore-available a[href="/explore/product/iphone-16"]');
+  await expect(olderCard.locator(".product-availability-badge")).toHaveCount(2);
+  await expect(olderCard.locator(".product-availability-badge").nth(0)).toContainText("Available");
+  await expect(olderCard.locator(".product-availability-badge").nth(1)).toContainText("Older gen");
+  const latestCard = page.locator('#explore-available a[href="/explore/product/iphone-17"]');
+  await expect(latestCard.locator(".product-availability-badge")).toHaveCount(2);
+  await expect(latestCard.locator(".product-availability-badge").nth(0)).toContainText("Available");
+  await expect(latestCard.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
   await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Shop by budget" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Under $300" })).toBeVisible();
@@ -69,10 +83,9 @@ test("category tiles filter the lineup and All categories resets the page", asyn
   await expect(page.locator("#explore-available .explore-group-title")).toHaveCount(0);
   await expect(page.locator('#explore-available a[href="/explore/product/iphone-18-pro"]')).toBeVisible();
   await expect(page.locator("#explore-available .explore-product-card", { hasText: "Mac mini" })).toHaveCount(0);
-  await expect(page.getByRole("tablist", { name: "Budget categories" }).getByRole("tab", { name: "iPhone" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await expect(
+    page.getByRole("tablist", { name: "Budget categories" }).getByRole("tab", { name: "iPhone" }),
+  ).toHaveAttribute("aria-selected", "true");
 
   await page.getByRole("button", { name: "All categories" }).click();
   await expect(page.getByRole("button", { name: "All categories" })).toHaveCount(0);
@@ -83,7 +96,9 @@ test("category tiles filter the lineup and All categories resets the page", asyn
 test("budget tiers and category selector narrow current models", async ({ page }) => {
   await waitForExplore(page);
   await page.getByRole("tab", { name: "Under $300" }).click();
-  const budgetCards = page.locator("#explore .explore-section", { hasText: "Shop by budget" }).locator(".explore-product-card");
+  const budgetCards = page
+    .locator("#explore .explore-section", { hasText: "Shop by budget" })
+    .locator(".explore-product-card");
   await expect(budgetCards.first()).toBeVisible();
   await expect(budgetCards.filter({ hasText: "iPhone 18 Pro" })).toHaveCount(0);
 

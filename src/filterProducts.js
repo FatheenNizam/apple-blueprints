@@ -1,6 +1,6 @@
 import { productLinePriority } from "./productLinePriority.js";
 import { statusLabels } from "./statusLabels.js";
-import { availabilityLabels, AVAILABILITY_OPTIONS, getAvailability } from "./productPricing.js";
+import { availabilityFilterLabels, AVAILABILITY_OPTIONS, getAvailability } from "./productPricing.js";
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
 import {
   getCatalogProductLineGroups,
@@ -278,7 +278,7 @@ export function getActiveFilterChips(filters, catalogProductLines = []) {
       id: `availability-${availability}`,
       type: "availabilities",
       value: availability,
-      label: availabilityLabels[availability] ?? availability,
+      label: availabilityFilterLabels[availability] ?? availability,
     });
   });
 
