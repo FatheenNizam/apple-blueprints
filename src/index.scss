@@ -1286,8 +1286,7 @@ body::before {
 }
 
 .product-item:hover .product-item-text,
-.source-link:hover .source-link-text,
-.product-image-source-link:hover {
+.source-link:hover .source-link-text {
   @media (hover: hover) and (pointer: fine) {
     text-decoration: none;
   }
@@ -1312,6 +1311,11 @@ body::before {
   overflow: auto;
   &:has(*) {
     display: flex;
+  }
+
+  @media screen and (max-width: $mobileBreakpoint) {
+    height: 100dvh;
+    overflow: hidden;
   }
 
   > div {
@@ -1345,17 +1349,17 @@ body::before {
   gap: var(--vertical-padding);
   pointer-events: none;
   @media screen and (max-width: $mobileBreakpoint) {
-    top: inherit;
+    top: 0;
     right: 0;
     bottom: 0;
     left: 0;
     position: fixed;
     width: 100%;
     max-width: 100%;
-    height: 90vh;
-    max-height: 90vh;
+    height: 100dvh;
+    max-height: 100dvh;
     gap: 0;
-    transform: translate(0%, 0%);
+    transform: none;
     border-radius: 0;
     font-size: 0.9rem;
   }
@@ -1375,7 +1379,8 @@ body::before {
   }
   @media screen and (max-width: $mobileBreakpoint) {
     max-width: inherit;
-    margin: 40px 0 0 0;
+    height: 100%;
+    margin: 0;
     gap: 0;
   }
 }
@@ -1402,8 +1407,9 @@ body::before {
     height: 100%;
     max-height: 100%;
     overflow: hidden;
-    transform: translate(0%, 0%);
-    border-radius: var(--border-radius) var(--border-radius) 0 0;
+    transform: none;
+    border: 0;
+    border-radius: 0;
     font-size: 0.9rem;
   }
 }
@@ -1413,6 +1419,9 @@ body::before {
   flex-direction: column;
   height: 100vh;
   margin-top: -40px;
+  @media screen and (max-width: $mobileBreakpoint) {
+    display: none;
+  }
 }
 
 .product-nav-button {
@@ -1465,6 +1474,12 @@ body::before {
   gap: 12px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--border);
+  @media (max-width: $mobileBreakpoint) {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-right: 16px;
+    padding-bottom: 12px;
+    padding-left: 16px;
+  }
 }
 
 .product-card-family {
@@ -1491,8 +1506,9 @@ body::before {
     color: var(--apple-system-blue);
   }
   &.rumored-product {
-    background-color: var(--announced-product-bg);
-    color: var(--announced-product-text-color);
+    border: 1px solid var(--border);
+    background-color: var(--rumored-product-bg);
+    color: var(--rumored-product-text-color);
   }
 }
 
@@ -1528,14 +1544,10 @@ body::before {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  padding: 24px;
-  gap: 12px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--footer-button-bg);
-  @media (max-width: 719px) {
-    padding: 16px;
-  }
+  padding: 0;
+  gap: 8px;
+  border: 0;
+  background: transparent;
 }
 
 .product-hero-copy {
@@ -1608,9 +1620,7 @@ body::before {
 
 .product-image-source-link {
   align-self: flex-end;
-  color: var(--text-secondary);
   font-size: var(--text-xs);
-  text-decoration: none;
 }
 
 .top-buttons-container {
@@ -2712,7 +2722,8 @@ td {
   @media (max-width: $mobileBreakpoint) {
     flex-direction: column;
     align-items: stretch;
-    padding: 12px 20px 16px;
+    gap: 8px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -2765,21 +2776,23 @@ td {
 
   .generation-nav-step {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    box-sizing: border-box;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
     min-width: 0;
-    min-height: 44px;
-    padding: 8px 10px;
+    min-height: 38px;
+    padding: 6px 10px;
     border: 1px solid var(--control-border);
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--month-card-bg);
     text-decoration: none;
   }
 
   .generation-nav-step.is-next {
     margin-left: 0;
+    justify-content: flex-end;
     text-align: right;
-    align-items: flex-end;
   }
 
   .generation-nav-kicker {

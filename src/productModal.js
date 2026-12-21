@@ -23,6 +23,24 @@ export function formatProductHeroDate(product) {
   }
 
   const value = getProductDateValue(product);
+  if (!value) {
+    return "";
+  }
+
+  const day = String(value).split("T")[0];
+  const [year, month, date] = day.split("-").map(Number);
+  if (!year || !month) {
+    return "";
+  }
+
+  if (!date) {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(year, month - 1, 1)));
+  }
+
   const ms = parseCatalogDate(value);
   if (ms == null) {
     return "";
@@ -30,6 +48,7 @@ export function formatProductHeroDate(product) {
 
   return new Intl.DateTimeFormat("en-US", {
     month: "long",
+    day: "numeric",
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(ms));
@@ -42,10 +61,12 @@ export function getRumoredWindowLabel(product) {
     return "";
   }
 
-  return String(match)
+  const label = String(match)
     .replace(/^Expected\s+/i, "")
     .replace(/\s+launch window$/i, "")
     .trim();
+
+  return label ? label.charAt(0).toUpperCase() + label.slice(1) : "";
 }
 
 export function getProductShareUrl(slug, origin = "") {
@@ -101,6 +122,10 @@ export function formatElapsedDuration(days) {
   }
 
   return formatFriendlyAge(days).replace(/ ago$/, "");
+}
+
+export function shouldShowReleaseCycleCard(product) {
+  return product?.fields?.status !== "rumored";
 }
 
 export function getBuyerGuideHeading(cycle, product) {

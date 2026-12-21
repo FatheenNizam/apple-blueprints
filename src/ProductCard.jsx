@@ -287,12 +287,13 @@ function ProductImage({ image, product }) {
       />
       {imageSource && (
         <a
-          className="product-image-source-link"
+          className="source-link product-image-source-link"
           href={imageSource}
           target="_blank"
           rel="noopener noreferrer"
         >
-          Image source
+          <span className="source-link-text">Image source</span>
+          <i className="fa-solid fa-arrow-up-right-from-square source-link-icon" aria-hidden="true"></i>
         </a>
       )}
     </>

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  buildBuyerGuideSummary,
   formatElapsedDuration,
   formatProductHeroDate,
   formatSourcesCountLabel,
@@ -9,6 +8,7 @@ import {
   getProductShareUrl,
   getProductStatusLabel,
   parseSourceEntry,
+  shouldShowReleaseCycleCard,
 } from "../src/productModal.js";
 import { getFeatureCategory } from "../src/featureIcons.js";
 
@@ -16,7 +16,10 @@ test("product modal metadata uses status labels and readable dates", () => {
   assert.equal(getProductStatusLabel("released"), "Released");
   assert.equal(getProductStatusLabel("announced"), "Announced");
   assert.equal(getProductStatusLabel("rumored"), "Rumored");
-  assert.equal(formatProductHeroDate({ fields: { releasedDate: "2026-09-18T00:00:00Z", status: "released" } }), "September 2026");
+  assert.equal(formatProductHeroDate({ fields: { releasedDate: "2026-03-11T00:00:00Z", status: "released" } }), "March 11, 2026");
+  assert.equal(formatProductHeroDate({ fields: { releasedDate: "2020-11-16", status: "released" } }), "November 16, 2020");
+  assert.equal(formatProductHeroDate({ fields: { releasedDate: "2026-03-01T00:00:00.000-08:00", status: "released" } }), "March 1, 2026");
+  assert.equal(formatProductHeroDate({ fields: { releasedDate: "2026-09", status: "released" } }), "September 2026");
   assert.equal(
     formatProductHeroDate({
       fields: {
@@ -26,6 +29,16 @@ test("product modal metadata uses status labels and readable dates", () => {
       },
     }),
     "February or March 2027",
+  );
+  assert.equal(
+    formatProductHeroDate({
+      fields: {
+        status: "rumored",
+        rumoredDate: "2027-09-01T00:00:00Z",
+        features: ["Expected fall 2027 launch window"],
+      },
+    }),
+    "Fall 2027",
   );
 });
 
@@ -41,21 +54,14 @@ test("sources parse publisher titles and pluralize report counts by status", () 
   assert.equal(getProductShareUrl("iphone-18-pro", "https://appleblueprints.com"), "https://appleblueprints.com/product/iphone-18-pro");
 });
 
-test("buyer guide headings and summaries adapt to released and rumored products", () => {
+test("buyer guide stays on released products and is omitted for rumored products", () => {
+  assert.equal(shouldShowReleaseCycleCard({ fields: { status: "released" } }), true);
+  assert.equal(shouldShowReleaseCycleCard({ fields: { status: "announced" } }), true);
+  assert.equal(shouldShowReleaseCycleCard({ fields: { status: "rumored" } }), false);
   assert.equal(getBuyerGuideHeading({ verdict: "buy" }, { fields: { status: "released" } }), "Good time to buy");
   assert.equal(getBuyerGuideHeading({ verdict: "mid-cycle" }, { fields: { status: "released" } }), "Neutral");
-  assert.equal(getBuyerGuideHeading({}, { fields: { status: "rumored" } }), "Not released yet");
   assert.equal(formatElapsedDuration(90), "3 months");
-
-  const rumored = buildBuyerGuideSummary(
-    {
-      daysSinceRelease: 90,
-      latestProduct: { name: "MacBook Neo", slug: "macbook-neo" },
-    },
-    { fields: { status: "rumored", productName: "MacBook Neo (A19 Pro)" } },
-  );
-  assert.equal(rumored.text, "The current MacBook Neo is 3 months old. The next model has not been confirmed.");
-  assert.equal(rumored.linkLabel, "MacBook Neo");
+  assert.equal(getBuyerGuideHeading({}, { fields: { status: "announced" } }), "Announced");
 });
 
 test("feature categories come from verified feature text", () => {

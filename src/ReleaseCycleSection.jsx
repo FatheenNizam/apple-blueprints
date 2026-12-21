@@ -8,13 +8,14 @@ import {
   formatElapsedDuration,
   formatProductHeroDate,
   getBuyerGuideHeading,
+  shouldShowReleaseCycleCard,
 } from "./productModal";
 
 export function ReleaseCycleSection({ product }) {
   const catalogProducts = useContext(CatalogContext);
   const cycle = useMemo(() => getProductReleaseCycle(product, catalogProducts), [product, catalogProducts]);
 
-  if (!cycle) {
+  if (!shouldShowReleaseCycleCard(product) || !cycle) {
     return null;
   }
 
