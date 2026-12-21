@@ -36,6 +36,38 @@ export function formatReleaseGap(leftProduct, rightProduct) {
   return newer ? `${amount} newer` : `${amount} older`;
 }
 
+export function formatCompareTiming(currentProduct, comparedProduct) {
+  const comparedName = comparedProduct?.fields?.productName;
+  if (!comparedName) {
+    return "";
+  }
+
+  const currentYear = getProductYearSafe(currentProduct);
+  const comparedYear = getProductYearSafe(comparedProduct);
+  if (currentYear && comparedYear && currentYear === comparedYear) {
+    return `Released the same year as ${comparedName}.`;
+  }
+
+  const gap = formatReleaseGap(comparedProduct, currentProduct);
+  if (!gap) {
+    return "";
+  }
+  if (gap === "Released the same day") {
+    return `Released the same day as ${comparedName}.`;
+  }
+
+  return `${gap} than ${comparedName}.`;
+}
+
+function getProductYearSafe(product) {
+  const value = getProductDateValue(product);
+  const ms = parseCatalogDate(value);
+  if (ms == null) {
+    return "";
+  }
+  return String(new Date(ms).getUTCFullYear());
+}
+
 export function getNewerCompareSide(leftProduct, rightProduct) {
   const leftDate = getProductDateValue(leftProduct) || "";
   const rightDate = getProductDateValue(rightProduct) || "";

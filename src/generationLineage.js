@@ -171,6 +171,15 @@ export function getShortGenerationLabel(productName = "", siblingNames = []) {
   return stripped || name;
 }
 
+export function getOpenGenerationLabel(productName = "") {
+  const name = String(productName).trim();
+  const sized = name.match(/^(MacBook (?:Air|Pro)|iPad (?:Pro|Air|mini))\s+\d+(?:\.\d+)?-inch\s*(\([^)]+\))\s*$/i);
+  if (sized) {
+    return `${sized[1]} ${sized[2]}`;
+  }
+  return name;
+}
+
 export function getGenerationChipLabel(productName = "") {
   const parenthetical = String(productName).match(/\((M\d+(?:\s*(?:Pro|Max))?)\)/i);
   if (parenthetical) {

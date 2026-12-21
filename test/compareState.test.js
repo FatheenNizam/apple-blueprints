@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatReleaseGap, getNewerCompareSide } from "../src/compareState.js";
+import { formatCompareTiming, formatReleaseGap, getNewerCompareSide } from "../src/compareState.js";
 import {
   canCompareProduct,
   getDefaultCompareTarget,
@@ -8,7 +8,14 @@ import {
   getInlineCompareSelection,
   getInlineCompareTargets,
 } from "../src/generationLineage.js";
-import { buildBuyerTakeaways, buildCompareDiff, categorizeFeature, shortenBuyerPhrase } from "../src/compareDiff.js";
+import {
+  buildBuyerTakeaways,
+  buildCompareDiff,
+  categorizeFeature,
+  isBaselineFeature,
+  shortenBuyerPhrase,
+  shortenChipPhrase,
+} from "../src/compareDiff.js";
 
 function createProduct({ name, productLine, status = "released", releasedDate, slug, features }) {
   return {
@@ -67,6 +74,24 @@ const catalog = [
   }),
   createProduct({ name: "iPhone 18 Pro Max", productLine: "iPhone Pro", releasedDate: "2026-09-18T00:00:00Z" }),
   createProduct({ name: "MacBook Neo", productLine: "MacBook Neo", releasedDate: "2026-03-11T00:00:00Z" }),
+  createProduct({
+    name: "MacBook Air 13-inch (M5)",
+    productLine: "MacBook Air",
+    releasedDate: "2026-03-11T00:00:00Z",
+    features: ["M5 chip", "Wi-Fi 7 support", "Enhanced battery efficiency"],
+  }),
+  createProduct({
+    name: "MacBook Air 13-inch (M6)",
+    productLine: "MacBook Air",
+    status: "rumored",
+    releasedDate: "2027-03-10T00:00:00Z",
+    features: [
+      "M6 chip",
+      "Faster CPU, GPU, and on-device AI performance",
+      "Fanless ultra-thin 13-inch laptop design",
+      "Expected February or March 2027 launch window",
+    ],
+  }),
 ];
 
 test("inline compare auto-selects the previous generation and falls forward for the oldest model", () => {
@@ -121,7 +146,7 @@ test("buyer takeaways stay capped, prioritized, and free of empty placeholders",
     newerRows.map((row) => row.id),
     ["chip", "display", "camera"],
   );
-  assert.equal(newerRows[0].takeaway, "A19 Pro chip → A20 Pro chip");
+  assert.equal(newerRows[0].takeaway, "A19 Pro → A20 Pro");
   assert.equal(newerRows[1].kind, "new");
   assert.equal(newerRows[1].takeaway, "Smaller Dynamic Island");
   assert.equal(newerRows[2].kind, "upgrade");
@@ -130,6 +155,22 @@ test("buyer takeaways stay capped, prioritized, and free of empty placeholders",
 
   const olderRows = buildBuyerTakeaways(catalog[0], catalog[1]);
   assert.equal(olderRows.length <= 4, true);
-  assert.equal(olderRows[0].takeaway, "A18 Pro chip → A19 Pro chip");
+  assert.equal(olderRows[0].takeaway, "A18 Pro → A19 Pro");
   assert.equal(olderRows.some((row) => row.kind === "missing" && !row.takeaway.startsWith("Adds ")), true);
+});
+
+test("compare timing is a plain sentence and baseline traits never appear as New upgrades", () => {
+  assert.equal(shortenChipPhrase("M5 chip"), "M5");
+  assert.equal(isBaselineFeature("Fanless ultra-thin 13-inch laptop design"), true);
+  assert.equal(
+    formatCompareTiming(catalog[2], catalog[1]),
+    "12 months newer than iPhone 17 Pro.",
+  );
+
+  const macRows = buildBuyerTakeaways(catalog[7], catalog[6]);
+  assert.deepEqual(
+    macRows.map((row) => row.takeaway),
+    ["M5 → M6"],
+  );
+  assert.equal(macRows.some((row) => /fanless|launch window/i.test(row.takeaway)), false);
 });

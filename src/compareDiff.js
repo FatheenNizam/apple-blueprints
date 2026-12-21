@@ -246,6 +246,41 @@ const HIGHLIGHT_HINTS = {
   connectivity: [/\bwi-?fi\b/i, /\b5g\b/i, /\busb-c\b/i, /\bthunderbolt\b/i, /\bmodem\b/i, /\bport/i],
 };
 
+const BASELINE_FEATURE_PATTERNS = [
+  /\bfanless\b/i,
+  /\bultra-thin\b/i,
+  /\blaptop design\b/i,
+  /\balumin(?:um|ium) enclosure\b/i,
+  /\bliquid retina(?: xdr)? display\b/i,
+  /\b(?:face|touch) id\b/i,
+  /^(?:mac|i|watch|tv|vision)os(?:\s+\d+)?$/i,
+  /\bexpected\b.+\b(?:launch|window)\b/i,
+  /\blaunch window\b/i,
+];
+
+export function isBaselineFeature(feature = "") {
+  const text = String(feature).trim();
+  if (!text) {
+    return true;
+  }
+  return BASELINE_FEATURE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function isVaguePerformanceClaim(feature = "") {
+  return /\bfaster\b.+\bperformance\b/i.test(feature) && !/\bchip\b/i.test(feature);
+}
+
+function meaningfulFeatures(features = []) {
+  return features.filter((feature) => !isBaselineFeature(feature) && !isVaguePerformanceClaim(feature));
+}
+
+export function shortenChipPhrase(feature = "") {
+  return shortenBuyerPhrase(feature)
+    .replace(/\s+chip$/i, "")
+    .replace(/\s+silicon$/i, "")
+    .trim();
+}
+
 export function shortenBuyerPhrase(feature = "") {
   const shortened = String(feature)
     .replace(/\s+with variable aperture/gi, "")
@@ -341,8 +376,8 @@ export function buildBuyerTakeaways(currentProduct, comparedProduct, { limit = 4
       continue;
     }
 
-    const currentOnly = category.leftOnly;
-    const comparedOnly = category.rightOnly;
+    const currentOnly = meaningfulFeatures(category.leftOnly);
+    const comparedOnly = meaningfulFeatures(category.rightOnly);
     if (currentOnly.length === 0 && comparedOnly.length === 0) {
       continue;
     }
@@ -352,23 +387,24 @@ export function buildBuyerTakeaways(currentProduct, comparedProduct, { limit = 4
 
     const currentHighlight = pickHighlight(currentOnly, id);
     const comparedHighlight = pickHighlight(comparedOnly, id);
+    const shorten = id === "chip" ? shortenChipPhrase : shortenBuyerPhrase;
 
     if (currentIsNewer) {
       if (currentHighlight && comparedHighlight && canPairUpgrade(comparedHighlight, currentHighlight, id)) {
         kind = "upgrade";
-        takeaway = `${shortenBuyerPhrase(comparedHighlight)} → ${shortenBuyerPhrase(currentHighlight)}`;
+        takeaway = `${shorten(comparedHighlight)} → ${shorten(currentHighlight)}`;
       } else if (currentHighlight) {
         kind = "new";
-        takeaway = shortenBuyerPhrase(currentHighlight);
+        takeaway = shorten(currentHighlight);
       } else {
         continue;
       }
     } else if (currentHighlight && comparedHighlight && canPairUpgrade(currentHighlight, comparedHighlight, id)) {
       kind = "upgrade";
-      takeaway = `${shortenBuyerPhrase(currentHighlight)} → ${shortenBuyerPhrase(comparedHighlight)}`;
+      takeaway = `${shorten(currentHighlight)} → ${shorten(comparedHighlight)}`;
     } else if (comparedHighlight) {
       kind = "missing";
-      takeaway = shortenBuyerPhrase(comparedHighlight);
+      takeaway = shorten(comparedHighlight);
     } else {
       continue;
     }

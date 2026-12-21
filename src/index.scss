@@ -2474,8 +2474,7 @@ td {
 }
 
 .generation-nav-kicker,
-.generation-nav-mobile,
-.how-it-compares-view-short {
+.generation-nav-mobile {
   display: none;
 }
 
@@ -2484,88 +2483,63 @@ td {
 }
 
 .how-it-compares,
-.how-it-compares-pills,
-.how-it-compares-summary,
+.how-it-compares-header,
+.how-it-compares-select-wrap,
 .how-it-compares-takeaways {
   min-width: 0;
   max-width: 100%;
 }
 
-.how-it-compares-pills {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px 2px 4px;
-  scrollbar-width: thin;
+.how-it-compares-header {
+  align-items: center;
 }
 
-.how-it-compares-pills.has-fade-right {
-  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+.how-it-compares-select-wrap {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 100%;
 }
 
-.how-it-compares-pills.has-fade-left {
-  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+.how-it-compares-select-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--text-secondary);
+  border-bottom: 2px solid var(--text-secondary);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
 }
 
-.how-it-compares-pills.has-fade-left.has-fade-right {
-  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
-}
-
-.how-it-compares-pill {
-  flex-shrink: 0;
-  min-height: 40px;
-  padding: 8px 12px;
+.how-it-compares-select {
+  box-sizing: border-box;
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 36px 8px 12px;
   border: 1px solid var(--control-border);
-  border-radius: 9999px;
-  background: var(--month-card-bg);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  white-space: nowrap;
+  border-radius: 12px;
+  background-color: var(--month-card-bg);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
 }
 
-.how-it-compares-pill.is-selected {
-  border-color: var(--apple-system-blue);
-  color: var(--apple-system-blue);
-}
-
-.how-it-compares-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-
-.how-it-compares-summary-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  min-width: 0;
-  gap: 8px;
-}
-
-.how-it-compares-summary-copy {
+.how-it-compares-timing {
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--text-sm);
+  line-height: 1.45;
 }
 
-.how-it-compares-gap {
-  padding: 3px 8px;
-  border: 1px solid var(--control-border);
-  border-radius: 9999px;
-  background: var(--month-card-bg);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-
-.how-it-compares-view {
+.how-it-compares-open {
+  align-self: flex-start;
   color: var(--link);
   font-size: var(--text-sm);
   text-decoration: underline;
   text-underline-offset: 3px;
-  white-space: nowrap;
 }
 
 .how-it-compares-takeaways {
@@ -2639,12 +2613,18 @@ td {
 }
 
 @media (max-width: $mobileBreakpoint) {
-  .how-it-compares-view-full,
+  .how-it-compares-header {
+    align-items: stretch;
+  }
+
+  .how-it-compares-select-wrap {
+    flex-basis: 100%;
+  }
+
   .generation-nav-desktop {
     display: none;
   }
 
-  .how-it-compares-view-short,
   .generation-nav-mobile,
   .generation-nav-kicker {
     display: inline;
