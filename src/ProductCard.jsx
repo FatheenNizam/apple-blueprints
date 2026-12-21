@@ -10,20 +10,15 @@ import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getStatusMessage } from "./statusMessages";
 import FocusTrap from "focus-trap-react";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
+import { HowItCompares } from "./HowItCompares";
 import { GenerationNav } from "./GenerationNav";
-import { CompareContext } from "./CompareContext";
 
 export function ProductCard({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
   const updatedProduct = useContentfulLiveUpdates(product);
-  const compare = useContext(CompareContext);
 
   useEffect(() => {
     const handler = (event) => {
-      if (compare.isOpen) {
-        return;
-      }
-
       switch (event.key) {
         case "Escape":
           onDismiss();
@@ -42,7 +37,7 @@ export function ProductCard({ product, onDismiss }) {
     return () => {
       document.removeEventListener("keydown", handler);
     };
-  }, [compare.isOpen, goToNextProduct, goToPreviousProduct, onDismiss]);
+  }, [goToNextProduct, goToPreviousProduct, onDismiss]);
 
   const [showRelativeTime, setShowRelativeTime] = useState(true);
 
@@ -62,7 +57,7 @@ export function ProductCard({ product, onDismiss }) {
 
   return (
     <FocusTrap
-      active={isFocusTrapActive && !compare.isOpen}
+      active={isFocusTrapActive}
       focusTrapOptions={{
         escapeDeactivates: false,
         allowOutsideClick: true,
@@ -190,6 +185,7 @@ export function ProductCard({ product, onDismiss }) {
                 </tbody>
               </table>
               <ReleaseCycleSection product={updatedProduct} />
+              <HowItCompares product={updatedProduct} />
               <GenerationNav product={updatedProduct} />
               {updatedProduct.fields.sources && (
                 <div className="product-header sources-header">

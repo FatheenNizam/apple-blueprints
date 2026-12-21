@@ -31,8 +31,7 @@ export function ProductPage() {
   }, []);
 
   const closeModal = useCallback(() => {
-    const search = window.location.search || "";
-    router.navigate({ pathname: "/", search });
+    router.navigate("/");
   }, []);
 
   return (

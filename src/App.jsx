@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { YearCard } from "./YearCard";
 import { YearJumpBar } from "./YearJumpBar";
 import { getVisibleTimelineYears } from "./timelineYearJump";
@@ -31,9 +31,6 @@ import { CatalogContext } from "./CatalogContext";
 import { CatalogViewToggle } from "./CatalogViewToggle";
 import { BuyGuide } from "./BuyGuide";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
-import { CompareContext } from "./CompareContext";
-import { CompareModal } from "./CompareModal";
-import { clearCompareSearch, normalizeCompareSelection, readCompareState, writeCompareSearch } from "./compareState";
 
 export function App() {
   const [productsData, setProductsData] = useState(null);
@@ -42,9 +39,6 @@ export function App() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [catalogView, setCatalogView] = useState("timeline");
   const searchInputRef = useRef(null);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const rawCompareState = useMemo(() => readCompareState(location.search), [location.search]);
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
     () => (productsData ? transformProductsData(productsData) : {}),
@@ -57,15 +51,6 @@ export function App() {
   }, []);
 
   const catalogProducts = productsData?.items ?? [];
-  const compareState = useMemo(() => {
-    if (!rawCompareState) {
-      return null;
-    }
-    if (catalogProducts.length === 0) {
-      return rawCompareState;
-    }
-    return normalizeCompareSelection(catalogProducts, rawCompareState.leftSlug, rawCompareState.rightSlug);
-  }, [catalogProducts, rawCompareState]);
   const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
   const catalogProductLineGroups = useMemo(
     () => getCatalogProductLineGroups(catalogProductLines),
@@ -271,94 +256,6 @@ export function App() {
     closeFilters,
   });
 
-  const openCompare = useCallback(
-    ({ leftSlug, rightSlug } = {}) => {
-      navigate({
-        pathname: location.pathname,
-        search: writeCompareSearch(location.search, leftSlug, rightSlug),
-      });
-    },
-    [location.pathname, location.search, navigate],
-  );
-
-  useEffect(() => {
-    if (!rawCompareState || catalogProducts.length === 0) {
-      return;
-    }
-
-    if (!compareState) {
-      navigate(
-        {
-          pathname: location.pathname,
-          search: clearCompareSearch(location.search),
-        },
-        { replace: true },
-      );
-      return;
-    }
-
-    if (
-      compareState.leftSlug !== rawCompareState.leftSlug ||
-      compareState.rightSlug !== (rawCompareState.rightSlug ?? null)
-    ) {
-      navigate(
-        {
-          pathname: location.pathname,
-          search: writeCompareSearch(location.search, compareState.leftSlug, compareState.rightSlug),
-        },
-        { replace: true },
-      );
-    }
-  }, [catalogProducts.length, compareState, location.pathname, location.search, navigate, rawCompareState]);
-
-  const closeCompare = useCallback(() => {
-    navigate(
-      {
-        pathname: location.pathname,
-        search: clearCompareSearch(location.search),
-      },
-      { replace: true },
-    );
-  }, [location.pathname, location.search, navigate]);
-
-  const setCompareProduct = useCallback(
-    (side, slug) => {
-      const nextLeft = side === "left" ? slug : compareState?.leftSlug;
-      const nextRight = side === "right" ? slug : compareState?.rightSlug;
-      navigate(
-        {
-          pathname: location.pathname,
-          search: writeCompareSearch(location.search, nextLeft, nextRight),
-        },
-        { replace: true },
-      );
-    },
-    [compareState, location.pathname, location.search, navigate],
-  );
-
-  const swapCompareProducts = useCallback(() => {
-    navigate(
-      {
-        pathname: location.pathname,
-        search: writeCompareSearch(location.search, compareState?.rightSlug, compareState?.leftSlug),
-      },
-      { replace: true },
-    );
-  }, [compareState, location.pathname, location.search, navigate]);
-
-  const compareContextValue = useMemo(
-    () => ({
-      isOpen: Boolean(compareState),
-      leftSlug: compareState?.leftSlug ?? null,
-      rightSlug: compareState?.rightSlug ?? null,
-      openCompare,
-      closeCompare,
-      setCompareProduct,
-      swapCompareProducts,
-    }),
-    [compareState, openCompare, closeCompare, setCompareProduct, swapCompareProducts],
-  );
-
   const productFiltersValue = useMemo(
     () => ({
       ...filters,
@@ -424,7 +321,6 @@ export function App() {
       <CatalogContext.Provider value={catalogProducts}>
         <SiteContentContext.Provider value={siteContentData}>
           <ProductFiltersContext.Provider value={productFiltersValue}>
-            <CompareContext.Provider value={compareContextValue}>
             <div className="app">
               <a className="skip-link" href="#main-content">
                 Skip to main content
@@ -459,9 +355,7 @@ export function App() {
               </main>
               <Footer lastUpdated={lastUpdated} />
               <Outlet />
-              {compareContextValue.isOpen && <CompareModal />}
             </div>
-            </CompareContext.Provider>
           </ProductFiltersContext.Provider>
         </SiteContentContext.Provider>
       </CatalogContext.Provider>

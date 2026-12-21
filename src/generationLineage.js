@@ -300,6 +300,24 @@ export function getSameLineProducts(product, productsOrIndex) {
   return index.get(getGenerationLineKey(product))?.products ?? [];
 }
 
+export function getInlineCompareTargets(product, productsOrIndex) {
+  return getSameLineProducts(product, productsOrIndex)
+    .filter((candidate) => !isSameProduct(candidate, product))
+    .sort((left, right) => compareGenerationProducts(right, left));
+}
+
+export function getInlineCompareSelection(product, productsOrIndex, selectedSlug) {
+  const targets = getInlineCompareTargets(product, productsOrIndex);
+  if (targets.length === 0) {
+    return { targets, selected: null };
+  }
+
+  const selected =
+    targets.find((candidate) => candidate.fields?.slug === selectedSlug) ?? getDefaultCompareTarget(product, productsOrIndex);
+
+  return { targets, selected };
+}
+
 export function canCompareProduct(product, productsOrIndex) {
   return getSameLineProducts(product, productsOrIndex).some((candidate) => !isSameProduct(candidate, product));
 }
