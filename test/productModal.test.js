@@ -5,6 +5,7 @@ import {
   formatProductHeroDate,
   formatSourcesCountLabel,
   getBuyerGuideHeading,
+  getModalSourceEntries,
   getProductShareUrl,
   getProductStatusLabel,
   parseSourceEntry,
@@ -52,6 +53,23 @@ test("sources parse publisher titles and pluralize report counts by status", () 
   assert.equal(formatSourcesCountLabel([{}], "released"), "1 official report");
   assert.equal(formatSourcesCountLabel([{}, {}], "rumored"), "2 reports");
   assert.equal(getProductShareUrl("iphone-18-pro", "https://appleblueprints.com"), "https://appleblueprints.com/product/iphone-18-pro");
+  assert.deepEqual(
+    getModalSourceEntries({
+      fields: {
+        sources: [{ fields: { title: "Apple - Say hello to MacBook Neo", url: "https://www.apple.com/newsroom/" } }],
+        images: [{ fields: { description: "https://www.apple.com/macbook-neo.png" } }],
+      },
+    }).map((entry) => entry.publisher),
+    ["Apple", "Image source"],
+  );
+  assert.equal(
+    getModalSourceEntries({
+      fields: {
+        images: [{ fields: { description: "https://www.apple.com/macbook-neo.png" } }],
+      },
+    }).length,
+    1,
+  );
 });
 
 test("buyer guide stays on released products and is omitted for rumored products", () => {

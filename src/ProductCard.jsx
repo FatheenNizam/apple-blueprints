@@ -203,7 +203,7 @@ export function ProductCard({ product, onDismiss }) {
               </table>
 
               <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "sources" })}>
-                <SourcesSection sources={updatedProduct.fields.sources} status={updatedProduct.fields.status} />
+                <SourcesSection product={updatedProduct} />
               </div>
             </div>
             <footer className="product-card-footer">
@@ -270,33 +270,15 @@ function useProductNavigation(product) {
 
 function ProductImage({ image, product }) {
   const updatedProduct = useContentfulLiveUpdates(product);
-  const imageSource = image?.fields?.description;
 
   return (
-    <>
-      <img
-        key={image.fields.file.url}
-        className="product-image"
-        width={Math.min(300, image.fields.file.details.image.width)}
-        style={{
-          aspectRatio: `${image.fields.file.details.image.width}/${image.fields.file.details.image.height}`,
-        }}
-        src={image.fields.file.url + "?fm=webp&h=300"}
-        srcSet={`${image.fields.file.url}?fm=webp&h=300 1x, ${image.fields.file.url}?fm=webp&h=600 2x, ${image.fields.file.url}?fm=webp&h=900 3x`}
-        alt={`${updatedProduct.fields.productName} product image`}
-      />
-      {imageSource && (
-        <a
-          className="source-link product-image-source-link"
-          href={imageSource}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span className="source-link-text">Image source</span>
-          <i className="fa-solid fa-arrow-up-right-from-square source-link-icon" aria-hidden="true"></i>
-        </a>
-      )}
-    </>
+    <img
+      key={image.fields.file.url}
+      className="product-image"
+      src={image.fields.file.url + "?fm=webp&h=300"}
+      srcSet={`${image.fields.file.url}?fm=webp&h=300 1x, ${image.fields.file.url}?fm=webp&h=600 2x, ${image.fields.file.url}?fm=webp&h=900 3x`}
+      alt={`${updatedProduct.fields.productName} product image`}
+    />
   );
 }
 

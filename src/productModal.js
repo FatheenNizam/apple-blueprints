@@ -113,6 +113,31 @@ export function formatSourcesCountLabel(sources = [], status = "") {
   return count === 1 ? "1 report" : `${count} reports`;
 }
 
+export function getProductImageSources(product) {
+  return (product?.fields?.images ?? [])
+    .map((image) => String(image?.fields?.description ?? "").trim())
+    .filter(Boolean)
+    .map((url) => {
+      let hostname = "";
+      try {
+        hostname = new URL(url).hostname.replace(/^www\./, "");
+      } catch {
+        hostname = "";
+      }
+
+      return {
+        publisher: "Image source",
+        title: hostname || "View image source",
+        url,
+      };
+    });
+}
+
+export function getModalSourceEntries(product) {
+  const articles = (product?.fields?.sources ?? []).map(parseSourceEntry).filter((entry) => entry.url);
+  return [...articles, ...getProductImageSources(product)];
+}
+
 export function formatElapsedDuration(days) {
   if (days == null) {
     return "";
