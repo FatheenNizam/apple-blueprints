@@ -4,7 +4,7 @@ import { router } from "./router";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { CatalogContext } from "./CatalogContext";
 import { Modal } from "./Modal";
-import { ProductCard } from "./ProductCard";
+import { ProductProfile } from "./ProductProfile";
 import { getCatalogHomePath } from "./catalogView";
 
 export function ProductPage() {
@@ -44,7 +44,7 @@ export function ProductPage() {
   return (
     <Modal onDismiss={closeModal}>
       {product ? (
-        <ProductCard key={product.sys.id} product={product} onDismiss={closeModal} />
+        <ProductProfile key={product.sys.id} product={product} onDismiss={closeModal} />
       ) : (
         <div id="loading-text">Loading product..</div>
       )}

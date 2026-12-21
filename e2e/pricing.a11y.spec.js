@@ -90,7 +90,7 @@ for (const colorScheme of ["light", "dark"]) {
     { name: "mobile", width: 390, height: 844 },
     { name: "desktop", width: 1440, height: 1100 },
   ]) {
-    test(`${viewport.name} ${colorScheme} timeline, buyer's guide, and product modals`, async ({ page }) => {
+    test(`${viewport.name} ${colorScheme} timeline, buyer's guide, and product profiles`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
@@ -181,7 +181,7 @@ for (const colorScheme of ["light", "dark"]) {
         const availabilityPills = heroMeta.locator(".product-availability-badge");
 
         if (product.price) {
-          await expect(dialog.getByText(product.price)).toBeVisible();
+          await expect(dialog.getByText(product.price).first()).toBeVisible();
           await expect(statusPills).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(1);
           await expect(availabilityPills).toContainText(product.availabilityLabel);
@@ -192,7 +192,8 @@ for (const colorScheme of ["light", "dark"]) {
           }
           await assertBadgeFits(availabilityPills);
         } else {
-          await expect(dialog.getByText(/From \$/)).toHaveCount(0);
+          await expect(dialog.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
+          await expect(dialog.locator(".product-facts-table").getByText(/From \$/)).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(0);
           await expect(statusPills).toHaveCount(1);
           await expect(statusPills).toContainText(product.status);
@@ -217,26 +218,13 @@ for (const colorScheme of ["light", "dark"]) {
 
         await assertNoPageOverflow(page);
         await assertNoAxeViolations(page);
-
-        const shotKey = `${product.slug}-${viewport.name}-${colorScheme}`;
-        const wanted = new Set([
-          "mac-mini-m6-m5-pro-desktop-light",
-          "mac-mini-m6-m5-pro-mobile-dark",
-          "studio-display-xdr-desktop-light",
-          "iphone-18-pro-mobile-light",
-          "iphone-14-desktop-dark",
-          "iphone-18-mobile-light",
-        ]);
-        if (wanted.has(shotKey)) {
-          await page.screenshot({ path: `${ARTIFACTS}/modal-${shotKey}.png` });
-        }
       }
     });
   }
 }
 
 for (const width of [375, 430]) {
-  test(`modal hero stays aligned at ${width}px`, async ({ page }) => {
+  test(`product profile hero stays aligned at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of ["mac-mini-m6-m5-pro", "iphone-14", "iphone-18", "studio-display-xdr"]) {
       await page.goto(`/product/${slug}`);

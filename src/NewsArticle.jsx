@@ -1,9 +1,6 @@
 import React, { useCallback, useContext } from "react";
 import { useParams } from "react-router-dom";
-import { router } from "./router";
 import { ProductsDataContext } from "./ProductsDataContext";
-import { Modal } from "./Modal";
-import { ProductCard } from "./ProductCard";
 
 export function NewsArticle() {
   const productsData = useContext(ProductsDataContext);

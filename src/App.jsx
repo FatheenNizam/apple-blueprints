@@ -78,11 +78,12 @@ export function App() {
     applyRouteSeo(
       getRouteSeo({
         pathname: location.pathname,
+        product: activeProduct,
         productName: activeProductName,
         productMissing: isUnknownProduct,
       }),
     );
-  }, [location.pathname, activeProductName, isUnknownProduct]);
+  }, [location.pathname, activeProduct, activeProductName, isUnknownProduct]);
 
   const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
   const catalogProductLineGroups = useMemo(

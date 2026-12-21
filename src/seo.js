@@ -5,6 +5,9 @@ import {
   isBuyersGuidePath,
   normalizePathname,
 } from "./catalogView.js";
+import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy.js";
+import { getStartingPrice } from "./productPricing.js";
+import { getProductImageUrl } from "./productFacts.js";
 
 export const SITE_ORIGIN = "https://appleblueprints.com";
 export const SITE_NAME = "Apple Blueprints";
@@ -12,6 +15,8 @@ export const DEFAULT_DESCRIPTION = "Track rumored, announced, and released Apple
 export const BUYERS_GUIDE_DESCRIPTION = "See what's good to buy today and what's worth waiting for.";
 export const NOT_FOUND_TITLE = "Page not found | Apple Blueprints";
 export const NOT_FOUND_DESCRIPTION = "This page could not be found on Apple Blueprints.";
+export const PRODUCT_TITLE_SUFFIX = "Release Date, Price, and Features | Apple Blueprints";
+export const META_DESCRIPTION_MAX_LENGTH = 155;
 
 export function getProductSlugFromPath(pathname = "/") {
   const path = normalizePathname(pathname);
@@ -30,7 +35,33 @@ export function isKnownAppPath(pathname = "/") {
 
 export function getCanonicalUrl(pathname = "/") {
   const path = normalizePathname(pathname);
+  const slug = getProductSlugFromPath(path);
+  if (slug) {
+    return `${SITE_ORIGIN}/product/${slug}`;
+  }
   return path === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`;
+}
+
+export function trimMetaDescription(text, maxLength = META_DESCRIPTION_MAX_LENGTH) {
+  const normalized = String(text || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!normalized) {
+    return "";
+  }
+  if (normalized.length <= maxLength) {
+    return normalized;
+  }
+
+  const slice = normalized.slice(0, maxLength);
+  const lastSpace = slice.lastIndexOf(" ");
+  const trimmed = (lastSpace >= 40 ? slice.slice(0, lastSpace) : slice).trim();
+  return trimmed.replace(/[.,;:]+$/, "");
+}
+
+export function getProductDocumentTitle(productName) {
+  const name = String(productName || "").trim() || "Product";
+  return `${name}: ${PRODUCT_TITLE_SUFFIX}`;
 }
 
 function formatSlugLabel(slug) {
@@ -41,7 +72,73 @@ function formatSlugLabel(slug) {
     .join(" ");
 }
 
-export function getRouteSeo({ pathname = "/", productName, productMissing = false } = {}) {
+export function getProductJsonLd(product, { canonicalUrl, imageUrl } = {}) {
+  const name = product?.fields?.productName || "";
+  const description = product?.fields?.description || "";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    description,
+    brand: {
+      "@type": "Brand",
+      name: "Apple",
+    },
+  };
+
+  if (imageUrl) {
+    jsonLd.image = imageUrl;
+  }
+
+  const price = getStartingPrice(product);
+  if (product?.fields?.status === "released" && price) {
+    jsonLd.offers = {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price,
+      url: canonicalUrl,
+    };
+  }
+
+  return jsonLd;
+}
+
+export function getBreadcrumbJsonLd(product, { canonicalUrl } = {}) {
+  const name = product?.fields?.productName || "";
+  const category = getMainProductLineLabel(getEffectiveProductLine(product));
+  const items = [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Timeline",
+      item: `${SITE_ORIGIN}/`,
+    },
+  ];
+
+  if (category) {
+    items.push({
+      "@type": "ListItem",
+      position: 2,
+      name: category,
+      item: `${SITE_ORIGIN}/`,
+    });
+  }
+
+  items.push({
+    "@type": "ListItem",
+    position: items.length + 1,
+    name,
+    item: canonicalUrl,
+  });
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items,
+  };
+}
+
+export function getRouteSeo({ pathname = "/", product, productName, productMissing = false } = {}) {
   const path = normalizePathname(pathname);
 
   if (!isKnownAppPath(path) || productMissing) {
@@ -50,17 +147,30 @@ export function getRouteSeo({ pathname = "/", productName, productMissing = fals
       description: NOT_FOUND_DESCRIPTION,
       canonicalUrl: getCanonicalUrl(path),
       robots: "noindex,follow",
+      imageUrl: "",
+      jsonLd: [],
     };
   }
 
   const slug = getProductSlugFromPath(path);
   if (slug) {
-    const name = productName || formatSlugLabel(slug);
+    const name = product?.fields?.productName || productName || formatSlugLabel(slug);
+    const description =
+      trimMetaDescription(product?.fields?.description) ||
+      `${name} release status, rumors, and details on Apple Blueprints.`;
+    const canonicalUrl = `${SITE_ORIGIN}/product/${slug}`;
+    const imageUrl = getProductImageUrl(product);
+    const jsonLd = product
+      ? [getProductJsonLd(product, { canonicalUrl, imageUrl }), getBreadcrumbJsonLd(product, { canonicalUrl })]
+      : [];
+
     return {
-      title: `${name} | Apple Blueprints`,
-      description: `${name} release status, rumors, and details on Apple Blueprints.`,
-      canonicalUrl: getCanonicalUrl(path),
+      title: getProductDocumentTitle(name),
+      description,
+      canonicalUrl,
       robots: "index,follow",
+      imageUrl,
+      jsonLd,
     };
   }
 
@@ -70,6 +180,8 @@ export function getRouteSeo({ pathname = "/", productName, productMissing = fals
       description: BUYERS_GUIDE_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${BUYERS_GUIDE_PATH}`,
       robots: "index,follow",
+      imageUrl: "",
+      jsonLd: [],
     };
   }
 
@@ -78,11 +190,15 @@ export function getRouteSeo({ pathname = "/", productName, productMissing = fals
     description: DEFAULT_DESCRIPTION,
     canonicalUrl: `${SITE_ORIGIN}/`,
     robots: "index,follow",
+    imageUrl: "",
+    jsonLd: [],
   };
 }
 
 function upsertMeta(attribute, key, content) {
   if (!content) {
+    const existing = document.head.querySelector(`meta[${attribute}="${key}"]`);
+    existing?.remove();
     return;
   }
 
@@ -105,6 +221,22 @@ function upsertCanonical(href) {
   element.setAttribute("href", href);
 }
 
+function upsertJsonLd(id, data) {
+  const existing = document.getElementById(id);
+  if (!data) {
+    existing?.remove();
+    return;
+  }
+
+  const element = existing ?? document.createElement("script");
+  element.id = id;
+  element.type = "application/ld+json";
+  element.textContent = JSON.stringify(data);
+  if (!existing) {
+    document.head.appendChild(element);
+  }
+}
+
 export function applyRouteSeo(seo) {
   if (!seo || typeof document === "undefined") {
     return;
@@ -116,10 +248,14 @@ export function applyRouteSeo(seo) {
   upsertCanonical(seo.canonicalUrl);
   upsertMeta("property", "og:title", seo.title);
   upsertMeta("property", "og:description", seo.description);
-  upsertMeta("property", "og:type", "website");
+  upsertMeta("property", "og:type", seo.jsonLd?.length ? "product" : "website");
   upsertMeta("property", "og:url", seo.canonicalUrl);
   upsertMeta("property", "og:site_name", SITE_NAME);
-  upsertMeta("name", "twitter:card", "summary");
+  upsertMeta("property", "og:image", seo.imageUrl || "");
+  upsertMeta("name", "twitter:card", seo.imageUrl ? "summary_large_image" : "summary");
   upsertMeta("name", "twitter:title", seo.title);
   upsertMeta("name", "twitter:description", seo.description);
+  upsertMeta("name", "twitter:image", seo.imageUrl || "");
+  upsertJsonLd("product-jsonld", seo.jsonLd?.[0] ?? null);
+  upsertJsonLd("breadcrumb-jsonld", seo.jsonLd?.[1] ?? null);
 }
