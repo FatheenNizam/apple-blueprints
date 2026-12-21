@@ -70,7 +70,6 @@ export function getAtAGlanceRows(product, catalogProducts, now = new Date()) {
     { label: "Chip", value: spec },
     { label: "Generation", value: generation },
     { label: pricing?.factsLabel || "Starting price", value: pricing?.factsValue || "" },
-    { label: "Launch price", value: pricing?.launchFactsValue || "" },
     { label: "Availability", value: availability },
   ].filter((row) => row.value);
 }

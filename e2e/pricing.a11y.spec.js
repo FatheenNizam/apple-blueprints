@@ -18,7 +18,6 @@ const PRODUCTS = [
     slug: "studio-display-xdr",
     name: "Studio Display XDR",
     price: "From $2,899 USD",
-    launchPrice: "Launch price: $3,299 USD",
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
@@ -64,7 +63,6 @@ const PRODUCTS = [
     slug: "iphone-16",
     name: "iPhone 16",
     price: "From $829 USD",
-    launchPrice: "Launch price: $799 USD",
     availability: "current",
     availabilityLabel: /Latest model|Previous model/,
     status: "Released",
@@ -74,7 +72,6 @@ const PRODUCTS = [
     slug: "iphone-17",
     name: "iPhone 17",
     price: "From $929 USD",
-    launchPrice: "Launch price: $829 USD",
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
@@ -84,7 +81,6 @@ const PRODUCTS = [
     slug: "macbook-air-13-inch-m5",
     name: "MacBook Air 13-inch (M5)",
     price: "From $1,299 USD",
-    launchPrice: "Launch price: $1,099 USD",
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
@@ -237,11 +233,15 @@ for (const colorScheme of ["light", "dark"]) {
 
         if (product.price) {
           await expect(dialog.getByText(product.price).first()).toBeVisible();
-          if (product.launchPrice) {
-            await expect(dialog.getByText(product.launchPrice).first()).toBeVisible();
-          }
           await expect(dialog.getByText(/carrier activation/i)).toHaveCount(0);
           await expect(dialog.locator(".product-facts-table").getByText(/Carrier activation/i)).toHaveCount(0);
+          if (product.availability === "current") {
+            await expect(dialog.getByText(/Launch price:/i)).toHaveCount(0);
+            await expect(dialog.locator(".product-hero-price")).toHaveCount(1);
+            await expect(dialog.locator(".product-hero-price")).toHaveText(product.price);
+            await expect(dialog.locator(".product-facts-table tr", { hasText: "Starting price" })).toHaveCount(1);
+            await expect(dialog.locator(".product-facts-table").getByText(/Launch price/i)).toHaveCount(0);
+          }
           await expect(statusPills).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(1);
           await expect(availabilityPills).toContainText(product.availabilityLabel);

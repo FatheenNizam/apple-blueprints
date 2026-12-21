@@ -246,11 +246,6 @@ export function getProductPriceDisplay(product) {
 
   const amountLabel = formatUsdAmount(amount);
   const priceChangedSinceLaunch = launchPriceUsd != null && launchPriceUsd !== amount;
-  const detailNotes = [];
-
-  if (priceChangedSinceLaunch) {
-    detailNotes.push(`Launch price: ${formatUsdAmount(launchPriceUsd)}`);
-  }
 
   return {
     amount,
@@ -262,10 +257,10 @@ export function getProductPriceDisplay(product) {
     priceChangedSinceLaunch,
     compactLabel: `From ${amountLabel}`,
     detailLabel: `From ${amountLabel}`,
-    detailNotes,
+    detailNotes: [],
     factsLabel: "Starting price",
     factsValue: `From ${amountLabel}`,
-    launchFactsValue: priceChangedSinceLaunch ? formatUsdAmount(launchPriceUsd) : "",
+    launchFactsValue: "",
   };
 }
 
