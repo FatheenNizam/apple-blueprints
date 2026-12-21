@@ -1658,7 +1658,6 @@ body::before {
 .product-hero-action {
   box-sizing: border-box;
   display: inline-flex;
-  appearance: none;
   align-items: center;
   justify-content: center;
   height: 36px;
@@ -1674,6 +1673,7 @@ body::before {
   line-height: 1;
   font-family: var(--font-body);
   text-decoration: none;
+  appearance: none;
   cursor: pointer;
 }
 
@@ -3357,8 +3357,8 @@ td {
 }
 
 .related-product-card:hover {
-  border-color: var(--control-border);
   text-decoration: none;
+  border-color: var(--control-border);
 }
 
 .related-product-image {
