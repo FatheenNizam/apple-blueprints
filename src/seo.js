@@ -9,7 +9,7 @@ import {
   normalizePathname,
 } from "./catalogView.js";
 import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy.js";
-import { getStartingPrice } from "./productPricing.js";
+import { getJsonLdPrice } from "./productPricing.js";
 import { getProductImageUrl } from "./productFacts.js";
 
 export const SITE_ORIGIN = "https://appleblueprints.com";
@@ -109,7 +109,7 @@ export function getProductJsonLd(product, { canonicalUrl, imageUrl } = {}) {
     jsonLd.image = imageUrl;
   }
 
-  const price = getStartingPrice(product);
+  const price = getJsonLdPrice(product);
   if (product?.fields?.status === "released" && price) {
     jsonLd.offers = {
       "@type": "Offer",

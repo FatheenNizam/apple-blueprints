@@ -17,8 +17,8 @@ import {
   getProductStatusBadge,
 } from "./productModal";
 import { getProductReleaseCycle } from "./releaseCycle";
-import { ProductAvailabilityPills, ProductStartingPrice } from "./ProductCommercial";
-import { formatProductStartingPrice } from "./productPricing";
+import { ProductAvailabilityPills, ProductPriceNotes, ProductStartingPrice } from "./ProductCommercial";
+import { formatProductDetailPrice } from "./productPricing";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
 import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
@@ -38,7 +38,7 @@ export function ProductProfile({ product, onDismiss }) {
   const isRumored = updatedProduct.fields.status === "rumored";
   const heroDate = formatProductHeroDate(updatedProduct);
   const heroDateLabel = formatProductHeroDateLabel(updatedProduct);
-  const priceLabel = isRumored ? "" : formatProductStartingPrice(updatedProduct);
+  const priceLabel = isRumored ? "" : formatProductDetailPrice(updatedProduct);
   const imageUrl = getProductImageUrl(updatedProduct);
   const glanceRows = getAtAGlanceRows(updatedProduct, catalogProducts);
   const dateRows = getProductDateRows(updatedProduct);
@@ -170,13 +170,14 @@ export function ProductProfile({ product, onDismiss }) {
                         {heroDateLabel && <span className="product-hero-date">{heroDateLabel}</span>}
                         {!isRumored && (
                           <ProductStartingPrice
-                            amount={updatedProduct.fields.startingPrice}
+                            product={updatedProduct}
                             entryId={product.sys.id}
                             className="product-hero-price"
                           />
                         )}
                       </div>
                     )}
+                    {!isRumored && <ProductPriceNotes product={updatedProduct} />}
                   </div>
                   <h2
                     className="product-name"

@@ -5,6 +5,8 @@ dist
 .env
 bot-output
 .bot-state
+price-check-report.json
+price-check-report.md
 test-results
 playwright-report
 blob-report

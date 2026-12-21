@@ -41,7 +41,7 @@ test("released product modal keeps catalog context, facts, related products, and
   const suggestBox = await dialog.locator("#suggest-button").boundingBox();
   expect(Math.abs(copyBox.height - suggestBox.height)).toBeLessThanOrEqual(1);
   expect(Math.abs(copyBox.y - suggestBox.y)).toBeLessThanOrEqual(1);
-  await expect(dialog.locator(".product-facts-table")).toContainText("From $1,199");
+  await expect(dialog.locator(".product-facts-table")).toContainText("From $1,199 USD");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Announced");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Released");
   await expect(dialog.locator(".product-dates-table")).toContainText("Announced");
@@ -72,7 +72,7 @@ test("rumored product modal labels the rumor and hides price and availability", 
   await expect(dialog.locator(".product-hero-date")).toHaveText("Expected Early 2027");
   await expect(dialog.locator(".product-status-label")).toContainText("Rumored");
   await expect(dialog.getByText("This product is rumored.")).toBeVisible();
-  await expect(dialog.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
+  await expect(dialog.locator(".product-hero").getByText(/From \$|Launch price:|Launched at \$/)).toHaveCount(0);
   await expect(dialog.locator(".product-availability-badge")).toHaveCount(0);
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Starting price");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Availability");

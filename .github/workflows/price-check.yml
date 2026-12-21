@@ -1,0 +1,54 @@
+name: Daily price check
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: price-check
+  cancel-in-progress: false
+
+jobs:
+  price-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_CONTENTFUL_SPACE_ID: ${{ vars.CONTENTFUL_SPACE_ID || secrets.VITE_CONTENTFUL_SPACE_ID }}
+      VITE_CONTENTFUL_ACCESS_TOKEN: ${{ secrets.VITE_CONTENTFUL_ACCESS_TOKEN || secrets.CONTENTFUL_ACCESS_TOKEN }}
+      CONTENTFUL_MANAGEMENT_TOKEN: ${{ secrets.CONTENTFUL_MANAGEMENT_TOKEN }}
+      CONTENTFUL_SPACE_ID: ${{ vars.CONTENTFUL_SPACE_ID }}
+      CONTENTFUL_ENVIRONMENT_ID: ${{ vars.CONTENTFUL_ENVIRONMENT_ID || 'master' }}
+      VITE_CONTENTFUL_ENVIRONMENT_ID: ${{ vars.CONTENTFUL_ENVIRONMENT_ID || 'master' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Run dry-run price check
+        id: check
+        continue-on-error: true
+        run: node scripts/price-check.mjs --dry-run
+
+      - name: Upload price-check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-check-report
+          path: |
+            price-check-report.json
+            price-check-report.md
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Fail when the dry-run found mismatches or anomalies
+        if: steps.check.outcome == 'failure'
+        run: exit 1

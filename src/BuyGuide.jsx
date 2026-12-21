@@ -6,7 +6,6 @@ import { ActiveFilterStrip, FilterEmptyState, SearchFilterToolbar } from "./Prod
 import { ReleaseTimeline } from "./ReleaseTimeline";
 import { getProductReleaseCycle, shouldShowBuyGuideSubline } from "./releaseCycle";
 import { getProductDetailPath } from "./catalogView";
-import { formatStartingPrice } from "./productPricing";
 import { CatalogContext } from "./CatalogContext";
 import { getProductStatusBadge } from "./productModal";
 import { ProductAvailabilityPills } from "./ProductCommercial";
@@ -104,7 +103,7 @@ function BuyGuideRow({ cycle }) {
     getProductReleaseCycle(featuredProduct, catalogProducts),
   );
   const showSubline = shouldShowBuyGuideSubline(featured.name, cycle.productLine);
-  const priceLabel = formatStartingPrice(featured.startingPrice);
+  const priceLabel = featured.priceLabel || "";
 
   return (
     <Link to={getProductDetailPath(featured.slug, "/buyers-guide")} className="buy-guide-row">

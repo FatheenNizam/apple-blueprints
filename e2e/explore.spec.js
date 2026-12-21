@@ -49,7 +49,7 @@ test("explore hub lists categories, current models, upcoming products, and budge
   await expect(
     page
       .locator("#explore-available")
-      .getByText(/From \$/)
+      .getByText(/From \$[0-9,]+ USD/)
       .first(),
   ).toBeVisible();
   await expect(page.locator("#explore-available .verdict-pill").first()).toBeVisible();
