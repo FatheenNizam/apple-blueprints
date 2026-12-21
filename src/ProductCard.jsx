@@ -16,6 +16,8 @@ import { GenerationNav } from "./GenerationNav";
 import { SourcesSection } from "./SourcesSection";
 import { getEffectiveProductLine } from "./productLineHierarchy";
 import { formatProductHeroDate, getProductShareUrl, getProductStatusLabel } from "./productModal";
+import { ProductAvailabilityBadge, ProductStartingPrice } from "./ProductCommercial";
+import { formatProductStartingPrice, getAvailability } from "./productPricing";
 
 export function ProductCard({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
@@ -47,6 +49,8 @@ export function ProductCard({ product, onDismiss }) {
   const relativeTime = formatDistanceToNow(new Date(updatedProduct?.sys.updatedAt), { addSuffix: true });
   const statusLabel = getProductStatusLabel(updatedProduct.fields.status);
   const heroDate = formatProductHeroDate(updatedProduct);
+  const availability = getAvailability(updatedProduct);
+  const priceLabel = formatProductStartingPrice(updatedProduct);
   const productLine = getEffectiveProductLine(updatedProduct);
   const familyLabel = productLine;
 
@@ -129,7 +133,7 @@ export function ProductCard({ product, onDismiss }) {
               <button type="button" className="fa-solid fa-xmark close-button" onClick={onDismiss} aria-label="Close" />
             </div>
             <div className="product-card-content">
-              <header className="product-hero">
+              <div className="product-hero">
                 <div className="product-hero-copy">
                   <div className="product-hero-meta">
                     {statusLabel && (
@@ -141,7 +145,17 @@ export function ProductCard({ product, onDismiss }) {
                         <span className="product-status-label-text">{statusLabel}</span>
                       </div>
                     )}
-                    {heroDate && <span className="product-hero-date">{heroDate}</span>}
+                    <ProductAvailabilityBadge availability={availability} entryId={product.sys.id} />
+                    {(heroDate || priceLabel) && (
+                      <div className="product-hero-facts">
+                        {heroDate && <span className="product-hero-date">{heroDate}</span>}
+                        <ProductStartingPrice
+                          amount={updatedProduct.fields.startingPrice}
+                          entryId={product.sys.id}
+                          className="product-hero-price"
+                        />
+                      </div>
+                    )}
                   </div>
                   <h2
                     className="product-name"
@@ -167,7 +181,7 @@ export function ProductCard({ product, onDismiss }) {
                     ))}
                   </div>
                 )}
-              </header>
+              </div>
 
               <ReleaseCycleSection product={updatedProduct} />
 
@@ -208,7 +222,7 @@ export function ProductCard({ product, onDismiss }) {
                 <SourcesSection product={updatedProduct} />
               </div>
             </div>
-            <footer className="product-card-footer">
+            <div className="product-card-footer">
               <GenerationNav product={updatedProduct} />
               <div className="product-footer-meta">
                 <span>Updated {relativeTime}</span>
@@ -231,7 +245,7 @@ export function ProductCard({ product, onDismiss }) {
                   {copyState === "error" ? "Unable to copy product link" : ""}
                 </span>
               </div>
-            </footer>
+            </div>
           </div>
         </div>
       </div>

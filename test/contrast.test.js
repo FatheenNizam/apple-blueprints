@@ -36,6 +36,12 @@ test("light mode text and control colors meet WCAG AA contrast", () => {
   assert.ok(contrast(parseHex("8a8f96"), LIGHT_CARD) >= 3);
   assert.ok(contrast(parseHex("005fcc"), LIGHT_CARD) >= 3);
   assert.ok(contrast(parseHex("171a1d"), parseHex("e9ebed")) >= 4.5);
+  assert.ok(contrast(parseHex("0f4a21"), parseHex("bef9c6")) >= 4.5);
+  assert.ok(contrast(parseHex("2a3038"), parseHex("e6e8ec")) >= 4.5);
+  assert.ok(contrast(parseHex("616161"), parseHex("ffffff")) >= 4.5);
+  assert.ok(contrast(parseHex("1d1d1f"), parseHex("ffffff")) >= 4.5);
+  assert.ok(contrast(parseHex("b42318"), parseHex("f2f2f2")) >= 4.5);
+  assert.ok(contrast(parseHex("b42318"), parseHex("ffffff")) >= 4.5);
 });
 
 test("dark mode text and control colors meet WCAG AA contrast", () => {
@@ -50,4 +56,8 @@ test("dark mode text and control colors meet WCAG AA contrast", () => {
   assert.ok(contrast(parseHex("6e7782"), DARK_CARD) >= 3);
   assert.ok(contrast(parseHex("8ec5ff"), DARK_CARD) >= 3);
   assert.ok(contrast(parseHex("ffffff"), parseHex("4d565f")) >= 4.5);
+  assert.ok(contrast(parseHex("93f5a5"), parseHex("152a19")) >= 4.5);
+  assert.ok(contrast(parseHex("f4f6f8"), parseHex("343c46")) >= 4.5);
+  assert.ok(contrast(parseHex("9e9e9e"), parseHex("12181f")) >= 4.5);
+  assert.ok(contrast(parseHex("f5f5f7"), parseHex("12181f")) >= 4.5);
 });

@@ -1,0 +1,244 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import fs from "node:fs";
+
+const ARTIFACTS = "/opt/cursor/artifacts";
+
+const PRODUCTS = [
+  {
+    slug: "mac-mini-m6-m5-pro",
+    name: "Mac mini (M6 / M5 Pro)",
+    price: "From $899",
+    availability: "Current",
+    status: "Released",
+  },
+  {
+    slug: "studio-display-xdr",
+    name: "Studio Display XDR",
+    price: "From $2,899",
+    availability: "Current",
+    status: "Released",
+  },
+  {
+    slug: "iphone-18-pro",
+    name: "iPhone 18 Pro",
+    price: "From $1,199",
+    availability: "Current",
+    status: "Released",
+  },
+  {
+    slug: "iphone-14",
+    name: "iPhone 14",
+    price: "From $799",
+    availability: "Discontinued",
+    status: "Released",
+  },
+  {
+    slug: "iphone-18",
+    name: "iPhone 18",
+    price: null,
+    availability: null,
+    status: "Rumored",
+  },
+];
+
+async function assertNoPageOverflow(page) {
+  const extra = await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  });
+  expect(extra).toBeLessThanOrEqual(1);
+}
+
+async function assertNoAxeViolations(page) {
+  const results = await new AxeBuilder({ page }).exclude("iframe").analyze();
+  expect(results.violations).toEqual([]);
+}
+
+async function assertSingleRow(locator) {
+  const count = await locator.count();
+  expect(count).toBeGreaterThan(0);
+  const spread = await locator.evaluateAll((nodes) => {
+    const tops = nodes.map((node) => node.getBoundingClientRect().top);
+    return Math.max(...tops) - Math.min(...tops);
+  });
+  expect(spread).toBeLessThan(2);
+}
+
+async function waitForCatalog(page) {
+  await page.locator('a[href="/product/mac-mini-m6-m5-pro"]').waitFor();
+}
+
+test.beforeAll(() => {
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+});
+
+for (const colorScheme of ["light", "dark"]) {
+  for (const viewport of [
+    { name: "mobile", width: 390, height: 844 },
+    { name: "desktop", width: 1440, height: 1100 },
+  ]) {
+    test(`${viewport.name} ${colorScheme} timeline, buyer's guide, and product modals`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+      await page.goto("/");
+      await waitForCatalog(page);
+      await assertNoPageOverflow(page);
+      await assertNoAxeViolations(page);
+
+      const macMini = page.locator('a[href="/product/mac-mini-m6-m5-pro"]');
+      await expect(macMini).toBeVisible();
+      await expect(macMini.getByText("From $899")).toBeVisible();
+      await expect(macMini.locator(".product-availability-badge.is-current")).toBeVisible();
+
+      const rumored = page.locator('a[href="/product/iphone-18"]');
+      await expect(rumored).toBeVisible();
+      await expect(rumored.locator(".product-status-label.rumored-product")).toBeVisible();
+      await expect(rumored.getByText(/From \$/)).toHaveCount(0);
+
+      const discontinued = page.locator('a[href="/product/iphone-14"]');
+      await expect(discontinued).toBeVisible();
+      await expect(discontinued.locator(".product-availability-badge.is-discontinued")).toBeVisible();
+
+      const legendItems = page.getByRole("list", { name: "Product status key" }).getByRole("listitem");
+      await expect(legendItems).toHaveCount(3);
+      await assertSingleRow(legendItems);
+      const legendBox = await page.getByRole("list", { name: "Product status key" }).boundingBox();
+      expect(legendBox.x).toBeGreaterThanOrEqual(0);
+      expect(legendBox.x + legendBox.width).toBeLessThanOrEqual(viewport.width + 1);
+
+      if (viewport.name === "desktop" && colorScheme === "light") {
+        await page.screenshot({ path: `${ARTIFACTS}/timeline-desktop-light.png` });
+      }
+      if (viewport.name === "mobile" && colorScheme === "dark") {
+        await page.screenshot({ path: `${ARTIFACTS}/timeline-mobile-dark.png` });
+      }
+
+      await page.getByRole("button", { name: /^Filters/ }).click();
+      const statusPills = page.getByRole("group", { name: "Status" }).getByRole("button");
+      const availabilityPills = page.getByRole("group", { name: "Availability" }).getByRole("button");
+      await expect(statusPills).toHaveCount(3);
+      await expect(availabilityPills).toHaveCount(2);
+      await assertSingleRow(statusPills);
+      await assertSingleRow(availabilityPills);
+      await assertNoPageOverflow(page);
+
+      if (viewport.name === "mobile" && colorScheme === "light") {
+        await page.screenshot({ path: `${ARTIFACTS}/filters-mobile-light.png` });
+      }
+      if (viewport.name === "desktop" && colorScheme === "dark") {
+        await page.screenshot({ path: `${ARTIFACTS}/filters-desktop-dark.png` });
+      }
+
+      await page.getByRole("group", { name: "Availability" }).getByRole("button", { name: "Current" }).click();
+      await expect(page).toHaveURL("/");
+      await page.getByRole("button", { name: /Show \d+ products/ }).click();
+      await expect(page.locator('a[href="/product/iphone-18"]')).toHaveCount(0);
+      await expect(page.locator('a[href="/product/mac-mini-m6-m5-pro"]')).toBeVisible();
+      await expect(page.locator('a[href="/product/iphone-14"]')).toHaveCount(0);
+
+      await page.goto("/buyers-guide");
+      await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();
+      await assertNoPageOverflow(page);
+      await assertNoAxeViolations(page);
+      const guideRow = page.locator(".buy-guide-row", { hasText: "Mac mini (M6 / M5 Pro)" });
+      await expect(guideRow.getByText("From $899")).toBeVisible();
+      await expect(guideRow.locator(".verdict-pill")).toBeVisible();
+      const priceBox = await guideRow.locator(".buy-guide-price").boundingBox();
+      const pillBox = await guideRow.locator(".verdict-pill").boundingBox();
+      expect(Math.abs(pillBox.y - (priceBox.y + priceBox.height))).toBeLessThan(16);
+      expect(Math.abs(pillBox.x + pillBox.width - (priceBox.x + priceBox.width))).toBeLessThan(8);
+
+      if (viewport.name === "desktop" && colorScheme === "light") {
+        await guideRow.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${ARTIFACTS}/buyers-guide-desktop-light.png` });
+      }
+      if (viewport.name === "mobile" && colorScheme === "dark") {
+        await guideRow.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${ARTIFACTS}/buyers-guide-mobile-dark.png` });
+      }
+
+      for (const product of PRODUCTS) {
+        await page.goto(`/product/${product.slug}`);
+        const dialog = page.getByRole("dialog");
+        await expect(dialog.getByRole("heading", { name: product.name })).toBeVisible();
+        await expect(dialog.getByText(product.status, { exact: true }).first()).toBeVisible();
+
+        if (product.price) {
+          await expect(dialog.getByText(product.price)).toBeVisible();
+          await expect(
+            dialog.locator(`.product-availability-badge.is-${product.availability.toLowerCase()}`),
+          ).toBeVisible();
+        } else {
+          await expect(dialog.getByText(/From \$/)).toHaveCount(0);
+          await expect(dialog.locator(".product-availability-badge")).toHaveCount(0);
+          await expect(dialog.locator(".product-status-label.rumored-product")).toBeVisible();
+        }
+
+        const media = dialog.locator(".product-hero-media");
+        if ((await media.count()) > 0) {
+          const box = await media.boundingBox();
+          expect(box.height).toBeGreaterThan(150);
+          expect(box.height).toBeLessThan(180);
+          expect(box.width).toBeLessThanOrEqual(242);
+          expect(box.width).toBeGreaterThan(120);
+        }
+
+        const facts = dialog.locator(".product-hero-facts");
+        if ((await facts.count()) > 0) {
+          const factsBox = await facts.boundingBox();
+          expect(factsBox.x).toBeGreaterThanOrEqual(-1);
+          expect(factsBox.x + factsBox.width).toBeLessThanOrEqual(viewport.width + 1);
+        }
+
+        await assertNoPageOverflow(page);
+        await assertNoAxeViolations(page);
+
+        const shotKey = `${product.slug}-${viewport.name}-${colorScheme}`;
+        const wanted = new Set([
+          "mac-mini-m6-m5-pro-desktop-light",
+          "mac-mini-m6-m5-pro-mobile-dark",
+          "studio-display-xdr-desktop-light",
+          "iphone-18-pro-mobile-light",
+          "iphone-14-desktop-dark",
+          "iphone-18-mobile-light",
+        ]);
+        if (wanted.has(shotKey)) {
+          await page.screenshot({ path: `${ARTIFACTS}/modal-${shotKey}.png` });
+        }
+      }
+    });
+  }
+}
+
+for (const width of [375, 430]) {
+  test(`modal hero stays aligned at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ["mac-mini-m6-m5-pro", "iphone-14", "iphone-18", "studio-display-xdr"]) {
+      await page.goto(`/product/${slug}`);
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await assertNoPageOverflow(page);
+      const hero = dialog.locator(".product-hero");
+      const heroBox = await hero.boundingBox();
+      expect(heroBox.x).toBeGreaterThanOrEqual(0);
+      expect(heroBox.x + heroBox.width).toBeLessThanOrEqual(width + 1);
+      const media = dialog.locator(".product-hero-media");
+      if ((await media.count()) > 0) {
+        const box = await media.boundingBox();
+        expect(box.height).toBeGreaterThan(150);
+        expect(box.height).toBeLessThan(180);
+        expect(box.width).toBeLessThanOrEqual(242);
+      }
+    }
+
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/buyers-guide");
+    await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();
+    await assertNoPageOverflow(page);
+    const row = page.locator(".buy-guide-row", { hasText: "Studio Display XDR" });
+    await expect(row.getByText("From $2,899")).toBeVisible();
+    await expect(row.locator(".verdict-pill")).toBeVisible();
+  });
+}
