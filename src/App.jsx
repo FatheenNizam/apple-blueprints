@@ -1,10 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import {
-  getCatalogDocumentTitle,
-  getCatalogViewFromPath,
-  getLegacyBuyGuideRedirect,
-} from "./catalogView";
+import { getCatalogDocumentTitle, getCatalogViewFromPath, getLegacyBuyGuideRedirect } from "./catalogView";
 import { YearCard } from "./YearCard";
 import { YearJumpBar } from "./YearJumpBar";
 import { getVisibleTimelineYears } from "./timelineYearJump";
@@ -136,6 +132,13 @@ export function App() {
     setFilters((current) => ({ ...current, statuses: toggleFilterValue(current.statuses, status) }));
   }, []);
 
+  const toggleAvailability = useCallback((availability) => {
+    setFilters((current) => ({
+      ...current,
+      availabilities: toggleFilterValue(current.availabilities ?? [], availability),
+    }));
+  }, []);
+
   const toggleProductLine = useCallback(
     (productLine) => {
       const group = catalogProductLineGroups.find((item) => item.subLines.includes(productLine));
@@ -209,12 +212,14 @@ export function App() {
       const isActive =
         arraysEqual(current.statuses, preset.filters.statuses) &&
         current.productLines.length === 0 &&
-        arraysEqual(current.years, preset.filters.years);
+        arraysEqual(current.years, preset.filters.years) &&
+        (current.availabilities ?? []).length === 0;
 
       if (isActive) {
         return {
           ...current,
           statuses: [],
+          availabilities: [],
           productLines: [],
           years: [],
         };
@@ -223,6 +228,7 @@ export function App() {
       return {
         ...current,
         ...preset.filters,
+        availabilities: [],
       };
     });
   }, []);
@@ -231,6 +237,7 @@ export function App() {
     setFilters((current) => ({
       ...current,
       statuses: [],
+      availabilities: [],
       productLines: [],
       years: [],
       sortOrder: DEFAULT_SORT,
@@ -294,6 +301,7 @@ export function App() {
       openFilters,
       closeFilters,
       toggleStatus,
+      toggleAvailability,
       toggleProductLine,
       toggleMainLine,
       selectProductLineGroup,
@@ -322,6 +330,7 @@ export function App() {
       openFilters,
       closeFilters,
       toggleStatus,
+      toggleAvailability,
       toggleProductLine,
       toggleMainLine,
       selectProductLineGroup,

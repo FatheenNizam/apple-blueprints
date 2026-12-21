@@ -1,7 +1,13 @@
 import React, { useContext, useEffect, useRef } from "react";
 import FocusTrap from "focus-trap-react";
 import { ProductFiltersContext } from "./ProductFiltersContext";
-import { FILTER_PRESETS, SORT_OPTIONS, STATUS_OPTIONS, getActivePresetId } from "./filterProducts";
+import {
+  AVAILABILITY_OPTIONS,
+  FILTER_PRESETS,
+  SORT_OPTIONS,
+  STATUS_OPTIONS,
+  getActivePresetId,
+} from "./filterProducts";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { isMainProductLinePartial, isMainProductLineSelected } from "./productLineHierarchy";
 
@@ -146,6 +152,7 @@ function FilterPanel() {
   const filters = useContext(ProductFiltersContext);
   const {
     statuses,
+    availabilities,
     productLines,
     years,
     sortOrder,
@@ -153,6 +160,7 @@ function FilterPanel() {
     catalogYears,
     resultCount,
     toggleStatus,
+    toggleAvailability,
     toggleProductLine,
     toggleMainLine,
     toggleYear,
@@ -235,6 +243,26 @@ function FilterPanel() {
                       className={`filter-pill ${option.id}-product ${isSelected ? "is-selected" : ""}`}
                       aria-pressed={isSelected}
                       onClick={() => toggleStatus(option.id)}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="filter-section" aria-labelledby="filter-availability-label">
+              <h3 id="filter-availability-label">Availability</h3>
+              <div className="filter-pills" role="group" aria-labelledby="filter-availability-label">
+                {AVAILABILITY_OPTIONS.map((option) => {
+                  const isSelected = (availabilities ?? []).includes(option.id);
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={`filter-pill availability-${option.id} ${isSelected ? "is-selected" : ""}`}
+                      aria-pressed={isSelected}
+                      onClick={() => toggleAvailability(option.id)}
                     >
                       {option.label}
                     </button>

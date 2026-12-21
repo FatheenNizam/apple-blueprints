@@ -6,6 +6,7 @@ import { ActiveFilterStrip, FilterEmptyState, SearchFilterToolbar } from "./Prod
 import { ReleaseTimeline } from "./ReleaseTimeline";
 import { shouldShowBuyGuideSubline } from "./releaseCycle";
 import { getProductDetailPath } from "./catalogView";
+import { formatStartingPrice } from "./productPricing";
 
 export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
@@ -94,6 +95,7 @@ function BuyGuideCategoryBar({ categories }) {
 function BuyGuideRow({ cycle }) {
   const featured = cycle.latestProduct ?? cycle.upcomingSuccessor;
   const showSubline = shouldShowBuyGuideSubline(featured.name, cycle.productLine);
+  const priceLabel = formatStartingPrice(featured.startingPrice);
 
   return (
     <Link to={getProductDetailPath(featured.slug, "/buyers-guide")} className="buy-guide-row">
@@ -105,7 +107,10 @@ function BuyGuideRow({ cycle }) {
             {showSubline && <p className="buy-guide-subline">{cycle.productLine}</p>}
           </div>
         </div>
-        <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
+        <div className="buy-guide-guidance">
+          {priceLabel && <span className="buy-guide-price">{priceLabel}</span>}
+          <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
+        </div>
       </div>
       {cycle.timeline && <ReleaseTimeline timeline={cycle.timeline} verdict={cycle.verdict} compact />}
       {cycle.footerLabel && <p className="buy-guide-footer">{cycle.footerLabel}</p>}
