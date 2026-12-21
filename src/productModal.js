@@ -30,6 +30,52 @@ export function getProductModalStatusPill(status, availability) {
   return { label, tone: status, dot: true, field: "status" };
 }
 
+const HERO_DATE_LABEL_PREFIX = /^(released|releases|announced|expected|rumored)\b/i;
+
+export function getProductHeroDateField(product) {
+  const status = product?.fields?.status;
+  if (status === "rumored" && getRumoredWindowLabel(product)) {
+    return "window";
+  }
+
+  const fields = product?.fields ?? {};
+  if (fields.releasedDate) {
+    return "releasedDate";
+  }
+  if (fields.announcedDate) {
+    return "announcedDate";
+  }
+  if (fields.rumoredDate) {
+    return "rumoredDate";
+  }
+  return "";
+}
+
+export function getProductHeroDatePrefix(product) {
+  const status = product?.fields?.status ?? "";
+  const field = getProductHeroDateField(product);
+  if (!field) {
+    return "";
+  }
+
+  if (status === "rumored" || field === "window" || field === "rumoredDate") {
+    return "Expected";
+  }
+  if (field === "announcedDate") {
+    return "Announced";
+  }
+  if (field === "releasedDate") {
+    return status === "announced" ? "Releases" : "Released";
+  }
+  if (status === "announced") {
+    return "Announced";
+  }
+  if (status === "released") {
+    return "Released";
+  }
+  return "";
+}
+
 export function formatProductHeroDate(product) {
   const status = product?.fields?.status;
   if (status === "rumored") {
@@ -69,6 +115,19 @@ export function formatProductHeroDate(product) {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(ms));
+}
+
+export function formatProductHeroDateLabel(product) {
+  const date = formatProductHeroDate(product);
+  if (!date) {
+    return "";
+  }
+  if (HERO_DATE_LABEL_PREFIX.test(date)) {
+    return date;
+  }
+
+  const prefix = getProductHeroDatePrefix(product);
+  return prefix ? `${prefix} ${date}` : date;
 }
 
 export function getRumoredWindowLabel(product) {
