@@ -2777,8 +2777,8 @@ td {
   flex-direction: column;
   margin-top: 8px;
   margin-bottom: var(--navbar-top-gap);
-  padding: 28px 32px 24px;
-  gap: 22px;
+  padding: 24px 32px 22px;
+  gap: 18px;
   border: 1px solid var(--footer-border-color);
   border-radius: var(--border-radius);
   background-color: var(--footer-bg);
@@ -2786,28 +2786,35 @@ td {
   line-height: 1.5;
 
   @media (max-width: $mobileBreakpoint) {
-    padding: 22px 18px 20px;
-    gap: 18px;
+    padding: 20px 18px 18px;
+    gap: 16px;
   }
 }
 
 .footer-top {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.footer-brand-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "brand links back"
+    "tagline tagline tagline";
+  column-gap: 12px;
+  row-gap: 10px;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+
+  @media (max-width: $mobileBreakpoint) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand back"
+      "tagline tagline"
+      "links links";
+  }
 }
 
 .footer-brand-link {
   display: inline-flex;
+  grid-area: brand;
   align-items: center;
-  align-self: flex-start;
+  justify-self: start;
   max-width: 100%;
   border-radius: var(--border-radius-navbar);
   color: inherit;
@@ -2840,6 +2847,7 @@ td {
 }
 
 .footer-tagline {
+  grid-area: tagline;
   max-width: 42rem;
   margin: 0;
   color: var(--text-secondary);
@@ -2848,9 +2856,11 @@ td {
 
 .footer-back-to-top {
   display: inline-flex;
+  grid-area: back;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
+  justify-self: end;
   min-height: 40px;
   padding: 8px 12px;
   gap: 6px;
@@ -2888,26 +2898,16 @@ td {
   stroke-linejoin: round;
 }
 
-.footer-navs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px 28px;
-}
-
 .footer-nav {
   display: flex;
+  grid-area: links;
   flex-wrap: wrap;
   align-items: center;
+  justify-self: end;
   gap: 4px;
-}
-
-.footer-nav-links {
-  margin-left: auto;
 
   @media (max-width: $mobileBreakpoint) {
-    margin-left: 0;
+    justify-self: start;
   }
 }
 
@@ -2933,11 +2933,6 @@ td {
     &:hover {
       background-color: var(--navbar-icon-bg-hover);
     }
-  }
-
-  &.is-current {
-    background-color: var(--footer-button-bg);
-    color: var(--text-primary);
   }
 }
 

@@ -27,6 +27,39 @@ async function scrollFooterIntoView(page) {
   return footer;
 }
 
+async function expectFooterContent(page, footer, colorScheme) {
+  await expect(page.locator("footer#footer")).toHaveCount(1);
+  await expect(footer).toHaveCSS("border-radius", "18px");
+
+  const logo = footer.locator(".footer-logo");
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute("alt", "Apple Blueprints");
+  const currentSrc = await logo.evaluate((image) => image.currentSrc);
+  expect(currentSrc).toContain(colorScheme === "dark" ? "logo-dark" : "logo-light");
+
+  await expect(footer.getByText("Tracking rumored, announced, and released Apple hardware.")).toBeVisible();
+  await expect(
+    footer.getByText(
+      "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.",
+    ),
+  ).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Fatheen Nizam" })).toHaveAttribute(
+    "href",
+    "https://www.fatheennizam.com/",
+  );
+  await expect(footer.getByRole("button", { name: "Back to top" })).toBeVisible();
+
+  await expect(footer.getByRole("navigation", { name: "Footer", exact: true })).toHaveCount(0);
+  await expect(footer.getByRole("link", { name: "Timeline" })).toHaveCount(0);
+  await expect(footer.getByRole("link", { name: "Buyer's Guide" })).toHaveCount(0);
+
+  const extraNav = footer.getByRole("navigation", { name: "Footer links", exact: true });
+  await expect(extraNav).toHaveCount(1);
+  await expect(extraNav.getByRole("link", { name: "Suggest edit" })).toBeVisible();
+  await expect(extraNav.getByRole("link", { name: /Follow/ })).toBeVisible();
+  await expect(extraNav.getByRole("link", { name: /Donate/ })).toBeVisible();
+}
+
 for (const viewport of viewports) {
   for (const colorScheme of colorSchemes) {
     test.describe(`footer ${viewport.name} ${colorScheme}`, () => {
@@ -39,36 +72,7 @@ for (const viewport of viewports) {
         await page.goto("/");
         await page.locator("#navbar").waitFor();
         const footer = await scrollFooterIntoView(page);
-
-        await expect(page.locator("footer#footer")).toHaveCount(1);
-        await expect(footer).toHaveCSS("border-radius", "18px");
-
-        const logo = footer.locator(".footer-logo");
-        await expect(logo).toBeVisible();
-        await expect(logo).toHaveAttribute("alt", "Apple Blueprints");
-        const currentSrc = await logo.evaluate((image) => image.currentSrc);
-        expect(currentSrc).toContain(colorScheme === "dark" ? "logo-dark" : "logo-light");
-
-        await expect(footer.getByText("Tracking rumored, announced, and released Apple hardware.")).toBeVisible();
-        await expect(
-          footer.getByText(
-            "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.",
-          ),
-        ).toBeVisible();
-        await expect(footer.getByRole("link", { name: "Fatheen Nizam" })).toHaveAttribute(
-          "href",
-          "https://www.fatheennizam.com/",
-        );
-        await expect(footer.getByRole("button", { name: "Back to top" })).toBeVisible();
-
-        const siteNav = footer.getByRole("navigation", { name: "Footer" });
-        await expect(siteNav.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
-        await expect(siteNav.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
-
-        const extraNav = footer.getByRole("navigation", { name: "Footer links" });
-        await expect(extraNav.getByRole("link", { name: "Suggest edit" })).toBeVisible();
-        await expect(extraNav.getByRole("link", { name: /Follow/ })).toBeVisible();
-        await expect(extraNav.getByRole("link", { name: /Donate/ })).toBeVisible();
+        await expectFooterContent(page, footer, colorScheme);
 
         const navBox = await page.locator("#navbar").boundingBox();
         const footerBox = await footer.boundingBox();
@@ -80,13 +84,10 @@ for (const viewport of viewports) {
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
 
-        await siteNav.getByRole("link", { name: "Buyer's Guide" }).click();
-        await expect(page).toHaveURL(/\/buyers-guide$/);
+        await page.goto("/buyers-guide");
         await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();
         const guideFooter = await scrollFooterIntoView(page);
-        await expect(
-          guideFooter.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Buyer's Guide" }),
-        ).toHaveAttribute("aria-current", "page");
+        await expectFooterContent(page, guideFooter, colorScheme);
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
       });

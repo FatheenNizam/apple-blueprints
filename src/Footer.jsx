@@ -1,15 +1,9 @@
 import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
-import { BUYERS_GUIDE_PATH, isBuyersGuidePath } from "./catalogView";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
-
-const SITE_LINKS = [
-  { title: "Timeline", url: "/" },
-  { title: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
-];
 
 const TAGLINE = "Tracking rumored, announced, and released Apple hardware.";
 const DISCLAIMER =
@@ -17,22 +11,6 @@ const DISCLAIMER =
 
 function prefersReducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-}
-
-function isSiteLinkCurrent(url, pathname) {
-  if (url === "/") {
-    return !isBuyersGuidePath(pathname);
-  }
-
-  if (url === BUYERS_GUIDE_PATH) {
-    return isBuyersGuidePath(pathname);
-  }
-
-  return pathname === url;
-}
-
-function isExternalUrl(url) {
-  return /^(https?:|mailto:)/i.test(url);
 }
 
 function BrandLogo() {
@@ -77,46 +55,18 @@ export function Footer({ lastUpdated }) {
   return (
     <footer id="footer" className="section">
       <div className="footer-top">
-        <div className="footer-brand-row">
-          <Link
-            className="footer-brand-link"
-            to="/#top"
-            aria-label="Apple Blueprints home"
-            title="Apple Blueprints home"
-            onClick={handleBrandClick}
-          >
-            <BrandLogo />
-          </Link>
-          <button type="button" className="footer-back-to-top" onClick={scrollToTop}>
-            Back to top
-            <BackToTopIcon />
-          </button>
-        </div>
-        <p className="footer-tagline">{TAGLINE}</p>
-      </div>
-
-      <div className="footer-navs">
-        <nav className="footer-nav" aria-label="Footer">
-          {SITE_LINKS.map((item) => {
-            const current = isSiteLinkCurrent(item.url, location.pathname);
-
-            return (
-              <Link
-                key={item.url}
-                className={`footer-nav-link${current ? " is-current" : ""}`}
-                to={item.url}
-                aria-current={current ? "page" : undefined}
-              >
-                {item.title}
-              </Link>
-            );
-          })}
-        </nav>
-
+        <Link
+          className="footer-brand-link"
+          to="/#top"
+          aria-label="Apple Blueprints home"
+          title="Apple Blueprints home"
+          onClick={handleBrandClick}
+        >
+          <BrandLogo />
+        </Link>
         {footerItems.length > 0 && (
-          <nav className="footer-nav footer-nav-links" aria-label="Footer links">
+          <nav className="footer-nav" aria-label="Footer links">
             {footerItems.map((item) => {
-              const external = isExternalUrl(item.url);
               const opensNewTab = /^https?:/i.test(item.url);
 
               return (
@@ -125,7 +75,7 @@ export function Footer({ lastUpdated }) {
                   className="footer-nav-link"
                   href={item.url}
                   {...(opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  {...(external && opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
+                  {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
                 >
                   {item.text}
                 </a>
@@ -133,6 +83,11 @@ export function Footer({ lastUpdated }) {
             })}
           </nav>
         )}
+        <button type="button" className="footer-back-to-top" onClick={scrollToTop}>
+          Back to top
+          <BackToTopIcon />
+        </button>
+        <p className="footer-tagline">{TAGLINE}</p>
       </div>
 
       <div className="footer-legal">
