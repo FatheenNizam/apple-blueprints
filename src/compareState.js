@@ -1,4 +1,12 @@
-import { getDefaultCompareTarget, getGenerationNeighbors } from "./generationLineage.js";
+import {
+  canCompareProduct,
+  getDefaultCompareTarget,
+  getGenerationDistance,
+  getGenerationLineKey,
+  getGenerationNeighbors,
+  getProductYear,
+  getSameLineProducts,
+} from "./generationLineage.js";
 import { daysBetween, formatCatalogDate, getProductDateValue, parseCatalogDate } from "./releaseCycle.js";
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
 import { getEffectiveProductLine } from "./productLineHierarchy.js";
@@ -90,6 +98,35 @@ export function resolveCompareProducts(products, compareState) {
   };
 }
 
+export function areSameCompareLine(left, right) {
+  return Boolean(left && right && getGenerationLineKey(left) === getGenerationLineKey(right));
+}
+
+export function normalizeCompareSelection(products, leftSlug, rightSlug) {
+  const left = findProductBySlug(products, leftSlug) ?? findProductBySlug(products, rightSlug);
+  if (!left || !canCompareProduct(left, products)) {
+    return null;
+  }
+
+  const right = findProductBySlug(products, rightSlug);
+  if (right && right.fields.slug !== left.fields.slug && areSameCompareLine(left, right)) {
+    return {
+      leftSlug: left.fields.slug,
+      rightSlug: right.fields.slug,
+    };
+  }
+
+  const fallback = getDefaultCompareTarget(left, products);
+  if (!fallback) {
+    return null;
+  }
+
+  return {
+    leftSlug: left.fields.slug,
+    rightSlug: fallback.fields.slug,
+  };
+}
+
 export function getCompareLaunchState(product, products) {
   const leftSlug = product?.fields?.slug ?? null;
   const target = getDefaultCompareTarget(product, products);
@@ -140,11 +177,47 @@ export function productMatchesPickerQuery(product, query) {
   return tokens.every((token) => tokenMatchesHaystack(token, haystack, fuzzyWords));
 }
 
-export function filterCatalogForPicker(products, query, { excludeSlug } = {}) {
+export function filterCatalogForPicker(products, query, { excludeSlug, lineKey } = {}) {
   return (products ?? [])
     .filter((product) => product.fields?.slug && product.fields.slug !== excludeSlug)
+    .filter((product) => !lineKey || getGenerationLineKey(product) === lineKey)
     .filter((product) => productMatchesPickerQuery(product, query))
-    .sort((left, right) => (left.fields?.productName || "").localeCompare(right.fields?.productName || ""));
+    .sort((left, right) => {
+      const leftDate = getProductDateValue(left) || "";
+      const rightDate = getProductDateValue(right) || "";
+      if (leftDate !== rightDate) {
+        return rightDate.localeCompare(leftDate);
+      }
+      return (left.fields?.productName || "").localeCompare(right.fields?.productName || "");
+    });
+}
+
+export function getSameLinePickerProducts(product, products) {
+  return getSameLineProducts(product, products);
+}
+
+export function formatGenerationGap(leftProduct, rightProduct, products) {
+  const newerSide = getNewerCompareSide(leftProduct, rightProduct);
+  const newer = newerSide === "right" ? rightProduct : leftProduct;
+  const older = newerSide === "right" ? leftProduct : rightProduct;
+  const distance = getGenerationDistance(leftProduct, rightProduct, products);
+  const timeGap = formatReleaseGap(older, newer);
+  if (distance == null && !timeGap) {
+    return "";
+  }
+
+  const generationLabel =
+    distance == null ? "" : distance === 1 ? "1 generation apart" : `${distance} generations apart`;
+  return [generationLabel, timeGap].filter(Boolean).join(" · ");
+}
+
+export function getNewerCompareSide(leftProduct, rightProduct) {
+  const leftDate = getProductDateValue(leftProduct) || "";
+  const rightDate = getProductDateValue(rightProduct) || "";
+  if (!leftDate && !rightDate) {
+    return "left";
+  }
+  return rightDate > leftDate ? "right" : "left";
 }
 
 export function formatReleaseGap(leftProduct, rightProduct) {
@@ -185,6 +258,10 @@ export function formatReleaseGap(leftProduct, rightProduct) {
 export function getProductReleaseDateLabel(product) {
   const value = getProductDateValue(product);
   return value ? formatCatalogDate(value) : "Date to be announced";
+}
+
+export function getPickerYearLabel(product) {
+  return getProductYear(product);
 }
 
 export function getOfficialSource(product) {

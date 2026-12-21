@@ -284,7 +284,74 @@ export function getGenerationNeighbors(product, productsOrIndex) {
 
 export function getDefaultCompareTarget(product, productsOrIndex) {
   const neighbors = getGenerationNeighbors(product, productsOrIndex);
-  return neighbors.previous ?? neighbors.next ?? null;
+  if (neighbors.previous || neighbors.next) {
+    return neighbors.previous ?? neighbors.next;
+  }
+
+  return getSameLineProducts(product, productsOrIndex).find((candidate) => !isSameProduct(candidate, product)) ?? null;
+}
+
+export function getSameLineProducts(product, productsOrIndex) {
+  if (!product) {
+    return [];
+  }
+
+  const index = productsOrIndex instanceof Map ? productsOrIndex : buildGenerationIndex(productsOrIndex);
+  return index.get(getGenerationLineKey(product))?.products ?? [];
+}
+
+export function canCompareProduct(product, productsOrIndex) {
+  return getSameLineProducts(product, productsOrIndex).some((candidate) => !isSameProduct(candidate, product));
+}
+
+export function getGenerationClusterIndex(product, productsOrIndex) {
+  if (!product) {
+    return -1;
+  }
+
+  const index = productsOrIndex instanceof Map ? productsOrIndex : buildGenerationIndex(productsOrIndex);
+  const line = index.get(getGenerationLineKey(product));
+  return findClusterIndex(line, product);
+}
+
+export function getGenerationDistance(left, right, productsOrIndex) {
+  if (!left || !right || getGenerationLineKey(left) !== getGenerationLineKey(right)) {
+    return null;
+  }
+
+  const index = productsOrIndex instanceof Map ? productsOrIndex : buildGenerationIndex(productsOrIndex);
+  const leftIndex = getGenerationClusterIndex(left, index);
+  const rightIndex = getGenerationClusterIndex(right, index);
+  if (leftIndex < 0 || rightIndex < 0) {
+    return null;
+  }
+
+  return Math.abs(rightIndex - leftIndex);
+}
+
+export function getGenerationStep(product, productsOrIndex, direction, { excludeSlug } = {}) {
+  if (!product || !direction) {
+    return null;
+  }
+
+  const index = productsOrIndex instanceof Map ? productsOrIndex : buildGenerationIndex(productsOrIndex);
+  let current = product;
+  let guard = 0;
+
+  while (guard < 50) {
+    guard += 1;
+    const neighbors = getGenerationNeighbors(current, index);
+    const candidate = direction === "older" || direction === "previous" ? neighbors.previous : neighbors.next;
+    if (!candidate) {
+      return null;
+    }
+    if (!excludeSlug || candidate.fields?.slug !== excludeSlug) {
+      return candidate;
+    }
+    current = candidate;
+  }
+
+  return null;
 }
 
 export function summarizeGenerationProduct(product) {

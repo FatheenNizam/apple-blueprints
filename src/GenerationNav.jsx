@@ -2,8 +2,7 @@ import React, { useContext, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { CatalogContext } from "./CatalogContext";
 import { CompareContext } from "./CompareContext";
-import { getGenerationNeighbors, getProductYear } from "./generationLineage";
-import { getCompareLaunchState } from "./compareState";
+import { canCompareProduct, getDefaultCompareTarget, getGenerationNeighbors, getProductYear } from "./generationLineage";
 
 export function GenerationNav({ product }) {
   const catalogProducts = useContext(CatalogContext);
@@ -12,15 +11,21 @@ export function GenerationNav({ product }) {
     () => getGenerationNeighbors(product, catalogProducts),
     [product, catalogProducts],
   );
-  const sibling = neighbors.previous ?? neighbors.next;
-  const siblingDirection = neighbors.previous ? "previous" : neighbors.next ? "next" : null;
   const hasGenerationLinks = Boolean(neighbors.previous || neighbors.next);
+  const canCompare = canCompareProduct(product, catalogProducts);
+
+  if (!hasGenerationLinks && !canCompare) {
+    return null;
+  }
 
   const openCompare = (rightProduct) => {
-    const launch = getCompareLaunchState(product, catalogProducts);
+    if (!rightProduct?.fields?.slug) {
+      return;
+    }
+
     compare.openCompare({
       leftSlug: product.fields.slug,
-      rightSlug: rightProduct?.fields?.slug ?? launch.rightSlug,
+      rightSlug: rightProduct.fields.slug,
     });
   };
 
@@ -60,20 +65,37 @@ export function GenerationNav({ product }) {
           Compare
         </h4>
       )}
-      <div className="generation-nav-actions">
-        {sibling && (
-          <button type="button" className="footer-button generation-compare-sibling" onClick={() => openCompare(sibling)}>
-            Compare with {sibling.fields.productName}
-          </button>
-        )}
-        <button
-          type="button"
-          className="footer-button generation-compare-button"
-          onClick={() => openCompare(siblingDirection ? sibling : null)}
-        >
-          Compare
-        </button>
-      </div>
+      {canCompare && (
+        <div className="generation-nav-actions">
+          {neighbors.previous && (
+            <button
+              type="button"
+              className="footer-button generation-compare-sibling"
+              onClick={() => openCompare(neighbors.previous)}
+            >
+              Compare with {neighbors.previous.fields.productName}
+            </button>
+          )}
+          {neighbors.next && (
+            <button
+              type="button"
+              className="footer-button generation-compare-sibling"
+              onClick={() => openCompare(neighbors.next)}
+            >
+              Compare with {neighbors.next.fields.productName}
+            </button>
+          )}
+          {!neighbors.previous && !neighbors.next && (
+            <button
+              type="button"
+              className="footer-button generation-compare-button"
+              onClick={() => openCompare(getDefaultCompareTarget(product, catalogProducts))}
+            >
+              Compare generations
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

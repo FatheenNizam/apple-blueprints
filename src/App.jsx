@@ -33,7 +33,7 @@ import { BuyGuide } from "./BuyGuide";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 import { CompareContext } from "./CompareContext";
 import { CompareModal } from "./CompareModal";
-import { clearCompareSearch, readCompareState, writeCompareSearch } from "./compareState";
+import { clearCompareSearch, normalizeCompareSelection, readCompareState, writeCompareSearch } from "./compareState";
 
 export function App() {
   const [productsData, setProductsData] = useState(null);
@@ -44,7 +44,7 @@ export function App() {
   const searchInputRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const compareState = useMemo(() => readCompareState(location.search), [location.search]);
+  const rawCompareState = useMemo(() => readCompareState(location.search), [location.search]);
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
     () => (productsData ? transformProductsData(productsData) : {}),
@@ -57,6 +57,15 @@ export function App() {
   }, []);
 
   const catalogProducts = productsData?.items ?? [];
+  const compareState = useMemo(() => {
+    if (!rawCompareState) {
+      return null;
+    }
+    if (catalogProducts.length === 0) {
+      return rawCompareState;
+    }
+    return normalizeCompareSelection(catalogProducts, rawCompareState.leftSlug, rawCompareState.rightSlug);
+  }, [catalogProducts, rawCompareState]);
   const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
   const catalogProductLineGroups = useMemo(
     () => getCatalogProductLineGroups(catalogProductLines),
@@ -271,6 +280,36 @@ export function App() {
     },
     [location.pathname, location.search, navigate],
   );
+
+  useEffect(() => {
+    if (!rawCompareState || catalogProducts.length === 0) {
+      return;
+    }
+
+    if (!compareState) {
+      navigate(
+        {
+          pathname: location.pathname,
+          search: clearCompareSearch(location.search),
+        },
+        { replace: true },
+      );
+      return;
+    }
+
+    if (
+      compareState.leftSlug !== rawCompareState.leftSlug ||
+      compareState.rightSlug !== (rawCompareState.rightSlug ?? null)
+    ) {
+      navigate(
+        {
+          pathname: location.pathname,
+          search: writeCompareSearch(location.search, compareState.leftSlug, compareState.rightSlug),
+        },
+        { replace: true },
+      );
+    }
+  }, [catalogProducts.length, compareState, location.pathname, location.search, navigate, rawCompareState]);
 
   const closeCompare = useCallback(() => {
     navigate(

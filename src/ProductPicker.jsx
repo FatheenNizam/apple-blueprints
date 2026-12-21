@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { filterCatalogForPicker } from "./compareState";
+import { filterCatalogForPicker, getPickerYearLabel } from "./compareState";
 import { statusLabels } from "./statusLabels";
 
-export function ProductPicker({ id, label, products, selectedProduct, excludeSlug, onSelect }) {
+export function ProductPicker({ id, label, products, selectedProduct, excludeSlug, lineKey, onSelect }) {
   const generatedId = useId();
   const pickerId = id || generatedId;
   const listboxId = `${pickerId}-listbox`;
@@ -15,8 +15,8 @@ export function ProductPicker({ id, label, products, selectedProduct, excludeSlu
   const buttonRef = useRef(null);
 
   const options = useMemo(
-    () => filterCatalogForPicker(products, query, { excludeSlug }),
-    [products, query, excludeSlug],
+    () => filterCatalogForPicker(products, query, { excludeSlug, lineKey }),
+    [products, query, excludeSlug, lineKey],
   );
 
   useEffect(() => {
@@ -152,7 +152,9 @@ export function ProductPicker({ id, label, products, selectedProduct, excludeSlu
                   >
                     <span className="product-picker-option-name">{product.fields.productName}</span>
                     <span className="product-picker-option-meta">
-                      {statusLabels[product.fields.status] ?? product.fields.status}
+                      {[getPickerYearLabel(product), statusLabels[product.fields.status] ?? product.fields.status]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </li>
                 );
