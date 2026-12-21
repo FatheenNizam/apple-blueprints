@@ -31,14 +31,12 @@
  * @property {boolean} isRumored
  * @property {boolean} isDiscontinued
  * @property {boolean} priceChangedSinceLaunch
- * @property {boolean} hasCarrierActivationSplit
  * @property {string} compactLabel Cards, lists, and Buyer's Guide rows.
  * @property {string} detailLabel Product modal primary price.
  * @property {string[]} detailNotes Subtle secondary lines for the product modal.
  * @property {string} factsLabel At-a-glance row label.
  * @property {string} factsValue At-a-glance primary price value.
  * @property {string} launchFactsValue At-a-glance launch price when it differs from current.
- * @property {string} carrierNote Carrier-activation note, or empty.
  */
 
 export const availabilityLabels = {
@@ -68,14 +66,12 @@ const EMPTY_DISPLAY = {
   isRumored: false,
   isDiscontinued: false,
   priceChangedSinceLaunch: false,
-  hasCarrierActivationSplit: false,
   compactLabel: "",
   detailLabel: "",
   detailNotes: [],
   factsLabel: "",
   factsValue: "",
   launchFactsValue: "",
-  carrierNote: "",
 };
 
 /**
@@ -220,10 +216,6 @@ export function getProductPriceDisplay(product) {
     }
 
     const amountLabel = formatUsdAmount(amount);
-    const hasCarrierActivationSplit = carrierActivatedPriceUsd != null && carrierActivatedPriceUsd < amount;
-    const carrierNote = hasCarrierActivationSplit
-      ? `Unlocked launch price · ${formatUsdAmount(carrierActivatedPriceUsd)} with carrier activation`
-      : "";
 
     return {
       amount,
@@ -233,14 +225,12 @@ export function getProductPriceDisplay(product) {
       isRumored: false,
       isDiscontinued: true,
       priceChangedSinceLaunch: false,
-      hasCarrierActivationSplit,
       compactLabel: `Launched at ${amountLabel}`,
       detailLabel: `Launch price: ${amountLabel}`,
-      detailNotes: carrierNote ? [carrierNote] : [],
+      detailNotes: [],
       factsLabel: "Launch price",
       factsValue: amountLabel,
       launchFactsValue: "",
-      carrierNote,
     };
   }
 
@@ -256,20 +246,10 @@ export function getProductPriceDisplay(product) {
 
   const amountLabel = formatUsdAmount(amount);
   const priceChangedSinceLaunch = launchPriceUsd != null && launchPriceUsd !== amount;
-  const hasCarrierActivationSplit = carrierActivatedPriceUsd != null && carrierActivatedPriceUsd < amount;
   const detailNotes = [];
 
   if (priceChangedSinceLaunch) {
     detailNotes.push(`Launch price: ${formatUsdAmount(launchPriceUsd)}`);
-  }
-
-  let carrierNote = "";
-  if (hasCarrierActivationSplit) {
-    const carrierAmount = formatUsdAmount(carrierActivatedPriceUsd);
-    carrierNote = priceChangedSinceLaunch
-      ? `Unlocked · ${carrierAmount} with carrier activation`
-      : `Unlocked · Apple advertises ${carrierAmount} with carrier activation`;
-    detailNotes.push(carrierNote);
   }
 
   return {
@@ -280,14 +260,12 @@ export function getProductPriceDisplay(product) {
     isRumored: false,
     isDiscontinued: false,
     priceChangedSinceLaunch,
-    hasCarrierActivationSplit,
     compactLabel: `From ${amountLabel}`,
     detailLabel: `From ${amountLabel}`,
     detailNotes,
     factsLabel: "Starting price",
     factsValue: `From ${amountLabel}`,
     launchFactsValue: priceChangedSinceLaunch ? formatUsdAmount(launchPriceUsd) : "",
-    carrierNote,
   };
 }
 

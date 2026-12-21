@@ -27,6 +27,28 @@ test("at a glance omits empty rows and hides rumored price and availability", ()
   assert.equal(released.find((row) => row.label === "Starting price").value, "From $1,299 USD");
   assert.equal(released.find((row) => row.label === "Launch price").value, "$1,099 USD");
   assert.equal(released.find((row) => row.label === "Availability").value, "Latest model");
+  assert.equal(
+    released.some((row) => /carrier/i.test(row.label) || /carrier activation/i.test(row.value)),
+    false,
+  );
+
+  const iphone16 = getAtAGlanceRows({
+    fields: {
+      productLine: "iPhone",
+      productName: "iPhone 16",
+      status: "released",
+      availability: "current",
+      currentPriceUsd: 829,
+      launchPriceUsd: 799,
+      carrierActivatedPriceUsd: 799,
+    },
+  });
+  assert.equal(iphone16.find((row) => row.label === "Starting price").value, "From $829 USD");
+  assert.equal(iphone16.find((row) => row.label === "Launch price").value, "$799 USD");
+  assert.equal(
+    iphone16.some((row) => /carrier/i.test(`${row.label} ${row.value}`)),
+    false,
+  );
 
   const rumored = getAtAGlanceRows({
     fields: {

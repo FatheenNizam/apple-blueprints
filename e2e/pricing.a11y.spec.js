@@ -65,7 +65,6 @@ const PRODUCTS = [
     name: "iPhone 16",
     price: "From $829 USD",
     launchPrice: "Launch price: $799 USD",
-    carrierNote: "Unlocked · $799 USD with carrier activation",
     availability: "current",
     availabilityLabel: /Latest model|Previous model/,
     status: "Released",
@@ -76,7 +75,6 @@ const PRODUCTS = [
     name: "iPhone 17",
     price: "From $929 USD",
     launchPrice: "Launch price: $829 USD",
-    carrierNote: "Unlocked · $899 USD with carrier activation",
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
@@ -96,7 +94,6 @@ const PRODUCTS = [
     slug: "iphone-13",
     name: "iPhone 13",
     price: "Launch price: $829 USD",
-    carrierNote: "Unlocked launch price · $799 USD with carrier activation",
     availability: "discontinued",
     availabilityLabel: "Discontinued",
     status: "Released",
@@ -243,9 +240,8 @@ for (const colorScheme of ["light", "dark"]) {
           if (product.launchPrice) {
             await expect(dialog.getByText(product.launchPrice).first()).toBeVisible();
           }
-          if (product.carrierNote) {
-            await expect(dialog.getByText(product.carrierNote).first()).toBeVisible();
-          }
+          await expect(dialog.getByText(/carrier activation/i)).toHaveCount(0);
+          await expect(dialog.locator(".product-facts-table").getByText(/Carrier activation/i)).toHaveCount(0);
           await expect(statusPills).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(1);
           await expect(availabilityPills).toContainText(product.availabilityLabel);
@@ -263,6 +259,7 @@ for (const colorScheme of ["light", "dark"]) {
           await expect(
             dialog.locator(".product-facts-table").getByText(/From \$|Launch price|Launched at \$/),
           ).toHaveCount(0);
+          await expect(dialog.getByText(/carrier activation/i)).toHaveCount(0);
           await expect(availabilityPills).toHaveCount(0);
           await expect(statusPills).toHaveCount(1);
           await expect(statusPills).toContainText(product.status);

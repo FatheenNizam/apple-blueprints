@@ -133,7 +133,7 @@ test("current products surface the live USD price and preserve the launch price"
   assert.equal(formatProductDetailPrice(product), "From $1,299 USD");
 });
 
-test("current iPhones show unlocked USD pricing and a carrier-activation note", () => {
+test("current iPhones show unlocked USD pricing and never a carrier-activation note", () => {
   const iphone16 = getProductPriceDisplay({
     fields: {
       status: "released",
@@ -144,7 +144,11 @@ test("current iPhones show unlocked USD pricing and a carrier-activation note", 
     },
   });
   assert.equal(iphone16.detailLabel, "From $829 USD");
-  assert.deepEqual(iphone16.detailNotes, ["Launch price: $799 USD", "Unlocked · $799 USD with carrier activation"]);
+  assert.deepEqual(iphone16.detailNotes, ["Launch price: $799 USD"]);
+  assert.equal(
+    iphone16.detailNotes.some((note) => /carrier activation/i.test(note)),
+    false,
+  );
 
   const iphone17 = getProductPriceDisplay({
     fields: {
@@ -156,7 +160,11 @@ test("current iPhones show unlocked USD pricing and a carrier-activation note", 
     },
   });
   assert.equal(iphone17.compactLabel, "From $929 USD");
-  assert.deepEqual(iphone17.detailNotes, ["Launch price: $829 USD", "Unlocked · $899 USD with carrier activation"]);
+  assert.deepEqual(iphone17.detailNotes, ["Launch price: $829 USD"]);
+  assert.equal(
+    iphone17.detailNotes.some((note) => /carrier activation/i.test(note)),
+    false,
+  );
 
   const unchangedLaunch = getProductPriceDisplay({
     fields: {
@@ -167,7 +175,8 @@ test("current iPhones show unlocked USD pricing and a carrier-activation note", 
       carrierActivatedPriceUsd: 799,
     },
   });
-  assert.deepEqual(unchangedLaunch.detailNotes, ["Unlocked · Apple advertises $799 USD with carrier activation"]);
+  assert.equal(unchangedLaunch.detailLabel, "From $829 USD");
+  assert.deepEqual(unchangedLaunch.detailNotes, []);
 });
 
 test("discontinued products never imply a current retail price", () => {
@@ -183,7 +192,7 @@ test("discontinued products never imply a current retail price", () => {
   });
   assert.equal(iphone13.compactLabel, "Launched at $829 USD");
   assert.equal(iphone13.detailLabel, "Launch price: $829 USD");
-  assert.deepEqual(iphone13.detailNotes, ["Unlocked launch price · $799 USD with carrier activation"]);
+  assert.deepEqual(iphone13.detailNotes, []);
   assert.equal(iphone13.factsLabel, "Launch price");
   assert.equal(iphone13.factsValue, "$829 USD");
   assert.equal(
