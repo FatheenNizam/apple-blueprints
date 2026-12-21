@@ -6,7 +6,7 @@ import { getProductReleaseCycle } from "./releaseCycle";
 import { ReleaseTimeline } from "./ReleaseTimeline";
 import {
   buildBuyerGuideSummary,
-  formatElapsedDuration,
+  formatProductElapsedDuration,
   formatProductHeroDate,
   getBuyerGuideHeading,
   shouldShowReleaseCycleCard,
@@ -26,7 +26,7 @@ export function ReleaseCycleSection({ product }) {
   const heading = getBuyerGuideHeading(cycle, product);
   const summary = buildBuyerGuideSummary(cycle, product);
   const rightEyebrow = isOutlook ? "Expected" : "Time since release";
-  const rightValue = isOutlook ? formatProductHeroDate(product) : formatElapsedDuration(cycle.daysSinceRelease);
+  const rightValue = isOutlook ? formatProductHeroDate(product) : formatProductElapsedDuration(product, cycle);
 
   return (
     <section className={`release-cycle verdict-${cycle.verdict}`} aria-labelledby="release-cycle-heading">

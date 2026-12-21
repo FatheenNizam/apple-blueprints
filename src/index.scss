@@ -1569,6 +1569,7 @@ body::before {
     color: var(--current-badge-text);
   }
 
+  &.is-previous,
   &.is-discontinued {
     background-color: var(--discontinued-badge-bg);
     color: var(--discontinued-badge-text);
@@ -1660,6 +1661,7 @@ body::before {
 .product-hero-action {
   box-sizing: border-box;
   display: inline-flex;
+  appearance: none;
   align-items: center;
   justify-content: center;
   height: 36px;
@@ -1675,7 +1677,6 @@ body::before {
   line-height: 1;
   font-family: var(--font-body);
   text-decoration: none;
-  appearance: none;
   cursor: pointer;
 }
 
@@ -1924,13 +1925,13 @@ body::before {
 }
 
 .release-timeline {
-  padding: 26px 2px 46px;
+  padding: 28px 10px 52px;
 }
 
 .release-timeline-track {
   position: relative;
   height: 2px;
-  margin: 0 6px;
+  margin: 0 8px;
   background-color: var(--counter-bg);
 }
 
@@ -2032,21 +2033,40 @@ body::before {
   top: 16px;
   flex-direction: column;
   width: max-content;
-  max-width: 108px;
+  max-width: 118px;
   gap: 1px;
   color: var(--text-secondary);
   font-size: 11px;
   line-height: 1.25;
 }
 
+.release-timeline-caption {
+  white-space: nowrap;
+}
+
+.release-timeline-date {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .release-timeline-label.is-today-label {
   top: auto;
-  bottom: 14px;
+  bottom: 16px;
+  max-width: none;
   padding: 2px 6px;
   border-radius: 9999px;
   background-color: var(--month-card-bg);
   color: var(--text-primary);
   font-weight: 600;
+}
+
+.release-timeline-label.is-staggered {
+  top: 50px;
+}
+
+.release-timeline.has-staggered-labels {
+  padding-bottom: 88px;
 }
 
 .release-timeline-node.is-align-start .release-timeline-label {
@@ -2079,11 +2099,6 @@ body::before {
 .release-timeline-node.is-today.is-align-end .release-timeline-today-tick,
 .release-timeline-node.is-today.is-align-center .release-timeline-today-tick {
   transform: translateX(-50%);
-}
-
-.release-timeline-date {
-  color: var(--text-primary);
-  font-weight: 600;
 }
 
 .release-timeline-detail {
@@ -2120,13 +2135,25 @@ body::before {
 }
 
 @media (max-width: $mobileBreakpoint) {
+  .release-cycle-header {
+    align-items: flex-start;
+  }
+
   .release-timeline {
-    padding-bottom: 48px;
+    padding: 30px 12px 54px;
+  }
+
+  .release-timeline-track {
+    margin: 0 10px;
   }
 
   .release-timeline-label,
   .release-timeline-detail {
-    max-width: 84px;
+    max-width: 112px;
+  }
+
+  .release-timeline-label.is-today-label {
+    max-width: none;
   }
 
   .release-timeline-detail {
@@ -3359,8 +3386,8 @@ td {
 }
 
 .related-product-card:hover {
-  text-decoration: none;
   border-color: var(--control-border);
+  text-decoration: none;
 }
 
 .related-product-image {

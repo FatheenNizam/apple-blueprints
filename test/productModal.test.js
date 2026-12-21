@@ -23,12 +23,36 @@ test("product modal shows one status pill", () => {
     dot: true,
     field: "availability",
   });
+  assert.deepEqual(getProductModalStatusPill("released", "current", { isLatestGeneration: true }), {
+    label: "Latest model",
+    tone: "current",
+    dot: true,
+    field: "availability",
+  });
+  assert.deepEqual(
+    getProductModalStatusPill("released", "current", { isSuperseded: true, isLatestGeneration: false }),
+    {
+      label: "Previous model",
+      tone: "previous",
+      dot: false,
+      field: "availability",
+    },
+  );
   assert.deepEqual(getProductModalStatusPill("released", "discontinued"), {
     label: "Discontinued",
     tone: "discontinued",
     dot: false,
     field: "availability",
   });
+  assert.deepEqual(
+    getProductModalStatusPill("released", "discontinued", { isSuperseded: true, isLatestGeneration: false }),
+    {
+      label: "Discontinued",
+      tone: "discontinued",
+      dot: false,
+      field: "availability",
+    },
+  );
   assert.deepEqual(getProductModalStatusPill("released", null), {
     label: "Released",
     tone: "released",

@@ -86,6 +86,103 @@ export function formatFriendlyAge(days) {
   return years === 1 ? "1 year ago" : `${years} years ago`;
 }
 
+export function getCalendarAgeParts(fromMs, toMs) {
+  if (fromMs == null || toMs == null) {
+    return null;
+  }
+
+  const from = new Date(Math.min(fromMs, toMs));
+  const to = new Date(Math.max(fromMs, toMs));
+  let years = to.getUTCFullYear() - from.getUTCFullYear();
+  let months = to.getUTCMonth() - from.getUTCMonth();
+  let days = to.getUTCDate() - from.getUTCDate();
+
+  if (days < 0) {
+    months -= 1;
+    const previousMonthLastDay = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), 0)).getUTCDate();
+    days += previousMonthLastDay;
+  }
+
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  return {
+    years,
+    months,
+    days,
+    totalMonths: years * 12 + months,
+    totalDays: daysBetween(Math.min(fromMs, toMs), Math.max(fromMs, toMs)),
+    future: toMs < fromMs,
+  };
+}
+
+function formatYearMonthAge(years, months) {
+  const parts = [];
+  if (years > 0) {
+    parts.push(years === 1 ? "1 year" : `${years} years`);
+  }
+  if (months > 0) {
+    parts.push(months === 1 ? "1 month" : `${months} months`);
+  }
+  return parts.join(", ");
+}
+
+export function formatCalendarDuration(fromMs, toMs) {
+  const parts = getCalendarAgeParts(fromMs, toMs);
+  if (!parts) {
+    return "";
+  }
+
+  if (parts.totalDays === 0) {
+    return "Today";
+  }
+
+  if (parts.totalDays === 1) {
+    return "1 day";
+  }
+
+  if (parts.totalDays < 14) {
+    return `${parts.totalDays} days`;
+  }
+
+  if (parts.totalMonths < 2 && parts.totalDays < 60) {
+    const weeks = Math.max(2, Math.round(parts.totalDays / 7));
+    return weeks === 1 ? "1 week" : `${weeks} weeks`;
+  }
+
+  if (parts.totalMonths < 12) {
+    const months = Math.max(1, parts.totalMonths);
+    return months === 1 ? "1 month" : `${months} months`;
+  }
+
+  return formatYearMonthAge(parts.years, parts.months) || `${parts.totalMonths} months`;
+}
+
+export function formatProductReleaseAge(product, now = new Date()) {
+  const fromMs = parseCatalogDate(getProductDateValue(product));
+  if (fromMs == null) {
+    return "";
+  }
+
+  return formatCalendarDuration(fromMs, startOfUtcDay(now));
+}
+
+export function formatCameOutCalendar(fromMs, toMs) {
+  const duration = formatCalendarDuration(fromMs, toMs);
+  if (!duration) {
+    return "";
+  }
+  if (duration === "Today") {
+    return "Came out today";
+  }
+  if (duration === "1 day") {
+    return "Came out yesterday";
+  }
+  return `Came out ${duration} ago`;
+}
+
 export function formatCameOut(days) {
   const age = formatFriendlyAge(days);
   return age ? `Came out ${age}` : "";
@@ -215,7 +312,9 @@ export function buildReleaseTimeline({ kind, product, cycle, now = new Date() } 
       return null;
     }
 
-    const newerMs = latestMs;
+    const successorEvent = findNextReleasedEvent(cycle, product);
+    const successorProduct = successorEvent?.primaryProduct ?? cycle.latestEvent?.primaryProduct ?? null;
+    const newerMs = successorEvent?.dateMs ?? latestMs;
     const endMs = Math.max(nowMs, newerMs ?? nowMs, startMs);
     const nodes = [
       {
@@ -235,7 +334,7 @@ export function buildReleaseTimeline({ kind, product, cycle, now = new Date() } 
         style: "solid",
         caption: "Newer model out",
         dateLabel: formatCatalogMonthShort(newerMs),
-        detail: cycle.latestProduct?.name ?? "",
+        detail: successorProduct?.fields?.productName ?? cycle.latestProduct?.name ?? "",
         ms: newerMs,
       });
     }
@@ -809,6 +908,24 @@ function findEventForProduct(events, product) {
   );
 }
 
+export function findNextReleasedEvent(cycle, product) {
+  const events = cycle?.releasedEvents ?? [];
+  const currentEvent = findEventForProduct(events, product);
+  if (!currentEvent) {
+    return null;
+  }
+
+  const currentIndex = events.indexOf(currentEvent);
+  if (currentIndex >= 0) {
+    return events[currentIndex + 1] ?? null;
+  }
+
+  return (
+    events.find((event) => event.dateMs != null && currentEvent.dateMs != null && event.dateMs > currentEvent.dateMs) ??
+    null
+  );
+}
+
 function joinNames(products) {
   const names = (products ?? []).map((product) => product.name || product.fields?.productName).filter(Boolean);
   if (names.length === 0) {
@@ -841,6 +958,11 @@ export function getProductReleaseCycle(product, products, now = new Date()) {
   const isLatestGeneration = Boolean(findEventForProduct([cycle.latestEvent].filter(Boolean), product));
   const isUpcoming = status === "announced" || status === "rumored";
   const isSuperseded = status === "released" && cycle.latestEvent && !isLatestGeneration;
+  const nowMs = startOfUtcDay(now);
+  const productDateMs = parseCatalogDate(getProductDateValue(product));
+  const productDaysSinceRelease =
+    status === "released" && productDateMs != null ? daysBetween(productDateMs, nowMs) : cycle.daysSinceRelease;
+  const releaseAgeLabel = status === "released" ? formatProductReleaseAge(product, now) : "";
 
   let kind = "current";
   let verdict = cycle.verdict;
@@ -852,7 +974,7 @@ export function getProductReleaseCycle(product, products, now = new Date()) {
     verdict = "superseded";
   }
 
-  return {
+  const productCycle = {
     ...cycle,
     kind,
     verdict,
@@ -866,17 +988,38 @@ export function getProductReleaseCycle(product, products, now = new Date()) {
     isSuperseded,
     isUpcoming,
     currentProduct: summarizeProduct(product),
-    summary: buildCycleSummary({
-      kind,
-      cycle,
-      product,
-      latestProduct,
-    }),
-    timeline: buildReleaseTimeline({ kind, product, cycle, now }),
+    lineDaysSinceRelease: cycle.daysSinceRelease,
+    daysSinceRelease: status === "released" ? productDaysSinceRelease : cycle.daysSinceRelease,
+    releaseAgeLabel,
+    nextReleasedEvent: isSuperseded ? findNextReleasedEvent(cycle, product) : null,
   };
+
+  productCycle.summary = buildCycleSummary({
+    kind,
+    cycle: productCycle,
+    product,
+    latestProduct,
+    now,
+  });
+  productCycle.timeline = buildReleaseTimeline({ kind, product, cycle: productCycle, now });
+  return productCycle;
 }
 
-function formatCameOutClause(days) {
+function formatCameOutClause(days, fromMs, nowMs) {
+  if (fromMs != null && nowMs != null) {
+    const duration = formatCalendarDuration(fromMs, nowMs);
+    if (!duration) {
+      return "recently";
+    }
+    if (duration === "Today") {
+      return "today";
+    }
+    if (duration === "1 day") {
+      return "yesterday";
+    }
+    return `${duration} ago`;
+  }
+
   const age = formatFriendlyAge(days);
   if (!age) {
     return "recently";
@@ -887,10 +1030,17 @@ function formatCameOutClause(days) {
   return age;
 }
 
-function buildCycleSummary({ kind, cycle, product, latestProduct }) {
+function buildCycleSummary({ kind, cycle, product, latestProduct, now = new Date() }) {
   const successor = cycle.upcomingSuccessor;
   const successorName = successor ? joinNames(successor.products) : "";
-  const cameOut = formatCameOutClause(cycle.daysSinceRelease);
+  const nowMs = startOfUtcDay(now);
+  const productDateMs = parseCatalogDate(getProductDateValue(product));
+  const latestDateMs = parseCatalogDate(cycle.latestReleaseDate);
+  const cameOut = formatCameOutClause(
+    cycle.daysSinceRelease,
+    kind === "superseded" ? productDateMs : latestDateMs,
+    nowMs,
+  );
 
   if (kind === "superseded") {
     const latestName = latestProduct?.name ?? "the latest model";

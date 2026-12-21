@@ -1,5 +1,7 @@
 import { getEffectiveProductLine } from "./productLineHierarchy.js";
 import { formatProductStartingPrice, getAvailability, getAvailabilityLabel } from "./productPricing.js";
+import { getProductAvailabilityDisplayLabel } from "./productModal.js";
+import { getProductReleaseCycle } from "./releaseCycle.js";
 
 export function formatCatalogDate(value) {
   if (!value) {
@@ -49,14 +51,19 @@ export function getProductDateRows(product) {
   ].filter((row) => row.value);
 }
 
-export function getAtAGlanceRows(product) {
+export function getAtAGlanceRows(product, catalogProducts, now = new Date()) {
   const fields = product?.fields ?? {};
   const isRumored = fields.status === "rumored";
   const productLine = getEffectiveProductLine(product);
   const spec = formatProductSpec(product);
   const generation = Number.isInteger(fields.generation) ? String(fields.generation) : "";
   const price = isRumored ? "" : formatProductStartingPrice(product);
-  const availability = isRumored ? "" : getAvailabilityLabel(getAvailability(product));
+  const cycle = catalogProducts ? getProductReleaseCycle(product, catalogProducts, now) : null;
+  const availability = isRumored
+    ? ""
+    : catalogProducts
+      ? getProductAvailabilityDisplayLabel(product, cycle)
+      : getAvailabilityLabel(getAvailability(product));
 
   return [
     { label: "Product line", value: productLine },

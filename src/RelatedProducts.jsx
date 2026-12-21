@@ -3,9 +3,10 @@ import { Link, useLocation } from "react-router-dom";
 import { CatalogContext } from "./CatalogContext";
 import { getProductDetailPath } from "./catalogView";
 import { getRelatedProducts } from "./relatedProducts";
-import { formatProductStartingPrice, getAvailability, getAvailabilityLabel } from "./productPricing";
+import { formatProductStartingPrice } from "./productPricing";
 import { getProductImageUrl } from "./productFacts";
-import { getProductStatusLabel } from "./productModal";
+import { getProductStatusBadge, getProductStatusLabel } from "./productModal";
+import { getProductReleaseCycle } from "./releaseCycle";
 
 export function RelatedProducts({ product }) {
   const catalogProducts = useContext(CatalogContext);
@@ -24,8 +25,8 @@ export function RelatedProducts({ product }) {
           const name = item.fields.productName;
           const imageUrl = getProductImageUrl(item);
           const price = item.fields.status === "rumored" ? "" : formatProductStartingPrice(item);
-          const availability = getAvailabilityLabel(getAvailability(item));
-          const statusLabel = availability || getProductStatusLabel(item.fields.status);
+          const badge = getProductStatusBadge(item, getProductReleaseCycle(item, catalogProducts));
+          const statusLabel = badge?.label || getProductStatusLabel(item.fields.status);
 
           return (
             <li key={item.sys.id}>

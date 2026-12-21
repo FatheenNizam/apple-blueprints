@@ -5,6 +5,7 @@ import { ContentfulLivePreview } from "@contentful/live-preview";
 import { formatDistanceToNow } from "date-fns";
 import FocusTrap from "focus-trap-react";
 import { ProductsDataContext } from "./ProductsDataContext";
+import { CatalogContext } from "./CatalogContext";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { router } from "./router";
 import { getProductDetailPath } from "./catalogView";
@@ -12,9 +13,10 @@ import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineH
 import {
   formatProductHeroDate,
   formatProductHeroDateLabel,
-  getProductModalStatusPill,
   getProductShareUrl,
+  getProductStatusBadge,
 } from "./productModal";
+import { getProductReleaseCycle } from "./releaseCycle";
 import { ProductAvailabilityBadge, ProductStartingPrice } from "./ProductCommercial";
 import { formatProductStartingPrice, getAvailability } from "./productPricing";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
@@ -28,16 +30,18 @@ import { getAtAGlanceRows, getProductDateRows, getProductImageSrcSet, getProduct
 export function ProductProfile({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
   const updatedProduct = useContentfulLiveUpdates(product);
+  const catalogProducts = useContext(CatalogContext);
   const productLine = getEffectiveProductLine(updatedProduct);
   const categoryLabel = getMainProductLineLabel(productLine);
   const availability = getAvailability(updatedProduct);
-  const statusPill = getProductModalStatusPill(updatedProduct.fields.status, availability);
+  const cycle = getProductReleaseCycle(updatedProduct, catalogProducts);
+  const statusPill = getProductStatusBadge(updatedProduct, cycle);
   const isRumored = updatedProduct.fields.status === "rumored";
   const heroDate = formatProductHeroDate(updatedProduct);
   const heroDateLabel = formatProductHeroDateLabel(updatedProduct);
   const priceLabel = isRumored ? "" : formatProductStartingPrice(updatedProduct);
   const imageUrl = getProductImageUrl(updatedProduct);
-  const glanceRows = getAtAGlanceRows(updatedProduct);
+  const glanceRows = getAtAGlanceRows(updatedProduct, catalogProducts);
   const dateRows = getProductDateRows(updatedProduct);
   const relativeTime = updatedProduct?.sys?.updatedAt
     ? formatDistanceToNow(new Date(updatedProduct.sys.updatedAt), { addSuffix: true })
@@ -158,6 +162,8 @@ export function ProductProfile({ product, onDismiss }) {
                     {statusPill?.field === "availability" && !isRumored && (
                       <ProductAvailabilityBadge
                         availability={availability}
+                        label={statusPill.label}
+                        tone={statusPill.tone}
                         entryId={product.sys.id}
                         showDot={statusPill.dot}
                       />
