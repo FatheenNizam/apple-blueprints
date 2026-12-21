@@ -1,17 +1,19 @@
 import React, { useContext, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { CatalogContext } from "./CatalogContext";
 import { getGenerationNeighbors } from "./generationLineage";
 import { getGenerationNavAccessibleName } from "./generationNavLabels";
+import { getProductDetailPath } from "./catalogView";
 
 function GenerationStep({ product, direction }) {
+  const location = useLocation();
   const isNext = direction === "next";
   const accessibleName = getGenerationNavAccessibleName(direction, product);
 
   return (
     <Link
       className={`generation-nav-step ${isNext ? "is-next" : "is-previous"}`}
-      to={`/product/${product.fields.slug}`}
+      to={getProductDetailPath(product.fields.slug, location.pathname)}
       aria-label={accessibleName}
       title={accessibleName}
     >

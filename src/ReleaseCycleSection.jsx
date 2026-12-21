@@ -1,5 +1,6 @@
 import React, { useContext, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { getProductDetailPath } from "./catalogView";
 import { CatalogContext } from "./CatalogContext";
 import { getProductReleaseCycle } from "./releaseCycle";
 import { ReleaseTimeline } from "./ReleaseTimeline";
@@ -56,6 +57,8 @@ export function ReleaseCycleSection({ product }) {
 }
 
 function CycleSummary({ summary }) {
+  const location = useLocation();
+
   if (!summary?.text) {
     return null;
   }
@@ -68,7 +71,7 @@ function CycleSummary({ summary }) {
   return (
     <>
       {before}
-      <Link to={`/product/${summary.linkProduct.slug}`}>{summary.linkLabel}</Link>
+      <Link to={getProductDetailPath(summary.linkProduct.slug, location.pathname)}>{summary.linkLabel}</Link>
       {after}
     </>
   );

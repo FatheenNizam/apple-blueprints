@@ -3,7 +3,9 @@ import { ProductsDataContext } from "./ProductsDataContext";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
 import { ContentfulLivePreview } from "@contentful/live-preview";
+import { useLocation } from "react-router-dom";
 import { router } from "./router";
+import { getProductDetailPath } from "./catalogView";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import { useFocusOnUpdate } from "./useFocusOnUpdate";
@@ -238,6 +240,7 @@ export function ProductCard({ product, onDismiss }) {
 }
 
 function useProductNavigation(product) {
+  const location = useLocation();
   const productsData = useContext(ProductsDataContext);
   const productFilters = useContext(ProductFiltersContext);
   const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products)) ?? [];
@@ -255,13 +258,13 @@ function useProductNavigation(product) {
 
   const goToNextProduct = () => {
     if (nextProductSlug) {
-      router.navigate(`/product/${nextProductSlug}`);
+      router.navigate(getProductDetailPath(nextProductSlug, location.pathname));
     }
   };
 
   const goToPreviousProduct = () => {
     if (previousProductSlug) {
-      router.navigate(`/product/${previousProductSlug}`);
+      router.navigate(getProductDetailPath(previousProductSlug, location.pathname));
     }
   };
 

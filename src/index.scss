@@ -477,11 +477,15 @@ body::before {
 }
 
 .catalog-view-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 108px;
   padding: 8px 14px;
   border-radius: calc(var(--border-radius-navbar) - 3px);
   color: var(--text-secondary);
   font-size: var(--text-sm);
+  text-decoration: none;
   white-space: nowrap;
   transition:
     background-color var(--transition-time) ease,
@@ -495,6 +499,7 @@ body::before {
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       color: var(--text-primary);
+      text-decoration: none;
     }
   }
 

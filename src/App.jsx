@@ -1,5 +1,10 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  getCatalogDocumentTitle,
+  getCatalogViewFromPath,
+  getLegacyBuyGuideRedirect,
+} from "./catalogView";
 import { YearCard } from "./YearCard";
 import { YearJumpBar } from "./YearJumpBar";
 import { getVisibleTimelineYears } from "./timelineYearJump";
@@ -37,7 +42,9 @@ export function App() {
   const [siteContentData, setSiteContentData] = useState(null);
   const [filters, setFilters] = useState(createDefaultFilters);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [catalogView, setCatalogView] = useState("timeline");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const catalogView = getCatalogViewFromPath(location.pathname);
   const searchInputRef = useRef(null);
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
@@ -49,6 +56,17 @@ export function App() {
     fetchProductsData().then((data) => setProductsData(data));
     fetchSiteContentData().then((data) => setSiteContentData(data));
   }, []);
+
+  useEffect(() => {
+    const redirectPath = getLegacyBuyGuideRedirect(location.search);
+    if (redirectPath) {
+      navigate(redirectPath, { replace: true });
+    }
+  }, [location.search, navigate]);
+
+  useEffect(() => {
+    document.title = getCatalogDocumentTitle(location.pathname);
+  }, [location.pathname]);
 
   const catalogProducts = productsData?.items ?? [];
   const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
@@ -329,7 +347,7 @@ export function App() {
                 <Navbar />
               </header>
               <main id="main-content" tabIndex={-1}>
-                <CatalogViewToggle view={catalogView} onChange={setCatalogView} />
+                <CatalogViewToggle view={catalogView} />
                 <ProductFilters />
                 {catalogView === "buy-guide" ? (
                   <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
