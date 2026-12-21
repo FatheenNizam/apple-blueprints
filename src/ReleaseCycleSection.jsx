@@ -31,7 +31,7 @@ export function ReleaseCycleSection({ product }) {
   return (
     <section className={`release-cycle verdict-${cycle.verdict}`} aria-labelledby="release-cycle-heading">
       <div className="release-cycle-header">
-        <div>
+        <div className="release-cycle-heading">
           <p className="release-cycle-eyebrow">{isOutlook ? "Release outlook" : "Buyer's Guide"}</p>
           <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
             {heading}
