@@ -3,9 +3,11 @@ import test from "node:test";
 import {
   formatElapsedDuration,
   formatProductHeroDate,
+  formatProductHeroDateLabel,
   formatSourcesCountLabel,
   getBuyerGuideHeading,
   getModalSourceEntries,
+  getProductHeroDatePrefix,
   getProductShareUrl,
   getProductModalStatusPill,
   getProductStatusLabel,
@@ -90,6 +92,115 @@ test("product modal metadata uses status labels and readable dates", () => {
       },
     }),
     "Fall 2027",
+  );
+});
+
+test("product modal hero dates include a status-appropriate label", () => {
+  assert.equal(
+    formatProductHeroDateLabel({ fields: { releasedDate: "2026-04-01T00:00:00Z", status: "released" } }),
+    "Released April 1, 2026",
+  );
+  assert.equal(
+    formatProductHeroDateLabel({
+      fields: { releasedDate: "2022-09-16T00:00:00Z", status: "released", availability: "discontinued" },
+    }),
+    "Released September 16, 2022",
+  );
+  assert.equal(
+    formatProductHeroDateLabel({ fields: { releasedDate: "2026-09", status: "released" } }),
+    "Released September 2026",
+  );
+  assert.equal(formatProductHeroDateLabel({ fields: { status: "released" } }), "");
+  assert.equal(
+    formatProductHeroDateLabel({
+      fields: { status: "announced", releasedDate: "2027-03-15T00:00:00Z", announcedDate: "2026-09-09T00:00:00Z" },
+    }),
+    "Releases March 15, 2027",
+  );
+  assert.equal(
+    formatProductHeroDateLabel({ fields: { status: "announced", releasedDate: "2027-09" } }),
+    "Releases September 2027",
+  );
+  assert.equal(
+    formatProductHeroDateLabel({ fields: { status: "announced", announcedDate: "2026-06-08T00:00:00Z" } }),
+    "Announced June 8, 2026",
+  );
+  assert.equal(formatProductHeroDateLabel({ fields: { status: "announced" } }), "");
+  assert.equal(
+    formatProductHeroDateLabel({
+      fields: {
+        status: "rumored",
+        releasedDate: "2027-03-10T00:00:00Z",
+        features: ["Expected February or March 2027 launch window"],
+      },
+    }),
+    "Expected February or March 2027",
+  );
+  assert.equal(
+    formatProductHeroDateLabel({
+      fields: {
+        status: "rumored",
+        rumoredDate: "2027-09-01T00:00:00Z",
+        features: ["Expected fall 2027 launch window"],
+      },
+    }),
+    "Expected Fall 2027",
+  );
+  assert.equal(
+    formatProductHeroDateLabel({
+      fields: {
+        status: "rumored",
+        releasedDate: "2027-12-15T00:00:00Z",
+        rumoredDate: "2026-11-15T00:00:00Z",
+      },
+    }),
+    "Expected December 15, 2027",
+  );
+  assert.equal(
+    formatProductHeroDateLabel({ fields: { status: "rumored", rumoredDate: "2027-09" } }),
+    "Expected September 2027",
+  );
+  assert.equal(formatProductHeroDateLabel({ fields: { status: "rumored" } }), "");
+  assert.equal(
+    formatProductHeroDateLabel({
+      fields: {
+        status: "rumored",
+        features: ["Expected 2027 launch window"],
+      },
+    }),
+    "Expected 2027",
+  );
+  assert.equal(
+    formatProductHeroDateLabel({
+      fields: { status: "released", announcedDate: "2026-03-16T00:00:00Z" },
+    }),
+    "Announced March 16, 2026",
+  );
+  assert.equal(getProductHeroDatePrefix({ fields: { status: "released", releasedDate: "2026-04-01" } }), "Released");
+  assert.equal(getProductHeroDatePrefix({ fields: { status: "announced", releasedDate: "2027-03-15" } }), "Releases");
+  assert.equal(getProductHeroDatePrefix({ fields: { status: "announced", announcedDate: "2026-06-08" } }), "Announced");
+  assert.equal(getProductHeroDatePrefix({ fields: { status: "rumored", releasedDate: "2027-03-15" } }), "Expected");
+  assert.equal(getProductHeroDatePrefix({ fields: { status: "released" } }), "");
+});
+
+test("hero date labels do not duplicate a prefix already present in the formatted date", () => {
+  assert.equal(
+    formatProductHeroDateLabel({
+      fields: {
+        status: "rumored",
+        features: ["Expected February or March 2027 launch window"],
+      },
+    }),
+    "Expected February or March 2027",
+  );
+  assert.equal(
+    formatProductHeroDate({
+      fields: {
+        status: "rumored",
+        features: ["Expected February or March 2027 launch window"],
+      },
+    }),
+    "February or March 2027",
   );
 });
 

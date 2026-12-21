@@ -12,6 +12,7 @@ const PRODUCTS = [
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
+    heroDate: /^Released /,
   },
   {
     slug: "studio-display-xdr",
@@ -20,6 +21,7 @@ const PRODUCTS = [
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
+    heroDate: /^Released /,
   },
   {
     slug: "iphone-18-pro",
@@ -28,6 +30,16 @@ const PRODUCTS = [
     availability: "current",
     availabilityLabel: "Latest model",
     status: "Released",
+    heroDate: /^Released /,
+  },
+  {
+    slug: "airpods-max-2",
+    name: "AirPods Max 2",
+    price: "From $549",
+    availability: "current",
+    availabilityLabel: "Latest model",
+    status: "Released",
+    heroDate: "Released April 1, 2026",
   },
   {
     slug: "iphone-14",
@@ -36,6 +48,7 @@ const PRODUCTS = [
     availability: "discontinued",
     availabilityLabel: "Discontinued",
     status: "Released",
+    heroDate: /^Released /,
   },
   {
     slug: "iphone-18",
@@ -43,6 +56,7 @@ const PRODUCTS = [
     price: null,
     availability: null,
     status: "Rumored",
+    heroDate: "Expected Early 2027",
   },
 ];
 
@@ -215,6 +229,15 @@ for (const colorScheme of ["light", "dark"]) {
           expect(factsBox.x).toBeGreaterThanOrEqual(-1);
           expect(factsBox.x + factsBox.width).toBeLessThanOrEqual(viewport.width + 1);
         }
+
+        const heroDate = dialog.locator(".product-hero-date");
+        await expect(heroDate).toBeVisible();
+        await expect(heroDate).toHaveText(product.heroDate);
+        const metaBox = await heroMeta.boundingBox();
+        expect(metaBox.x).toBeGreaterThanOrEqual(-1);
+        expect(metaBox.x + metaBox.width).toBeLessThanOrEqual(viewport.width + 1);
+        await expect(dialog.getByRole("button", { name: "Copy link" })).toBeVisible();
+        await expect(dialog.locator("#suggest-button")).toBeVisible();
 
         await assertNoPageOverflow(page);
         await assertNoAxeViolations(page);

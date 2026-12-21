@@ -29,6 +29,7 @@ test("released product modal keeps catalog context, facts, related products, and
   await productLink.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
+  await expect(dialog.locator(".product-hero-date")).toHaveText(/^Released /);
   await expect(page.locator("#product-timeline")).toBeVisible();
   await expect(dialog.locator(".product-card-family")).toHaveText("iPhone");
   await expect(dialog.getByRole("heading", { name: "At a glance" })).toBeVisible();
@@ -68,6 +69,7 @@ test("rumored product modal labels the rumor and hides price and availability", 
   await page.goto("/product/iphone-18");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "iPhone 18" })).toBeVisible();
+  await expect(dialog.locator(".product-hero-date")).toHaveText("Expected Early 2027");
   await expect(dialog.locator(".product-status-label")).toContainText("Rumored");
   await expect(dialog.getByText("This product is rumored.")).toBeVisible();
   await expect(dialog.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);

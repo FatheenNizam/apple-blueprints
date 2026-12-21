@@ -9,7 +9,12 @@ import { ProductFiltersContext } from "./ProductFiltersContext";
 import { router } from "./router";
 import { getProductDetailPath } from "./catalogView";
 import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy";
-import { formatProductHeroDate, getProductModalStatusPill, getProductShareUrl } from "./productModal";
+import {
+  formatProductHeroDate,
+  formatProductHeroDateLabel,
+  getProductModalStatusPill,
+  getProductShareUrl,
+} from "./productModal";
 import { ProductAvailabilityBadge, ProductStartingPrice } from "./ProductCommercial";
 import { formatProductStartingPrice, getAvailability } from "./productPricing";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
@@ -29,6 +34,7 @@ export function ProductProfile({ product, onDismiss }) {
   const statusPill = getProductModalStatusPill(updatedProduct.fields.status, availability);
   const isRumored = updatedProduct.fields.status === "rumored";
   const heroDate = formatProductHeroDate(updatedProduct);
+  const heroDateLabel = formatProductHeroDateLabel(updatedProduct);
   const priceLabel = isRumored ? "" : formatProductStartingPrice(updatedProduct);
   const imageUrl = getProductImageUrl(updatedProduct);
   const glanceRows = getAtAGlanceRows(updatedProduct);
@@ -156,9 +162,9 @@ export function ProductProfile({ product, onDismiss }) {
                         showDot={statusPill.dot}
                       />
                     )}
-                    {(heroDate || priceLabel) && (
+                    {(heroDateLabel || priceLabel) && (
                       <div className="product-hero-facts">
-                        {heroDate && <span className="product-hero-date">{heroDate}</span>}
+                        {heroDateLabel && <span className="product-hero-date">{heroDateLabel}</span>}
                         {!isRumored && (
                           <ProductStartingPrice
                             amount={updatedProduct.fields.startingPrice}
