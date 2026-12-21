@@ -6,7 +6,7 @@ export function Footer({ lastUpdated }) {
   const siteContentData = useContext(SiteContentContext);
 
   return (
-    <div id="footer" className="section">
+    <footer id="footer" className="section">
       <nav id="footer-button-container" aria-label="Footer navigation">
         {siteContentData?.fields.footerItems?.map((item, index) => {
           const { fields: { text, icon, url } = {} } = item || {};
@@ -20,14 +20,14 @@ export function Footer({ lastUpdated }) {
               className="footer-button"
               aria-label={`${text} (opens in a new tab)`}
             >
-              <i className={icon}></i>&nbsp;&nbsp;{text}
+              <i className={icon} aria-hidden="true"></i>&nbsp;&nbsp;{text}
             </a>
           ) : null;
         })}
       </nav>
 
       {lastUpdated && <LastUpdated lastUpdated={lastUpdated} />}
-    </div>
+    </footer>
   );
 }
 
@@ -40,37 +40,29 @@ function LastUpdated({ lastUpdated }) {
     setShowRelativeTime(!showRelativeTime);
   };
 
-  const handleKeyPress = (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      handleClick();
-    }
-  };
-
   const siteContentData = useContext(SiteContentContext);
 
   return (
     <div className="footer-text-container">
-      <p className="footer-text disclaimer-text" aria-label="Footer text">
+      <p className="footer-text disclaimer-text">
         {siteContentData?.fields.footerText} Created by{" "}
         <a href="https://www.fatheennizam.com/" target="_blank" rel="noopener noreferrer">
           Fatheen Nizam
         </a>
         .
       </p>
-      <button className="footer-text last-updated-text" tabIndex="-1">
+      <p className="footer-text last-updated-text">
         Last updated{" "}
-        <span
+        <button
+          type="button"
           className="last-updated-time"
           onClick={handleClick}
-          onKeyDown={handleKeyPress}
           title="Click to toggle"
-          role="button"
-          aria-label="Toggle time format"
-          tabIndex="0"
+          aria-label={`Toggle time format, ${showRelativeTime ? relativeTime : actualDate}`}
         >
           {showRelativeTime ? relativeTime : actualDate}
-        </span>
-      </button>
+        </button>
+      </p>
     </div>
   );
 }

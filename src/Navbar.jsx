@@ -52,13 +52,7 @@ export function Navbar() {
     <>
       <nav ref={navbarRef} id="navbar" className="section" role="navigation" aria-label="Main navigation">
         <h1>
-          <a
-            id="site-title"
-            href="#top"
-            aria-current="page"
-            aria-label="Jump to top of the page"
-            title="Scroll to the top of the page"
-          >
+          <a id="site-title" href="#top" aria-current="page" title="Scroll to the top of the page">
             {siteContentData?.fields.siteTitle}
           </a>
         </h1>

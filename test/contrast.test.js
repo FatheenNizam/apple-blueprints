@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+function lin(channel) {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance([red, green, blue]) {
+  return 0.2126 * lin(red) + 0.7152 * lin(green) + 0.0722 * lin(blue);
+}
+
+function parseHex(hex) {
+  const value = hex.replace("#", "");
+  return [0, 2, 4].map((index) => Number.parseInt(value.slice(index, index + 2), 16));
+}
+
+function contrast(foreground, background) {
+  const lighter = Math.max(luminance(foreground), luminance(background));
+  const darker = Math.min(luminance(foreground), luminance(background));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+const LIGHT_SITE = parseHex("fbfbfb");
+const LIGHT_CARD = parseHex("ffffff");
+const DARK_SITE = parseHex("0a1016");
+const DARK_CARD = parseHex("12181f");
+
+test("light mode text and control colors meet WCAG AA contrast", () => {
+  assert.ok(contrast(parseHex("1f7a34"), LIGHT_CARD) >= 4.5);
+  assert.ok(contrast(parseHex("b45309"), LIGHT_CARD) >= 4.5);
+  assert.ok(contrast(parseHex("6b6b6b"), LIGHT_CARD) >= 4.5);
+  assert.ok(contrast(parseHex("0066d6"), LIGHT_CARD) >= 4.5);
+  assert.ok(contrast([255, 255, 255], parseHex("0066d6")) >= 4.5);
+  assert.ok(contrast([97, 97, 97], LIGHT_SITE) >= 4.5);
+  assert.ok(contrast(parseHex("8a8f96"), LIGHT_CARD) >= 3);
+  assert.ok(contrast(parseHex("005fcc"), LIGHT_CARD) >= 3);
+});
+
+test("dark mode text and control colors meet WCAG AA contrast", () => {
+  assert.ok(contrast(parseHex("30d158"), DARK_CARD) >= 4.5);
+  assert.ok(contrast(parseHex("ff9f0a"), DARK_CARD) >= 4.5);
+  assert.ok(contrast(parseHex("a0a0a6"), DARK_CARD) >= 4.5);
+  assert.ok(contrast(parseHex("5aa8ff"), DARK_CARD) >= 4.5);
+  assert.ok(contrast(parseHex("b42318"), parseHex("ffe7e6")) >= 4.5);
+  assert.ok(contrast(parseHex("ff8a84"), parseHex("381f23")) >= 4.5);
+  assert.ok(contrast([255, 255, 255], parseHex("0870dc")) >= 4.5);
+  assert.ok(contrast([158, 158, 158], DARK_CARD) >= 4.5);
+  assert.ok(contrast(parseHex("6e7782"), DARK_CARD) >= 3);
+  assert.ok(contrast(parseHex("8ec5ff"), DARK_CARD) >= 3);
+});
