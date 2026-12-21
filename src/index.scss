@@ -2793,21 +2793,15 @@ td {
 
 .footer-top {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-
-  @media (max-width: $mobileBreakpoint) {
-    flex-direction: column;
-    align-items: stretch;
-  }
+  flex-direction: column;
+  gap: 10px;
 }
 
-.footer-brand {
+.footer-brand-row {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .footer-brand-link {
@@ -2833,7 +2827,7 @@ td {
 .footer-logo {
   display: block;
   width: auto;
-  max-width: min(220px, 62vw);
+  max-width: min(196px, 52vw);
   height: 28px;
   object-fit: contain;
   object-position: left center;
@@ -2880,10 +2874,6 @@ td {
     &:hover {
       background-color: var(--navbar-icon-bg-hover);
     }
-  }
-
-  @media (max-width: $mobileBreakpoint) {
-    align-self: flex-start;
   }
 }
 
@@ -2968,6 +2958,8 @@ td {
 
 .footer-credit a {
   color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .footer-updated {

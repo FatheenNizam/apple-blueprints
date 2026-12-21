@@ -77,7 +77,7 @@ export function Footer({ lastUpdated }) {
   return (
     <footer id="footer" className="section">
       <div className="footer-top">
-        <div className="footer-brand">
+        <div className="footer-brand-row">
           <Link
             className="footer-brand-link"
             to="/#top"
@@ -87,12 +87,12 @@ export function Footer({ lastUpdated }) {
           >
             <BrandLogo />
           </Link>
-          <p className="footer-tagline">{TAGLINE}</p>
+          <button type="button" className="footer-back-to-top" onClick={scrollToTop}>
+            Back to top
+            <BackToTopIcon />
+          </button>
         </div>
-        <button type="button" className="footer-back-to-top" onClick={scrollToTop}>
-          Back to top
-          <BackToTopIcon />
-        </button>
+        <p className="footer-tagline">{TAGLINE}</p>
       </div>
 
       <div className="footer-navs">
