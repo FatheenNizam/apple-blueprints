@@ -2457,9 +2457,29 @@ body::before {
   flex-direction: column;
   min-width: 0;
   padding: 12px;
-  gap: 6px;
+  gap: 8px;
   border: 1px solid var(--border);
   border-radius: 12px;
+}
+
+.whats-new-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.whats-new-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--footer-button-bg);
+  color: var(--text-secondary);
 }
 
 .whats-new-category {
