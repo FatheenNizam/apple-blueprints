@@ -7,7 +7,9 @@ export const BUYERS_GUIDE_DOCUMENT_TITLE = "Buyer's Guide | Apple Blueprints";
 const LEGACY_BUY_GUIDE_VIEWS = new Set(["buy-or-wait", "buy-guide", "buyers-guide"]);
 
 export function normalizePathname(pathname = "/") {
-  const path = String(pathname || "/").split("?")[0].split("#")[0];
+  const path = String(pathname || "/")
+    .split("?")[0]
+    .split("#")[0];
   if (path.length > 1 && path.endsWith("/")) {
     return path.slice(0, -1);
   }

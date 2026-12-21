@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+
+const dist = join(dirname(fileURLToPath(import.meta.url)), "../src/dist");
+
+test("production dist includes robots, sitemap, favicon, and manifest", async (t) => {
+  if (!existsSync(join(dist, "robots.txt"))) {
+    t.skip("src/dist is missing a fresh build; run npm run build first");
+    return;
+  }
+
+  const robots = await readFile(join(dist, "robots.txt"), "utf8");
+  const sitemap = await readFile(join(dist, "sitemap.xml"), "utf8");
+  const manifest = JSON.parse(await readFile(join(dist, "site.webmanifest"), "utf8"));
+  const html = await readFile(join(dist, "index.html"), "utf8");
+
+  assert.match(robots, /Sitemap: https:\/\/appleblueprints.com\/sitemap.xml/);
+  assert.match(sitemap, /https:\/\/appleblueprints.com\//);
+  assert.match(sitemap, /https:\/\/appleblueprints.com\/buyers-guide/);
+  assert.equal(manifest.name, "Apple Blueprints");
+  assert.equal(existsSync(join(dist, "favicon.ico")), true);
+  assert.equal(existsSync(join(dist, "icons/android-chrome-192x192.png")), true);
+  assert.equal(existsSync(join(dist, "_headers")), true);
+  assert.doesNotMatch(html, /pagead2\.googlesyndication\.com/);
+  assert.doesNotMatch(html, /UA-136496029-2/);
+  assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/contentful/);
+  assert.match(html, /name="mobile-web-app-capable"/);
+});

@@ -1,0 +1,116 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const viewports = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1440, height: 900 },
+];
+
+async function expectNoHorizontalOverflow(page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function expectNoAxeViolations(page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+}
+
+async function readMeta(page, selector) {
+  return page.locator(selector).getAttribute("content");
+}
+
+test("timeline and buyers guide expose unique titles, descriptions, and canonicals", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Apple Blueprints | Keeping track of Apple's upcoming products");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://appleblueprints.com/");
+  expect(await readMeta(page, 'meta[name="description"]')).toBe(
+    "Track rumored, announced, and released Apple products by year.",
+  );
+  expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/");
+
+  await page.goto("/buyers-guide");
+  await expect(page).toHaveTitle("Buyer's Guide | Apple Blueprints");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://appleblueprints.com/buyers-guide",
+  );
+  expect(await readMeta(page, 'meta[name="description"]')).toBe(
+    "See what's good to buy today and what's worth waiting for.",
+  );
+});
+
+test("product routes update the document title after catalog data loads", async ({ page }) => {
+  await page.goto("/product/mac-mini-m6-m5-pro");
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Mac mini (M6 / M5 Pro)" })).toBeVisible();
+  await expect(page).toHaveTitle("Mac mini (M6 / M5 Pro) | Apple Blueprints");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://appleblueprints.com/product/mac-mini-m6-m5-pro",
+  );
+
+  await page.goto("/buyers-guide/product/iphone-18-pro");
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
+  await expect(page).toHaveTitle("iPhone 18 Pro | Apple Blueprints");
+});
+
+test("catalog loading skeleton reserves space before product data arrives", async ({ page }) => {
+  await page.route("https://cdn.contentful.com/**", async (route) => {
+    await new Promise((resolveDelay) => setTimeout(resolveDelay, 1500));
+    await route.continue();
+  });
+
+  await page.goto("/");
+  const skeleton = page.locator(".catalog-skeleton");
+  await expect(skeleton).toBeVisible();
+  const mainBox = await page.locator("#main-content").boundingBox();
+  const footerBox = await page.locator("#footer").boundingBox();
+  expect(mainBox.height).toBeGreaterThan(280);
+  expect(footerBox.y).toBeGreaterThan(mainBox.y + 200);
+  await expect(page.locator("#product-timeline")).toHaveCount(0);
+  await page.locator("#product-timeline").waitFor();
+  await expect(skeleton).toHaveCount(0);
+});
+
+for (const viewport of viewports) {
+  for (const colorScheme of ["light", "dark"]) {
+    test.describe(`404 ${viewport.name} ${colorScheme}`, () => {
+      test.use({
+        viewport: { width: viewport.width, height: viewport.height },
+        colorScheme,
+      });
+
+      test("styled not found page, overflow, and WCAG AA", async ({ page }) => {
+        await page.goto("/this-page-does-not-exist");
+        await expect(page).toHaveTitle("Page not found | Apple Blueprints");
+        await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Back to Timeline" })).toBeVisible();
+        await expect(page.locator("#navbar")).toBeVisible();
+        await expect(page.locator("#footer")).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+        await expectNoAxeViolations(page);
+        await page.getByRole("link", { name: "Back to Timeline" }).click();
+        await expect(page).toHaveURL(/\/$/);
+      });
+    });
+  }
+}
+
+test("production build emits robots.txt, sitemap.xml, favicon, and manifest", async () => {
+  const dist = resolve("src/dist");
+  test.skip(!existsSync(resolve(dist, "index.html")), "Run npm run build before this dist assertion");
+
+  const robots = readFileSync(resolve(dist, "robots.txt"), "utf8");
+  const sitemap = readFileSync(resolve(dist, "sitemap.xml"), "utf8");
+  const manifest = JSON.parse(readFileSync(resolve(dist, "site.webmanifest"), "utf8"));
+  expect(robots).toContain("Sitemap: https://appleblueprints.com/sitemap.xml");
+  expect(sitemap).toContain("https://appleblueprints.com/");
+  expect(sitemap).toContain("https://appleblueprints.com/buyers-guide");
+  expect(manifest.name).toBe("Apple Blueprints");
+  expect(existsSync(resolve(dist, "favicon.ico"))).toBeTruthy();
+  expect(existsSync(resolve(dist, "icons/android-chrome-192x192.png"))).toBeTruthy();
+});

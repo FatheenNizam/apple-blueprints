@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { getCatalogDocumentTitle, getCatalogViewFromPath, getLegacyBuyGuideRedirect } from "./catalogView";
+import { getCatalogViewFromPath, getLegacyBuyGuideRedirect } from "./catalogView";
+import { applyRouteSeo, getProductSlugFromPath, getRouteSeo, isKnownAppPath } from "./seo";
+import { CatalogSkeleton } from "./CatalogSkeleton";
+import { NotFound } from "./NotFound";
 import { YearCard } from "./YearCard";
 import { YearJumpBar } from "./YearJumpBar";
 import { getVisibleTimelineYears } from "./timelineYearJump";
@@ -40,6 +43,8 @@ export function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const catalogView = getCatalogViewFromPath(location.pathname);
+  const isNotFound = !isKnownAppPath(location.pathname);
+  const isCatalogLoading = productsData === null;
   const searchInputRef = useRef(null);
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
@@ -48,8 +53,12 @@ export function App() {
   );
 
   useEffect(() => {
-    fetchProductsData().then((data) => setProductsData(data));
-    fetchSiteContentData().then((data) => setSiteContentData(data));
+    fetchProductsData()
+      .then((data) => setProductsData(data))
+      .catch(() => setProductsData({ items: [] }));
+    fetchSiteContentData()
+      .then((data) => setSiteContentData(data))
+      .catch(() => setSiteContentData(null));
   }, []);
 
   useEffect(() => {
@@ -59,11 +68,14 @@ export function App() {
     }
   }, [location.search, navigate]);
 
-  useEffect(() => {
-    document.title = getCatalogDocumentTitle(location.pathname);
-  }, [location.pathname]);
-
   const catalogProducts = productsData?.items ?? [];
+  const productSlug = getProductSlugFromPath(location.pathname);
+  const activeProductName = catalogProducts.find((item) => item.fields.slug === productSlug)?.fields.productName;
+
+  useEffect(() => {
+    applyRouteSeo(getRouteSeo({ pathname: location.pathname, productName: activeProductName }));
+  }, [location.pathname, activeProductName]);
+
   const catalogProductLines = useMemo(() => getCatalogProductLines(catalogProducts), [catalogProducts]);
   const catalogProductLineGroups = useMemo(
     () => getCatalogProductLineGroups(catalogProductLines),
@@ -355,35 +367,43 @@ export function App() {
                 <Navbar />
               </header>
               <main id="main-content" tabIndex={-1}>
-                <ProductFilters />
-                {catalogView === "buy-guide" ? (
-                  <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
+                {isNotFound ? (
+                  <NotFound />
                 ) : (
-                  <div id="product-timeline" className="section timeline-page">
-                    <div className="buy-guide-header">
-                      <div className="buy-guide-intro">
-                        <h2>Timeline</h2>
-                        <p>Track rumored, announced, and released Apple products by year.</p>
-                      </div>
-                      <SearchFilterToolbar />
-                      <ActiveFilterStrip />
-                    </div>
-                    {showEmptyState ? (
-                      <FilterEmptyState />
+                  <>
+                    <ProductFilters />
+                    {isCatalogLoading ? (
+                      <CatalogSkeleton view={catalogView} />
+                    ) : catalogView === "buy-guide" ? (
+                      <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
                     ) : (
-                      <>
-                        <YearJumpBar years={visibleTimelineYears} />
-                        <div className="section year-list">
-                          {filteredYears.map(({ yearName, months }) => (
-                            <YearCard key={yearName} year={yearName} months={months} />
-                          ))}
-                          {filteredUnknownProducts.length > 0 && (
-                            <YearCard key="unknown" year="unknown" months={unknownMonths} />
-                          )}
+                      <div id="product-timeline" className="section timeline-page">
+                        <div className="buy-guide-header">
+                          <div className="buy-guide-intro">
+                            <h2>Timeline</h2>
+                            <p>Track rumored, announced, and released Apple products by year.</p>
+                          </div>
+                          <SearchFilterToolbar />
+                          <ActiveFilterStrip />
                         </div>
-                      </>
+                        {showEmptyState ? (
+                          <FilterEmptyState />
+                        ) : (
+                          <>
+                            <YearJumpBar years={visibleTimelineYears} />
+                            <div className="section year-list">
+                              {filteredYears.map(({ yearName, months }) => (
+                                <YearCard key={yearName} year={yearName} months={months} />
+                              ))}
+                              {filteredUnknownProducts.length > 0 && (
+                                <YearCard key="unknown" year="unknown" months={unknownMonths} />
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
                     )}
-                  </div>
+                  </>
                 )}
               </main>
               <Footer lastUpdated={lastUpdated} />

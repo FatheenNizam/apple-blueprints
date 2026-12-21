@@ -1,4 +1,14 @@
+[build]
+  command = "npm run build"
+  publish = "src/dist"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Existing static files are served first. The SPA fallback only applies when no file matches.
 [[redirects]]
-from = "/*"
-to = "/index.html"
-status = 200
+  from = "/*"
+  to = "/index.html"
+  status = 200

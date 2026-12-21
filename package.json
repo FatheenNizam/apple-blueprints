@@ -1,7 +1,7 @@
 {
   "scripts": {
-    "serve": "vite serve src",
-    "build": "vite build src",
+    "serve": "vite",
+    "build": "vite build",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test"
   },
