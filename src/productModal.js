@@ -20,12 +20,30 @@ export function getProductStatusLabel(status = "") {
   return "";
 }
 
-export const AVAILABLE_LATEST_LABEL = "Available · Latest";
+export const AVAILABLE_LABEL = "Available";
+export const LATEST_MODEL_LABEL = "Latest model";
+export const OLDER_GEN_LABEL = "Older gen";
+export const AVAILABLE_LATEST_LABEL = "Available · Latest model";
 export const AVAILABLE_OLDER_GEN_LABEL = "Available · Older gen";
+
+function availablePill() {
+  return { label: AVAILABLE_LABEL, tone: "current", dot: true, field: "availability", prefix: "Availability: " };
+}
+
+function generationPill(label, tone) {
+  return { label, tone, dot: false, field: "generation", prefix: "Generation: " };
+}
 
 export function getProductModalStatusPill(status, availability, lineage = {}) {
   if (status === "released" && availability === "discontinued") {
-    return { label: getAvailabilityLabel("discontinued"), tone: "discontinued", dot: false, field: "availability" };
+    const pill = {
+      label: getAvailabilityLabel("discontinued"),
+      tone: "discontinued",
+      dot: false,
+      field: "availability",
+      prefix: "Availability: ",
+    };
+    return { ...pill, pills: [pill] };
   }
 
   if (
@@ -33,12 +51,24 @@ export function getProductModalStatusPill(status, availability, lineage = {}) {
     availability === "current" &&
     (lineage?.isSuperseded || lineage?.isLatestGeneration === false)
   ) {
-    return { label: AVAILABLE_OLDER_GEN_LABEL, tone: "older-gen", dot: true, field: "availability" };
+    return {
+      label: AVAILABLE_OLDER_GEN_LABEL,
+      tone: "older-gen",
+      dot: true,
+      field: "availability",
+      pills: [availablePill(), generationPill(OLDER_GEN_LABEL, "older-gen")],
+    };
   }
 
   if (status === "released" && availability === "current" && lineage?.isLatestGeneration !== false) {
     if (lineage?.isLatestGeneration === true || lineage?.isLatestGeneration == null) {
-      return { label: AVAILABLE_LATEST_LABEL, tone: "current", dot: true, field: "availability" };
+      return {
+        label: AVAILABLE_LATEST_LABEL,
+        tone: "current",
+        dot: true,
+        field: "availability",
+        pills: [availablePill(), generationPill(LATEST_MODEL_LABEL, "latest")],
+      };
     }
   }
 
@@ -47,7 +77,7 @@ export function getProductModalStatusPill(status, availability, lineage = {}) {
     return null;
   }
 
-  return { label, tone: status, dot: true, field: "status" };
+  return { label, tone: status, dot: true, field: "status", pills: null };
 }
 
 export function getProductStatusBadge(product, cycle) {

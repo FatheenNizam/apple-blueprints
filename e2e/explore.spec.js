@@ -54,12 +54,14 @@ test("explore hub lists categories, current models, upcoming products, and budge
   ).toBeVisible();
   await expect(page.locator("#explore-available .verdict-pill").first()).toBeVisible();
   await expect(page.locator("#explore-available .product-availability-badge").first()).toBeVisible();
-  await expect(
-    page.locator('#explore-available a[href="/explore/product/iphone-16"] .product-availability-badge'),
-  ).toContainText("Available · Older gen");
-  await expect(
-    page.locator('#explore-available a[href="/explore/product/iphone-17"] .product-availability-badge'),
-  ).toContainText("Available · Latest");
+  const olderCard = page.locator('#explore-available a[href="/explore/product/iphone-16"]');
+  await expect(olderCard.locator(".product-availability-badge")).toHaveCount(2);
+  await expect(olderCard.locator(".product-availability-badge").nth(0)).toContainText("Available");
+  await expect(olderCard.locator(".product-availability-badge").nth(1)).toContainText("Older gen");
+  const latestCard = page.locator('#explore-available a[href="/explore/product/iphone-17"]');
+  await expect(latestCard.locator(".product-availability-badge")).toHaveCount(2);
+  await expect(latestCard.locator(".product-availability-badge").nth(0)).toContainText("Available");
+  await expect(latestCard.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
   await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Shop by budget" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Under $300" })).toBeVisible();

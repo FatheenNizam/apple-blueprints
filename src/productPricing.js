@@ -15,7 +15,7 @@
  */
 
 export const availabilityLabels = {
-  current: "Available · Latest",
+  current: "Available · Latest model",
   discontinued: "Discontinued",
 };
 

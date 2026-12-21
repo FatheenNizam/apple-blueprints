@@ -19,7 +19,7 @@ import {
 import { getProductImageUrl } from "./productFacts";
 import { formatProductHeroDate, getProductStatusBadge, getProductStatusLabel } from "./productModal";
 import { formatProductStartingPrice } from "./productPricing";
-import { ProductAvailabilityBadge } from "./ProductCommercial";
+import { ProductAvailabilityPills } from "./ProductCommercial";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { buildReleaseCycleIndex, getProductReleaseCycle } from "./releaseCycle";
 
@@ -271,12 +271,7 @@ function ExploreProductCard({ product, cycleIndex, pathname, variant }) {
         <span className="explore-product-name">{name.replace(/-/g, "\u2011")}</span>
         {priceLabel && <span className="explore-product-price">{priceLabel}</span>}
         {availabilityBadge?.field === "availability" && (
-          <ProductAvailabilityBadge
-            availability={product.fields.availability}
-            label={availabilityBadge.label}
-            tone={availabilityBadge.tone}
-            showDot={availabilityBadge.dot}
-          />
+          <ProductAvailabilityPills pills={availabilityBadge.pills} label={availabilityBadge.label} />
         )}
         {cycle?.verdictLabel && <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>}
         {statusLabel && (

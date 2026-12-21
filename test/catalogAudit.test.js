@@ -71,8 +71,14 @@ test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 b
   const iphone16Badge = getProductStatusBadge(iphone16, iphone16Cycle);
   assert.equal(iphone16Cycle.verdictLabel, "Newer model out");
   assert.equal(getBuyerGuideHeading(iphone16Cycle, iphone16), "Newer model out");
-  assert.notEqual(iphone16Badge.label, "Available · Latest");
+  assert.notEqual(iphone16Badge.label, "Available · Latest model");
   assert.equal(iphone16Badge.label, "Available · Older gen");
+  assert.deepEqual(
+    iphone16Badge.pills.map((pill) => pill.label),
+    ["Available", "Older gen"],
+  );
+  assert.equal(iphone16Badge.pills[0].dot, true);
+  assert.equal(iphone16Badge.pills[1].dot, false);
   assert.equal(iphone16Badge.tone, "older-gen");
   assert.equal(iphone16Badge.dot, true);
   assert.equal(iphone16Cycle.releaseAgeLabel, "2 years, 3 months");
@@ -85,7 +91,11 @@ test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 b
     const cycle = getProductReleaseCycle(latest, products, NOW);
     const badge = getProductStatusBadge(latest, cycle);
     assert.equal(cycle.isLatestGeneration, true);
-    assert.equal(badge.label, "Available · Latest");
+    assert.equal(badge.label, "Available · Latest model");
+    assert.deepEqual(
+      badge.pills.map((pill) => pill.label),
+      ["Available", "Latest model"],
+    );
     assert.notEqual(cycle.verdictLabel, "Newer model out");
   }
 
@@ -94,7 +104,7 @@ test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 b
   assert.equal(getBuyerGuideHeading(rumoredCycle, iphone18), "Not released yet");
 });
 
-test("catalog-wide invariants: own release age and Available · Latest only for the newest generation", async () => {
+test("catalog-wide invariants: own release age and Latest model only for the newest generation", async () => {
   const products = await loadCatalogProducts();
   assert.equal(products.length, 163);
 
@@ -115,14 +125,14 @@ test("catalog-wide invariants: own release age and Available · Latest only for 
     const status = product.fields.status;
     const availability = getAvailability(product);
 
-    if (badge?.label === "Available · Latest" && (heading === "Newer model out" || cycle?.isSuperseded)) {
+    if (badge?.label === "Available · Latest model" && (heading === "Newer model out" || cycle?.isSuperseded)) {
       contradictions.push(`${product.fields.slug}: ${badge.label} + ${heading}`);
     }
-    if (glance === "Available · Latest" && heading === "Newer model out") {
-      contradictions.push(`${product.fields.slug}: glance Available · Latest + ${heading}`);
+    if (glance === "Available · Latest model" && heading === "Newer model out") {
+      contradictions.push(`${product.fields.slug}: glance Available · Latest model + ${heading}`);
     }
-    if (status === "released" && cycle?.isSuperseded && badge?.label === "Available · Latest") {
-      contradictions.push(`${product.fields.slug}: superseded product still labeled Available · Latest`);
+    if (status === "released" && cycle?.isSuperseded && badge?.label === "Available · Latest model") {
+      contradictions.push(`${product.fields.slug}: superseded product still labeled Available · Latest model`);
     }
     if (status === "released" && availability === "current" && cycle?.isSuperseded) {
       stillSoldSuperseded.push(product.fields.slug);
@@ -131,11 +141,11 @@ test("catalog-wide invariants: own release age and Available · Latest only for 
       }
     }
     if (
-      badge?.label === "Available · Latest" &&
+      badge?.label === "Available · Latest model" &&
       !(status === "released" && availability === "current" && cycle?.isLatestGeneration)
     ) {
       contradictions.push(
-        `${product.fields.slug}: Available · Latest shown without being the newest current generation`,
+        `${product.fields.slug}: Available · Latest model shown without being the newest current generation`,
       );
     }
     if (badge?.label === "Previous model" || glance === "Previous model") {
@@ -148,7 +158,11 @@ test("catalog-wide invariants: own release age and Available · Latest only for 
       verdictIssues.push(`${product.fields.slug}: upcoming product has verdict ${heading}`);
     }
     if (status === "released" && cycle?.isLatestGeneration && getAvailability(product) === "current") {
-      assert.equal(badge.label, "Available · Latest", `${product.fields.slug} should be Available · Latest`);
+      assert.equal(
+        badge.label,
+        "Available · Latest model",
+        `${product.fields.slug} should be Available · Latest model`,
+      );
     }
 
     if (status === "released") {

@@ -9,7 +9,7 @@ import { getProductDetailPath } from "./catalogView";
 import { formatStartingPrice } from "./productPricing";
 import { CatalogContext } from "./CatalogContext";
 import { getProductStatusBadge } from "./productModal";
-import { ProductAvailabilityBadge } from "./ProductCommercial";
+import { ProductAvailabilityPills } from "./ProductCommercial";
 
 export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
@@ -119,12 +119,7 @@ function BuyGuideRow({ cycle }) {
         <div className="buy-guide-guidance">
           {priceLabel && <span className="buy-guide-price">{priceLabel}</span>}
           {availabilityBadge?.field === "availability" && (
-            <ProductAvailabilityBadge
-              availability={featured.availability}
-              label={availabilityBadge.label}
-              tone={availabilityBadge.tone}
-              showDot={availabilityBadge.dot}
-            />
+            <ProductAvailabilityPills pills={availabilityBadge.pills} label={availabilityBadge.label} />
           )}
           <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
         </div>

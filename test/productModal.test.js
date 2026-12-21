@@ -18,16 +18,24 @@ import { getFeatureIconId } from "../src/featureIcons.js";
 
 test("product modal shows one status pill", () => {
   assert.deepEqual(getProductModalStatusPill("released", "current"), {
-    label: "Available · Latest",
+    label: "Available · Latest model",
     tone: "current",
     dot: true,
     field: "availability",
+    pills: [
+      { label: "Available", tone: "current", dot: true, field: "availability", prefix: "Availability: " },
+      { label: "Latest model", tone: "latest", dot: false, field: "generation", prefix: "Generation: " },
+    ],
   });
   assert.deepEqual(getProductModalStatusPill("released", "current", { isLatestGeneration: true }), {
-    label: "Available · Latest",
+    label: "Available · Latest model",
     tone: "current",
     dot: true,
     field: "availability",
+    pills: [
+      { label: "Available", tone: "current", dot: true, field: "availability", prefix: "Availability: " },
+      { label: "Latest model", tone: "latest", dot: false, field: "generation", prefix: "Generation: " },
+    ],
   });
   assert.deepEqual(
     getProductModalStatusPill("released", "current", { isSuperseded: true, isLatestGeneration: false }),
@@ -36,6 +44,10 @@ test("product modal shows one status pill", () => {
       tone: "older-gen",
       dot: true,
       field: "availability",
+      pills: [
+        { label: "Available", tone: "current", dot: true, field: "availability", prefix: "Availability: " },
+        { label: "Older gen", tone: "older-gen", dot: false, field: "generation", prefix: "Generation: " },
+      ],
     },
   );
   assert.deepEqual(getProductModalStatusPill("released", "discontinued"), {
@@ -43,6 +55,10 @@ test("product modal shows one status pill", () => {
     tone: "discontinued",
     dot: false,
     field: "availability",
+    prefix: "Availability: ",
+    pills: [
+      { label: "Discontinued", tone: "discontinued", dot: false, field: "availability", prefix: "Availability: " },
+    ],
   });
   assert.deepEqual(
     getProductModalStatusPill("released", "discontinued", { isSuperseded: true, isLatestGeneration: false }),
@@ -51,6 +67,10 @@ test("product modal shows one status pill", () => {
       tone: "discontinued",
       dot: false,
       field: "availability",
+      prefix: "Availability: ",
+      pills: [
+        { label: "Discontinued", tone: "discontinued", dot: false, field: "availability", prefix: "Availability: " },
+      ],
     },
   );
   assert.deepEqual(getProductModalStatusPill("released", null), {
@@ -58,24 +78,28 @@ test("product modal shows one status pill", () => {
     tone: "released",
     dot: true,
     field: "status",
+    pills: null,
   });
   assert.deepEqual(getProductModalStatusPill("released"), {
     label: "Released",
     tone: "released",
     dot: true,
     field: "status",
+    pills: null,
   });
   assert.deepEqual(getProductModalStatusPill("rumored", null), {
     label: "Rumored",
     tone: "rumored",
     dot: true,
     field: "status",
+    pills: null,
   });
   assert.deepEqual(getProductModalStatusPill("announced", null), {
     label: "Announced",
     tone: "announced",
     dot: true,
     field: "status",
+    pills: null,
   });
   assert.equal(getProductModalStatusPill("", null), null);
 });

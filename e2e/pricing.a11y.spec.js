@@ -10,7 +10,7 @@ const PRODUCTS = [
     name: "Mac mini (M6 / M5 Pro)",
     price: "From $899",
     availability: "current",
-    availabilityLabel: "Available · Latest",
+    availabilityLabel: "Available · Latest model",
     status: "Released",
     heroDate: /^Released /,
   },
@@ -19,7 +19,7 @@ const PRODUCTS = [
     name: "Studio Display XDR",
     price: "From $2,899",
     availability: "current",
-    availabilityLabel: "Available · Latest",
+    availabilityLabel: "Available · Latest model",
     status: "Released",
     heroDate: /^Released /,
   },
@@ -28,7 +28,7 @@ const PRODUCTS = [
     name: "iPhone 18 Pro",
     price: "From $1,199",
     availability: "current",
-    availabilityLabel: "Available · Latest",
+    availabilityLabel: "Available · Latest model",
     status: "Released",
     heroDate: /^Released /,
   },
@@ -37,7 +37,7 @@ const PRODUCTS = [
     name: "AirPods Max 2",
     price: "From $549",
     availability: "current",
-    availabilityLabel: "Available · Latest",
+    availabilityLabel: "Available · Latest model",
     status: "Released",
     heroDate: "Released April 1, 2026",
   },
@@ -157,12 +157,50 @@ async function assertBadgeContrast(locator) {
   return colors;
 }
 
-async function assertOlderGenDotIsNotLatestGreen(locator, colorScheme) {
-  const colors = await assertBadgeContrast(locator);
-  const latestDot = colorScheme === "dark" ? [147, 245, 165] : [15, 74, 33];
-  const olderDot = colorScheme === "dark" ? [240, 196, 138] : [107, 59, 8];
-  expect(parseRgb(colors.dot)).toEqual(olderDot);
-  expect(parseRgb(colors.dot)).not.toEqual(latestDot);
+async function assertPairedAvailabilityPills(scope, product, colorScheme) {
+  const group = scope.locator(".product-availability-pills");
+  const badges = scope.locator(".product-availability-badge");
+  if (product.availability === "discontinued") {
+    await expect(group).toHaveCount(1);
+    await expect(badges).toHaveCount(1);
+    await expect(badges).toContainText("Discontinued");
+    await expect(badges.locator(".product-status-dot")).toHaveCount(0);
+    await assertBadgeContrast(badges);
+    await assertAvailabilityBadgeSingleLine(badges);
+    return;
+  }
+
+  await expect(group).toHaveCount(1);
+  await expect(badges).toHaveCount(2);
+  await expect(badges.nth(0)).toContainText("Available");
+  await expect(badges.nth(0)).toHaveClass(/is-current/);
+  await expect(badges.nth(0).locator(".product-status-dot")).toBeVisible();
+  await assertBadgeContrast(badges.nth(0));
+  await assertAvailabilityBadgeSingleLine(badges.nth(0));
+
+  if (product.tone === "older-gen") {
+    await expect(badges.nth(1)).toContainText("Older gen");
+    await expect(badges.nth(1)).toHaveClass(/is-older-gen/);
+    await expect(badges.nth(1).locator(".product-status-dot")).toHaveCount(0);
+  } else {
+    await expect(badges.nth(1)).toContainText("Latest model");
+    await expect(badges.nth(1)).toHaveClass(/is-latest/);
+    await expect(badges.nth(1).locator(".product-status-dot")).toHaveCount(0);
+  }
+  await assertBadgeContrast(badges.nth(1));
+  await assertAvailabilityBadgeSingleLine(badges.nth(1));
+
+  const firstBox = await badges.nth(0).boundingBox();
+  const secondBox = await badges.nth(1).boundingBox();
+  expect(Math.abs(firstBox.y - secondBox.y)).toBeLessThan(2);
+  expect(secondBox.x).toBeGreaterThan(firstBox.x + firstBox.width - 1);
+
+  const availableDot = await badges
+    .nth(0)
+    .locator(".product-status-dot")
+    .evaluate((node) => getComputedStyle(node).backgroundColor);
+  const latestGreen = colorScheme === "dark" ? [147, 245, 165] : [15, 74, 33];
+  expect(parseRgb(availableDot)).toEqual(latestGreen);
 }
 
 async function assertSingleRow(locator) {
@@ -205,7 +243,7 @@ for (const colorScheme of ["light", "dark"]) {
 
       const macMini = page.locator('a[href="/product/mac-mini-m6-m5-pro"]');
       await expect(macMini).toBeVisible();
-      await expect(macMini).toHaveAttribute("aria-label", "Mac mini (M6 / M5 Pro), Available · Latest");
+      await expect(macMini).toHaveAttribute("aria-label", "Mac mini (M6 / M5 Pro), Available · Latest model");
       await expect(page.locator('a[href="/product/iphone-16"]')).toHaveAttribute(
         "aria-label",
         "iPhone 16, Available · Older gen",
@@ -260,15 +298,20 @@ for (const colorScheme of ["light", "dark"]) {
       const guideRow = page.locator(".buy-guide-row", { hasText: "Mac mini (M6 / M5 Pro)" });
       await expect(guideRow.getByText("From $899")).toBeVisible();
       await expect(guideRow.locator(".verdict-pill")).toBeVisible();
-      await expect(guideRow.locator(".product-availability-badge")).toContainText("Available · Latest");
-      await assertAvailabilityBadgeSingleLine(guideRow.locator(".product-availability-badge"));
-      await assertBadgeContrast(guideRow.locator(".product-availability-badge"));
+      await assertPairedAvailabilityPills(guideRow, { availability: "current" }, colorScheme);
       const priceBox = await guideRow.locator(".buy-guide-price").boundingBox();
-      const availabilityBox = await guideRow.locator(".product-availability-badge").boundingBox();
+      const availabilityBox = await guideRow.locator(".product-availability-pills").boundingBox();
       const pillBox = await guideRow.locator(".verdict-pill").boundingBox();
-      expect(availabilityBox.y).toBeGreaterThanOrEqual(priceBox.y + priceBox.height - 1);
-      expect(pillBox.y).toBeGreaterThanOrEqual(availabilityBox.y + availabilityBox.height - 1);
-      expect(Math.abs(pillBox.x + pillBox.width - (priceBox.x + priceBox.width))).toBeLessThan(12);
+      const modelBox = await guideRow.locator(".buy-guide-model").boundingBox();
+      if (viewport.name === "desktop") {
+        expect(availabilityBox.y).toBeGreaterThanOrEqual(priceBox.y + priceBox.height - 1);
+        expect(pillBox.y).toBeGreaterThanOrEqual(availabilityBox.y + availabilityBox.height - 1);
+        expect(Math.abs(pillBox.x + pillBox.width - (priceBox.x + priceBox.width))).toBeLessThan(12);
+      } else {
+        expect(modelBox.height).toBeLessThan(28);
+        expect(availabilityBox.y).toBeGreaterThanOrEqual(modelBox.y + modelBox.height - 1);
+        expect(pillBox.y).toBeGreaterThanOrEqual(availabilityBox.y - 1);
+      }
 
       if (viewport.name === "desktop" && colorScheme === "light") {
         await guideRow.scrollIntoViewIfNeeded();
@@ -290,25 +333,12 @@ for (const colorScheme of ["light", "dark"]) {
         if (product.price) {
           await expect(dialog.getByText(product.price).first()).toBeVisible();
           await expect(statusPills).toHaveCount(0);
-          await expect(availabilityPills).toHaveCount(1);
-          await expect(availabilityPills).toContainText(product.availabilityLabel);
-          await expect(availabilityPills).not.toContainText("Previous model");
-          await expect(availabilityPills).not.toContainText("Latest model");
-          if (product.availability === "current") {
-            await expect(availabilityPills.locator(".product-status-dot")).toBeVisible();
-          } else {
-            await expect(availabilityPills.locator(".product-status-dot")).toHaveCount(0);
-          }
-          if (product.tone === "older-gen") {
-            await expect(availabilityPills).toHaveClass(/is-older-gen/);
-            await expect(availabilityPills).not.toHaveClass(/is-current/);
-            await assertOlderGenDotIsNotLatestGreen(availabilityPills, colorScheme);
-          } else {
-            await assertBadgeContrast(availabilityPills);
-          }
-          await assertAvailabilityBadgeSingleLine(availabilityPills);
+          await assertPairedAvailabilityPills(heroMeta, product, colorScheme);
+          await expect(dialog.locator(".product-facts-table")).toContainText(product.availabilityLabel);
           const metaBox = await heroMeta.boundingBox();
-          const badgeBox = await availabilityPills.boundingBox();
+          const badgeBox = await (
+            product.availability === "current" ? heroMeta.locator(".product-availability-pills") : availabilityPills
+          ).boundingBox();
           expect(badgeBox.y + badgeBox.height).toBeLessThanOrEqual(metaBox.y + metaBox.height + 1);
         } else {
           await expect(dialog.locator(".product-hero").getByText(/From \$/)).toHaveCount(0);
@@ -363,12 +393,17 @@ for (const width of [375, 430]) {
       const heroBox = await hero.boundingBox();
       expect(heroBox.x).toBeGreaterThanOrEqual(0);
       expect(heroBox.x + heroBox.width).toBeLessThanOrEqual(width + 1);
-      const badge = dialog.locator(".product-availability-badge");
-      if ((await badge.count()) > 0) {
-        await assertAvailabilityBadgeSingleLine(badge);
-        const label = (await badge.innerText()).replace(/\s+/g, " ").trim();
-        expect(label).toMatch(/Available · Latest|Available · Older gen|Discontinued/);
-        expect(label.includes("\n")).toBeFalsy();
+      const badges = dialog.locator(".product-availability-badge");
+      if ((await badges.count()) > 0) {
+        const count = await badges.count();
+        for (let index = 0; index < count; index += 1) {
+          await assertAvailabilityBadgeSingleLine(badges.nth(index));
+        }
+        const label = (await dialog.locator(".product-hero-meta").innerText()).replace(/\s+/g, " ").trim();
+        expect(label).toMatch(/Available|Discontinued/);
+        if (count === 2) {
+          expect(label).toMatch(/Latest model|Older gen/);
+        }
       }
       const media = dialog.locator(".product-hero-media");
       if ((await media.count()) > 0) {
