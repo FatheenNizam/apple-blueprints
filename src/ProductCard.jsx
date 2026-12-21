@@ -10,7 +10,7 @@ import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getStatusMessage } from "./statusMessages";
 import FocusTrap from "focus-trap-react";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
-import { HowItCompares } from "./HowItCompares";
+import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
 
 export function ProductCard({ product, onDismiss }) {
@@ -145,16 +145,8 @@ export function ProductCard({ product, onDismiss }) {
                 )}
               </div>
               {updatedProduct.fields.features && (
-                <div
-                  className="product-header"
-                  {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "features" })}
-                >
-                  <h4>What's new:</h4>
-                  <ul className="product-features">
-                    {updatedProduct.fields.features.map((feature) => (
-                      <li key={feature}>{feature}</li>
-                    ))}
-                  </ul>
+                <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "features" })}>
+                  <WhatsNew features={updatedProduct.fields.features} />
                 </div>
               )}
 
@@ -185,7 +177,6 @@ export function ProductCard({ product, onDismiss }) {
                 </tbody>
               </table>
               <ReleaseCycleSection product={updatedProduct} />
-              <HowItCompares product={updatedProduct} />
               <GenerationNav product={updatedProduct} />
               {updatedProduct.fields.sources && (
                 <div className="product-header sources-header">

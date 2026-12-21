@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildGenerationIndex,
-  getComparePillLabel,
-  getGenerationChipLabel,
   getGenerationLineKey,
   getGenerationNeighbors,
   getProductYear,
@@ -272,7 +270,7 @@ test("unrelated nearby products never become generation neighbors", () => {
   assert.equal(neighbors(products[4], products).previous, null);
 });
 
-test("compare pills shorten repeated long product-line prefixes and keep short iPhone names", () => {
+test("generation labels shorten repeated long product-line prefixes and keep short iPhone names", () => {
   const airNames = [
     "MacBook Air 13-inch (M4)",
     "MacBook Air 13-inch (M5)",
@@ -283,12 +281,4 @@ test("compare pills shorten repeated long product-line prefixes and keep short i
   assert.equal(getShortGenerationLabel("MacBook Pro 14-inch (M5)", ["MacBook Pro 14-inch (M4)", "MacBook Pro 14-inch (M5)"]), "M5");
   assert.equal(getShortGenerationLabel("iPad Pro 13-inch (M4)", ["iPad Pro 13-inch (M4)", "iPad Pro 13-inch (M5)"]), "M4");
   assert.equal(getShortGenerationLabel("iPhone 17 Pro", ["iPhone 16 Pro", "iPhone 17 Pro"]), "17 Pro");
-  assert.equal(getGenerationChipLabel("MacBook Air 13-inch (M6)"), "M6");
-  assert.equal(
-    getComparePillLabel(
-      { fields: { productName: "MacBook Air 13-inch (M6)", releasedDate: "2027-03-01T00:00:00Z" } },
-      airNames,
-    ),
-    "2027 · M6",
-  );
 });

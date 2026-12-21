@@ -171,32 +171,6 @@ export function getShortGenerationLabel(productName = "", siblingNames = []) {
   return stripped || name;
 }
 
-export function getOpenGenerationLabel(productName = "") {
-  const name = String(productName).trim();
-  const sized = name.match(/^(MacBook (?:Air|Pro)|iPad (?:Pro|Air|mini))\s+\d+(?:\.\d+)?-inch\s*(\([^)]+\))\s*$/i);
-  if (sized) {
-    return `${sized[1]} ${sized[2]}`;
-  }
-  return name;
-}
-
-export function getGenerationChipLabel(productName = "") {
-  const parenthetical = String(productName).match(/\((M\d+(?:\s*(?:Pro|Max))?)\)/i);
-  if (parenthetical) {
-    return parenthetical[1].replace(/\s+/g, " ");
-  }
-
-  const chip = String(productName).match(/\b([AM]\d{1,2}(?:\s*Pro)?)\b/i);
-  return chip ? chip[1].replace(/\s+/g, " ") : "";
-}
-
-export function getComparePillLabel(product, siblingNames = []) {
-  const name = product?.fields?.productName || "";
-  const year = getProductYear(product);
-  const shortName = getShortGenerationLabel(name, siblingNames);
-  return year ? `${year} · ${shortName}` : shortName;
-}
-
 export function compareGenerationProducts(left, right) {
   const leftDate = parseCatalogDate(getProductDateValue(left)) ?? Number.POSITIVE_INFINITY;
   const rightDate = parseCatalogDate(getProductDateValue(right)) ?? Number.POSITIVE_INFINITY;
@@ -375,15 +349,6 @@ export function getGenerationNeighbors(product, productsOrIndex) {
   };
 }
 
-export function getDefaultCompareTarget(product, productsOrIndex) {
-  const neighbors = getGenerationNeighbors(product, productsOrIndex);
-  if (neighbors.previous || neighbors.next) {
-    return neighbors.previous ?? neighbors.next;
-  }
-
-  return getSameLineProducts(product, productsOrIndex).find((candidate) => !isSameProduct(candidate, product)) ?? null;
-}
-
 export function getSameLineProducts(product, productsOrIndex) {
   if (!product) {
     return [];
@@ -391,91 +356,4 @@ export function getSameLineProducts(product, productsOrIndex) {
 
   const index = productsOrIndex instanceof Map ? productsOrIndex : buildGenerationIndex(productsOrIndex);
   return index.get(getGenerationLineKey(product))?.products ?? [];
-}
-
-export function getInlineCompareTargets(product, productsOrIndex) {
-  return getSameLineProducts(product, productsOrIndex)
-    .filter((candidate) => !isSameProduct(candidate, product))
-    .sort((left, right) => compareGenerationProducts(right, left));
-}
-
-export function getInlineCompareSelection(product, productsOrIndex, selectedSlug) {
-  const targets = getInlineCompareTargets(product, productsOrIndex);
-  if (targets.length === 0) {
-    return { targets, selected: null };
-  }
-
-  const selected =
-    targets.find((candidate) => candidate.fields?.slug === selectedSlug) ?? getDefaultCompareTarget(product, productsOrIndex);
-
-  return { targets, selected };
-}
-
-export function canCompareProduct(product, productsOrIndex) {
-  return getSameLineProducts(product, productsOrIndex).some((candidate) => !isSameProduct(candidate, product));
-}
-
-export function getGenerationClusterIndex(product, productsOrIndex) {
-  if (!product) {
-    return -1;
-  }
-
-  const index = productsOrIndex instanceof Map ? productsOrIndex : buildGenerationIndex(productsOrIndex);
-  const line = index.get(getGenerationLineKey(product));
-  return findClusterIndex(line, product);
-}
-
-export function getGenerationDistance(left, right, productsOrIndex) {
-  if (!left || !right || getGenerationLineKey(left) !== getGenerationLineKey(right)) {
-    return null;
-  }
-
-  const index = productsOrIndex instanceof Map ? productsOrIndex : buildGenerationIndex(productsOrIndex);
-  const leftIndex = getGenerationClusterIndex(left, index);
-  const rightIndex = getGenerationClusterIndex(right, index);
-  if (leftIndex < 0 || rightIndex < 0) {
-    return null;
-  }
-
-  return Math.abs(rightIndex - leftIndex);
-}
-
-export function getGenerationStep(product, productsOrIndex, direction, { excludeSlug } = {}) {
-  if (!product || !direction) {
-    return null;
-  }
-
-  const index = productsOrIndex instanceof Map ? productsOrIndex : buildGenerationIndex(productsOrIndex);
-  let current = product;
-  let guard = 0;
-
-  while (guard < 50) {
-    guard += 1;
-    const neighbors = getGenerationNeighbors(current, index);
-    const candidate = direction === "older" || direction === "previous" ? neighbors.previous : neighbors.next;
-    if (!candidate) {
-      return null;
-    }
-    if (!excludeSlug || candidate.fields?.slug !== excludeSlug) {
-      return candidate;
-    }
-    current = candidate;
-  }
-
-  return null;
-}
-
-export function summarizeGenerationProduct(product) {
-  if (!product) {
-    return null;
-  }
-
-  return {
-    id: productIdentity(product),
-    slug: product.fields?.slug,
-    name: product.fields?.productName,
-    year: getProductYear(product),
-    status: product.fields?.status,
-    lineKey: getGenerationLineKey(product),
-  };
 }
