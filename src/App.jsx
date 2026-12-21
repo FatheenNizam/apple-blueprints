@@ -33,6 +33,7 @@ import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLin
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 import { CatalogContext } from "./CatalogContext";
 import { BuyGuide } from "./BuyGuide";
+import { Explore } from "./Explore";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 
 export function App() {
@@ -380,11 +381,13 @@ export function App() {
                   <NotFound />
                 ) : (
                   <>
-                    <ProductFilters />
+                    {catalogView !== "explore" && <ProductFilters />}
                     {isCatalogLoading ? (
                       <CatalogSkeleton view={catalogView} />
                     ) : catalogView === "buy-guide" ? (
                       <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
+                    ) : catalogView === "explore" ? (
+                      <Explore products={catalogProducts} />
                     ) : (
                       <div id="product-timeline" className="section timeline-page">
                         <div className="buy-guide-header">

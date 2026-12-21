@@ -21,6 +21,11 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   assert.match(robots, /Sitemap: https:\/\/appleblueprints.com\/sitemap.xml/);
   assert.match(sitemap, /https:\/\/appleblueprints.com\//);
   assert.match(sitemap, /https:\/\/appleblueprints.com\/buyers-guide/);
+  assert.match(sitemap, /https:\/\/appleblueprints.com\/explore/);
+  const exploreHtml = await readFile(join(dist, "explore/index.html"), "utf8");
+  assert.match(exploreHtml, /Explore Apple Products \| Apple Blueprints/);
+  assert.match(exploreHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/explore"/);
+  assert.match(exploreHtml, /"CollectionPage"/);
   assert.equal(manifest.name, "Apple Blueprints");
   assert.equal(existsSync(join(dist, "favicon.ico")), true);
   assert.equal(existsSync(join(dist, "icons/android-chrome-192x192.png")), true);
