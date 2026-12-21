@@ -71,6 +71,8 @@ $tabletBreakpoint: 1023px;
   --footer-button-highlight-hover: var(--apple-system-blue);
   --close-button-bg: rgb(232, 232, 238);
   --footer-bg: var(--month-card-bg);
+  --footer-border-color: var(--navbar-border-color);
+  --footer-shadow: 0 8px 24px rgba(15, 23, 32, 0.06), 0 1px 2px rgba(15, 23, 32, 0.04);
   --underline: rgb(97, 97, 97);
   --text-highlight: var(--apple-system-blue);
   --focus-color: #005fcc;
@@ -172,6 +174,7 @@ $tabletBreakpoint: 1023px;
     --footer-button-bg: rgba(255, 255, 255, 0.05);
     --footer-button-bg-hover: rgba(0, 122, 255, 0.05);
     --footer-button-highlight-hover: var(--apple-system-blue);
+    --footer-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
     --close-button-bg: rgb(36, 36, 30);
     --underline: rgb(158, 158, 158);
     --text-highlight: var(--apple-system-blue);
@@ -289,8 +292,8 @@ body::before {
 }
 
 .navbar-shell {
-  position: relative;
   display: flex;
+  position: relative;
   width: var(--section-width);
   margin: var(--navbar-top-gap) auto 0;
   pointer-events: none;
@@ -318,7 +321,6 @@ body::before {
     gap: 10px;
   }
 }
-
 
 .navbar-brand {
   min-width: 0;
@@ -463,11 +465,11 @@ body::before {
 
 .navbar-dropdown {
   box-sizing: border-box;
+  z-index: 50;
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   left: 0;
-  z-index: 50;
   width: auto;
   max-height: min(420px, calc(100vh - var(--navbar-height) - var(--navbar-top-gap) - 28px));
   padding: 8px;
@@ -2773,21 +2775,203 @@ td {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--vertical-padding);
-  padding: 56px 32px;
+  margin-top: 8px;
+  margin-bottom: var(--navbar-top-gap);
+  padding: 28px 32px 24px;
+  gap: 22px;
+  border: 1px solid var(--footer-border-color);
   border-radius: var(--border-radius);
   background-color: var(--footer-bg);
+  box-shadow: var(--footer-shadow);
   line-height: 1.5;
+
+  @media (max-width: $mobileBreakpoint) {
+    padding: 22px 18px 20px;
+    gap: 18px;
+  }
 }
 
-#footer-button-container {
+.footer-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  @media (max-width: $mobileBreakpoint) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+}
+
+.footer-brand-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  max-width: 100%;
+  border-radius: var(--border-radius-navbar);
+  color: inherit;
+  text-decoration: none;
+
+  picture {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.footer-logo {
+  display: block;
+  width: auto;
+  max-width: min(220px, 62vw);
+  height: 28px;
+  object-fit: contain;
+  object-position: left center;
+  transform: translateY(3.47%);
+
+  @media (min-width: ($mobileBreakpoint + 1px)) {
+    max-width: 260px;
+    height: 32px;
+  }
+}
+
+.footer-tagline {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.footer-back-to-top {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  gap: 6px;
+  border: 1px solid var(--navbar-icon-border);
+  border-radius: var(--border-radius-navbar);
+  background-color: var(--navbar-icon-bg);
+  color: var(--text-primary);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease;
+
+  @media (min-width: ($mobileBreakpoint + 1px)) {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--navbar-icon-bg-hover);
+    }
+  }
+
+  @media (max-width: $mobileBreakpoint) {
+    align-self: flex-start;
+  }
+}
+
+.footer-back-to-top-icon {
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.footer-navs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 28px;
+}
+
+.footer-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 4px;
+}
+
+.footer-nav-links {
+  margin-left: auto;
+
+  @media (max-width: $mobileBreakpoint) {
+    margin-left: 0;
+  }
+}
+
+.footer-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--border-radius-navbar);
+  color: var(--text-primary);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  text-decoration: none;
+  transition:
+    background-color var(--transition-time) ease,
+    color var(--transition-time) ease;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--navbar-icon-bg-hover);
+    }
+  }
+
+  &.is-current {
+    background-color: var(--footer-button-bg);
+    color: var(--text-primary);
+  }
+}
+
+.footer-legal {
+  display: flex;
+  flex-direction: column;
+  padding-top: 18px;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.footer-disclaimer,
+.footer-credit {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.footer-credit a {
+  color: var(--link);
+}
+
+.footer-updated {
+  display: inline;
 }
 
 .footer-button,
@@ -2813,26 +2997,6 @@ td {
 
 .product-card-button {
   margin: 0 auto;
-}
-
-.footer-text-container {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  cursor: default;
-}
-
-.footer-text {
-  border-radius: var(--border-radius);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.last-updated-text {
-  margin: auto;
-  font-size: var(--text-xs);
-  cursor: default;
 }
 
 .last-updated-time {
