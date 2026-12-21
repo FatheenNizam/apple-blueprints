@@ -1,4 +1,4 @@
-import React, { useCallback, useContext } from "react";
+import React, { useCallback, useContext, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { router } from "./router";
 import { ProductsDataContext } from "./ProductsDataContext";
@@ -16,6 +16,19 @@ export function ProductPage() {
   const product =
     catalogProducts?.find((item) => item.fields.slug === slug) ??
     allProducts?.find((item) => item.fields.slug === slug);
+
+  const previouslyFocusedRef = useRef(null);
+
+  useEffect(() => {
+    previouslyFocusedRef.current = document.activeElement;
+
+    return () => {
+      const previouslyFocused = previouslyFocusedRef.current;
+      if (previouslyFocused instanceof HTMLElement) {
+        previouslyFocused.focus();
+      }
+    };
+  }, []);
 
   const closeModal = useCallback(() => {
     const search = window.location.search || "";

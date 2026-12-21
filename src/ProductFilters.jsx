@@ -1,4 +1,5 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useRef } from "react";
+import FocusTrap from "focus-trap-react";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { FILTER_PRESETS, SORT_OPTIONS, STATUS_OPTIONS, getActivePresetId } from "./filterProducts";
 import { ProductLineIcon } from "./ProductLineIcon";
@@ -162,175 +163,190 @@ function FilterPanel() {
   } = filters;
 
   const activePresetId = getActivePresetId({ statuses, productLines, years });
+  const previouslyFocusedRef = useRef(null);
 
   useEffect(() => {
+    previouslyFocusedRef.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previousOverflow;
+      const previouslyFocused = previouslyFocusedRef.current;
+      if (previouslyFocused instanceof HTMLElement) {
+        previouslyFocused.focus();
+      }
     };
   }, []);
 
   return (
-    <div className="filter-layer">
-      <button type="button" className="filter-backdrop" aria-label="Close filters" onClick={closeFilters} />
-      <div
-        id="filter-panel"
-        className="filter-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="filter-panel-title"
-      >
-        <div className="filter-panel-handle" aria-hidden="true"></div>
-        <div className="filter-panel-header">
-          <h2 id="filter-panel-title">Filters</h2>
-          <button type="button" className="filter-panel-close" onClick={closeFilters} aria-label="Close filters">
-            <i className="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-        </div>
+    <FocusTrap
+      focusTrapOptions={{
+        escapeDeactivates: false,
+        allowOutsideClick: true,
+        fallbackFocus: "#filter-panel",
+      }}
+    >
+      <div className="filter-layer">
+        <button type="button" className="filter-backdrop" aria-label="Close filters" onClick={closeFilters} />
+        <div
+          id="filter-panel"
+          className="filter-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="filter-panel-title"
+          tabIndex={-1}
+        >
+          <div className="filter-panel-handle" aria-hidden="true"></div>
+          <div className="filter-panel-header">
+            <h2 id="filter-panel-title">Filters</h2>
+            <button type="button" className="filter-panel-close" onClick={closeFilters} aria-label="Close filters">
+              <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
 
-        <div className="filter-panel-body">
-          <section className="filter-section" aria-labelledby="filter-presets-label">
-            <h3 id="filter-presets-label">Quick views</h3>
-            <div className="filter-pills is-wrapping">
-              {FILTER_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className={`filter-pill ${activePresetId === preset.id ? "is-selected" : ""}`}
-                  aria-pressed={activePresetId === preset.id}
-                  title={preset.description}
-                  onClick={() => applyPreset(preset.id)}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="filter-section" aria-labelledby="filter-status-label">
-            <h3 id="filter-status-label">Status</h3>
-            <div className="filter-pills is-wrapping" role="group" aria-labelledby="filter-status-label">
-              {STATUS_OPTIONS.map((option) => {
-                const isSelected = statuses.includes(option.id);
-                return (
+          <div className="filter-panel-body">
+            <section className="filter-section" aria-labelledby="filter-presets-label">
+              <h3 id="filter-presets-label">Quick views</h3>
+              <div className="filter-pills is-wrapping">
+                {FILTER_PRESETS.map((preset) => (
                   <button
-                    key={option.id}
+                    key={preset.id}
                     type="button"
-                    className={`filter-pill ${option.id}-product ${isSelected ? "is-selected" : ""}`}
-                    aria-pressed={isSelected}
-                    onClick={() => toggleStatus(option.id)}
+                    className={`filter-pill ${activePresetId === preset.id ? "is-selected" : ""}`}
+                    aria-pressed={activePresetId === preset.id}
+                    title={preset.description}
+                    onClick={() => applyPreset(preset.id)}
                   >
-                    {option.label}
+                    {preset.label}
                   </button>
-                );
-              })}
-            </div>
-          </section>
+                ))}
+              </div>
+            </section>
 
-          <section className="filter-section" aria-labelledby="filter-line-label">
-            <h3 id="filter-line-label">Product line</h3>
-            <div className="product-line-groups" role="group" aria-labelledby="filter-line-label">
-              <div className="filter-pills">
-                {catalogProductLineGroups.map((group) => {
-                  const isSelected = isMainProductLineSelected(group, productLines);
-                  const isPartial = isMainProductLinePartial(group, productLines);
-
+            <section className="filter-section" aria-labelledby="filter-status-label">
+              <h3 id="filter-status-label">Status</h3>
+              <div className="filter-pills is-wrapping" role="group" aria-labelledby="filter-status-label">
+                {STATUS_OPTIONS.map((option) => {
+                  const isSelected = statuses.includes(option.id);
                   return (
                     <button
-                      key={group.id}
+                      key={option.id}
                       type="button"
-                      className={`filter-pill product-line-main ${isSelected ? "is-selected" : ""} ${
-                        isPartial ? "is-partial" : ""
-                      }`}
+                      className={`filter-pill ${option.id}-product ${isSelected ? "is-selected" : ""}`}
                       aria-pressed={isSelected}
-                      onClick={() => toggleMainLine(group.id)}
+                      onClick={() => toggleStatus(option.id)}
                     >
-                      <ProductLineIcon productLine={group.iconProductLine} />
-                      {group.label}
+                      {option.label}
                     </button>
                   );
                 })}
               </div>
-              {catalogProductLineGroups
-                .filter((group) => {
-                  const isSelected = isMainProductLineSelected(group, productLines);
-                  const isPartial = isMainProductLinePartial(group, productLines);
-                  return group.subLines.length > 1 && (isSelected || isPartial);
-                })
-                .map((group) => (
-                  <div
-                    key={`${group.id}-sub`}
-                    className="product-line-subLines"
-                    role="group"
-                    aria-label={`${group.label} sub-lines`}
-                  >
-                    {group.subLines.map((subLine) => {
-                      const isSubSelected = productLines.includes(subLine);
-                      return (
-                        <button
-                          key={subLine}
-                          type="button"
-                          className={`filter-pill product-line-sub ${isSubSelected ? "is-selected" : ""}`}
-                          aria-pressed={isSubSelected}
-                          onClick={() => toggleProductLine(subLine)}
-                        >
-                          {subLine}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
-            </div>
-          </section>
+            </section>
 
-          <section className="filter-section" aria-labelledby="filter-year-label">
-            <h3 id="filter-year-label">Year</h3>
-            <div className="filter-pills is-wrapping" role="group" aria-labelledby="filter-year-label">
-              {catalogYears.map((year) => {
-                const isSelected = years.includes(year);
-                return (
+            <section className="filter-section" aria-labelledby="filter-line-label">
+              <h3 id="filter-line-label">Product line</h3>
+              <div className="product-line-groups" role="group" aria-labelledby="filter-line-label">
+                <div className="filter-pills">
+                  {catalogProductLineGroups.map((group) => {
+                    const isSelected = isMainProductLineSelected(group, productLines);
+                    const isPartial = isMainProductLinePartial(group, productLines);
+
+                    return (
+                      <button
+                        key={group.id}
+                        type="button"
+                        className={`filter-pill product-line-main ${isSelected ? "is-selected" : ""} ${
+                          isPartial ? "is-partial" : ""
+                        }`}
+                        aria-pressed={isSelected}
+                        onClick={() => toggleMainLine(group.id)}
+                      >
+                        <ProductLineIcon productLine={group.iconProductLine} />
+                        {group.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {catalogProductLineGroups
+                  .filter((group) => {
+                    const isSelected = isMainProductLineSelected(group, productLines);
+                    const isPartial = isMainProductLinePartial(group, productLines);
+                    return group.subLines.length > 1 && (isSelected || isPartial);
+                  })
+                  .map((group) => (
+                    <div
+                      key={`${group.id}-sub`}
+                      className="product-line-subLines"
+                      role="group"
+                      aria-label={`${group.label} sub-lines`}
+                    >
+                      {group.subLines.map((subLine) => {
+                        const isSubSelected = productLines.includes(subLine);
+                        return (
+                          <button
+                            key={subLine}
+                            type="button"
+                            className={`filter-pill product-line-sub ${isSubSelected ? "is-selected" : ""}`}
+                            aria-pressed={isSubSelected}
+                            onClick={() => toggleProductLine(subLine)}
+                          >
+                            {subLine}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+              </div>
+            </section>
+
+            <section className="filter-section" aria-labelledby="filter-year-label">
+              <h3 id="filter-year-label">Year</h3>
+              <div className="filter-pills is-wrapping" role="group" aria-labelledby="filter-year-label">
+                {catalogYears.map((year) => {
+                  const isSelected = years.includes(year);
+                  return (
+                    <button
+                      key={year}
+                      type="button"
+                      className={`filter-pill ${isSelected ? "is-selected" : ""}`}
+                      aria-pressed={isSelected}
+                      onClick={() => toggleYear(year)}
+                    >
+                      {year}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="filter-section" aria-labelledby="filter-sort-label">
+              <h3 id="filter-sort-label">Sort</h3>
+              <div className="filter-pills is-wrapping" role="group" aria-labelledby="filter-sort-label">
+                {SORT_OPTIONS.map((option) => (
                   <button
-                    key={year}
+                    key={option.id}
                     type="button"
-                    className={`filter-pill ${isSelected ? "is-selected" : ""}`}
-                    aria-pressed={isSelected}
-                    onClick={() => toggleYear(year)}
+                    className={`filter-pill ${sortOrder === option.id ? "is-selected" : ""}`}
+                    aria-pressed={sortOrder === option.id}
+                    onClick={() => setSortOrder(option.id)}
                   >
-                    {year}
+                    {option.label}
                   </button>
-                );
-              })}
-            </div>
-          </section>
+                ))}
+              </div>
+            </section>
+          </div>
 
-          <section className="filter-section" aria-labelledby="filter-sort-label">
-            <h3 id="filter-sort-label">Sort</h3>
-            <div className="filter-pills is-wrapping" role="group" aria-labelledby="filter-sort-label">
-              {SORT_OPTIONS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={`filter-pill ${sortOrder === option.id ? "is-selected" : ""}`}
-                  aria-pressed={sortOrder === option.id}
-                  onClick={() => setSortOrder(option.id)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <div className="filter-panel-footer">
-          <button type="button" className="filter-reset-button" onClick={resetPanelFilters}>
-            Reset
-          </button>
-          <button type="button" className="filter-apply-button" onClick={closeFilters}>
-            {resultCount === 1 ? "Show 1 product" : `Show ${resultCount} products`}
-          </button>
+          <div className="filter-panel-footer">
+            <button type="button" className="filter-reset-button" onClick={resetPanelFilters}>
+              Reset
+            </button>
+            <button type="button" className="filter-apply-button" onClick={closeFilters}>
+              {resultCount === 1 ? "Show 1 product" : `Show ${resultCount} products`}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </FocusTrap>
   );
 }

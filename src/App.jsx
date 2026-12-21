@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { YearCard } from "./YearCard";
+import { YearJumpBar } from "./YearJumpBar";
+import { getVisibleTimelineYears } from "./timelineYearJump";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { transformProductsData } from "./transformProductsData";
 import { fetchProductsData } from "./fetchProductsData";
@@ -70,6 +72,10 @@ export function App() {
   );
 
   const unknownMonths = useMemo(() => [{ products: filteredUnknownProducts }], [filteredUnknownProducts]);
+  const visibleTimelineYears = useMemo(
+    () => getVisibleTimelineYears(filteredYears, filteredUnknownProducts),
+    [filteredYears, filteredUnknownProducts],
+  );
   const visibleProducts = useMemo(
     () => [
       ...filteredYears.flatMap((year) => year.months.flatMap((month) => month.products)),
@@ -381,27 +387,37 @@ export function App() {
           <ProductFiltersContext.Provider value={productFiltersValue}>
             <CompareContext.Provider value={compareContextValue}>
             <div className="app">
-              <Navbar />
-              <CatalogViewToggle view={catalogView} onChange={setCatalogView} />
-              <ProductFilters />
-              {catalogView === "buy-guide" ? (
-                <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
-              ) : (
-                <div id="product-timeline">
-                  {showEmptyState ? (
-                    <FilterEmptyState />
-                  ) : (
-                    <div className="section year-list">
-                      {filteredYears.map(({ yearName, months }) => (
-                        <YearCard key={yearName} year={yearName} months={months} />
-                      ))}
-                      {filteredUnknownProducts.length > 0 && (
-                        <YearCard key="unknown" year="unknown" months={unknownMonths} />
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+              <a className="skip-link" href="#main-content">
+                Skip to main content
+              </a>
+              <header>
+                <Navbar />
+              </header>
+              <main id="main-content" tabIndex={-1}>
+                <CatalogViewToggle view={catalogView} onChange={setCatalogView} />
+                <ProductFilters />
+                {catalogView === "buy-guide" ? (
+                  <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
+                ) : (
+                  <div id="product-timeline" role="tabpanel" aria-labelledby="catalog-view-timeline">
+                    {showEmptyState ? (
+                      <FilterEmptyState />
+                    ) : (
+                      <>
+                        <YearJumpBar years={visibleTimelineYears} />
+                        <div className="section year-list">
+                          {filteredYears.map(({ yearName, months }) => (
+                            <YearCard key={yearName} year={yearName} months={months} />
+                          ))}
+                          {filteredUnknownProducts.length > 0 && (
+                            <YearCard key="unknown" year="unknown" months={unknownMonths} />
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </main>
               <Footer lastUpdated={lastUpdated} />
               <Outlet />
               {compareContextValue.isOpen && <CompareModal />}

@@ -6,7 +6,7 @@ export function Footer({ lastUpdated }) {
   const siteContentData = useContext(SiteContentContext);
 
   return (
-    <div id="footer" className="section">
+    <footer id="footer" className="section">
       <nav id="footer-button-container" aria-label="Footer navigation">
         {siteContentData?.fields.footerItems?.map((item, index) => {
           const { fields: { text, icon, url } = {} } = item || {};
@@ -20,14 +20,14 @@ export function Footer({ lastUpdated }) {
               className="footer-button"
               aria-label={`${text} (opens in a new tab)`}
             >
-              <i className={icon}></i>&nbsp;&nbsp;{text}
+              <i className={icon} aria-hidden="true"></i>&nbsp;&nbsp;{text}
             </a>
           ) : null;
         })}
       </nav>
 
       {lastUpdated && <LastUpdated lastUpdated={lastUpdated} />}
-    </div>
+    </footer>
   );
 }
 
@@ -44,22 +44,25 @@ function LastUpdated({ lastUpdated }) {
 
   return (
     <div className="footer-text-container">
-      <p className="footer-text disclaimer-text" aria-label="Footer text">
+      <p className="footer-text disclaimer-text">
         {siteContentData?.fields.footerText} Created by{" "}
         <a href="https://www.fatheennizam.com/" target="_blank" rel="noopener noreferrer">
           Fatheen Nizam
         </a>
         .
       </p>
-      <button
-        type="button"
-        className="footer-text last-updated-text"
-        onClick={handleClick}
-        title="Click to toggle"
-      >
+      <p className="footer-text last-updated-text">
         Last updated{" "}
-        <span className="last-updated-time">{showRelativeTime ? relativeTime : actualDate}</span>
-      </button>
+        <button
+          type="button"
+          className="last-updated-time"
+          onClick={handleClick}
+          title="Click to toggle"
+          aria-label={`Toggle time format, ${showRelativeTime ? relativeTime : actualDate}`}
+        >
+          {showRelativeTime ? relativeTime : actualDate}
+        </button>
+      </p>
     </div>
   );
 }
