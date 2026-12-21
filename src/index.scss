@@ -405,12 +405,15 @@ body::before {
   white-space: nowrap;
 }
 
+.catalog-view-toggle-row {
+  margin-top: calc(1.5 * var(--vertical-padding));
+}
+
 .catalog-view-toggle {
   display: inline-flex;
   align-items: stretch;
   width: fit-content;
   max-width: 100%;
-  margin-top: calc(1.5 * var(--vertical-padding));
   padding: 3px;
   gap: 2px;
   border: 1px solid var(--border);
@@ -420,7 +423,7 @@ body::before {
 
   @media (max-width: $mobileBreakpoint) {
     display: flex;
-    width: var(--section-width);
+    width: 100%;
   }
 }
 
