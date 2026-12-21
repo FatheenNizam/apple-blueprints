@@ -1,34 +1,118 @@
 import React, { useContext, useState } from "react";
-import { formatDistanceToNow, format } from "date-fns";
+import { Link, useLocation } from "react-router-dom";
+import { format, formatDistanceToNow } from "date-fns";
 import { SiteContentContext } from "./SiteContentContext";
+import logoDark from "./resources/images/logo-dark.png";
+import logoLight from "./resources/images/logo-light.png";
+
+const TAGLINE = "Tracking rumored, announced, and released Apple hardware.";
+const DISCLAIMER =
+  "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.";
+
+function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+}
+
+function BrandLogo() {
+  return (
+    <picture>
+      <source srcSet={logoDark} media="(prefers-color-scheme: dark)" />
+      <img className="footer-logo" src={logoLight} alt="Apple Blueprints" width="1848" height="343" decoding="async" />
+    </picture>
+  );
+}
+
+function BackToTopIcon() {
+  return (
+    <svg className="footer-back-to-top-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 18.5V6.5M7 11l5-5 5 5" />
+    </svg>
+  );
+}
 
 export function Footer({ lastUpdated }) {
   const siteContentData = useContext(SiteContentContext);
+  const location = useLocation();
+  const footerItems = (siteContentData?.fields.footerItems ?? [])
+    .map((item) => {
+      const { fields: { text, url } = {} } = item || {};
+      if (!text || !url) {
+        return null;
+      }
+      return { text: String(text), url: String(url) };
+    })
+    .filter(Boolean);
+
+  const handleBrandClick = (event) => {
+    if (location.pathname !== "/") {
+      return;
+    }
+
+    event.preventDefault();
+    scrollToTop();
+  };
 
   return (
     <footer id="footer" className="section">
-      <nav id="footer-button-container" aria-label="Footer navigation">
-        {siteContentData?.fields.footerItems?.map((item, index) => {
-          const { fields: { text, icon, url } = {} } = item || {};
+      <div className="footer-top">
+        <Link
+          className="footer-brand-link"
+          to="/#top"
+          aria-label="Apple Blueprints home"
+          title="Apple Blueprints home"
+          onClick={handleBrandClick}
+        >
+          <BrandLogo />
+        </Link>
+        {footerItems.length > 0 && (
+          <nav className="footer-nav" aria-label="Footer links">
+            {footerItems.map((item) => {
+              const opensNewTab = /^https?:/i.test(item.url);
 
-          return text && icon && url ? (
-            <a
-              key={index}
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-button"
-              aria-label={`${text} (opens in a new tab)`}
-            >
-              <i className={icon} aria-hidden="true"></i>&nbsp;&nbsp;{text}
-            </a>
-          ) : null;
-        })}
-      </nav>
+              return (
+                <a
+                  key={`${item.text}-${item.url}`}
+                  className="footer-nav-link"
+                  href={item.url}
+                  {...(opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
+                >
+                  {item.text}
+                </a>
+              );
+            })}
+          </nav>
+        )}
+        <button type="button" className="footer-back-to-top" onClick={scrollToTop}>
+          Back to top
+          <BackToTopIcon />
+        </button>
+        <p className="footer-tagline">{TAGLINE}</p>
+      </div>
 
-      {lastUpdated && <LastUpdated lastUpdated={lastUpdated} />}
+      <div className="footer-legal">
+        <p className="footer-disclaimer">{DISCLAIMER}</p>
+        <p className="footer-credit">
+          © {new Date().getFullYear()} Apple Blueprints. Created by{" "}
+          <a href="https://www.fatheennizam.com/" target="_blank" rel="noopener noreferrer">
+            Fatheen Nizam
+          </a>
+          .
+          {lastUpdated ? (
+            <>
+              {" "}
+              <LastUpdated lastUpdated={lastUpdated} />
+            </>
+          ) : null}
+        </p>
+      </div>
     </footer>
   );
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  document.getElementById("site-title")?.focus({ preventScroll: true });
 }
 
 function LastUpdated({ lastUpdated }) {
@@ -36,33 +120,18 @@ function LastUpdated({ lastUpdated }) {
   const relativeTime = formatDistanceToNow(lastUpdated, { addSuffix: true });
   const actualDate = format(new Date(lastUpdated), "MMMM d, yyyy, h:mm a");
 
-  const handleClick = () => {
-    setShowRelativeTime(!showRelativeTime);
-  };
-
-  const siteContentData = useContext(SiteContentContext);
-
   return (
-    <div className="footer-text-container">
-      <p className="footer-text disclaimer-text">
-        {siteContentData?.fields.footerText} Created by{" "}
-        <a href="https://www.fatheennizam.com/" target="_blank" rel="noopener noreferrer">
-          Fatheen Nizam
-        </a>
-        .
-      </p>
-      <p className="footer-text last-updated-text">
-        Last updated{" "}
-        <button
-          type="button"
-          className="last-updated-time"
-          onClick={handleClick}
-          title="Click to toggle"
-          aria-label={`Toggle time format, ${showRelativeTime ? relativeTime : actualDate}`}
-        >
-          {showRelativeTime ? relativeTime : actualDate}
-        </button>
-      </p>
-    </div>
+    <span className="footer-updated">
+      Last updated{" "}
+      <button
+        type="button"
+        className="last-updated-time"
+        onClick={() => setShowRelativeTime((current) => !current)}
+        title="Click to toggle"
+        aria-label={`Toggle time format, ${showRelativeTime ? relativeTime : actualDate}`}
+      >
+        {showRelativeTime ? relativeTime : actualDate}
+      </button>
+    </span>
   );
 }
