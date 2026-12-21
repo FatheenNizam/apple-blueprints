@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BUYERS_GUIDE_PATH, getCatalogHomePath } from "./catalogView";
+import { BUYERS_GUIDE_PATH, getCatalogHomePath, isBuyersGuidePath } from "./catalogView";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
@@ -51,19 +51,34 @@ function prefersReducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
 }
 
-function NavbarLink({ href, className, onClick, children }) {
+function isNavItemCurrent(url, pathname) {
+  const path = String(url || "").split("?")[0].split("#")[0] || "/";
+
+  if (path === "/") {
+    return !isBuyersGuidePath(pathname);
+  }
+
+  if (path === BUYERS_GUIDE_PATH) {
+    return isBuyersGuidePath(pathname);
+  }
+
+  return pathname === path;
+}
+
+function NavbarLink({ href, className, onClick, current, children }) {
   const isAppPath = typeof href === "string" && href.startsWith("/") && !href.startsWith("//");
+  const ariaCurrent = current ? "page" : undefined;
 
   if (isAppPath) {
     return (
-      <Link to={href} className={className} onClick={onClick}>
+      <Link to={href} className={className} aria-current={ariaCurrent} onClick={onClick}>
         {children}
       </Link>
     );
   }
 
   return (
-    <a className={className} href={href || "#"} onClick={onClick}>
+    <a className={className} href={href || "#"} aria-current={ariaCurrent} onClick={onClick}>
       {children}
     </a>
   );
@@ -229,16 +244,21 @@ export function Navbar() {
             </Link>
           </h1>
           <div className="navbar-links">
-            {menuItems.map((item) => (
-              <NavbarLink
-                key={`desktop-${item.title}-${item.url}`}
-                href={item.url}
-                className="navbar-link"
-                onClick={closeMenu}
-              >
-                {item.title}
-              </NavbarLink>
-            ))}
+            {menuItems.map((item) => {
+              const current = isNavItemCurrent(item.url, location.pathname);
+
+              return (
+                <NavbarLink
+                  key={`desktop-${item.title}-${item.url}`}
+                  href={item.url}
+                  className={`navbar-link${current ? " is-current" : ""}`}
+                  current={current}
+                  onClick={closeMenu}
+                >
+                  {item.title}
+                </NavbarLink>
+              );
+            })}
           </div>
           <div className="navbar-actions">
             <button type="button" className="navbar-icon-button" aria-label="Search products" onClick={handleSearch}>
@@ -259,20 +279,24 @@ export function Navbar() {
         </nav>
         <div id={MENU_ID} className="navbar-dropdown" hidden={!isMenuOpen}>
           <nav aria-label="Menu">
-            {menuItems.map((item) => (
-              <NavbarLink
-                key={`menu-${item.title}-${item.url}`}
-                href={item.url}
-                className="navbar-dropdown-link"
-                onClick={closeMenu}
-              >
-                {item.title}
-              </NavbarLink>
-            ))}
+            {menuItems.map((item) => {
+              const current = isNavItemCurrent(item.url, location.pathname);
+
+              return (
+                <NavbarLink
+                  key={`menu-${item.title}-${item.url}`}
+                  href={item.url}
+                  className={`navbar-dropdown-link${current ? " is-current" : ""}`}
+                  current={current}
+                  onClick={closeMenu}
+                >
+                  {item.title}
+                </NavbarLink>
+              );
+            })}
           </nav>
         </div>
       </div>
-      <div className="navbar-cover" aria-hidden="true" />
     </>
   );
 }

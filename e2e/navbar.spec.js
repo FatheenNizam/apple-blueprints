@@ -55,12 +55,15 @@ for (const viewport of viewports) {
         expect(navBox.y).toBeLessThan(20);
         expect(navBox.x).toBeGreaterThanOrEqual(8);
         expect(navBox.x + navBox.width).toBeLessThanOrEqual(viewport.width - 8);
-        await expect(navbar).toHaveCSS("border-radius", "9999px");
+        await expect(page.locator(".navbar-shell")).toHaveCSS("position", "relative");
+        await expect(navbar).toHaveCSS("border-radius", "18px");
+        await expect(page.locator(".navbar-icon-button").first()).toHaveCSS("border-radius", "12px");
         const backdrop = await navbar.evaluate((element) => getComputedStyle(element).backdropFilter);
         expect(backdrop).toContain("blur");
 
-        const toggleBox = await page.locator(".catalog-view-toggle").boundingBox();
-        expect(toggleBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
+        const searchField = page.locator("#product-search-input");
+        const searchBox = await searchField.boundingBox();
+        expect(searchBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
 
         const searchButton = page.getByRole("button", { name: "Search products" });
         const searchButtonBox = await searchButton.boundingBox();
@@ -70,6 +73,21 @@ for (const viewport of viewports) {
         await expect(page.locator("#product-search-input")).toBeFocused();
 
         if (viewport.name === "mobile") {
+          await page.evaluate(() => window.scrollTo(0, 900));
+          await page.waitForFunction(() => document.getElementById("navbar").getBoundingClientRect().bottom < 0);
+          const yearTop = await page.evaluate(() => {
+            const year = document.querySelector(".year-jump-sticky");
+            return year ? year.getBoundingClientRect().top : null;
+          });
+          if (yearTop !== null) {
+            expect(yearTop).toBeGreaterThanOrEqual(-1);
+            expect(yearTop).toBeLessThanOrEqual(1);
+          }
+          await page.evaluate(() => window.scrollTo(0, 0));
+
+          const toggleBox = await page.locator(".catalog-view-toggle").boundingBox();
+          expect(toggleBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
+
           const menuButton = page.getByRole("button", { name: "Menu" });
           await expect(menuButton).toBeVisible();
           const menuButtonBox = await menuButton.boundingBox();
@@ -79,8 +97,10 @@ for (const viewport of viewports) {
           await menuButton.click();
           const menu = page.locator("#navbar-menu");
           await expect(menu).toBeVisible();
+          await expect(menu).toHaveCSS("border-radius", "18px");
+          await expect(menu.locator(".navbar-dropdown-link").first()).toHaveCSS("border-radius", "12px");
           await expect(menuButton).toHaveAttribute("aria-expanded", "true");
-          await expect(menu.getByRole("link", { name: "Timeline" })).toBeVisible();
+          await expect(menu.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
           await expect(menu.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
           await expectNoAxeViolations(page);
 
@@ -97,13 +117,19 @@ for (const viewport of viewports) {
           await menu.getByRole("link", { name: "Buyer's Guide" }).click();
           await expect(page).toHaveURL(/\/buyers-guide$/);
           await expect(menu).toBeHidden();
+          await expect(page.locator("#catalog-view-buy-guide")).toHaveAttribute("aria-selected", "true");
         } else {
+          await expect(page.locator(".catalog-view-toggle")).toBeHidden();
           await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
           const links = page.locator(".navbar-links");
-          await expect(links.getByRole("link", { name: "Timeline" })).toBeVisible();
+          await expect(links.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
           await expect(links.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
           await links.getByRole("link", { name: "Buyer's Guide" }).click();
           await expect(page).toHaveURL(/\/buyers-guide$/);
+          await expect(page.locator(".navbar-links").getByRole("link", { name: "Buyer's Guide" })).toHaveAttribute(
+            "aria-current",
+            "page",
+          );
         }
 
         await expectNoHorizontalOverflow(page);
