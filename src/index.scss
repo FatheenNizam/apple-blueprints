@@ -998,53 +998,119 @@ body::before {
   margin-top: 8px;
 }
 
+.year-jump-sentinel {
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+
+.year-jump-sticky {
+  z-index: 40;
+  position: sticky;
+  top: 0;
+  padding: 8px 0;
+}
+
+.year-jump-sticky.is-stuck {
+  backdrop-filter: saturate(180%) blur(var(--blur-value));
+  background-color: color-mix(in srgb, var(--site-bg) 78%, transparent);
+  box-shadow:
+    0 1px 0 var(--border),
+    0 10px 28px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: saturate(180%) blur(var(--blur-value));
+}
+
+@media (prefers-color-scheme: dark) {
+  .year-jump-sticky.is-stuck {
+    background-color: color-mix(in srgb, var(--site-bg) 72%, transparent);
+    box-shadow:
+      0 1px 0 var(--border),
+      0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+}
+
+.year-jump-bar {
+  padding: 2px 0;
+}
+
+.year-jump-pills {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.year-jump-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.year-jump-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--month-card-bg);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    color var(--transition-time) ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--footer-button-highlight-hover);
+      background-color: var(--footer-button-bg-hover);
+      color: var(--footer-button-highlight-hover);
+    }
+  }
+
+  &.is-selected {
+    border-color: var(--apple-system-blue);
+    background-color: var(--footer-button-bg-hover);
+    color: var(--apple-system-blue);
+  }
+
+  @media (max-width: $mobileBreakpoint) {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+}
+
 .year-list {
   display: flex;
   flex-direction: column;
   padding-top: 20px;
   padding-bottom: var(--vertical-padding);
-  gap: 12px;
+  gap: 44px;
 }
 
 .year-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.year-label-wrapper {
-  display: flex;
-  z-index: 50;
-  position: sticky;
-  top: var(--vertical-padding);
-  align-items: center;
-  border-radius: var(--border-radius);
+  gap: 18px;
 }
 
 .year-label-text {
-  display: flex;
-  margin: 0 0 0 var(--border-radius);
-  margin: calc(var(--border-radius) / 2) 0 calc(var(--border-radius) / 2) var(--border-radius);
   color: var(--text-primary);
-  font-weight: bold;
-  font-size: var(--text-xxl);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.15;
   font-family: var(--font-heading);
-  letter-spacing: var(--header-letter-spacing);
-  transition:
-    margin var(--transition-time) ease,
-    font-size var(--transition-time) ease;
-}
+  letter-spacing: -0.025em;
+  scroll-margin-top: var(--year-jump-offset, 72px);
 
-.year-label-arrow {
-  font-size: 24px;
-  cursor: pointer;
-  opacity: 0.5;
-  transition: transform 0.3s ease;
-}
-
-.past-date,
-#unknown {
-  color: var(--text-primary);
+  @media (max-width: $mobileBreakpoint) {
+    font-size: 26px;
+  }
 }
 
 .text-highlight {
@@ -1056,26 +1122,8 @@ body::before {
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   grid-gap: var(--vertical-padding);
   box-sizing: border-box;
-  // max-height: 0;
-  opacity: 0;
-  transition:
-    opacity 200ms ease-in-out,
-    margin-bottom 200ms ease-in-out;
   @media (max-width: $mobileBreakpoint) {
     grid-template-columns: 1fr;
-  }
-  &.expanded {
-    // max-height: 0;
-    margin-bottom: 30px;
-    opacity: 1;
-  }
-  &.collapsed {
-    // max-height: 0;
-    margin-bottom: 0;
-    opacity: 0;
-  }
-  &.hidden {
-    display: none;
   }
 }
 
@@ -2290,8 +2338,4 @@ td {
 ::selection {
   background-color: #ffd700;
   color: black;
-}
-
-.rotate-90 {
-  transform: rotate(90deg);
 }

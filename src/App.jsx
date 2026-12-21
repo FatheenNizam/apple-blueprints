@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Outlet } from "react-router-dom";
 import { YearCard } from "./YearCard";
+import { YearJumpBar } from "./YearJumpBar";
+import { getVisibleTimelineYears } from "./timelineYearJump";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { transformProductsData } from "./transformProductsData";
 import { fetchProductsData } from "./fetchProductsData";
@@ -64,6 +66,10 @@ export function App() {
   );
 
   const unknownMonths = useMemo(() => [{ products: filteredUnknownProducts }], [filteredUnknownProducts]);
+  const visibleTimelineYears = useMemo(
+    () => getVisibleTimelineYears(filteredYears, filteredUnknownProducts),
+    [filteredYears, filteredUnknownProducts],
+  );
   const visibleProducts = useMemo(
     () => [
       ...filteredYears.flatMap((year) => year.months.flatMap((month) => month.products)),
@@ -326,14 +332,17 @@ export function App() {
                   {showEmptyState ? (
                     <FilterEmptyState />
                   ) : (
-                    <div className="section year-list">
-                      {filteredYears.map(({ yearName, months }) => (
-                        <YearCard key={yearName} year={yearName} months={months} />
-                      ))}
-                      {filteredUnknownProducts.length > 0 && (
-                        <YearCard key="unknown" year="unknown" months={unknownMonths} />
-                      )}
-                    </div>
+                    <>
+                      <YearJumpBar years={visibleTimelineYears} />
+                      <div className="section year-list">
+                        {filteredYears.map(({ yearName, months }) => (
+                          <YearCard key={yearName} year={yearName} months={months} />
+                        ))}
+                        {filteredUnknownProducts.length > 0 && (
+                          <YearCard key="unknown" year="unknown" months={unknownMonths} />
+                        )}
+                      </div>
+                    </>
                   )}
                 </div>
               )}

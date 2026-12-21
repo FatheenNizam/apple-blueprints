@@ -5,7 +5,7 @@ import { getEffectiveProductLine } from "./productLineHierarchy";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
 import { ContentfulLivePreview } from "@contentful/live-preview";
 
-export function ProductItem({ product, showMonths }) {
+export function ProductItem({ product }) {
   const updatedProduct = useContentfulLiveUpdates(product);
   const productLine = getEffectiveProductLine(updatedProduct);
   const [isHovered, setIsHovered] = useState(false);
@@ -13,7 +13,6 @@ export function ProductItem({ product, showMonths }) {
   return (
     <Link
       to={"/product/" + updatedProduct.fields.slug}
-      tabIndex={showMonths ? "0" : "-1"}
       className={`${updatedProduct.fields.status}-product product-item`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
