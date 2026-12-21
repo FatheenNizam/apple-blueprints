@@ -1090,26 +1090,35 @@ body::before {
   flex-direction: column;
   padding-top: 20px;
   padding-bottom: var(--vertical-padding);
-  gap: 44px;
+  gap: 54px;
+
+  @media (max-width: $mobileBreakpoint) {
+    gap: 40px;
+  }
 }
 
 .year-card {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 21px;
+
+  @media (max-width: $mobileBreakpoint) {
+    gap: 17px;
+  }
 }
 
 .year-label-text {
   color: var(--text-primary);
   font-weight: 700;
-  font-size: 34px;
-  line-height: 1.15;
+  font-size: 48px;
+  line-height: 1.1;
   font-family: var(--font-heading);
   letter-spacing: -0.025em;
-  scroll-margin-top: var(--year-jump-offset, 72px);
+  scroll-margin-top: var(--year-jump-offset, 76px);
 
   @media (max-width: $mobileBreakpoint) {
-    font-size: 26px;
+    font-size: 36px;
+    letter-spacing: -0.02em;
   }
 }
 

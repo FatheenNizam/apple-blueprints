@@ -60,7 +60,7 @@ test("active year pill updates as headings pass the sticky offset", () => {
         { year: "2025", top: 48 },
         { year: "2024", top: 860 },
       ],
-      { scrollOffset: 72 },
+      { scrollOffset: 76 },
     ),
     "2025",
   );
@@ -71,7 +71,7 @@ test("active year pill updates as headings pass the sticky offset", () => {
         { year: "2025", top: 180 },
         { year: "2024", top: 860 },
       ],
-      { scrollOffset: 72 },
+      { scrollOffset: 76 },
     ),
     "2026",
   );
@@ -81,7 +81,7 @@ test("active year pill updates as headings pass the sticky offset", () => {
         { year: "2026", top: 120 },
         { year: "2025", top: 640 },
       ],
-      { scrollOffset: 72 },
+      { scrollOffset: 76 },
     ),
     "2026",
   );
@@ -89,10 +89,10 @@ test("active year pill updates as headings pass the sticky offset", () => {
     getActiveTimelineYear(
       [
         { year: "2024", top: -240 },
-        { year: "2023", top: 72.4 },
+        { year: "2023", top: 76.4 },
         { year: "2022", top: 780 },
       ],
-      { scrollOffset: 72 },
+      { scrollOffset: 76 },
     ),
     "2023",
   );
@@ -117,6 +117,6 @@ test("clicking a year pill scrolls to that year heading", () => {
 });
 
 test("year headings keep enough scroll margin to clear the sticky jump bar", () => {
-  assert.equal(getYearJumpScrollOffset(52), 68);
-  assert.equal(getYearJumpScrollOffset(0), 72);
+  assert.equal(getYearJumpScrollOffset(52), 72);
+  assert.equal(getYearJumpScrollOffset(0), 76);
 });

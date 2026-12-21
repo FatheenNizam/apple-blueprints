@@ -1,5 +1,5 @@
 export const YEAR_JUMP_MIN_YEARS = 2;
-export const YEAR_JUMP_DEFAULT_OFFSET = 72;
+export const YEAR_JUMP_DEFAULT_OFFSET = 76;
 export const YEAR_JUMP_ACTIVE_TOLERANCE = 8;
 
 export function getTimelineYearHeadingId(year) {
@@ -24,7 +24,7 @@ export function shouldShowYearJumpBar(years, catalogView = "timeline") {
   return catalogView === "timeline" && (years?.length ?? 0) >= YEAR_JUMP_MIN_YEARS;
 }
 
-export function getYearJumpScrollOffset(barHeight, extraGap = 16) {
+export function getYearJumpScrollOffset(barHeight, extraGap = 20) {
   const height = Number(barHeight);
   if (!Number.isFinite(height) || height <= 0) {
     return YEAR_JUMP_DEFAULT_OFFSET;
