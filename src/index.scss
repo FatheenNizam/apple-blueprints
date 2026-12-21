@@ -461,82 +461,72 @@ body::before {
 
 .status-legend {
   display: flex;
+  align-items: center;
+  padding-top: 12px;
+}
+
+.status-legend-pill {
+  display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
-  padding-top: 10px;
-  gap: 2px;
+  margin: 0;
+  padding: 6px 14px;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--month-card-bg);
+  list-style: none;
+
+  @media (max-width: $mobileBreakpoint) {
+    padding: 6px 12px;
+    gap: 14px;
+  }
 }
 
 .status-legend-item {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  min-height: 28px;
-  padding: 3px 8px;
-  border: 1px solid transparent;
-  border-radius: 9999px;
-  background: transparent;
-  font-size: var(--text-xs);
+  gap: 6px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 13px;
   line-height: 1.2;
   white-space: nowrap;
-  transition:
-    background-color var(--transition-time) ease,
-    border-color var(--transition-time) ease,
-    color var(--transition-time) ease,
-    opacity var(--transition-time) ease;
-
-  &.released-product {
-    color: var(--apple-system-green);
-  }
-
-  &.announced-product {
-    color: var(--apple-system-orange);
-  }
-
-  &.rumored-product {
-    color: var(--apple-system-gray);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background-color: var(--footer-button-bg);
-    }
-  }
 
   @media (max-width: $mobileBreakpoint) {
-    padding: 3px 6px;
+    gap: 5px;
+    font-size: 12px;
   }
+}
+
+.status-legend-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+
+  @media (max-width: $mobileBreakpoint) {
+    width: 7px;
+    height: 7px;
+  }
+}
+
+.status-legend-item.released-product .status-legend-dot {
+  background-color: var(--apple-system-green);
+}
+
+.status-legend-item.announced-product .status-legend-dot {
+  background-color: var(--apple-system-orange);
+}
+
+.status-legend-item.rumored-product .status-legend-dot {
+  background-color: var(--apple-system-gray);
 }
 
 .status-legend-label {
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: var(--underline);
-  text-underline-offset: 4px;
-}
-
-.status-legend.has-status-filter .status-legend-item:not(.is-selected) {
-  opacity: 0.42;
-}
-
-.status-legend-item.is-selected {
-  border-color: var(--border);
-  background-color: var(--footer-button-bg);
-
-  &.released-product {
-    border-color: color-mix(in srgb, var(--apple-system-green) 42%, var(--border));
-    background-color: var(--released-product-bg-hover);
-  }
-
-  &.announced-product {
-    border-color: color-mix(in srgb, var(--apple-system-orange) 42%, var(--border));
-    background-color: var(--announced-product-bg-hover);
-  }
-
-  &.rumored-product {
-    border-color: color-mix(in srgb, var(--apple-system-gray) 42%, var(--border));
-    background-color: var(--rumored-product-bg-hover);
-  }
+  color: var(--text-secondary);
+  text-decoration: none;
 }
 
 .filters-toggle-button {
@@ -1001,7 +991,7 @@ body::before {
 .year-list {
   display: flex;
   flex-direction: column;
-  padding-top: 12px;
+  padding-top: 20px;
   padding-bottom: var(--vertical-padding);
   gap: 12px;
 }

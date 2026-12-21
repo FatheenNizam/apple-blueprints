@@ -10,32 +10,16 @@ export function StatusLegend() {
     return null;
   }
 
-  const { statuses, selectLegendStatus } = filters;
-  const hasStatusFilter = statuses.length > 0;
-
   return (
-    <div
-      className={`section status-legend ${hasStatusFilter ? "has-status-filter" : ""}`}
-      role="group"
-      aria-label="Product status"
-    >
-      {TIMELINE_LEGEND_STATUSES.map((status) => {
-        const isPressed = statuses.includes(status);
-        const label = statusLabels[status];
-
-        return (
-          <button
-            key={status}
-            type="button"
-            className={`status-legend-item ${status}-product ${isPressed ? "is-selected" : ""}`}
-            aria-pressed={isPressed}
-            aria-label={isPressed ? `Clear ${label} filter` : `Show ${label} products`}
-            onClick={() => selectLegendStatus(status)}
-          >
-            <span className="status-legend-label">{label}</span>
-          </button>
-        );
-      })}
+    <div className="section status-legend">
+      <ul className="status-legend-pill" aria-label="Product status key">
+        {TIMELINE_LEGEND_STATUSES.map((status) => (
+          <li key={status} className={`status-legend-item ${status}-product`}>
+            <span className="status-legend-dot" aria-hidden="true"></span>
+            <span className="status-legend-label">{statusLabels[status]}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
