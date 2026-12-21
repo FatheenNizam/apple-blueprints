@@ -368,7 +368,7 @@ export function buildBuyerTakeaways(currentProduct, comparedProduct, { limit = 4
       takeaway = `${shortenBuyerPhrase(currentHighlight)} → ${shortenBuyerPhrase(comparedHighlight)}`;
     } else if (comparedHighlight) {
       kind = "missing";
-      takeaway = `Adds ${shortenBuyerPhrase(comparedHighlight)}`;
+      takeaway = shortenBuyerPhrase(comparedHighlight);
     } else {
       continue;
     }

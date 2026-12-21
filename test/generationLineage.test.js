@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildGenerationIndex,
+  getComparePillLabel,
+  getGenerationChipLabel,
   getGenerationLineKey,
   getGenerationNeighbors,
   getProductYear,
+  getShortGenerationLabel,
 } from "../src/generationLineage.js";
 
 function createProduct({ id, name, productLine, status = "released", releasedDate, announcedDate, rumoredDate, slug }) {
@@ -267,4 +270,25 @@ test("unrelated nearby products never become generation neighbors", () => {
   assert.equal(neighbors(products[2], products).previous, null);
   assert.equal(neighbors(products[3], products).next, null);
   assert.equal(neighbors(products[4], products).previous, null);
+});
+
+test("compare pills shorten repeated long product-line prefixes and keep short iPhone names", () => {
+  const airNames = [
+    "MacBook Air 13-inch (M4)",
+    "MacBook Air 13-inch (M5)",
+    "MacBook Air 13-inch (M6)",
+  ];
+  assert.equal(getShortGenerationLabel("MacBook Air 13-inch (M6)", airNames), "M6");
+  assert.equal(getShortGenerationLabel("MacBook Air (M2)", ["MacBook Air (M2)", "MacBook Air 13-inch (M3)"]), "M2");
+  assert.equal(getShortGenerationLabel("MacBook Pro 14-inch (M5)", ["MacBook Pro 14-inch (M4)", "MacBook Pro 14-inch (M5)"]), "M5");
+  assert.equal(getShortGenerationLabel("iPad Pro 13-inch (M4)", ["iPad Pro 13-inch (M4)", "iPad Pro 13-inch (M5)"]), "M4");
+  assert.equal(getShortGenerationLabel("iPhone 17 Pro", ["iPhone 16 Pro", "iPhone 17 Pro"]), "17 Pro");
+  assert.equal(getGenerationChipLabel("MacBook Air 13-inch (M6)"), "M6");
+  assert.equal(
+    getComparePillLabel(
+      { fields: { productName: "MacBook Air 13-inch (M6)", releasedDate: "2027-03-01T00:00:00Z" } },
+      airNames,
+    ),
+    "2027 · M6",
+  );
 });

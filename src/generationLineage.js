@@ -104,6 +104,90 @@ export function getProductYear(product) {
   return String(new Date(dateMs).getUTCFullYear());
 }
 
+function longestCommonPrefix(values = []) {
+  if (values.length === 0) {
+    return "";
+  }
+
+  let prefix = values[0];
+  for (const value of values.slice(1)) {
+    while (prefix && !value.startsWith(prefix)) {
+      prefix = prefix.slice(0, -1);
+    }
+  }
+  return prefix;
+}
+
+export function getShortGenerationLabel(productName = "", siblingNames = []) {
+  const name = String(productName).trim();
+  if (!name) {
+    return "";
+  }
+
+  const distinctive = name.match(
+    /^(?:MacBook (?:Air|Pro)|iPad (?:Pro|Air|mini))(?:\s+\d+(?:\.\d+)?-inch)?\s*\(([^)]+)\)\s*$/i,
+  );
+  if (distinctive?.[1]) {
+    return distinctive[1].trim();
+  }
+
+  const iphone = name.match(/^iPhone\s+(.+)$/i);
+  if (iphone?.[1]) {
+    return iphone[1].trim();
+  }
+
+  if (name.length <= 18) {
+    return name;
+  }
+
+  const names = (siblingNames.length > 0 ? siblingNames : [name]).map((value) => String(value).trim()).filter(Boolean);
+  let prefix = longestCommonPrefix(names);
+  const boundary = Math.max(prefix.lastIndexOf(" "), prefix.lastIndexOf("("), prefix.lastIndexOf("-"));
+  if (prefix.length >= 10 && boundary >= 8) {
+    prefix = prefix.slice(0, prefix[boundary] === "(" ? boundary + 1 : boundary).trim();
+  }
+
+  if (prefix.length >= 10 && name.startsWith(prefix)) {
+    const rest = name
+      .slice(prefix.length)
+      .replace(/^[\s\-·]+/, "")
+      .replace(/^\(/, "")
+      .replace(/\)$/, "")
+      .trim();
+    if (rest && rest.length < name.length) {
+      return rest;
+    }
+  }
+
+  const stripped = name
+    .replace(/^MacBook Air \d+(?:\.\d+)?-inch\s*/i, "")
+    .replace(/^MacBook Pro \d+(?:\.\d+)?-inch\s*/i, "")
+    .replace(/^iPad Pro \d+(?:\.\d+)?-inch\s*/i, "")
+    .replace(/^iPad Air \d+(?:\.\d+)?-inch\s*/i, "")
+    .replace(/^\(+/, "")
+    .replace(/\)+$/, "")
+    .trim();
+
+  return stripped || name;
+}
+
+export function getGenerationChipLabel(productName = "") {
+  const parenthetical = String(productName).match(/\((M\d+(?:\s*(?:Pro|Max))?)\)/i);
+  if (parenthetical) {
+    return parenthetical[1].replace(/\s+/g, " ");
+  }
+
+  const chip = String(productName).match(/\b([AM]\d{1,2}(?:\s*Pro)?)\b/i);
+  return chip ? chip[1].replace(/\s+/g, " ") : "";
+}
+
+export function getComparePillLabel(product, siblingNames = []) {
+  const name = product?.fields?.productName || "";
+  const year = getProductYear(product);
+  const shortName = getShortGenerationLabel(name, siblingNames);
+  return year ? `${year} · ${shortName}` : shortName;
+}
+
 export function compareGenerationProducts(left, right) {
   const leftDate = parseCatalogDate(getProductDateValue(left)) ?? Number.POSITIVE_INFINITY;
   const rightDate = parseCatalogDate(getProductDateValue(right)) ?? Number.POSITIVE_INFINITY;

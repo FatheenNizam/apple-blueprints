@@ -131,5 +131,5 @@ test("buyer takeaways stay capped, prioritized, and free of empty placeholders",
   const olderRows = buildBuyerTakeaways(catalog[0], catalog[1]);
   assert.equal(olderRows.length <= 4, true);
   assert.equal(olderRows[0].takeaway, "A18 Pro chip → A19 Pro chip");
-  assert.equal(olderRows.some((row) => row.kind === "missing" && row.takeaway.startsWith("Adds ")), true);
+  assert.equal(olderRows.some((row) => row.kind === "missing" && !row.takeaway.startsWith("Adds ")), true);
 });
