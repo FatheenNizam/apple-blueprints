@@ -327,16 +327,11 @@ export function App() {
                     <FilterEmptyState />
                   ) : (
                     <div className="section year-list">
-                      {filteredYears.map(({ yearName, months }, index) => (
-                        <YearCard key={yearName} year={yearName} months={months} showLegend={index === 0} />
+                      {filteredYears.map(({ yearName, months }) => (
+                        <YearCard key={yearName} year={yearName} months={months} />
                       ))}
                       {filteredUnknownProducts.length > 0 && (
-                        <YearCard
-                          key="unknown"
-                          year="unknown"
-                          months={unknownMonths}
-                          showLegend={filteredYears.length === 0}
-                        />
+                        <YearCard key="unknown" year="unknown" months={unknownMonths} />
                       )}
                     </div>
                   )}

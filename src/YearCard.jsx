@@ -1,8 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { MonthCard } from "./MonthCard";
-import { StatusLegend } from "./StatusLegend";
 
-export function YearCard({ months, year, showLegend = false }) {
+export function YearCard({ months, year }) {
   const currentYear = new Date().getFullYear();
   const isPastYear = year < currentYear;
 
@@ -69,31 +68,25 @@ export function YearCard({ months, year, showLegend = false }) {
 
   return (
     <div className="year-card">
-      <div ref={yearLabelRef} className={`year-label-wrapper ${showLegend ? "has-status-legend" : ""}`}>
-        <button
-          id={year}
-          type="button"
-          className="year-label-toggle"
-          aria-expanded={showMonths}
-          aria-controls={`months-${year}`}
-          aria-label={`Toggle months for ${year}`}
-          onClick={handleYearClick}
-        >
-          <h2 ref={yearLabelTextRef} className={`year-label-text ${isPastYear ? "" : "text-highlight"} `}>
-            {year}&nbsp;&nbsp;
-          </h2>
-          <i
-            className={`${isPastYear ? "" : "text-highlight"} year-label-arrow ${
-              showMonths ? "rotate-90 minimize" : ""
-            } fa-solid fa-chevron-right`}
-          ></i>
-        </button>
-        {showLegend && <StatusLegend />}
-      </div>
-      <div
-        id={`months-${year}`}
-        className={`month-card-container ${showMonths ? "expanded" : "collapsed"} ${isHidden ? "hidden" : ""}`}
+      <button
+        ref={yearLabelRef}
+        id={year}
+        className="year-label-wrapper"
+        aria-expanded={showMonths}
+        aria-controls={`months-${year}`}
+        aria-label={`Toggle months for ${year}`}
+        onClick={handleYearClick}
       >
+        <h2 ref={yearLabelTextRef} className={`year-label-text ${isPastYear ? "" : "text-highlight"} `}>
+          {year}&nbsp;&nbsp;
+        </h2>
+        <i
+          className={`${isPastYear ? "" : "text-highlight"} year-label-arrow ${
+            showMonths ? "rotate-90 minimize" : ""
+          } fa-solid fa-chevron-right`}
+        ></i>
+      </button>
+      <div className={`month-card-container ${showMonths ? "expanded" : "collapsed"} ${isHidden ? "hidden" : ""}`}>
         {months.map(({ name, products }) => (
           <MonthCard key={name ?? "unknown"} month={name} products={products} year={year} showMonths={showMonths} />
         ))}
