@@ -2448,17 +2448,17 @@ body::before {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  gap: 12px;
+  gap: 10px;
   list-style: none;
 }
 
 .whats-new-tile {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
   min-width: 0;
-  min-height: 56px;
-  padding: 12px 14px;
-  gap: 12px;
+  padding: 10px 12px;
+  gap: 10px;
   border: 1px solid var(--border);
   border-radius: 12px;
 }
@@ -2567,6 +2567,7 @@ body::before {
 @media (max-width: 639px) {
   .whats-new-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
   }
 }
 
