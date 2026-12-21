@@ -9,28 +9,32 @@ const PRODUCTS = [
     slug: "mac-mini-m6-m5-pro",
     name: "Mac mini (M6 / M5 Pro)",
     price: "From $899",
-    availability: "Current",
+    availability: "current",
+    availabilityLabel: "Latest model",
     status: "Released",
   },
   {
     slug: "studio-display-xdr",
     name: "Studio Display XDR",
     price: "From $2,899",
-    availability: "Current",
+    availability: "current",
+    availabilityLabel: "Latest model",
     status: "Released",
   },
   {
     slug: "iphone-18-pro",
     name: "iPhone 18 Pro",
     price: "From $1,199",
-    availability: "Current",
+    availability: "current",
+    availabilityLabel: "Latest model",
     status: "Released",
   },
   {
     slug: "iphone-14",
     name: "iPhone 14",
     price: "From $799",
-    availability: "Discontinued",
+    availability: "discontinued",
+    availabilityLabel: "Discontinued",
     status: "Released",
   },
   {
@@ -53,6 +57,14 @@ async function assertNoPageOverflow(page) {
 async function assertNoAxeViolations(page) {
   const results = await new AxeBuilder({ page }).exclude("iframe").analyze();
   expect(results.violations).toEqual([]);
+}
+
+async function assertBadgeFits(locator) {
+  const box = await locator.boundingBox();
+  expect(box.height).toBeGreaterThan(0);
+  expect(box.height).toBeLessThan(40);
+  const overflow = await locator.evaluate((node) => node.scrollWidth - node.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
 }
 
 async function assertSingleRow(locator) {
@@ -87,19 +99,21 @@ for (const colorScheme of ["light", "dark"]) {
       await assertNoPageOverflow(page);
       await assertNoAxeViolations(page);
 
+      const timeline = page.locator("#product-timeline");
+      await expect(
+        timeline.locator(".product-starting-price, .product-availability-badge, .buy-guide-price"),
+      ).toHaveCount(0);
+      await expect(timeline.getByText(/From \$/)).toHaveCount(0);
+
       const macMini = page.locator('a[href="/product/mac-mini-m6-m5-pro"]');
       await expect(macMini).toBeVisible();
-      await expect(macMini.getByText("From $899")).toBeVisible();
-      await expect(macMini.locator(".product-availability-badge.is-current")).toBeVisible();
+      await expect(macMini).toHaveAttribute("aria-label", "Mac mini (M6 / M5 Pro), Released");
 
       const rumored = page.locator('a[href="/product/iphone-18"]');
       await expect(rumored).toBeVisible();
-      await expect(rumored.locator(".product-status-label.rumored-product")).toBeVisible();
-      await expect(rumored.getByText(/From \$/)).toHaveCount(0);
+      await expect(rumored).toHaveAttribute("aria-label", "iPhone 18, Rumored");
 
-      const discontinued = page.locator('a[href="/product/iphone-14"]');
-      await expect(discontinued).toBeVisible();
-      await expect(discontinued.locator(".product-availability-badge.is-discontinued")).toBeVisible();
+      await expect(page.locator('a[href="/product/iphone-14"]')).toBeVisible();
 
       const legendItems = page.getByRole("list", { name: "Product status key" }).getByRole("listitem");
       await expect(legendItems).toHaveCount(3);
@@ -131,7 +145,11 @@ for (const colorScheme of ["light", "dark"]) {
         await page.screenshot({ path: `${ARTIFACTS}/filters-desktop-dark.png` });
       }
 
-      await page.getByRole("group", { name: "Availability" }).getByRole("button", { name: "Current" }).click();
+      const latestModelPill = page
+        .getByRole("group", { name: "Availability" })
+        .getByRole("button", { name: "Latest model" });
+      await assertBadgeFits(latestModelPill);
+      await latestModelPill.click();
       await expect(page).toHaveURL("/");
       await page.getByRole("button", { name: /Show \d+ products/ }).click();
       await expect(page.locator('a[href="/product/iphone-18"]')).toHaveCount(0);
@@ -167,9 +185,10 @@ for (const colorScheme of ["light", "dark"]) {
 
         if (product.price) {
           await expect(dialog.getByText(product.price)).toBeVisible();
-          await expect(
-            dialog.locator(`.product-availability-badge.is-${product.availability.toLowerCase()}`),
-          ).toBeVisible();
+          const badge = dialog.locator(`.product-availability-badge.is-${product.availability}`);
+          await expect(badge).toBeVisible();
+          await expect(badge).toContainText(product.availabilityLabel);
+          await assertBadgeFits(badge);
         } else {
           await expect(dialog.getByText(/From \$/)).toHaveCount(0);
           await expect(dialog.locator(".product-availability-badge")).toHaveCount(0);
@@ -224,6 +243,13 @@ for (const width of [375, 430]) {
       const heroBox = await hero.boundingBox();
       expect(heroBox.x).toBeGreaterThanOrEqual(0);
       expect(heroBox.x + heroBox.width).toBeLessThanOrEqual(width + 1);
+      const badge = dialog.locator(".product-availability-badge");
+      if ((await badge.count()) > 0) {
+        await assertBadgeFits(badge);
+        const label = (await badge.innerText()).replace(/\s+/g, " ").trim();
+        expect(label).toMatch(/Latest model|Discontinued/);
+        expect(label.includes("\n")).toBeFalsy();
+      }
       const media = dialog.locator(".product-hero-media");
       if ((await media.count()) > 0) {
         const box = await media.boundingBox();
@@ -234,6 +260,13 @@ for (const width of [375, 430]) {
     }
 
     await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.locator('a[href="/product/mac-mini-m6-m5-pro"]').waitFor();
+    await page.getByRole("button", { name: /^Filters/ }).click();
+    const availabilityPills = page.getByRole("group", { name: "Availability" }).getByRole("button");
+    await assertSingleRow(availabilityPills);
+    await assertBadgeFits(page.getByRole("button", { name: "Latest model" }));
+
     await page.goto("/buyers-guide");
     await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();
     await assertNoPageOverflow(page);

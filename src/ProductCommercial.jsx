@@ -17,7 +17,7 @@ export function ProductStartingPrice({ amount, entryId, className = "product-sta
   );
 }
 
-export function ProductAvailabilityBadge({ availability, entryId, compact = false }) {
+export function ProductAvailabilityBadge({ availability, entryId }) {
   const label = getAvailabilityLabel(availability);
   if (!label) {
     return null;
@@ -26,18 +26,9 @@ export function ProductAvailabilityBadge({ availability, entryId, compact = fals
   const fieldProps = entryId ? ContentfulLivePreview.getProps({ entryId, fieldId: "availability" }) : undefined;
 
   return (
-    <span className={`product-availability-badge is-${availability}${compact ? " is-compact" : ""}`} {...fieldProps}>
+    <span className={`product-availability-badge is-${availability}`} {...fieldProps}>
       <span className="visually-hidden">Availability: </span>
       {label}
-    </span>
-  );
-}
-
-export function RumoredStatusBadge({ compact = false }) {
-  return (
-    <span className={`product-status-label rumored-product${compact ? " is-compact" : ""}`}>
-      <span className="product-status-dot" aria-hidden="true" />
-      <span>Rumored</span>
     </span>
   );
 }
