@@ -43,7 +43,7 @@ $tabletBreakpoint: 1023px;
   --text-tertiary: rgb(191, 191, 191);
   --month-card-bg: rgb(255, 255, 255);
   --product-nav-button-bg: rgba(255, 255, 255, 0.8);
-  --product-nav-button-bg-hover: rgb(220, 220, 220);
+  --product-nav-button-bg-hover: rgba(255, 255, 255, 0.94);
   --product-nav-button-icon-color: rgb(0);
   --border: #e9ebed;
   --control-border: #8a8f96;
@@ -101,6 +101,11 @@ $tabletBreakpoint: 1023px;
   --header-letter-spacing: -1px;
   --product-list-letter-spacing: -0.5px;
   --box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
+  --card-hover-bg: color-mix(in srgb, var(--month-card-bg) 95%, var(--text-primary));
+  --card-hover-border: color-mix(in srgb, var(--border) 35%, var(--control-border));
+  --card-hover-shadow: 0 6px 16px rgba(15, 23, 32, 0.07), 0 1px 2px rgba(15, 23, 32, 0.04);
+  --control-hover-bg: color-mix(in srgb, var(--month-card-bg) 93%, var(--apple-system-blue));
+  --control-selected-bg: color-mix(in srgb, var(--month-card-bg) 88%, var(--apple-system-blue));
   --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-heading: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --text-xxl: 64px;
@@ -191,7 +196,11 @@ $tabletBreakpoint: 1023px;
     --text-tertiary: rgb(64, 64, 64);
     --month-card-bg: #12181f;
     --product-nav-button-bg: rgba(255, 255, 255, 0.2);
-    --product-nav-button-bg-hover: rgba(255, 255, 255, 0.3);
+    --product-nav-button-bg-hover: rgba(255, 255, 255, 0.32);
+    --card-hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
+    --released-product-bg-hover: rgba(48, 209, 88, 0.12);
+    --announced-product-bg-hover: rgba(255, 159, 10, 0.12);
+    --rumored-product-bg-hover: rgba(160, 160, 166, 0.14);
     --product-nav-button-icon-color: rgb(255);
     --border: #1e242c;
     --control-border: #6e7782;
@@ -237,6 +246,27 @@ html {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+
+  .explore-category-tile:hover,
+  .explore-product-card:hover,
+  .explore-quick-link:hover,
+  .buy-guide-row:hover,
+  .related-product-card:hover {
+    transform: none;
+  }
+}
+
+@mixin subtle-surface-hover {
+  transform: translateY(-1px);
+  border-color: var(--card-hover-border);
+  background-color: var(--card-hover-bg);
+  box-shadow: var(--card-hover-shadow);
+}
+
+@mixin subtle-control-hover {
+  border-color: var(--apple-system-blue);
+  background-color: var(--control-hover-bg);
+  color: var(--apple-system-blue);
 }
 
 .skip-link {
@@ -593,12 +623,16 @@ body::before {
   background: var(--footer-button-bg);
   color: var(--text-primary);
   text-align: center;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    color var(--transition-time) ease;
+
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       border: 1px solid var(--footer-button-highlight-hover);
       background-color: var(--footer-button-bg-hover);
       color: var(--footer-button-highlight-hover);
-      transition: var(--transition-time) ease all;
     }
   }
 }
@@ -645,9 +679,7 @@ body::before {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      border-color: var(--footer-button-highlight-hover);
-      background-color: var(--footer-button-bg-hover);
-      color: var(--footer-button-highlight-hover);
+      @include subtle-control-hover;
     }
   }
 
@@ -1163,15 +1195,13 @@ body::before {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      border-color: var(--footer-button-highlight-hover);
-      background-color: var(--footer-button-bg-hover);
-      color: var(--footer-button-highlight-hover);
+      @include subtle-control-hover;
     }
   }
 
   &.is-selected {
     border-color: var(--apple-system-blue);
-    background-color: var(--footer-button-bg-hover);
+    background-color: var(--control-selected-bg);
     color: var(--apple-system-blue);
   }
 
@@ -2443,15 +2473,13 @@ body::before {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      border-color: var(--footer-button-highlight-hover);
-      background-color: var(--footer-button-bg-hover);
-      color: var(--footer-button-highlight-hover);
+      @include subtle-control-hover;
     }
   }
 
   &.is-selected {
     border-color: var(--apple-system-blue);
-    background-color: var(--footer-button-bg-hover);
+    background-color: var(--control-selected-bg);
     color: var(--apple-system-blue);
   }
 }
@@ -2531,12 +2559,16 @@ body::before {
   text-decoration: none;
   transition:
     background-color var(--transition-time) ease,
-    border-color var(--transition-time) ease;
+    border-color var(--transition-time) ease,
+    box-shadow var(--transition-time) ease,
+    transform var(--transition-time) ease;
 }
 
-.buy-guide-row:hover {
-  background-color: var(--footer-button-bg);
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  .buy-guide-row:hover {
+    @include subtle-surface-hover;
+    text-decoration: none;
+  }
 }
 
 .buy-guide-row-main {
@@ -3179,10 +3211,16 @@ td {
   background: transparent;
 }
 
-.generation-nav-step:not(.is-empty):hover,
+@media (hover: hover) and (pointer: fine) {
+  .generation-nav-step:not(.is-empty):hover {
+    @include subtle-control-hover;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+}
+
 .generation-nav-step:not(.is-empty):focus-visible {
-  border-color: var(--footer-button-highlight-hover);
-  background: var(--footer-button-bg-hover);
+  @include subtle-control-hover;
   color: var(--text-primary);
   text-decoration: none;
 }
@@ -3423,11 +3461,21 @@ td {
   background: var(--footer-button-bg);
   color: inherit;
   text-decoration: none;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    box-shadow var(--transition-time) ease,
+    transform var(--transition-time) ease;
 }
 
-.related-product-card:hover {
-  border-color: var(--control-border);
-  text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+  .related-product-card:hover {
+    transform: translateY(-1px);
+    border-color: var(--card-hover-border);
+    background-color: var(--footer-button-bg-hover);
+    box-shadow: var(--card-hover-shadow);
+    text-decoration: none;
+  }
 }
 
 .related-product-image {
@@ -3540,6 +3588,16 @@ td {
   background: var(--month-card-bg);
   color: var(--text-primary);
   font-size: var(--text-xs);
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    color var(--transition-time) ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @include subtle-control-hover;
+    }
+  }
 }
 
 .explore-category-grid {
@@ -3572,18 +3630,19 @@ td {
   text-align: left;
   transition:
     background-color var(--transition-time) ease,
-    border-color var(--transition-time) ease;
+    border-color var(--transition-time) ease,
+    box-shadow var(--transition-time) ease,
+    transform var(--transition-time) ease;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      border-color: var(--control-border);
-      background-color: var(--footer-button-bg);
+      @include subtle-surface-hover;
     }
   }
 
   &.is-selected {
     border-color: var(--apple-system-blue);
-    background-color: var(--footer-button-bg-hover);
+    background-color: var(--control-selected-bg);
   }
 }
 
@@ -3685,11 +3744,13 @@ td {
   text-decoration: none;
   transition:
     background-color var(--transition-time) ease,
-    border-color var(--transition-time) ease;
+    border-color var(--transition-time) ease,
+    box-shadow var(--transition-time) ease,
+    transform var(--transition-time) ease;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      background-color: var(--footer-button-bg);
+      @include subtle-surface-hover;
       text-decoration: none;
     }
   }
@@ -3771,10 +3832,20 @@ td {
   color: var(--text-secondary);
   font-size: var(--text-xs);
   white-space: nowrap;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    color var(--transition-time) ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(.is-selected) {
+      @include subtle-control-hover;
+    }
+  }
 
   &.is-selected {
     border-color: var(--apple-system-blue);
-    background-color: var(--footer-button-bg-hover);
+    background-color: var(--control-selected-bg);
     color: var(--apple-system-blue);
   }
 }
@@ -3811,10 +3882,17 @@ td {
   box-shadow: var(--box-shadow);
   color: inherit;
   text-decoration: none;
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    box-shadow var(--transition-time) ease,
+    transform var(--transition-time) ease;
 
-  &:hover {
-    background-color: var(--footer-button-bg);
-    text-decoration: none;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @include subtle-surface-hover;
+      text-decoration: none;
+    }
   }
 }
 
