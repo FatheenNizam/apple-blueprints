@@ -2,6 +2,7 @@
 import { writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import {
+  PRICE_CHECK_SOURCES,
   buildReports,
   compareProductPrices,
   detectFetchAnomaly,
@@ -12,6 +13,7 @@ import {
   parseArgs,
   summarizeStatus,
 } from "./price-check-lib.mjs";
+import { DEFAULT_SNAPSHOT_PATH, getSnapshotProducts, readCatalogSnapshot } from "./read-catalog-snapshot.js";
 
 const USER_AGENT =
   "Mozilla/5.0 (compatible; AppleBlueprintsPriceCheck/1.0; +https://appleblueprints.com/) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
@@ -48,6 +50,43 @@ async function fetchCurrentProducts(config, fetchImpl = fetch) {
   }));
 }
 
+export async function loadCatalogProducts({
+  source = "snapshot",
+  env = process.env,
+  fetchImpl = fetch,
+  snapshotPath = DEFAULT_SNAPSHOT_PATH,
+  readSnapshot = readCatalogSnapshot,
+} = {}) {
+  if (!PRICE_CHECK_SOURCES.has(source)) {
+    throw new Error(`Unknown price-check source "${source}". Use snapshot or contentful.`);
+  }
+
+  if (source === "contentful") {
+    const config = getContentfulConfig(env);
+    if (!config) {
+      return {
+        skipped: true,
+        skipReason: "Contentful credentials are not configured",
+        source,
+        entries: [],
+      };
+    }
+    return {
+      skipped: false,
+      source,
+      entries: await fetchCurrentProducts(config, fetchImpl),
+    };
+  }
+
+  const snapshot = await readSnapshot(snapshotPath);
+  return {
+    skipped: false,
+    source: "snapshot",
+    snapshotPath,
+    entries: getSnapshotProducts(snapshot),
+  };
+}
+
 async function fetchApplePage(url, fetchImpl = fetch) {
   const response = await fetchImpl(url, {
     redirect: "follow",
@@ -72,21 +111,30 @@ export async function runPriceCheck({
   fetchImpl = fetch,
   now = new Date(),
   writeReports = true,
+  snapshotPath = DEFAULT_SNAPSHOT_PATH,
+  readSnapshot = readCatalogSnapshot,
 } = {}) {
   const args = parseArgs(argv);
   if (args.help) {
     return { help: helpText(), exitCode: 0 };
   }
 
-  const config = getContentfulConfig(env);
   const checkedAt = now.toISOString();
+  const catalog = await loadCatalogProducts({
+    source: args.source,
+    env,
+    fetchImpl,
+    snapshotPath,
+    readSnapshot,
+  });
 
-  if (!config) {
+  if (catalog.skipped) {
     const result = {
       mode: "dry-run",
+      source: catalog.source,
       checkedAt,
       status: "skipped",
-      skipReason: "Contentful credentials are not configured",
+      skipReason: catalog.skipReason,
       summary: { currentProducts: 0, matched: 0, mismatches: 0, anomalies: 0, skipped: 1 },
       products: [],
     };
@@ -98,7 +146,7 @@ export async function runPriceCheck({
     return { result, reports, exitCode: 0 };
   }
 
-  const entries = await fetchCurrentProducts(config, fetchImpl);
+  const entries = catalog.entries;
   const currentProducts = entries.filter((entry) => entry.fields?.availability === "current");
   const pageCache = new Map();
   const products = [];
@@ -179,11 +227,15 @@ export async function runPriceCheck({
 
   const result = {
     mode: args.apply ? "apply-requested-dry-run-enforced" : "dry-run",
+    source: catalog.source,
     checkedAt,
     status,
     summary,
     products,
     notes: [
+      catalog.source === "contentful"
+        ? "Catalog products were loaded from the Contentful API because --source=contentful was passed."
+        : "Catalog products were loaded from src/generated/catalog-data.json. Contentful APIs are not called by default.",
       "Dry-run report mode never writes to Contentful.",
       "launchPriceUsd is immutable and is excluded from every comparison update path.",
     ],

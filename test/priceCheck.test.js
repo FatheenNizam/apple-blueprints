@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   compareProductPrices,
@@ -10,7 +14,10 @@ import {
   parseUsdAmount,
   summarizeStatus,
 } from "../scripts/price-check-lib.mjs";
-import { runPriceCheck } from "../scripts/price-check.mjs";
+import { loadCatalogProducts, runPriceCheck } from "../scripts/price-check.mjs";
+import { DEFAULT_SNAPSHOT_PATH } from "../scripts/read-catalog-snapshot.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const IPHONE_16_HTML = `
 <script type="application/ld+json">
@@ -37,16 +44,19 @@ const MACBOOK_AIR_HTML = `
 <p>Education pricing available</p>
 `;
 
-test("CLI defaults to dry-run and supports --help", () => {
+test("CLI defaults to dry-run snapshot reads and supports --help", () => {
   assert.deepEqual(parseArgs([]), {
     dryRun: true,
     help: false,
     apply: false,
+    source: "snapshot",
     reportJson: "price-check-report.json",
     reportMd: "price-check-report.md",
   });
   assert.equal(parseArgs(["--help"]).help, true);
   assert.equal(parseArgs(["--dry-run"]).dryRun, true);
+  assert.equal(parseArgs(["--source=contentful"]).source, "contentful");
+  assert.equal(parseArgs(["--source", "contentful"]).source, "contentful");
 });
 
 test("USD parser reads whole-dollar Apple amounts and ignores empty values", () => {
@@ -201,10 +211,119 @@ test("price comparison never proposes a launchPriceUsd change", () => {
   );
 });
 
-test("missing Contentful secrets skip the check without failing", async () => {
+function applePageResponse(url, html) {
+  return {
+    ok: true,
+    status: 200,
+    url,
+    redirected: false,
+    text: async () => html,
+  };
+}
+
+function currentProductFixture(overrides = {}) {
+  return {
+    sys: { id: "product-iphone-16" },
+    fields: {
+      slug: "iphone-16",
+      productName: "iPhone 16",
+      availability: "current",
+      currentPriceUsd: 829,
+      launchPriceUsd: 799,
+      carrierActivatedPriceUsd: 799,
+      priceSourceUrl: "https://www.apple.com/shop/buy-iphone/iphone-16",
+      ...overrides,
+    },
+  };
+}
+
+async function writeFixtureSnapshot(products) {
+  const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-price-check-"));
+  const snapshotPath = join(dir, "catalog-data.json");
+  await writeFile(snapshotPath, `${JSON.stringify({ products: { items: products } }, null, 2)}\n`, "utf8");
+  return snapshotPath;
+}
+
+test("default price check loads src/generated/catalog-data.json without Contentful credentials", async () => {
+  assert.equal(DEFAULT_SNAPSHOT_PATH.endsWith("src/generated/catalog-data.json"), true);
+  const snapshot = JSON.parse(await readFile(DEFAULT_SNAPSHOT_PATH, "utf8"));
+  const currentCount = snapshot.products.items.filter((entry) => entry.fields?.availability === "current").length;
+  const calls = [];
+
+  const outcome = await runPriceCheck({
+    env: {
+      VITE_CONTENTFUL_SPACE_ID: "should-not-be-used",
+      VITE_CONTENTFUL_ACCESS_TOKEN: "should-not-be-used",
+      CONTENTFUL_MANAGEMENT_TOKEN: "should-not-be-used",
+    },
+    argv: ["--dry-run"],
+    writeReports: false,
+    fetchImpl: async (url) => {
+      const href = String(url);
+      calls.push(href);
+      if (/contentful\.com/i.test(href)) {
+        throw new Error(`Contentful network call is not allowed by default: ${href}`);
+      }
+      return applePageResponse(href, IPHONE_16_HTML);
+    },
+  });
+
+  assert.equal(getContentfulConfig({}), null);
+  assert.equal(outcome.result.source, "snapshot");
+  assert.notEqual(outcome.result.status, "skipped");
+  assert.equal(outcome.result.summary.currentProducts, currentCount);
+  assert.equal(currentCount > 0, true);
+  assert.equal(calls.length > 0, true);
+  assert.equal(
+    calls.every((href) => !/contentful\.com/i.test(href)),
+    true,
+  );
+  assert.equal(
+    outcome.result.products.every((product) => product.launchPriceUsd != null || product.slug),
+    true,
+  );
+});
+
+test("snapshot price check preserves unlocked pricing comparison and launchPriceUsd", async () => {
+  const snapshotPath = await writeFixtureSnapshot([
+    currentProductFixture(),
+    {
+      sys: { id: "discontinued" },
+      fields: { slug: "iphone-15", productName: "iPhone 15", availability: "discontinued" },
+    },
+  ]);
+  const calls = [];
+
   const outcome = await runPriceCheck({
     env: {},
     argv: ["--dry-run"],
+    writeReports: false,
+    snapshotPath,
+    fetchImpl: async (url) => {
+      const href = String(url);
+      calls.push(href);
+      if (/contentful\.com/i.test(href)) {
+        throw new Error(`Contentful network call is not allowed: ${href}`);
+      }
+      return applePageResponse(href, IPHONE_16_HTML);
+    },
+  });
+
+  assert.deepEqual(calls, ["https://www.apple.com/shop/buy-iphone/iphone-16"]);
+  assert.equal(outcome.result.source, "snapshot");
+  assert.equal(outcome.result.summary.currentProducts, 1);
+  assert.equal(outcome.result.products[0].liveCurrent, 829);
+  assert.equal(outcome.result.products[0].liveCarrier, 799);
+  assert.equal(outcome.result.products[0].launchPriceUsd, 799);
+  assert.equal(outcome.result.products[0].result, "matched");
+  assert.equal(outcome.exitCode, 0);
+  assert.match(outcome.reports.markdown, /launchPriceUsd/);
+});
+
+test("opt-in Contentful mode still skips when secrets are missing", async () => {
+  const outcome = await runPriceCheck({
+    env: {},
+    argv: ["--dry-run", "--source=contentful"],
     writeReports: false,
     fetchImpl: async () => {
       throw new Error("network should not run without credentials");
@@ -212,6 +331,39 @@ test("missing Contentful secrets skip the check without failing", async () => {
   });
   assert.equal(outcome.exitCode, 0);
   assert.equal(outcome.result.status, "skipped");
-  assert.equal(getContentfulConfig({}), null);
+  assert.equal(outcome.result.source, "contentful");
   assert.equal(summarizeStatus({ skipped: true, mismatches: 0, anomalies: 0 }).exitCode, 0);
+});
+
+test("opt-in Contentful mode reads the Delivery API only when requested", async () => {
+  const calls = [];
+  const catalog = await loadCatalogProducts({
+    source: "contentful",
+    env: {
+      CONTENTFUL_SPACE_ID: "space",
+      CONTENTFUL_ACCESS_TOKEN: "token",
+      CONTENTFUL_ENVIRONMENT_ID: "master",
+    },
+    fetchImpl: async (url) => {
+      calls.push(String(url));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ items: [currentProductFixture()] }),
+      };
+    },
+  });
+
+  assert.equal(catalog.skipped, false);
+  assert.equal(catalog.source, "contentful");
+  assert.equal(catalog.entries.length, 1);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /^https:\/\/cdn\.contentful\.com\//);
+});
+
+test("daily price-check workflow does not inject Contentful credentials", async () => {
+  const workflow = await readFile(join(root, ".github/workflows/price-check.yml"), "utf8");
+  assert.match(workflow, /node scripts\/price-check\.mjs --dry-run/);
+  assert.doesNotMatch(workflow, /CONTENTFUL/);
+  assert.doesNotMatch(workflow, /--source=contentful/);
 });
