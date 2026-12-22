@@ -446,15 +446,21 @@ body::before {
     max-width: 300px;
     height: 40px;
   }
+
+  @media (min-width: ($mobileBreakpoint + 1px)) and (max-width: 1099px) {
+    max-width: 168px;
+    height: 34px;
+  }
 }
 
 .navbar-links {
   display: none;
   min-width: 0;
 
-  @media (min-width: ($mobileBreakpoint + 1px)) {
+  @media (min-width: 900px) {
     display: flex;
     flex: 1 1 auto;
+    flex-wrap: nowrap;
     align-items: center;
     margin-left: 4px;
     gap: 2px;
@@ -473,12 +479,25 @@ body::before {
 }
 
 .navbar-link {
-  padding: 8px 10px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 8px 8px;
+  gap: 6px;
   border-radius: var(--border-radius-navbar);
   font-size: 15px;
   white-space: nowrap;
 
+  @media (min-width: ($mobileBreakpoint + 1px)) and (max-width: 1099px) {
+    padding: 8px 7px;
+    gap: 5px;
+  }
+
   @media (min-width: 1100px) {
+    padding: 8px 10px;
+  }
+
+  @media (min-width: 1280px) {
     padding: 8px 12px;
   }
 
@@ -534,7 +553,7 @@ body::before {
 }
 
 .navbar-menu-button {
-  @media (min-width: ($mobileBreakpoint + 1px)) {
+  @media (min-width: 900px) {
     display: none;
   }
 }
@@ -548,6 +567,27 @@ body::before {
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.navbar-link-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+}
+
+.navbar-link:hover .navbar-link-icon,
+.navbar-link.is-current .navbar-link-icon,
+.navbar-dropdown-link:hover .navbar-link-icon,
+.navbar-dropdown-link.is-current .navbar-link-icon,
+.navbar-dropdown-link:active .navbar-link-icon {
+  opacity: 1;
 }
 
 .navbar-dropdown {
@@ -573,7 +613,7 @@ body::before {
     display: none;
   }
 
-  @media (min-width: ($mobileBreakpoint + 1px)) {
+  @media (min-width: 900px) {
     display: none;
   }
 
@@ -589,6 +629,7 @@ body::before {
   align-items: center;
   min-height: 44px;
   padding: 10px 14px;
+  gap: 10px;
   border-radius: var(--border-radius-navbar);
   font-size: 17px;
 

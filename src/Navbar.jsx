@@ -16,17 +16,19 @@ import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
 
-const DESKTOP_NAV_QUERY = "(min-width: 768px)";
+const DESKTOP_NAV_QUERY = "(min-width: 900px)";
 const MENU_ID = "navbar-menu";
 const SEARCH_INPUT_ID = "product-search-input";
 
 const FALLBACK_MENU_ITEMS = [
   { title: "Timeline", url: "/" },
-  { title: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
   { title: "Explore", url: EXPLORE_PATH },
-  { title: "Deals", url: DEALS_PATH },
   { title: "Compare", url: COMPARE_PATH },
+  { title: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
+  { title: "Deals", url: DEALS_PATH },
 ];
+
+const NAV_ITEM_ORDER = FALLBACK_MENU_ITEMS.map((item) => item.title.toLowerCase());
 
 function normalizeMenuItems(menuItems) {
   const fromContent = (menuItems ?? [])
@@ -41,7 +43,13 @@ function normalizeMenuItems(menuItems) {
 
   const seen = new Set(fromContent.map((item) => item.title.trim().toLowerCase()));
   const extras = FALLBACK_MENU_ITEMS.filter((item) => !seen.has(item.title.toLowerCase()));
-  return [...fromContent, ...extras];
+  return [...fromContent, ...extras].sort((left, right) => {
+    const leftRank = NAV_ITEM_ORDER.indexOf(left.title.trim().toLowerCase());
+    const rightRank = NAV_ITEM_ORDER.indexOf(right.title.trim().toLowerCase());
+    const leftOrder = leftRank === -1 ? NAV_ITEM_ORDER.length : leftRank;
+    const rightOrder = rightRank === -1 ? NAV_ITEM_ORDER.length : rightRank;
+    return leftOrder - rightOrder;
+  });
 }
 
 function isElementVisible(element) {
@@ -132,6 +140,62 @@ function CloseIcon() {
       <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" />
     </svg>
   );
+}
+
+function NavItemIcon({ title }) {
+  const key = String(title || "")
+    .trim()
+    .toLowerCase();
+
+  if (key === "timeline") {
+    return (
+      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3.75" y="5.25" width="16.5" height="15" rx="2.25" />
+        <path d="M8 3.5v3.5M16 3.5v3.5M3.75 10h16.5" />
+        <path d="M8 13.4h.01M12 13.4h.01M16 13.4h.01M8 16.9h.01M12 16.9h.01" />
+      </svg>
+    );
+  }
+
+  if (key === "explore") {
+    return (
+      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="8" cy="8" r="2.55" />
+        <circle cx="16" cy="8" r="2.55" />
+        <circle cx="8" cy="16" r="2.55" />
+        <circle cx="16" cy="16" r="2.55" />
+      </svg>
+    );
+  }
+
+  if (key === "compare") {
+    return (
+      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3.75" y="5" width="16.5" height="14" rx="2.1" />
+        <path d="M12 5v14" />
+      </svg>
+    );
+  }
+
+  if (key === "buyer's guide") {
+    return (
+      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6.4 9.2h11.2l-.85 10.05a1.7 1.7 0 0 1-1.7 1.55H8.95a1.7 1.7 0 0 1-1.7-1.55L6.4 9.2Z" />
+        <path d="M9 9.2V8.05a3 3 0 0 1 6 0V9.2" />
+      </svg>
+    );
+  }
+
+  if (key === "deals") {
+    return (
+      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.85 12.15 11.3 4.7a1.7 1.7 0 0 1 1.2-.5H19a1.7 1.7 0 0 1 1.7 1.7v6.5a1.7 1.7 0 0 1-.5 1.2l-7.45 7.45a1.7 1.7 0 0 1-2.4 0L3.85 14.55a1.7 1.7 0 0 1 0-2.4Z" />
+        <circle cx="16.15" cy="7.85" r="1.15" />
+      </svg>
+    );
+  }
+
+  return null;
 }
 
 export function Navbar() {
@@ -289,7 +353,8 @@ export function Navbar() {
                   current={current}
                   onClick={closeMenu}
                 >
-                  {item.title}
+                  <NavItemIcon title={item.title} />
+                  <span>{item.title}</span>
                 </NavbarLink>
               );
             })}
@@ -324,7 +389,8 @@ export function Navbar() {
                   current={current}
                   onClick={closeMenu}
                 >
-                  {item.title}
+                  <NavItemIcon title={item.title} />
+                  <span>{item.title}</span>
                 </NavbarLink>
               );
             })}
