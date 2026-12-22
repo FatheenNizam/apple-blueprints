@@ -1856,8 +1856,7 @@ body::before {
   cursor: pointer;
 }
 
-.product-hero-action i,
-.product-hero-action .external-link-icon {
+.product-hero-action i {
   flex: 0 0 auto;
   width: 12px;
   height: 12px;
@@ -2980,6 +2979,9 @@ body::before {
 }
 
 .source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--link);
   font-weight: 400;
   font-size: var(--text-sm);
@@ -2991,15 +2993,9 @@ body::before {
 }
 
 .source-link-text {
-  margin-right: 6px;
   &:hover {
     text-decoration: none;
   }
-}
-
-.source-link-icon {
-  width: 13px;
-  height: 13px;
 }
 
 table {
@@ -4916,14 +4912,21 @@ td {
 .external-link-icon {
   display: inline-block;
   flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.75;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
+  vertical-align: -0.15em;
+  opacity: 0.9;
+}
+
+a:hover .external-link-icon,
+a:focus-visible .external-link-icon {
+  opacity: 1;
 }
 
 .external-text-link {
