@@ -1,0 +1,494 @@
+import { COMPARE_PATH } from "./catalogView.js";
+import { getFuzzySearchWords, tokenizeSearchText, tokenMatchesHaystack } from "./fuzzySearch.js";
+import { buildGenerationIndex, getGenerationLineKey, getGenerationNeighbors } from "./generationLineage.js";
+import { formatCatalogDate, getProductImageUrl } from "./productFacts.js";
+import {
+  PRODUCT_LINE_GROUPS,
+  getEffectiveProductLine,
+  getMainProductLineLabel,
+  getProductLineGroup,
+} from "./productLineHierarchy.js";
+import { getModalSourceEntries, getProductStatusBadge } from "./productModal.js";
+import { formatProductDetailPrice, getProductPriceDisplay } from "./productPricing.js";
+import { productLinePriority } from "./productLinePriority.js";
+import {
+  formatProductReleaseAge,
+  getProductDateValue,
+  getProductReleaseCycle,
+  parseCatalogDate,
+} from "./releaseCycle.js";
+
+export const COMPARE_HEADING = "Compare";
+export const COMPARE_INTRO =
+  "Pick two or three Apple products and review price, status, and release timing side by side.";
+export const COMPARE_MIN_SLOTS = 2;
+export const COMPARE_MAX_SLOTS = 3;
+export const COMPARE_QUERY_KEY = "products";
+
+export const COMPARE_PRESET_SPECS = [
+  {
+    id: "iphone-generations",
+    label: "Latest iPhone vs previous",
+    kind: "line-generations",
+    lineKey: "iPhone",
+  },
+  {
+    id: "iphone-17-air",
+    label: "iPhone 17 vs iPhone Air",
+    kind: "named-pair",
+    names: ["iPhone 17", "iPhone Air"],
+    fallback: { kind: "latest-lines", productLines: ["iPhone", "iPhone Air"] },
+  },
+  {
+    id: "macbook-air-pro",
+    label: "MacBook Air vs MacBook Pro",
+    kind: "latest-lines",
+    productLines: ["MacBook Air", "MacBook Pro"],
+    preferredNames: ["MacBook Air 13-inch", "MacBook Pro 14-inch"],
+  },
+  {
+    id: "ipad-air-pro",
+    label: "iPad Air vs iPad Pro",
+    kind: "latest-lines",
+    productLines: ["iPad Air", "iPad Pro"],
+    preferredNames: ["iPad Air 11-inch", "iPad Pro 11-inch"],
+  },
+  {
+    id: "watch-ultra",
+    label: "Apple Watch vs Ultra",
+    kind: "latest-lines",
+    productLines: ["Apple Watch Series", "Apple Watch Ultra"],
+  },
+];
+
+const PRIORITY_INDEX = new Map(productLinePriority.map((line, index) => [line, index]));
+
+export function normalizeCompareSlugs(values, { max = COMPARE_MAX_SLOTS } = {}) {
+  const seen = new Set();
+  const slugs = [];
+
+  for (const value of values ?? []) {
+    const slug = String(value ?? "")
+      .trim()
+      .toLowerCase();
+    if (!slug || seen.has(slug)) {
+      continue;
+    }
+
+    seen.add(slug);
+    slugs.push(slug);
+    if (slugs.length >= max) {
+      break;
+    }
+  }
+
+  return slugs;
+}
+
+export function parseCompareProductSlugs(search = "") {
+  const params = new URLSearchParams(String(search).startsWith("?") ? String(search).slice(1) : search);
+  const raw = params.get(COMPARE_QUERY_KEY) || "";
+  return normalizeCompareSlugs(raw.split(","));
+}
+
+export function serializeCompareSearch(slugs) {
+  const normalized = normalizeCompareSlugs(slugs);
+  if (normalized.length === 0) {
+    return "";
+  }
+
+  return `?${COMPARE_QUERY_KEY}=${normalized.join(",")}`;
+}
+
+export function buildComparePath(slugs = []) {
+  return `${COMPARE_PATH}${serializeCompareSearch(slugs)}`;
+}
+
+export function getCompareShareUrl(slugs, origin = "") {
+  const base = String(origin || "").replace(/\/$/, "");
+  return `${base}${buildComparePath(slugs)}`;
+}
+
+export function findCatalogProduct(products, slug) {
+  const needle = String(slug || "")
+    .trim()
+    .toLowerCase();
+  if (!needle) {
+    return null;
+  }
+
+  return (products ?? []).find((product) => String(product?.fields?.slug || "").toLowerCase() === needle) ?? null;
+}
+
+export function resolveCompareProducts(products, slugs) {
+  return normalizeCompareSlugs(slugs)
+    .map((slug) => findCatalogProduct(products, slug))
+    .filter(Boolean);
+}
+
+function productDateMs(product) {
+  return parseCatalogDate(getProductDateValue(product)) ?? 0;
+}
+
+function isReleasedProduct(product) {
+  return product?.fields?.status === "released";
+}
+
+function isCurrentReleased(product) {
+  return isReleasedProduct(product) && product?.fields?.availability !== "discontinued";
+}
+
+function compareLatestCandidates(left, right) {
+  const currentDelta = Number(isCurrentReleased(right)) - Number(isCurrentReleased(left));
+  if (currentDelta !== 0) {
+    return currentDelta;
+  }
+
+  const dateDelta = productDateMs(right) - productDateMs(left);
+  if (dateDelta !== 0) {
+    return dateDelta;
+  }
+
+  return String(left?.fields?.productName || "").localeCompare(String(right?.fields?.productName || ""));
+}
+
+function pickLatestProduct(products, predicate) {
+  return (
+    [...(products ?? [])]
+      .filter((product) => isReleasedProduct(product) && predicate(product))
+      .sort(compareLatestCandidates)[0] ?? null
+  );
+}
+
+function findProductByName(products, name) {
+  const needle = String(name || "")
+    .trim()
+    .toLowerCase();
+  if (!needle) {
+    return null;
+  }
+
+  return (
+    pickLatestProduct(products, (product) => String(product?.fields?.productName || "").toLowerCase() === needle) ??
+    (products ?? []).find((product) => String(product?.fields?.productName || "").toLowerCase() === needle) ??
+    null
+  );
+}
+
+function nameIncludes(product, fragment) {
+  return String(product?.fields?.productName || "")
+    .toLowerCase()
+    .includes(String(fragment || "").toLowerCase());
+}
+
+function pickLatestOnLine(products, productLine, preferredName) {
+  const onLine = (products ?? []).filter((product) => {
+    if (productLine === "iPhone") {
+      return getGenerationLineKey(product) === "iPhone";
+    }
+    return getEffectiveProductLine(product) === productLine;
+  });
+  if (preferredName) {
+    const preferred = pickLatestProduct(
+      onLine,
+      (product) =>
+        nameIncludes(product, preferredName) && !/\bxdr\b|\bproled\b/i.test(product?.fields?.productName || ""),
+    );
+    if (preferred) {
+      return preferred;
+    }
+  }
+
+  return pickLatestProduct(onLine, (product) => !/\bxdr\b|\bproled\b/i.test(product?.fields?.productName || ""));
+}
+
+function resolveLineGenerations(products, lineKey) {
+  const index = buildGenerationIndex(products);
+  const line = index.get(lineKey);
+  const latest = pickLatestProduct(line?.products ?? [], () => true);
+  if (!latest) {
+    return [];
+  }
+
+  const neighbors = getGenerationNeighbors(latest, index);
+  const previous = neighbors.previous;
+  return [latest, previous].filter(Boolean);
+}
+
+function resolveNamedPair(products, spec) {
+  const resolved = (spec.names ?? []).map((name) => findProductByName(products, name)).filter(Boolean);
+  if (resolved.length >= 2) {
+    return resolved.slice(0, 2);
+  }
+
+  if (spec.fallback) {
+    return resolvePresetProducts(products, spec.fallback);
+  }
+
+  return resolved;
+}
+
+function resolveLatestLines(products, spec) {
+  return (spec.productLines ?? [])
+    .map((productLine, index) => pickLatestOnLine(products, productLine, spec.preferredNames?.[index]))
+    .filter(Boolean);
+}
+
+function resolvePresetProducts(products, spec) {
+  if (!spec) {
+    return [];
+  }
+
+  if (spec.kind === "line-generations") {
+    return resolveLineGenerations(products, spec.lineKey);
+  }
+
+  if (spec.kind === "named-pair") {
+    return resolveNamedPair(products, spec);
+  }
+
+  if (spec.kind === "latest-lines") {
+    return resolveLatestLines(products, spec);
+  }
+
+  return [];
+}
+
+export function resolveComparePresets(products) {
+  return COMPARE_PRESET_SPECS.map((spec) => {
+    const resolved = resolvePresetProducts(products, spec);
+    const slugs = normalizeCompareSlugs(resolved.map((product) => product.fields?.slug));
+    if (slugs.length < 2) {
+      return null;
+    }
+
+    return {
+      id: spec.id,
+      label: spec.label,
+      slugs,
+      products: resolved.slice(0, slugs.length),
+    };
+  }).filter(Boolean);
+}
+
+export function getDefaultCompareSlugs(products) {
+  return resolveComparePresets(products)[0]?.slugs ?? [];
+}
+
+export function getSuggestedCompareProducts(product, products, { excludeSlugs = [], limit = 4 } = {}) {
+  if (!product) {
+    return [];
+  }
+
+  const excluded = new Set(normalizeCompareSlugs([product.fields?.slug, ...excludeSlugs], { max: 50 }));
+  const suggestions = [];
+  const seen = new Set();
+
+  const add = (candidate) => {
+    const slug = candidate?.fields?.slug;
+    if (!slug || excluded.has(slug) || seen.has(slug)) {
+      return;
+    }
+    seen.add(slug);
+    suggestions.push(candidate);
+  };
+
+  const neighbors = getGenerationNeighbors(product, products);
+  add(neighbors.previous);
+  add(neighbors.next);
+
+  const categoryId = getProductLineGroup(getEffectiveProductLine(product))?.id;
+  const siblings = [...(products ?? [])]
+    .filter((candidate) => {
+      if (!isCurrentReleased(candidate)) {
+        return false;
+      }
+      return getProductLineGroup(getEffectiveProductLine(candidate))?.id === categoryId;
+    })
+    .sort(compareLatestCandidates);
+
+  siblings.forEach(add);
+  return suggestions.slice(0, limit);
+}
+
+function productMatchesQuery(product, query) {
+  const tokens = tokenizeSearchText(query);
+  if (tokens.length === 0) {
+    return true;
+  }
+
+  const haystack = [
+    product?.fields?.productName,
+    product?.fields?.productLine,
+    product?.fields?.slug,
+    getMainProductLineLabel(getEffectiveProductLine(product)),
+    product?.fields?.status,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  const fuzzyWords = getFuzzySearchWords(product);
+  return tokens.every((token) => tokenMatchesHaystack(token, haystack, fuzzyWords));
+}
+
+function comparePickerProducts(left, right) {
+  const leftLine = getEffectiveProductLine(left);
+  const rightLine = getEffectiveProductLine(right);
+  const leftPriority = PRIORITY_INDEX.get(leftLine) ?? Number.MAX_SAFE_INTEGER;
+  const rightPriority = PRIORITY_INDEX.get(rightLine) ?? Number.MAX_SAFE_INTEGER;
+  if (leftPriority !== rightPriority) {
+    return leftPriority - rightPriority;
+  }
+
+  const dateDelta = productDateMs(right) - productDateMs(left);
+  if (dateDelta !== 0) {
+    return dateDelta;
+  }
+
+  return String(left?.fields?.productName || "").localeCompare(String(right?.fields?.productName || ""));
+}
+
+export function getComparePickerGroups(products, { query = "", categoryId = null, excludeSlugs = [] } = {}) {
+  const excluded = new Set(normalizeCompareSlugs(excludeSlugs, { max: 50 }));
+  const filtered = [...(products ?? [])]
+    .filter((product) => product?.fields?.slug && !excluded.has(String(product.fields.slug).toLowerCase()))
+    .filter((product) => !categoryId || getProductLineGroup(getEffectiveProductLine(product))?.id === categoryId)
+    .filter((product) => productMatchesQuery(product, query))
+    .sort(comparePickerProducts);
+
+  const groups = PRODUCT_LINE_GROUPS.map((group) => ({
+    id: group.id,
+    label: group.label,
+    products: filtered.filter((product) => getProductLineGroup(getEffectiveProductLine(product))?.id === group.id),
+  })).filter((group) => group.products.length > 0);
+
+  const groupedIds = new Set(groups.flatMap((group) => group.products.map((product) => product.fields.slug)));
+  const ungrouped = filtered.filter((product) => !groupedIds.has(product.fields.slug));
+  if (ungrouped.length > 0) {
+    groups.push({ id: "other", label: "Other", products: ungrouped });
+  }
+
+  return groups;
+}
+
+export function getCompareCategoryOptions() {
+  return PRODUCT_LINE_GROUPS.map((group) => ({ id: group.id, label: group.label }));
+}
+
+function formatReleaseAgeLabel(product, cycle, now) {
+  const status = product?.fields?.status;
+  if (status === "rumored") {
+    return "Rumored";
+  }
+  if (status === "announced") {
+    return "Announced";
+  }
+
+  return cycle?.releaseAgeLabel || formatProductReleaseAge(product, now) || "";
+}
+
+function formatReleaseDateLabel(product) {
+  const status = product?.fields?.status;
+  if (status === "rumored") {
+    return "Rumored";
+  }
+
+  const released = formatCatalogDate(product?.fields?.releasedDate);
+  if (released) {
+    return released;
+  }
+
+  return formatCatalogDate(getProductDateValue(product));
+}
+
+export function buildCompareProductModel(product, catalogProducts, now = new Date()) {
+  if (!product) {
+    return null;
+  }
+
+  const cycle = getProductReleaseCycle(product, catalogProducts, now);
+  const badge = getProductStatusBadge(product, cycle);
+  const pricing = getProductPriceDisplay(product);
+  const productLine = getEffectiveProductLine(product);
+  const sources = getModalSourceEntries(product);
+
+  return {
+    slug: product.fields?.slug || "",
+    name: product.fields?.productName || "",
+    description: product.fields?.description || "",
+    status: product.fields?.status || "",
+    imageUrl: getProductImageUrl(product),
+    productLine,
+    categoryLabel: getMainProductLineLabel(productLine),
+    badge,
+    priceLabel: product.fields?.status === "rumored" ? "" : formatProductDetailPrice(product),
+    priceDisplay: pricing,
+    cycle,
+    verdict: cycle?.verdict || "",
+    verdictLabel: cycle?.verdictLabel || "",
+    cycleContext: cycle?.summary?.text || "",
+    releaseDateLabel: formatReleaseDateLabel(product),
+    releaseAgeLabel: formatReleaseAgeLabel(product, cycle, now),
+    announcedDateLabel: formatCatalogDate(product?.fields?.announcedDate),
+    features: Array.isArray(product.fields?.features) ? product.fields.features.filter(Boolean) : [],
+    sources,
+  };
+}
+
+export function buildCompareRows(models) {
+  const columns = (models ?? []).filter(Boolean);
+  const hasAnnouncement = columns.some((model) => model.announcedDateLabel);
+  const hasSources = columns.some((model) => model.sources?.length);
+  const hasFeatures = columns.some((model) => model.features?.length);
+
+  return [
+    { id: "buyers-guide", label: "Buyer's Guide" },
+    { id: "release", label: "Release Date & Age" },
+    hasAnnouncement ? { id: "announced", label: "Announcement Date" } : null,
+    { id: "product-line", label: "Product Line" },
+    { id: "overview", label: "Overview" },
+    hasFeatures ? { id: "features", label: "What's New" } : null,
+    hasSources ? { id: "sources", label: "Official Sources" } : null,
+  ].filter(Boolean);
+}
+
+export function getCompareSlotCount(selectedCount, requestedSlots = COMPARE_MIN_SLOTS) {
+  const filled = Math.max(0, Number(selectedCount) || 0);
+  const requested = Math.max(COMPARE_MIN_SLOTS, Number(requestedSlots) || COMPARE_MIN_SLOTS);
+  return Math.min(COMPARE_MAX_SLOTS, Math.max(COMPARE_MIN_SLOTS, filled, requested));
+}
+
+export function swapCompareSlugs(slugs, fromIndex, toIndex) {
+  const next = [...normalizeCompareSlugs(slugs, { max: COMPARE_MAX_SLOTS })];
+  if (fromIndex < 0 || toIndex < 0 || fromIndex >= next.length || toIndex >= next.length || fromIndex === toIndex) {
+    return next;
+  }
+
+  const current = next[fromIndex];
+  next[fromIndex] = next[toIndex];
+  next[toIndex] = current;
+  return next;
+}
+
+export function replaceCompareSlug(slugs, index, nextSlug, slotCount = COMPARE_MIN_SLOTS) {
+  const current = [...(slugs ?? [])];
+  while (current.length < slotCount) {
+    current.push("");
+  }
+
+  const normalizedNext = String(nextSlug || "")
+    .trim()
+    .toLowerCase();
+  if (!normalizedNext) {
+    current[index] = "";
+    return current.filter(Boolean);
+  }
+
+  const duplicateIndex = current.findIndex((slug, slugIndex) => slugIndex !== index && slug === normalizedNext);
+  if (duplicateIndex >= 0) {
+    return current.filter(Boolean);
+  }
+
+  current[index] = normalizedNext;
+  return normalizeCompareSlugs(current);
+}

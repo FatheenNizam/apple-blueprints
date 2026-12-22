@@ -12,7 +12,12 @@ test("browser catalog modules never call the Contentful CDA", async () => {
     "src/fetchSiteContentData.js",
     "src/catalogSnapshot.js",
     "src/App.jsx",
+    "src/Compare.jsx",
+    "src/compareCatalog.js",
     "src/index.jsx",
+    "scripts/sitemap.js",
+    "scripts/prerender.js",
+    "scripts/prerender-build.js",
   ];
 
   for (const file of files) {

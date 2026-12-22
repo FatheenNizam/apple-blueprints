@@ -7,23 +7,22 @@ import {
   STATIC_SITEMAP_PATHS,
   buildSitemapXml,
   collectSitemapPaths,
-  getContentfulConfig,
   writeSitemap,
 } from "../scripts/sitemap.js";
 
-test("static sitemap always includes the timeline, buyers guide, and explore", () => {
+test("static sitemap always includes the timeline, buyers guide, explore, and compare", () => {
   const xml = buildSitemapXml(STATIC_SITEMAP_PATHS);
   assert.match(xml, /https:\/\/appleblueprints.com\//);
   assert.match(xml, /https:\/\/appleblueprints.com\/buyers-guide/);
   assert.match(xml, /https:\/\/appleblueprints.com\/explore/);
-  assert.equal(getContentfulConfig({}), null);
+  assert.match(xml, /https:\/\/appleblueprints.com\/compare/);
 });
 
 test("sitemap generation skips product URLs when the snapshot is missing", async () => {
   const paths = await collectSitemapPaths({
     snapshotPath: join(tmpdir(), "apple-blueprints-missing-catalog-snapshot.json"),
   });
-  assert.deepEqual(paths, ["/", "/buyers-guide", "/explore"]);
+  assert.deepEqual(paths, ["/", "/buyers-guide", "/explore", "/compare"]);
 });
 
 test("sitemap generation adds product routes from the static snapshot", async () => {
@@ -35,7 +34,14 @@ test("sitemap generation adds product routes from the static snapshot", async ()
     },
   });
 
-  assert.deepEqual(paths, ["/", "/buyers-guide", "/explore", "/product/iphone-18-pro", "/product/mac-mini-m6-m5-pro"]);
+  assert.deepEqual(paths, [
+    "/",
+    "/buyers-guide",
+    "/explore",
+    "/compare",
+    "/product/iphone-18-pro",
+    "/product/mac-mini-m6-m5-pro",
+  ]);
 });
 
 test("sitemap generation never throws when the snapshot cannot be read", async () => {
@@ -46,7 +52,7 @@ test("sitemap generation never throws when the snapshot cannot be read", async (
     snapshotPath: join(dir, "missing-catalog-data.json"),
   });
 
-  assert.deepEqual(result.paths, ["/", "/buyers-guide", "/explore"]);
+  assert.deepEqual(result.paths, ["/", "/buyers-guide", "/explore", "/compare"]);
   const xml = await readFile(outFile, "utf8");
   assert.match(xml, /<urlset /);
 });

@@ -3,7 +3,7 @@ import { dirname } from "node:path";
 import { DEFAULT_SNAPSHOT_PATH, getSnapshotProducts, readCatalogSnapshot } from "./read-catalog-snapshot.js";
 
 export const SITE_ORIGIN = "https://appleblueprints.com";
-export const STATIC_SITEMAP_PATHS = ["/", "/buyers-guide", "/explore"];
+export const STATIC_SITEMAP_PATHS = ["/", "/buyers-guide", "/explore", "/compare"];
 
 export function escapeXml(value) {
   return String(value)
@@ -24,18 +24,6 @@ export function buildSitemapXml(paths) {
     .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
-}
-
-export function getContentfulConfig(env = {}) {
-  const space = env.VITE_CONTENTFUL_SPACE_ID || env.CONTENTFUL_SPACE_ID;
-  const accessToken = env.VITE_CONTENTFUL_ACCESS_TOKEN || env.CONTENTFUL_ACCESS_TOKEN;
-  const environment = env.VITE_CONTENTFUL_ENVIRONMENT_ID || env.CONTENTFUL_ENVIRONMENT_ID || "master";
-
-  if (!space || !accessToken) {
-    return null;
-  }
-
-  return { space, accessToken, environment };
 }
 
 export async function fetchProductSitemapPaths({ snapshot, snapshotPath = DEFAULT_SNAPSHOT_PATH } = {}) {

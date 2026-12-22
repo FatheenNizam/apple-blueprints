@@ -71,7 +71,7 @@ test("explore hub lists categories, current models, upcoming products, and budge
   await expect(page.locator(".explore-quick-link", { hasText: "See every product by year" })).toBeVisible();
   await expect(page.locator(".explore-quick-link", { hasText: "Should I buy now or wait?" })).toBeVisible();
   await expect(page.locator("#product-search-input")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Compare" })).toHaveCount(0);
+  await expect(page.locator(".navbar-links").getByRole("link", { name: "Compare" })).toBeVisible();
 });
 
 test("category tiles filter the lineup and All categories resets the page", async ({ page }) => {
@@ -146,6 +146,7 @@ test("explore stays uncrowded at tablet width", async ({ page }) => {
   await expect(page.locator(".navbar-links").getByRole("link", { name: "Explore" })).toBeVisible();
   await expect(page.locator(".navbar-links").getByRole("link", { name: "Timeline" })).toBeVisible();
   await expect(page.locator(".navbar-links").getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
+  await expect(page.locator(".navbar-links").getByRole("link", { name: "Compare" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await expectNoAxeViolations(page);
 });

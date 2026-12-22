@@ -3,16 +3,21 @@ import React from "react";
 export function CatalogSkeleton({ view }) {
   const isBuyGuide = view === "buy-guide";
   const isExplore = view === "explore";
-  const heading = isExplore ? "Explore" : isBuyGuide ? "Buyer's Guide" : "Timeline";
-  const intro = isExplore
-    ? "Browse Apple products by category, budget, or what's coming next."
-    : isBuyGuide
-      ? "See what's good to buy today and what's worth waiting for."
-      : "Track rumored, announced, and released Apple products by year.";
+  const isCompare = view === "compare";
+  const heading = isCompare ? "Compare" : isExplore ? "Explore" : isBuyGuide ? "Buyer's Guide" : "Timeline";
+  const intro = isCompare
+    ? "Pick two or three Apple products and review price, status, and release timing side by side."
+    : isExplore
+      ? "Browse Apple products by category, budget, or what's coming next."
+      : isBuyGuide
+        ? "See what's good to buy today and what's worth waiting for."
+        : "Track rumored, announced, and released Apple products by year.";
 
   return (
     <div
-      className={`section catalog-skeleton${isBuyGuide ? " is-buy-guide" : isExplore ? " is-explore" : " is-timeline"}`}
+      className={`section catalog-skeleton${
+        isBuyGuide ? " is-buy-guide" : isExplore ? " is-explore" : isCompare ? " is-compare" : " is-timeline"
+      }`}
       role="status"
       aria-live="polite"
       aria-busy="true"

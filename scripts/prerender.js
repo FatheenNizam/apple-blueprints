@@ -175,3 +175,14 @@ export async function writeExploreHtmlPage({ outDir } = {}) {
   await writeFile(outFile, html, "utf8");
   return { outFile, title: seo.title, html };
 }
+
+export async function writeCompareHtmlPage({ outDir } = {}) {
+  const indexPath = join(outDir, "index.html");
+  const template = await readFile(indexPath, "utf8");
+  const seo = getRouteSeo({ pathname: "/compare" });
+  const html = injectProductSeo(template, seo);
+  const outFile = join(outDir, "compare", "index.html");
+  await mkdir(dirname(outFile), { recursive: true });
+  await writeFile(outFile, html, "utf8");
+  return { outFile, title: seo.title, html };
+}

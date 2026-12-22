@@ -1,11 +1,14 @@
 export const TIMELINE_VIEW = "timeline";
 export const BUY_GUIDE_VIEW = "buy-guide";
 export const EXPLORE_VIEW = "explore";
+export const COMPARE_VIEW = "compare";
 export const BUYERS_GUIDE_PATH = "/buyers-guide";
 export const EXPLORE_PATH = "/explore";
+export const COMPARE_PATH = "/compare";
 export const DEFAULT_DOCUMENT_TITLE = "Apple Blueprints | Keeping track of Apple's upcoming products";
 export const BUYERS_GUIDE_DOCUMENT_TITLE = "Buyer's Guide | Apple Blueprints";
 export const EXPLORE_DOCUMENT_TITLE = "Explore Apple Products | Apple Blueprints";
+export const COMPARE_DOCUMENT_TITLE = "Compare Apple Products | Apple Blueprints";
 
 const LEGACY_BUY_GUIDE_VIEWS = new Set(["buy-or-wait", "buy-guide", "buyers-guide"]);
 
@@ -29,6 +32,11 @@ export function isExplorePath(pathname = "/") {
   return path === EXPLORE_PATH || path.startsWith(`${EXPLORE_PATH}/`);
 }
 
+export function isComparePath(pathname = "/") {
+  const path = normalizePathname(pathname);
+  return path === COMPARE_PATH || path.startsWith(`${COMPARE_PATH}/`);
+}
+
 export function getCatalogViewFromPath(pathname = "/") {
   if (isBuyersGuidePath(pathname)) {
     return BUY_GUIDE_VIEW;
@@ -36,6 +44,10 @@ export function getCatalogViewFromPath(pathname = "/") {
 
   if (isExplorePath(pathname)) {
     return EXPLORE_VIEW;
+  }
+
+  if (isComparePath(pathname)) {
+    return COMPARE_VIEW;
   }
 
   return TIMELINE_VIEW;
@@ -48,6 +60,10 @@ export function getCatalogHomePath(pathname = "/") {
 
   if (isExplorePath(pathname)) {
     return EXPLORE_PATH;
+  }
+
+  if (isComparePath(pathname)) {
+    return COMPARE_PATH;
   }
 
   return "/";
@@ -66,6 +82,10 @@ export function getProductDetailPath(slug, pathname = "/") {
     return `${EXPLORE_PATH}/product/${slug}`;
   }
 
+  if (isComparePath(pathname)) {
+    return `${COMPARE_PATH}/product/${slug}`;
+  }
+
   return `/product/${slug}`;
 }
 
@@ -76,6 +96,10 @@ export function getCatalogDocumentTitle(pathname = "/") {
 
   if (isExplorePath(pathname)) {
     return EXPLORE_DOCUMENT_TITLE;
+  }
+
+  if (isComparePath(pathname)) {
+    return COMPARE_DOCUMENT_TITLE;
   }
 
   return DEFAULT_DOCUMENT_TITLE;
@@ -93,7 +117,7 @@ const LEGACY_PRODUCT_SLUGS = {
 
 export function getLegacyProductRedirect(pathname = "/") {
   const path = normalizePathname(pathname);
-  const match = path.match(/^(?:\/(?:buyers-guide|explore))?\/product\/([^/]+)$/);
+  const match = path.match(/^(?:\/(?:buyers-guide|explore|compare))?\/product\/([^/]+)$/);
   if (!match) {
     return null;
   }

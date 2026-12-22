@@ -1,11 +1,18 @@
 import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
+import { BUYERS_GUIDE_PATH, COMPARE_PATH, EXPLORE_PATH } from "./catalogView";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
 
 const TAGLINE = "Tracking rumored, announced, and released Apple hardware.";
+const CATALOG_LINKS = [
+  { text: "Timeline", url: "/" },
+  { text: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
+  { text: "Explore", url: EXPLORE_PATH },
+  { text: "Compare", url: COMPARE_PATH },
+];
 const DISCLAIMER =
   "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.";
 
@@ -64,6 +71,13 @@ export function Footer({ lastUpdated }) {
         >
           <BrandLogo />
         </Link>
+        <nav className="footer-nav footer-catalog-nav" aria-label="Catalog">
+          {CATALOG_LINKS.map((item) => (
+            <Link key={item.url} className="footer-nav-link" to={item.url}>
+              {item.text}
+            </Link>
+          ))}
+        </nav>
         {footerItems.length > 0 && (
           <nav className="footer-nav" aria-label="Footer links">
             {footerItems.map((item) => {

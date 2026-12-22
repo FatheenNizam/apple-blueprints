@@ -2,9 +2,11 @@ import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   BUYERS_GUIDE_PATH,
+  COMPARE_PATH,
   EXPLORE_PATH,
   getCatalogHomePath,
   isBuyersGuidePath,
+  isComparePath,
   isExplorePath,
 } from "./catalogView";
 import { ProductFiltersContext } from "./ProductFiltersContext";
@@ -20,6 +22,7 @@ const FALLBACK_MENU_ITEMS = [
   { title: "Timeline", url: "/" },
   { title: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
   { title: "Explore", url: EXPLORE_PATH },
+  { title: "Compare", url: COMPARE_PATH },
 ];
 
 function normalizeMenuItems(menuItems) {
@@ -71,6 +74,10 @@ function isNavItemCurrent(url, pathname) {
 
   if (path === EXPLORE_PATH) {
     return isExplorePath(pathname);
+  }
+
+  if (path === COMPARE_PATH) {
+    return isComparePath(pathname);
   }
 
   return pathname === path;

@@ -51,6 +51,15 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   );
   expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/explore");
   expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
+
+  await page.goto("/compare");
+  await expect(page).toHaveTitle("Compare Apple Products | Apple Blueprints");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://appleblueprints.com/compare");
+  expect(await readMeta(page, 'meta[name="description"]')).toBe(
+    "Compare two or three Apple products side by side by price, status, and release timing.",
+  );
+  expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/compare");
+  expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
 });
 
 test("archived MagSafe charger slug redirects to the published product", async ({ page }) => {
@@ -156,7 +165,7 @@ test("catalog pages never request the Contentful CDA", async ({ page }) => {
     }
   });
 
-  for (const path of ["/", "/buyers-guide/", "/explore/", "/product/iphone-17/"]) {
+  for (const path of ["/", "/buyers-guide/", "/explore/", "/compare/", "/product/iphone-17/"]) {
     await page.goto(path);
     await page.locator("#navbar").waitFor();
     await page.locator("#footer").waitFor();
@@ -177,11 +186,17 @@ test("production build emits robots.txt, sitemap.xml, favicon, and manifest", as
   expect(sitemap).toContain("https://appleblueprints.com/");
   expect(sitemap).toContain("https://appleblueprints.com/buyers-guide");
   expect(sitemap).toContain("https://appleblueprints.com/explore");
+  expect(sitemap).toContain("https://appleblueprints.com/compare");
   if (existsSync(resolve(dist, "explore/index.html"))) {
     const exploreHtml = readFileSync(resolve(dist, "explore/index.html"), "utf8");
     expect(exploreHtml).toContain("Explore Apple Products | Apple Blueprints");
     expect(exploreHtml).toContain('rel="canonical" href="https://appleblueprints.com/explore"');
     expect(exploreHtml).toContain("CollectionPage");
+  }
+  if (existsSync(resolve(dist, "compare/index.html"))) {
+    const compareHtml = readFileSync(resolve(dist, "compare/index.html"), "utf8");
+    expect(compareHtml).toContain("Compare Apple Products | Apple Blueprints");
+    expect(compareHtml).toContain('rel="canonical" href="https://appleblueprints.com/compare"');
   }
   if (existsSync(resolve(dist, "product/iphone-18-pro/index.html"))) {
     const productHtml = readFileSync(resolve(dist, "product/iphone-18-pro/index.html"), "utf8");
