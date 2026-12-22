@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
 import { ContentfulLivePreview } from "@contentful/live-preview";
 import { formatDistanceToNow } from "date-fns";
@@ -9,6 +9,7 @@ import { CatalogContext } from "./CatalogContext";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { router } from "./router";
 import { getProductDetailPath } from "./catalogView";
+import { buildComparePath } from "./compareCatalog";
 import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy";
 import {
   formatProductHeroDate,
@@ -206,6 +207,10 @@ export function ProductProfile({ product, onDismiss }) {
                       ></i>
                       <span>{copyState === "copied" ? "Copied" : "Copy link"}</span>
                     </button>
+                    <Link className="product-hero-action" to={buildComparePath([updatedProduct.fields.slug])}>
+                      <i className="fa-solid fa-table-columns" aria-hidden="true"></i>
+                      <span>Compare</span>
+                    </Link>
                     <a
                       href={`mailto:appleblueprints@gmail.com?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
                       target="_blank"

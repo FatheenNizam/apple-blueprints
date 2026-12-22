@@ -3,7 +3,12 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { injectProductSeo, writeExploreHtmlPage, writeProductHtmlPages } from "../scripts/prerender.js";
+import {
+  injectProductSeo,
+  writeCompareHtmlPage,
+  writeExploreHtmlPage,
+  writeProductHtmlPages,
+} from "../scripts/prerender.js";
 import { getRouteSeo } from "../src/seo.js";
 
 const template = `<!doctype html>
@@ -91,7 +96,9 @@ test("product HTML prerender writes per-product files when Contentful responds",
           },
         ],
         includes: {
-          Asset: [{ sys: { id: "asset" }, fields: { file: { url: "//images.ctfassets.net/example/iphone-18-pro.png" } } }],
+          Asset: [
+            { sys: { id: "asset" }, fields: { file: { url: "//images.ctfassets.net/example/iphone-18-pro.png" } } },
+          ],
         },
       }),
     }),
@@ -113,6 +120,18 @@ test("explore HTML prerender writes collection metadata without Contentful", asy
   assert.match(html, /property="og:type" content="website"/);
   assert.match(html, /"CollectionPage"/);
   assert.match(html, /Browse Apple products by category, budget, or what's coming next\./);
+});
+
+test("compare HTML prerender writes page metadata without Contentful", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-compare-prerender-"));
+  await writeFile(join(dir, "index.html"), template, "utf8");
+  const result = await writeCompareHtmlPage({ outDir: dir });
+  const html = await readFile(join(dir, "compare/index.html"), "utf8");
+  assert.equal(result.title, "Compare Apple Products | Apple Blueprints");
+  assert.match(html, /<title>Compare Apple Products \| Apple Blueprints<\/title>/);
+  assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/compare"/);
+  assert.match(html, /property="og:type" content="website"/);
+  assert.match(html, /Compare two or three Apple products side by side by price, status, and release timing\./);
 });
 
 test("product HTML prerender never throws when Contentful fails", async () => {

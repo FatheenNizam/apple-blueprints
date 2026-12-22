@@ -1,0 +1,192 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import fs from "node:fs";
+
+const ARTIFACTS = "/opt/cursor/artifacts";
+
+async function expectNoHorizontalOverflow(page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function expectNoAxeViolations(page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+}
+
+function collectPageErrors(page) {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  return errors;
+}
+
+async function waitForCompare(page) {
+  await expect(page.getByRole("heading", { name: "Compare" })).toBeVisible();
+  await expect(page.locator(".compare-header-title").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test.beforeAll(() => {
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+});
+
+test("compare default state loads a live preset with paired pills and unlocked prices", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/compare");
+  await waitForCompare(page);
+  await expect(page).toHaveURL(/\/compare\?products=/);
+  await expect(page.getByRole("button", { name: "Latest iPhone vs previous" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "iPhone 17 vs iPhone Air" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "MacBook Air vs MacBook Pro" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "iPad Air vs iPad Pro" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apple Watch vs Ultra" })).toBeVisible();
+  await expect(page.locator(".compare-header-title")).toHaveCount(2);
+  await expect(
+    page.locator(".compare-header-card").first().locator(".product-availability-badge").nth(0),
+  ).toContainText("Available");
+  await expect(page.getByText(/From \$[0-9,]+ USD/).first()).toBeVisible();
+  await expect(page.getByText(/carrier|activated/i)).toHaveCount(0);
+  await expect(page.getByRole("rowheader", { name: "Buyer's Guide" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "Release Date & Age" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("presets, picking, swapping, removing, and URL persistence work", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/compare");
+  await waitForCompare(page);
+
+  await page.getByRole("button", { name: "iPhone 17 vs iPhone Air" }).click();
+  await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-air/);
+  await expect(page.locator(".compare-header-title", { hasText: "iPhone 17" })).toBeVisible();
+  await expect(page.locator(".compare-header-title", { hasText: "iPhone Air" })).toBeVisible();
+  await expect(page.locator(".compare-header-price", { hasText: "From $929 USD" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Swap" }).click();
+  await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17/);
+
+  await page.reload();
+  await waitForCompare(page);
+  await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17/);
+  await expect(page.locator(".compare-header-title").nth(0)).toHaveText("iPhone Air");
+
+  await page.getByRole("button", { name: "Add product" }).click();
+  await expect(page.locator(".compare-slot")).toHaveCount(3);
+  await page.locator(".compare-slot-trigger").nth(2).click();
+  await page.locator("#compare-picker-search").fill("MacBook Air 13");
+  await page.locator(".compare-picker-option", { hasText: "MacBook Air 13-inch (M5)" }).click();
+  await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17(?:,|%2C)macbook-air-13-inch-m5/);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
+
+  await page.locator(".compare-slot").nth(2).getByRole("button", { name: "Remove" }).click();
+  await expect(page.locator(".compare-header-title")).toHaveCount(2);
+  await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17/);
+
+  await page.locator(".compare-slot-trigger").nth(1).click();
+  await page.getByRole("tab", { name: "Mac" }).click();
+  await page.locator("#compare-picker-search").fill("MacBook Pro 14-inch (M6)");
+  await page.getByRole("option", { name: /MacBook Pro 14-inch \(M6\)/ }).click();
+  await expect(page.locator(".compare-header-title", { hasText: "MacBook Pro 14-inch (M6)" })).toBeVisible();
+
+  await expectNoHorizontalOverflow(page);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("product modal Compare button preselects that product", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.goto("/product/iphone-17");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "iPhone 17" })).toBeVisible();
+  await dialog.getByRole("link", { name: "Compare" }).click();
+  await expect(page).toHaveURL(/\/compare\?products=iphone-17$/);
+  await waitForCompare(page);
+  await expect(page.locator(".compare-slot-trigger").nth(0)).toHaveText("iPhone 17");
+  await expect(page.locator(".compare-slot-trigger").nth(1)).toHaveText("Choose a product");
+  await expect(page.getByRole("button", { name: "iPhone 16" })).toBeVisible();
+  await page.getByRole("button", { name: "iPhone 16" }).click();
+  await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-16/);
+  await expectNoHorizontalOverflow(page);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("product titles open the modal without resetting the comparison", async ({ page }) => {
+  await page.goto("/compare?products=iphone-17,iphone-air");
+  await waitForCompare(page);
+  await page.locator(".compare-header-title", { hasText: "iPhone 17" }).click();
+  await expect(page).toHaveURL(/\/compare\/product\/iphone-17\?products=iphone-17(?:,|%2C)iphone-air/);
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 17" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/compare\?products=iphone-17(?:,|%2C)iphone-air/);
+  await expect(page.locator(".compare-header-title", { hasText: "iPhone Air" })).toBeVisible();
+});
+
+test("copy link copies the shareable comparison URL", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/compare?products=iphone-17,iphone-air");
+  await waitForCompare(page);
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/\/compare\?products=iphone-17(?:,|%2C)iphone-air/);
+});
+
+const viewports = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1440, height: 900 },
+];
+
+for (const viewport of viewports) {
+  for (const colorScheme of ["light", "dark"]) {
+    test.describe(`compare ${viewport.name} ${colorScheme}`, () => {
+      test.use({
+        viewport: { width: viewport.width, height: viewport.height },
+        colorScheme,
+      });
+
+      test("layout, overflow, WCAG AA, and screenshots", async ({ page }) => {
+        const errors = collectPageErrors(page);
+        await page.goto("/compare?products=iphone-17,iphone-16");
+        await waitForCompare(page);
+        await expect(page.locator(".compare-header-price", { hasText: "From $929 USD" })).toBeVisible();
+        await expect(page.locator(".compare-header-price", { hasText: "From $829 USD" })).toBeVisible();
+        await expect(page.locator(".product-availability-badge", { hasText: "Latest model" }).first()).toBeVisible();
+        await expect(page.locator(".product-availability-badge", { hasText: "Older gen" }).first()).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+        await expectNoAxeViolations(page);
+
+        if (viewport.name === "desktop" && colorScheme === "light") {
+          await page.screenshot({ path: `${ARTIFACTS}/compare-desktop-light.png`, fullPage: true });
+        }
+        if (viewport.name === "mobile" && colorScheme === "dark") {
+          await page.screenshot({ path: `${ARTIFACTS}/compare-mobile-dark.png`, fullPage: true });
+        }
+
+        if (viewport.name === "mobile") {
+          await page.getByRole("button", { name: "Add product" }).click();
+          await page.locator(".compare-slot-trigger").nth(2).click();
+          await page.getByRole("option", { name: "iPhone Air iPhone Air" }).click();
+          await expect(page.locator(".compare-header-title")).toHaveCount(3);
+          await expectNoHorizontalOverflow(page);
+        }
+
+        expect(errors, errors.join("\n")).toEqual([]);
+      });
+    });
+  }
+}
+
+test("trailing slash compare route resolves", async ({ page }) => {
+  await page.goto("/compare/");
+  await expect(page).toHaveURL(/\/compare(\?products=.*)?$/);
+  await waitForCompare(page);
+});

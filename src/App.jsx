@@ -33,6 +33,7 @@ import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLin
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 import { CatalogContext } from "./CatalogContext";
 import { BuyGuide } from "./BuyGuide";
+import { Compare } from "./Compare";
 import { Explore } from "./Explore";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 import { useScrollRestoration } from "./useScrollRestoration";
@@ -383,13 +384,15 @@ export function App() {
                   <NotFound />
                 ) : (
                   <>
-                    {catalogView !== "explore" && <ProductFilters />}
+                    {catalogView !== "explore" && catalogView !== "compare" && <ProductFilters />}
                     {isCatalogLoading ? (
                       <CatalogSkeleton view={catalogView} />
                     ) : catalogView === "buy-guide" ? (
                       <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />
                     ) : catalogView === "explore" ? (
                       <Explore products={catalogProducts} />
+                    ) : catalogView === "compare" ? (
+                      <Compare products={catalogProducts} />
                     ) : (
                       <div id="product-timeline" className="section timeline-page">
                         <div className="buy-guide-header">

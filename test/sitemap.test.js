@@ -11,11 +11,12 @@ import {
   writeSitemap,
 } from "../scripts/sitemap.js";
 
-test("static sitemap always includes the timeline, buyers guide, and explore", () => {
+test("static sitemap always includes the timeline, buyers guide, explore, and compare", () => {
   const xml = buildSitemapXml(STATIC_SITEMAP_PATHS);
   assert.match(xml, /https:\/\/appleblueprints.com\//);
   assert.match(xml, /https:\/\/appleblueprints.com\/buyers-guide/);
   assert.match(xml, /https:\/\/appleblueprints.com\/explore/);
+  assert.match(xml, /https:\/\/appleblueprints.com\/compare/);
   assert.equal(getContentfulConfig({}), null);
 });
 
@@ -23,7 +24,7 @@ test("sitemap generation skips Contentful when env vars are missing", async () =
   const paths = await collectSitemapPaths({}, async () => {
     throw new Error("fetch should not run without Contentful env vars");
   });
-  assert.deepEqual(paths, ["/", "/buyers-guide", "/explore"]);
+  assert.deepEqual(paths, ["/", "/buyers-guide", "/explore", "/compare"]);
 });
 
 test("sitemap generation adds product routes when Contentful responds", async () => {
@@ -41,7 +42,14 @@ test("sitemap generation adds product routes when Contentful responds", async ()
     }),
   );
 
-  assert.deepEqual(paths, ["/", "/buyers-guide", "/explore", "/product/iphone-18-pro", "/product/mac-mini-m6-m5-pro"]);
+  assert.deepEqual(paths, [
+    "/",
+    "/buyers-guide",
+    "/explore",
+    "/compare",
+    "/product/iphone-18-pro",
+    "/product/mac-mini-m6-m5-pro",
+  ]);
 });
 
 test("sitemap generation never throws when Contentful fails", async () => {
@@ -58,7 +66,7 @@ test("sitemap generation never throws when Contentful fails", async () => {
     },
   });
 
-  assert.deepEqual(result.paths, ["/", "/buyers-guide", "/explore"]);
+  assert.deepEqual(result.paths, ["/", "/buyers-guide", "/explore", "/compare"]);
   const xml = await readFile(outFile, "utf8");
   assert.match(xml, /<urlset /);
 });

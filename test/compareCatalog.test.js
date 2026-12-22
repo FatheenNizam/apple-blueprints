@@ -1,0 +1,261 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  buildComparePath,
+  buildCompareProductModel,
+  buildCompareRows,
+  getCompareShareUrl,
+  getDefaultCompareSlugs,
+  getComparePickerGroups,
+  getSuggestedCompareProducts,
+  normalizeCompareSlugs,
+  parseCompareProductSlugs,
+  replaceCompareSlug,
+  resolveComparePresets,
+  serializeCompareSearch,
+  swapCompareSlugs,
+} from "../src/compareCatalog.js";
+
+const NOW = new Date("2026-12-21T12:00:00Z");
+
+function product(fields, id = fields.slug) {
+  return { sys: { id }, fields };
+}
+
+const catalog = [
+  product({
+    slug: "iphone-17",
+    productName: "iPhone 17",
+    productLine: "iPhone",
+    status: "released",
+    availability: "current",
+    releasedDate: "2025-09-19",
+    announcedDate: "2025-09-09",
+    currentPriceUsd: 929,
+    description: "The latest numbered iPhone.",
+    features: ["A19 chip", "Camera Control"],
+    sources: [{ fields: { title: "Apple - iPhone 17", url: "https://www.apple.com/iphone-17/" } }],
+  }),
+  product({
+    slug: "iphone-16",
+    productName: "iPhone 16",
+    productLine: "iPhone",
+    status: "released",
+    availability: "current",
+    releasedDate: "2024-09-20",
+    announcedDate: "2024-09-09",
+    currentPriceUsd: 829,
+    description: "The previous numbered iPhone.",
+    features: ["A18 chip"],
+  }),
+  product({
+    slug: "iphone-air",
+    productName: "iPhone Air",
+    productLine: "iPhone Air",
+    status: "released",
+    availability: "current",
+    releasedDate: "2025-09-19",
+    currentPriceUsd: 999,
+    description: "The thin iPhone.",
+    features: ["Titanium frame"],
+  }),
+  product({
+    slug: "iphone-duo",
+    productName: "iPhone Duo",
+    productLine: "iPhone",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-10-23",
+    currentPriceUsd: 1999,
+    description: "A foldable iPhone.",
+    generation: 1,
+  }),
+  product({
+    slug: "macbook-air-13-inch-m5",
+    productName: "MacBook Air 13-inch (M5)",
+    productLine: "MacBook Air",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-03-11",
+    currentPriceUsd: 1299,
+    description: "The latest MacBook Air.",
+  }),
+  product({
+    slug: "macbook-pro-14-inch-m6",
+    productName: "MacBook Pro 14-inch (M6)",
+    productLine: "MacBook Pro",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-11-06",
+    currentPriceUsd: 1999,
+    description: "The latest MacBook Pro.",
+  }),
+  product({
+    slug: "macbook-pro-14-inch-proled-xdr",
+    productName: "MacBook Pro 14-inch (PROLED XDR)",
+    productLine: "MacBook Pro",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-11-06",
+    currentPriceUsd: 2499,
+    description: "The XDR MacBook Pro.",
+  }),
+  product({
+    slug: "ipad-air-11-inch-m4",
+    productName: "iPad Air 11-inch (M4)",
+    productLine: "iPad Air",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-03-11",
+    currentPriceUsd: 599,
+    description: "The latest iPad Air.",
+  }),
+  product({
+    slug: "ipad-pro-11-inch-m5",
+    productName: "iPad Pro 11-inch (M5)",
+    productLine: "iPad Pro",
+    status: "released",
+    availability: "current",
+    releasedDate: "2025-10-22",
+    currentPriceUsd: 999,
+    description: "The latest iPad Pro.",
+  }),
+  product({
+    slug: "apple-watch-series-12",
+    productName: "Apple Watch Series 12",
+    productLine: "Apple Watch Series",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-09-18",
+    currentPriceUsd: 399,
+    description: "The latest Apple Watch.",
+  }),
+  product({
+    slug: "apple-watch-ultra-4",
+    productName: "Apple Watch Ultra 4",
+    productLine: "Apple Watch Ultra",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-09-18",
+    currentPriceUsd: 799,
+    description: "The latest Apple Watch Ultra.",
+  }),
+  product({
+    slug: "iphone-13",
+    productName: "iPhone 13",
+    productLine: "iPhone",
+    status: "released",
+    availability: "discontinued",
+    releasedDate: "2021-09-24",
+    launchPriceUsd: 829,
+    description: "A discontinued iPhone.",
+  }),
+  product({
+    slug: "iphone-18",
+    productName: "iPhone 18",
+    productLine: "iPhone",
+    status: "rumored",
+    rumoredDate: "2027-03-15",
+    description: "A rumored iPhone.",
+  }),
+];
+
+test("query parsing keeps unique slugs and caps the comparison at three products", () => {
+  assert.deepEqual(parseCompareProductSlugs("?products=iphone-17,iphone-16"), ["iphone-17", "iphone-16"]);
+  assert.deepEqual(parseCompareProductSlugs("products=iPhone-17,iphone-17,iphone-air,iphone-16,iphone-13"), [
+    "iphone-17",
+    "iphone-air",
+    "iphone-16",
+  ]);
+  assert.deepEqual(normalizeCompareSlugs(["iphone-17", "iphone-17", "", "iphone-16"]), ["iphone-17", "iphone-16"]);
+  assert.equal(serializeCompareSearch(["iphone-17", "iphone-16"]), "?products=iphone-17,iphone-16");
+  assert.equal(buildComparePath(["iphone-17"]), "/compare?products=iphone-17");
+  assert.equal(
+    getCompareShareUrl(["iphone-17", "iphone-air"], "https://appleblueprints.com"),
+    "https://appleblueprints.com/compare?products=iphone-17,iphone-air",
+  );
+});
+
+test("duplicate slug handling refuses a second copy of the same product", () => {
+  assert.deepEqual(replaceCompareSlug(["iphone-17", ""], 1, "iphone-17", 2), ["iphone-17"]);
+  assert.deepEqual(replaceCompareSlug(["iphone-17", "iphone-16"], 1, "iphone-air", 2), ["iphone-17", "iphone-air"]);
+  assert.deepEqual(swapCompareSlugs(["iphone-17", "iphone-16"], 0, 1), ["iphone-16", "iphone-17"]);
+});
+
+test("presets resolve against the live catalog and skip missing products", () => {
+  const presets = resolveComparePresets(catalog);
+  assert.deepEqual(
+    presets.map((preset) => preset.id),
+    ["iphone-generations", "iphone-17-air", "macbook-air-pro", "ipad-air-pro", "watch-ultra"],
+  );
+  assert.deepEqual(presets[0].slugs, ["iphone-17", "iphone-16"]);
+  assert.deepEqual(presets[1].slugs, ["iphone-17", "iphone-air"]);
+  assert.deepEqual(presets[2].slugs, ["macbook-air-13-inch-m5", "macbook-pro-14-inch-m6"]);
+  assert.deepEqual(presets[3].slugs, ["ipad-air-11-inch-m4", "ipad-pro-11-inch-m5"]);
+  assert.deepEqual(presets[4].slugs, ["apple-watch-series-12", "apple-watch-ultra-4"]);
+  assert.deepEqual(getDefaultCompareSlugs(catalog), ["iphone-17", "iphone-16"]);
+  assert.equal(
+    resolveComparePresets(catalog.filter((item) => item.fields.slug !== "iphone-air")).some(
+      (preset) => preset.id === "iphone-17-air",
+    ),
+    false,
+  );
+});
+
+test("named iPhone 17 vs Air preset falls back to the latest models on those lines", () => {
+  const withoutNamed = catalog.filter((item) => item.fields.slug !== "iphone-17");
+  const preset = resolveComparePresets(withoutNamed).find((item) => item.id === "iphone-17-air");
+  assert.deepEqual(preset.slugs, ["iphone-16", "iphone-air"]);
+});
+
+test("comparison models reuse paired pills, unlocked USD prices, and release cycle verdicts", () => {
+  const latest = buildCompareProductModel(catalog[0], catalog, NOW);
+  const older = buildCompareProductModel(catalog[1], catalog, NOW);
+  const discontinued = buildCompareProductModel(
+    catalog.find((item) => item.fields.slug === "iphone-13"),
+    catalog,
+    NOW,
+  );
+  const rumored = buildCompareProductModel(
+    catalog.find((item) => item.fields.slug === "iphone-18"),
+    catalog,
+    NOW,
+  );
+
+  assert.equal(latest.priceLabel, "From $929 USD");
+  assert.equal(older.priceLabel, "From $829 USD");
+  assert.equal(discontinued.priceLabel, "Launch price: $829 USD");
+  assert.equal(rumored.priceLabel, "");
+  assert.equal(latest.badge.label, "Available · Latest model");
+  assert.equal(older.badge.label, "Available · Older gen");
+  assert.equal(discontinued.badge.label, "Discontinued");
+  assert.equal(rumored.badge.label, "Rumored");
+  assert.equal(latest.releaseAgeLabel, "1 year, 3 months");
+  assert.equal(rumored.releaseAgeLabel, "Rumored");
+  assert.equal(latest.announcedDateLabel, "September 9, 2025");
+  assert.ok(latest.verdictLabel);
+  assert.equal(latest.sources[0].url, "https://www.apple.com/iphone-17/");
+
+  const rows = buildCompareRows([latest, rumored]);
+  assert.deepEqual(
+    rows.map((row) => row.id),
+    ["buyers-guide", "release", "announced", "product-line", "overview", "features", "sources"],
+  );
+});
+
+test("same-line suggestions prefer neighboring generations", () => {
+  const suggestions = getSuggestedCompareProducts(catalog[0], catalog, { excludeSlugs: ["iphone-17"] });
+  assert.equal(suggestions[0].fields.slug, "iphone-16");
+});
+
+test("picker search ignores punctuation and can filter by category", () => {
+  const groups = getComparePickerGroups(catalog, {
+    query: "MacBook Pro 14-inch (M6)",
+    categoryId: "mac",
+    excludeSlugs: ["iphone-17"],
+  });
+  assert.deepEqual(
+    groups.flatMap((group) => group.products.map((product) => product.fields.slug)),
+    ["macbook-pro-14-inch-m6"],
+  );
+});

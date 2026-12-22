@@ -34,8 +34,8 @@ export function ProductPage() {
   }, []);
 
   const closeModal = useCallback(() => {
-    router.navigate(getCatalogHomePath(location.pathname));
-  }, [location.pathname]);
+    router.navigate(`${getCatalogHomePath(location.pathname)}${location.search}`);
+  }, [location.pathname, location.search]);
 
   if (isCatalogLoaded && !product) {
     return null;

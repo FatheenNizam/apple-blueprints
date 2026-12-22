@@ -12,7 +12,9 @@ function escapeHtml(value) {
 }
 
 function replaceTag(html, pattern, replacement) {
-  return pattern.test(html) ? html.replace(pattern, replacement) : html.replace("</head>", `    ${replacement}\n  </head>`);
+  return pattern.test(html)
+    ? html.replace(pattern, replacement)
+    : html.replace("</head>", `    ${replacement}\n  </head>`);
 }
 
 export function injectProductSeo(html, seo) {
@@ -83,7 +85,9 @@ export function injectProductSeo(html, seo) {
   );
 
   const jsonLdScripts = (seo.jsonLd ?? [])
-    .map((entry) => `    <script type="application/ld+json">${JSON.stringify(entry).replaceAll("<", "\\u003c")}</script>`)
+    .map(
+      (entry) => `    <script type="application/ld+json">${JSON.stringify(entry).replaceAll("<", "\\u003c")}</script>`,
+    )
     .join("\n");
 
   if (jsonLdScripts) {
@@ -103,7 +107,7 @@ export function injectProductSeo(html, seo) {
 
 function resolveLinkedAsset(link, assetsById) {
   const id = link?.sys?.id;
-  return id ? assetsById.get(id) ?? null : null;
+  return id ? (assetsById.get(id) ?? null) : null;
 }
 
 export function hydrateContentfulProduct(item, assetsById) {
@@ -181,6 +185,17 @@ export async function writeExploreHtmlPage({ outDir } = {}) {
   const seo = getRouteSeo({ pathname: "/explore" });
   const html = injectProductSeo(template, seo);
   const outFile = join(outDir, "explore", "index.html");
+  await mkdir(dirname(outFile), { recursive: true });
+  await writeFile(outFile, html, "utf8");
+  return { outFile, title: seo.title, html };
+}
+
+export async function writeCompareHtmlPage({ outDir } = {}) {
+  const indexPath = join(outDir, "index.html");
+  const template = await readFile(indexPath, "utf8");
+  const seo = getRouteSeo({ pathname: "/compare" });
+  const html = injectProductSeo(template, seo);
+  const outFile = join(outDir, "compare", "index.html");
   await mkdir(dirname(outFile), { recursive: true });
   await writeFile(outFile, html, "utf8");
   return { outFile, title: seo.title, html };
