@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getDealRelevanceScore, sortDeals } from "../src/dealsCatalog.js";
+import {
+  formatCompactVerifiedAge,
+  formatDealConfiguration,
+  formatDealPriceAmount,
+  getDealRelevanceScore,
+  getRetailerShortName,
+  retailerCommunicatesCondition,
+  sortDeals,
+} from "../src/dealsCatalog.js";
 
 const catalogProducts = [
   {
@@ -59,4 +67,34 @@ test("relevance sort uses savings and Buyer's Guide score, never affiliate commi
   );
   assert.equal(getDealRelevanceScore(deals[0], { verdict: "buy" }) > getDealRelevanceScore(deals[0], { verdict: "wait" }), true);
   assert.equal("commission" in { savingsAmount: 1, savingsPercent: 1 }, false);
+});
+
+test("deal card helpers format prices, configuration, retailers, and compact verification times", () => {
+  assert.equal(formatDealPriceAmount(3059, "USD"), "$3,059");
+  assert.equal(
+    formatDealConfiguration(
+      "Studio Display XDR - Nano-texture glass - Tilt- and height-adjustable stand",
+      "Studio Display XDR",
+    ),
+    "Nano-texture glass · Tilt- and height-adjustable stand",
+  );
+  assert.equal(
+    formatDealConfiguration("Refurbished Studio Display - Nano-texture glass - Tilt-adjustable stand", "Studio Display (2026)"),
+    "Nano-texture glass · Tilt-adjustable stand",
+  );
+  assert.equal(
+    formatDealConfiguration("Apple Studio Display, Nano-texture glass, Tilt adjustable stand", "Studio Display"),
+    "Nano-texture glass · Tilt adjustable stand",
+  );
+  assert.equal(
+    formatDealConfiguration("14-inch MacBook Pro Apple M5 Pro chip with 15-Core CPU and 16-Core GPU - Silver", "MacBook Pro 14-inch (M5 Pro / M5 Max)"),
+    "Apple M5 Pro chip with 15-Core CPU and 16-Core GPU · Silver",
+  );
+  assert.equal(getRetailerShortName({ retailerId: "apple-refurbished-us", displayName: "Apple Certified Refurbished" }), "Apple");
+  assert.equal(getRetailerShortName({ retailerId: "best-buy-us", displayName: "Best Buy" }), "Best Buy");
+  assert.equal(retailerCommunicatesCondition("Apple Certified Refurbished", "refurbished"), true);
+  assert.equal(retailerCommunicatesCondition("Best Buy", "refurbished"), false);
+  assert.equal(formatCompactVerifiedAge("2026-12-22T05:00:00.000Z", Date.parse("2026-12-22T15:00:00.000Z")), "Verified 10h ago");
+  assert.equal(formatCompactVerifiedAge("2026-12-22T14:48:00.000Z", Date.parse("2026-12-22T15:00:00.000Z")), "Verified 12m ago");
+  assert.equal(formatCompactVerifiedAge("2026-12-20T15:00:00.000Z", Date.parse("2026-12-22T15:00:00.000Z")), "Verified 2d ago");
 });

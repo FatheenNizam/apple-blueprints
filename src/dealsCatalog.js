@@ -96,19 +96,118 @@ export function serializeDealSearchParams(filters) {
   return query ? `?${query}` : "";
 }
 
-export function formatDealPrice(amount, currency = "USD") {
+export function formatDealPriceAmount(amount, currency = "USD") {
   if (amount == null || !Number.isFinite(Number(amount))) {
     return "";
   }
 
-  const formatted = new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     minimumFractionDigits: Number(amount) % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(Number(amount));
+}
 
-  return `${formatted} ${currency}`;
+export function formatDealPrice(amount, currency = "USD") {
+  const formatted = formatDealPriceAmount(amount, currency);
+  return formatted ? `${formatted} ${currency}` : "";
+}
+
+const RETAILER_SHORT_NAMES = {
+  "apple-refurbished-us": "Apple",
+  "best-buy-us": "Best Buy",
+  "amazon-us": "Amazon",
+  "bhphoto-us": "B&H",
+  "adorama-us": "Adorama",
+  "walmart-us": "Walmart",
+  "target-us": "Target",
+};
+
+export function getRetailerShortName(retailer) {
+  if (!retailer) {
+    return "the store";
+  }
+  return RETAILER_SHORT_NAMES[retailer.retailerId] || retailer.displayName || "the store";
+}
+
+export function retailerCommunicatesCondition(retailerName, condition) {
+  const name = String(retailerName || "").toLowerCase();
+  if (!name || !condition) {
+    return false;
+  }
+  if (condition === "refurbished") {
+    return name.includes("refurb");
+  }
+  if (condition === "open-box") {
+    return /open[-\s]?box/.test(name);
+  }
+  if (condition === "new") {
+    return /\bnew\b/.test(name);
+  }
+  return false;
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function configurationNamePrefixes(productName) {
+  const name = String(productName || "").trim();
+  if (!name) {
+    return [];
+  }
+
+  const withoutGeneration = name.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const prefixes = new Set([name, withoutGeneration, `Apple ${name}`, `Apple ${withoutGeneration}`]);
+  const sizeMatch = withoutGeneration.match(/^(.+?)\s+(\d+(?:\.\d+)?-inch)$/i);
+  if (sizeMatch) {
+    prefixes.add(`${sizeMatch[2]} ${sizeMatch[1]}`);
+  }
+  return [...prefixes].filter(Boolean).sort((left, right) => right.length - left.length);
+}
+
+export function formatDealConfiguration(summary, productName) {
+  let text = String(summary || "").trim();
+  if (!text) {
+    return "";
+  }
+
+  text = text.replace(/^refurbished\s+/i, "");
+  for (const prefix of configurationNamePrefixes(productName)) {
+    const pattern = new RegExp(`^${escapeRegExp(prefix)}(?:\\s*[-–—, :]\\s*|\\s+)`, "i");
+    if (pattern.test(text)) {
+      text = text.replace(pattern, "");
+      break;
+    }
+  }
+
+  return text
+    .replace(/\s+[-–—]\s+/g, " · ")
+    .replace(/,\s+/g, " · ")
+    .replace(/(?:\s*·\s*){2,}/g, " · ")
+    .replace(/^\s*·\s*|\s*·\s*$/g, "")
+    .trim();
+}
+
+export function formatCompactVerifiedAge(verifiedAt, now = Date.now()) {
+  const date = verifiedAt instanceof Date ? verifiedAt : new Date(verifiedAt);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  const elapsedMs = Math.max(0, now - date.getTime());
+  const minutes = Math.floor(elapsedMs / 60000);
+  if (minutes < 60) {
+    return `Verified ${Math.max(1, minutes)}m ago`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `Verified ${hours}h ago`;
+  }
+
+  return `Verified ${Math.floor(hours / 24)}d ago`;
 }
 
 export function formatVerifiedAt(verifiedAt) {

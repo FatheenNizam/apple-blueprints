@@ -13,9 +13,14 @@ import {
   applyDealTabSort,
   buildDealsPath,
   filterDeals,
+  formatCompactVerifiedAge,
+  formatDealConfiguration,
   formatDealPrice,
+  formatDealPriceAmount,
   getActiveDealChips,
+  getRetailerShortName,
   parseDealSearchParams,
+  retailerCommunicatesCondition,
   sortDeals,
 } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
@@ -333,46 +338,49 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
   const productPath = `${getProductDetailPath(deal.productSlug, pathname)}${search}`;
   const verified = deal.verifiedAt ? new Date(deal.verifiedAt) : null;
   const retailerName = retailer?.displayName || "the store";
+  const retailerShortName = getRetailerShortName(retailer);
+  const configuration = formatDealConfiguration(deal.configuration?.summary, name);
+  const showCondition = !retailerCommunicatesCondition(retailerName, deal.condition);
 
   return (
     <article className="deals-card">
-      {imageUrl ? (
-        <img
-          className="explore-product-image"
-          src={getExploreImageSrc(imageUrl)}
-          srcSet={getExploreImageSrcSet(imageUrl)}
-          alt=""
-          width="180"
-          height="120"
-          loading="lazy"
-          decoding="async"
-        />
-      ) : (
-        <span className="explore-product-image is-empty" aria-hidden="true" />
-      )}
+      <div className="deals-card-image">
+        {imageUrl ? (
+          <img
+            src={getExploreImageSrc(imageUrl)}
+            srcSet={getExploreImageSrcSet(imageUrl)}
+            alt=""
+            width="220"
+            height="150"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <span className="is-empty" aria-hidden="true" />
+        )}
+      </div>
       <div className="deals-card-copy">
         <h3 className="deals-card-name">{name.replace(/-/g, "\u2011")}</h3>
-        <p className="deals-card-config">{deal.configuration?.summary}</p>
+        {configuration ? <p className="deals-card-config">{configuration}</p> : null}
         <div className="deals-card-price">
-          <div className="deals-price-amounts">
-            <span className="deals-current-price">{formatDealPrice(deal.currentPrice, deal.currency)}</span>
-            <del className="deals-reference-price">
-              <span className="visually-hidden">
-                Original price {formatDealPrice(deal.referencePrice, deal.currency)}
-              </span>
-              <span aria-hidden="true">{formatDealPrice(deal.referencePrice, deal.currency)}</span>
-            </del>
-          </div>
-          <p className="deals-savings-badge">
-            Save {formatDealPrice(deal.savingsAmount, deal.currency).replace(` ${deal.currency}`, "")}
+          <p className="deals-current-price">
+            <span className="deals-current-amount">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
+            <span className="deals-current-currency">{deal.currency}</span>
           </p>
+          <del className="deals-reference-price">
+            <span className="visually-hidden">
+              Original price {formatDealPrice(deal.referencePrice, deal.currency)}
+            </span>
+            <span aria-hidden="true">{formatDealPrice(deal.referencePrice, deal.currency)}</span>
+          </del>
+          <p className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</p>
         </div>
         <p className="deals-card-meta">
           <span className="deals-retailer">
             <RetailerIcon retailerId={deal.retailerId} />
             <span>{retailerName}</span>
           </span>
-          <span className="deals-condition-pill">{conditionLabel(deal.condition)}</span>
+          {showCondition ? <span className="deals-condition-pill">{conditionLabel(deal.condition)}</span> : null}
         </p>
         <div className="deals-card-actions">
           <a
@@ -382,7 +390,7 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
             rel={outbound.rel}
             onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
           >
-            <span>View deal at {retailerName}</span>
+            <span>View deal at {retailerShortName}</span>
             <ExternalLinkIcon />
             <span className="visually-hidden"> (opens in a new tab)</span>
           </a>
@@ -391,15 +399,15 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
               <Link className="deals-secondary-link" to={productPath}>
                 Product details
               </Link>
+              <span className="deals-footer-separator" aria-hidden="true" />
               <Link className="deals-secondary-link" to={`/compare?products=${deal.productSlug}`}>
                 Compare
               </Link>
             </div>
             {verified && (
               <p className="deals-verified">
-                Last verified{" "}
                 <time dateTime={deal.verifiedAt} title={format(verified, "MMMM d, yyyy, h:mm a")}>
-                  {formatDistanceToNow(verified, { addSuffix: true })}
+                  {formatCompactVerifiedAge(verified)}
                 </time>
               </p>
             )}
