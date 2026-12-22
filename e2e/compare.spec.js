@@ -183,9 +183,9 @@ test("compare default state loads a live preset with paired pills and unlocked p
   await expect(page.locator(".compare-header-title").nth(1)).toHaveText("iPhone 16");
   await expect(page.locator(".compare-header-title").nth(2)).toHaveText("iPhone Air");
   await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-16(?:,|%2C)iphone-air/);
-  await expect(
-    page.locator(".compare-header-card").first().locator(".product-availability-badge").nth(0),
-  ).toContainText("Available");
+  await expect(page.locator(".compare-header-card .product-availability-badge")).toHaveCount(0);
+  await expect(page.locator(".compare-header-card .product-status-label")).toHaveCount(0);
+  await expect(page.locator(".compare-slot-trigger-chevron")).toHaveCount(3);
   await expect(page.getByText(/From \$[0-9,]+/).first()).toBeVisible();
   await expect(page.getByText(/carrier|activated/i)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Buyer's Guide" })).toBeVisible();
@@ -203,6 +203,46 @@ test("compare default state loads a live preset with paired pills and unlocked p
   await expectNoClippedCompareContent(page);
   await expectNoHorizontalOverflow(page);
   expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("mobile compare dropdowns truncate long product names with an ellipsis", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/compare?products=macbook-air-13-inch-m5,macbook-air-15-inch-m5");
+  await waitForCompare(page);
+
+  const truncation = await page.locator(".compare-slot-trigger").evaluateAll((triggers) =>
+    triggers.map((trigger) => {
+      const label = trigger.querySelector(".compare-slot-trigger-label");
+      const chevron = trigger.querySelector(".compare-slot-trigger-chevron");
+      const triggerBox = trigger.getBoundingClientRect();
+      const labelBox = label.getBoundingClientRect();
+      const chevronBox = chevron.getBoundingClientRect();
+      const styles = getComputedStyle(label);
+      return {
+        text: label.textContent,
+        overflow: styles.overflow,
+        textOverflow: styles.textOverflow,
+        whiteSpace: styles.whiteSpace,
+        truncated: label.scrollWidth > label.clientWidth,
+        hasChevron: Boolean(chevron),
+        labelClearsChevron: labelBox.right <= chevronBox.left - 4,
+        chevronFitsTrigger: chevronBox.right <= triggerBox.right - 8,
+      };
+    }),
+  );
+
+  expect(truncation.length).toBe(2);
+  for (const item of truncation) {
+    expect(item.overflow).toBe("hidden");
+    expect(item.textOverflow).toBe("ellipsis");
+    expect(item.whiteSpace).toBe("nowrap");
+    expect(item.truncated, `${item.text} should truncate on mobile`).toBe(true);
+    expect(item.hasChevron).toBe(true);
+    expect(item.labelClearsChevron).toBe(true);
+    expect(item.chevronFitsTrigger).toBe(true);
+  }
+
+  await page.screenshot({ path: `${ARTIFACTS}/compare-mobile-dropdown-truncation.png`, fullPage: false });
 });
 
 test("compare shows qualifying refurbished deals and hides non-qualifying prices", async ({ page }) => {
@@ -389,8 +429,9 @@ for (const viewport of viewports) {
         await waitForCompare(page);
         await expect(page.locator(".compare-header-price", { hasText: "From $929" })).toBeVisible();
         await expect(page.locator(".compare-header-price", { hasText: "From $829" })).toBeVisible();
-        await expect(page.locator(".product-availability-badge", { hasText: "Latest model" }).first()).toBeVisible();
-        await expect(page.locator(".product-availability-badge", { hasText: "Older gen" }).first()).toBeVisible();
+        await expect(page.locator(".compare-header-card .product-availability-badge")).toHaveCount(0);
+        await expect(page.locator(".compare-header-card .product-status-label")).toHaveCount(0);
+        await expect(page.locator(".compare-slot-trigger-chevron")).toHaveCount(viewport.name === "desktop" ? 3 : 2);
         await expect(page.locator(".compare-header-title")).toHaveCount(viewport.name === "desktop" ? 3 : 2);
         await expect(page.locator(".compare-slot")).toHaveCount(viewport.name === "desktop" ? 3 : 2);
         await expectEqualProductColumnWidths(page);
@@ -456,13 +497,10 @@ for (const viewport of viewports) {
 
         const rumoredHeader = page.locator(".compare-header-card", { hasText: "iPhone 18" });
         const olderHeader = page.locator(".compare-header-card", { hasText: "iPhone 16" });
-        await expectPillHugsText(rumoredHeader.locator(".product-status-label"), rumoredHeader);
-        await expect(olderHeader.locator(".product-availability-badge")).toHaveCount(2);
-        await expectPillHugsText(olderHeader.locator(".product-availability-badge").nth(0), olderHeader);
-        await expectPillHugsText(olderHeader.locator(".product-availability-badge").nth(1), olderHeader);
-        const pillsBox = await olderHeader.locator(".product-availability-pills").boundingBox();
-        const headerBox = await olderHeader.boundingBox();
-        expect(pillsBox.width).toBeLessThanOrEqual(headerBox.width + 1);
+        await expect(rumoredHeader.locator(".product-status-label")).toHaveCount(0);
+        await expect(rumoredHeader.locator(".compare-header-price")).toHaveCount(0);
+        await expect(olderHeader.locator(".product-availability-badge")).toHaveCount(0);
+        await expect(olderHeader.locator(".compare-header-price")).toBeVisible();
 
         const guideSection = page.locator(".compare-section", {
           has: page.getByRole("heading", { name: "Buyer's Guide" }),

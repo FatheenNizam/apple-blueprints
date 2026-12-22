@@ -4281,13 +4281,36 @@ td {
 }
 
 .compare-slot-trigger {
-  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
+  min-width: 0;
+  padding-right: 14px;
   overflow: hidden;
   border-radius: 12px;
   text-align: left;
+  gap: 8px;
+}
+
+.compare-slot-trigger-label {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.compare-slot-trigger-chevron {
+  flex-shrink: 0;
+  width: 12px;
+  height: 8px;
+  fill: none;
+  stroke: var(--apple-system-blue);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .compare-picker {
@@ -4385,16 +4408,10 @@ td {
   gap: 10px;
 }
 
-.compare-header-card .product-status-label,
-.compare-header-card .product-availability-pills,
-.compare-guide-cell .verdict-pill {
-  align-self: center;
-  width: fit-content;
-  max-width: 100%;
-}
-
 .compare-guide-cell .verdict-pill {
   align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .compare-header-image {

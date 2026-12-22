@@ -24,7 +24,6 @@ import {
 import { getProductDetailPath } from "./catalogView";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
-import { ProductAvailabilityPills } from "./ProductCommercial";
 
 export function Compare({ products }) {
   const catalog = products ?? [];
@@ -231,7 +230,10 @@ function CompareSlot({ index, product, catalog, excludeSlugs, open, onToggle, on
         aria-haspopup="listbox"
         onClick={onToggle}
       >
-        {product ? product.fields.productName : "Choose a product"}
+        <span className="compare-slot-trigger-label">
+          {product ? product.fields.productName : "Choose a product"}
+        </span>
+        <CompareChevron />
       </button>
       {open && (
         <ComparePicker
@@ -349,6 +351,14 @@ function ComparePicker({ catalog, excludeSlugs, selectedSlug, onSelect, onClose 
   );
 }
 
+function CompareChevron() {
+  return (
+    <svg className="compare-slot-trigger-chevron" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
+      <path d="M1.2 1.4 6 6.2 10.8 1.4" />
+    </svg>
+  );
+}
+
 function CompareHeaderCard({ product, model }) {
   const location = useLocation();
   const imageUrl = model?.imageUrl;
@@ -369,26 +379,7 @@ function CompareHeaderCard({ product, model }) {
       <Link className="compare-header-title" to={detailPath}>
         {model.name}
       </Link>
-      <CompareStatusPills model={model} />
       {model.priceLabel ? <p className="compare-header-price">{model.priceLabel}</p> : null}
-    </div>
-  );
-}
-
-function CompareStatusPills({ model }) {
-  const badge = model?.badge;
-  if (!badge) {
-    return null;
-  }
-
-  if (badge.field === "availability") {
-    return <ProductAvailabilityPills pills={badge.pills} label={badge.label} />;
-  }
-
-  return (
-    <div className={`product-status-label ${badge.tone}-product`}>
-      {badge.dot && <span className="product-status-dot" aria-hidden="true" />}
-      <span className="product-status-label-text">{badge.label}</span>
     </div>
   );
 }
