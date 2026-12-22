@@ -1,7 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { DEFAULT_SNAPSHOT_PATH, getSnapshotProducts, readCatalogSnapshot } from "./read-catalog-snapshot.js";
-import { getRouteSeo } from "../src/seo.js";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
+  DEFAULT_OG_IMAGE_HEIGHT,
+  DEFAULT_OG_IMAGE_WIDTH,
+  getRouteSeo,
+} from "../src/seo.js";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -15,6 +21,10 @@ function replaceTag(html, pattern, replacement) {
   return pattern.test(html)
     ? html.replace(pattern, replacement)
     : html.replace("</head>", `    ${replacement}\n  </head>`);
+}
+
+function removeTag(html, pattern) {
+  return html.replace(pattern, "");
 }
 
 export function injectProductSeo(html, seo) {
@@ -66,6 +76,32 @@ export function injectProductSeo(html, seo) {
       /<meta name="twitter:image" content="[^"]*"\s*\/?>/,
       `<meta name="twitter:image" content="${escapeHtml(seo.imageUrl)}" />`,
     );
+
+    if (seo.imageUrl === DEFAULT_OG_IMAGE) {
+      next = replaceTag(
+        next,
+        /<meta property="og:image:width" content="[^"]*"\s*\/?>/,
+        `<meta property="og:image:width" content="${DEFAULT_OG_IMAGE_WIDTH}" />`,
+      );
+      next = replaceTag(
+        next,
+        /<meta property="og:image:height" content="[^"]*"\s*\/?>/,
+        `<meta property="og:image:height" content="${DEFAULT_OG_IMAGE_HEIGHT}" />`,
+      );
+      next = replaceTag(
+        next,
+        /<meta property="og:image:alt" content="[^"]*"\s*\/?>/,
+        `<meta property="og:image:alt" content="${escapeHtml(DEFAULT_OG_IMAGE_ALT)}" />`,
+      );
+    } else {
+      next = removeTag(next, /\s*<meta property="og:image:width" content="[^"]*"\s*\/?>/);
+      next = removeTag(next, /\s*<meta property="og:image:height" content="[^"]*"\s*\/?>/);
+      next = replaceTag(
+        next,
+        /<meta property="og:image:alt" content="[^"]*"\s*\/?>/,
+        `<meta property="og:image:alt" content="${escapeHtml(seo.title)}" />`,
+      );
+    }
   }
 
   next = replaceTag(

@@ -37,6 +37,8 @@ async function expectFooterContent(page, footer, colorScheme) {
   const logo = brand.locator(".footer-logo");
   await expect(logo).toBeVisible();
   await expect(logo).toHaveAttribute("alt", "Apple Blueprints");
+  await expect(logo).toHaveAttribute("width", "857");
+  await expect(logo).toHaveAttribute("height", "160");
   const currentSrc = await logo.evaluate((image) => image.currentSrc);
   expect(currentSrc).toContain(colorScheme === "dark" ? "logo-dark" : "logo-light");
 

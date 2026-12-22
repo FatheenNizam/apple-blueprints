@@ -23,9 +23,14 @@ const template = `<!doctype html>
     <meta property="og:description" content="Track rumored, announced, and released Apple products by year." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://appleblueprints.com/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://appleblueprints.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Apple Blueprints" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Apple Blueprints | Keeping track of Apple's upcoming products" />
     <meta name="twitter:description" content="Track rumored, announced, and released Apple products by year." />
+    <meta name="twitter:image" content="https://appleblueprints.com/og-image.png" />
   </head>
   <body>
     <div id="wrapper"></div>
@@ -52,6 +57,9 @@ test("prerender injects product title, canonical, image, and JSON-LD", () => {
   assert.match(html, /<title>iPhone 18 Pro: Release Date, Price, and Features \| Apple Blueprints<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/product\/iphone-18-pro"/);
   assert.match(html, /property="og:image" content="https:\/\/images.ctfassets.net\/example\/iphone-18-pro.png"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/images.ctfassets.net\/example\/iphone-18-pro.png"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.doesNotMatch(html, /property="og:image:width"/);
   assert.match(html, /"@type":"Product"/);
   assert.match(html, /"@type":"BreadcrumbList"/);
   assert.match(html, /"priceCurrency":"USD"/);
@@ -108,6 +116,9 @@ test("explore HTML prerender writes collection metadata without Contentful", asy
   assert.match(html, /<title>Explore Apple Products \| Apple Blueprints<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/explore"/);
   assert.match(html, /property="og:type" content="website"/);
+  assert.match(html, /property="og:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /"CollectionPage"/);
   assert.match(html, /Browse Apple products by category, budget, or what's coming next\./);
 });
@@ -121,6 +132,8 @@ test("compare HTML prerender writes page metadata without Contentful", async () 
   assert.match(html, /<title>Compare Apple Products \| Apple Blueprints<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/compare"/);
   assert.match(html, /property="og:type" content="website"/);
+  assert.match(html, /property="og:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /Compare Apple products side by side across specs, deals, and Buyer's Guide timing\./);
 });
 
@@ -133,7 +146,12 @@ test("deals HTML prerender writes page metadata without Contentful", async () =>
   assert.match(html, /<title>Apple Deals \| Apple Blueprints<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/deals"/);
   assert.match(html, /property="og:type" content="website"/);
-  assert.match(html, /See verified Apple deals with current prices, original prices, and plain-language buying guidance\./);
+  assert.match(html, /property="og:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.match(
+    html,
+    /See verified Apple deals with current prices, original prices, and plain-language buying guidance\./,
+  );
 });
 
 test("product HTML prerender never throws when the snapshot cannot be read", async () => {

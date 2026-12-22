@@ -5,6 +5,7 @@ import {
   COMPARE_DESCRIPTION,
   DEALS_DESCRIPTION,
   DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
   EXPLORE_DESCRIPTION,
   NOT_FOUND_TITLE,
   getCanonicalUrl,
@@ -56,12 +57,13 @@ test("route SEO covers timeline, buyers guide, products, and 404", () => {
     description: DEFAULT_DESCRIPTION,
     canonicalUrl: "https://appleblueprints.com/",
     robots: "index,follow",
-    imageUrl: "",
+    imageUrl: DEFAULT_OG_IMAGE,
     jsonLd: [],
     ogType: "website",
   });
   assert.equal(getRouteSeo({ pathname: "/buyers-guide" }).description, BUYERS_GUIDE_DESCRIPTION);
   assert.equal(getRouteSeo({ pathname: "/buyers-guide" }).canonicalUrl, "https://appleblueprints.com/buyers-guide");
+  assert.equal(getRouteSeo({ pathname: "/buyers-guide" }).imageUrl, DEFAULT_OG_IMAGE);
   assert.equal(
     getRouteSeo({ pathname: "/product/iphone-18-pro", productName: "iPhone 18 Pro" }).title,
     "iPhone 18 Pro: Release Date, Price, and Features | Apple Blueprints",
@@ -86,6 +88,7 @@ test("compare route SEO includes page metadata and keeps product canonicals", ()
   assert.equal(seo.description, COMPARE_DESCRIPTION);
   assert.equal(seo.canonicalUrl, "https://appleblueprints.com/compare");
   assert.equal(seo.ogType, "website");
+  assert.equal(seo.imageUrl, DEFAULT_OG_IMAGE);
   assert.equal(seo.jsonLd[0]["@type"], "WebPage");
 
   const productSeo = getRouteSeo({
@@ -94,6 +97,7 @@ test("compare route SEO includes page metadata and keeps product canonicals", ()
   });
   assert.equal(productSeo.canonicalUrl, "https://appleblueprints.com/product/iphone-18-pro");
   assert.equal(productSeo.ogType, "product");
+  assert.equal(productSeo.imageUrl, "https://images.ctfassets.net/example/iphone-18-pro.png");
 });
 
 test("deals route SEO includes collection metadata and keeps product canonicals", () => {
@@ -102,6 +106,7 @@ test("deals route SEO includes collection metadata and keeps product canonicals"
   assert.equal(seo.description, DEALS_DESCRIPTION);
   assert.equal(seo.canonicalUrl, "https://appleblueprints.com/deals");
   assert.equal(seo.ogType, "website");
+  assert.equal(seo.imageUrl, DEFAULT_OG_IMAGE);
   assert.deepEqual(seo.jsonLd[0]["@type"], ["WebPage", "CollectionPage"]);
 
   const productSeo = getRouteSeo({
@@ -110,6 +115,7 @@ test("deals route SEO includes collection metadata and keeps product canonicals"
   });
   assert.equal(productSeo.canonicalUrl, "https://appleblueprints.com/product/iphone-18-pro");
   assert.equal(productSeo.ogType, "product");
+  assert.equal(productSeo.imageUrl, "https://images.ctfassets.net/example/iphone-18-pro.png");
 });
 
 test("explore route SEO includes collection metadata and keeps product canonicals", () => {
@@ -118,6 +124,7 @@ test("explore route SEO includes collection metadata and keeps product canonical
   assert.equal(seo.description, EXPLORE_DESCRIPTION);
   assert.equal(seo.canonicalUrl, "https://appleblueprints.com/explore");
   assert.equal(seo.ogType, "website");
+  assert.equal(seo.imageUrl, DEFAULT_OG_IMAGE);
   assert.deepEqual(seo.jsonLd[0]["@type"], ["WebPage", "CollectionPage"]);
 
   const productSeo = getRouteSeo({
@@ -126,6 +133,7 @@ test("explore route SEO includes collection metadata and keeps product canonical
   });
   assert.equal(productSeo.canonicalUrl, "https://appleblueprints.com/product/iphone-18-pro");
   assert.equal(productSeo.ogType, "product");
+  assert.equal(productSeo.imageUrl, "https://images.ctfassets.net/example/iphone-18-pro.png");
 });
 
 test("product SEO uses the catalog description, image, canonical product URL, and JSON-LD", () => {
