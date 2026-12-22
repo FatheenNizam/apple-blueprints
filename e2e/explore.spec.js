@@ -143,10 +143,13 @@ test("clicking an explore product opens the modal over explore and restores scro
 test("explore stays uncrowded at tablet width", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await waitForExplore(page);
-  await expect(page.locator(".navbar-links").getByRole("link", { name: "Explore" })).toBeVisible();
-  await expect(page.locator(".navbar-links").getByRole("link", { name: "Timeline" })).toBeVisible();
-  await expect(page.locator(".navbar-links").getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
-  await expect(page.locator(".navbar-links").getByRole("link", { name: "Compare" })).toBeVisible();
+  await page.getByRole("button", { name: "Menu" }).click();
+  const menu = page.locator("#navbar-menu");
+  await expect(menu.getByRole("link", { name: "Timeline" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Explore" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Compare" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Deals" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await expectNoAxeViolations(page);
 });

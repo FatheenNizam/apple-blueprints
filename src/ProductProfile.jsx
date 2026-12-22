@@ -20,6 +20,7 @@ import {
 import { getProductReleaseCycle } from "./releaseCycle";
 import { ProductAvailabilityPills, ProductPriceNotes, ProductStartingPrice } from "./ProductCommercial";
 import { formatProductDetailPrice } from "./productPricing";
+import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
 import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
@@ -220,6 +221,7 @@ export function ProductProfile({ product, onDismiss }) {
                     >
                       <i className="fa-solid fa-pencil" aria-hidden="true"></i>
                       <span>Suggest edit</span>
+                      <ExternalLinkIcon />
                     </a>
                     <span className="visually-hidden" aria-live="polite">
                       {copyState === "copied" ? "Product link copied" : ""}

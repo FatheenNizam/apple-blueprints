@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { writeCompareHtmlPage, writeExploreHtmlPage, writeProductHtmlPages } from "./prerender.js";
+import { writeCompareHtmlPage, writeDealsHtmlPage, writeExploreHtmlPage, writeProductHtmlPages } from "./prerender.js";
 
 const outDir = resolve(process.cwd(), "src/dist");
 const result = await writeProductHtmlPages({
@@ -17,3 +17,6 @@ console.log(`Explore HTML prerender wrote ${explorePage.outFile}.`);
 
 const comparePage = await writeCompareHtmlPage({ outDir });
 console.log(`Compare HTML prerender wrote ${comparePage.outFile}.`);
+
+const dealsPage = await writeDealsHtmlPage({ outDir });
+console.log(`Deals HTML prerender wrote ${dealsPage.outFile}.`);

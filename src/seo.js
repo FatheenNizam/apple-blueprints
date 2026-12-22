@@ -3,11 +3,14 @@ import {
   BUYERS_GUIDE_PATH,
   COMPARE_DOCUMENT_TITLE,
   COMPARE_PATH,
+  DEALS_DOCUMENT_TITLE,
+  DEALS_PATH,
   DEFAULT_DOCUMENT_TITLE,
   EXPLORE_DOCUMENT_TITLE,
   EXPLORE_PATH,
   isBuyersGuidePath,
   isComparePath,
+  isDealsPath,
   isExplorePath,
   normalizePathname,
 } from "./catalogView.js";
@@ -22,6 +25,8 @@ export const BUYERS_GUIDE_DESCRIPTION = "See what's good to buy today and what's
 export const EXPLORE_DESCRIPTION = "Browse Apple products by category, budget, or what's coming next.";
 export const COMPARE_DESCRIPTION =
   "Compare two or three Apple products side by side by price, status, and release timing.";
+export const DEALS_DESCRIPTION =
+  "See verified Apple deals with current prices, original prices, and plain-language buying guidance.";
 export const NOT_FOUND_TITLE = "Page not found | Apple Blueprints";
 export const NOT_FOUND_DESCRIPTION = "This page could not be found on Apple Blueprints.";
 export const PRODUCT_TITLE_SUFFIX = "Release Date, Price, and Features | Apple Blueprints";
@@ -29,7 +34,7 @@ export const META_DESCRIPTION_MAX_LENGTH = 155;
 
 export function getProductSlugFromPath(pathname = "/") {
   const path = normalizePathname(pathname);
-  const match = path.match(/^(?:\/(?:buyers-guide|explore|compare))?\/product\/([^/]+)$/);
+  const match = path.match(/^(?:\/(?:buyers-guide|explore|compare|deals))?\/product\/([^/]+)$/);
   return match ? decodeURIComponent(match[1]) : null;
 }
 
@@ -40,6 +45,7 @@ export function isKnownAppPath(pathname = "/") {
     path === BUYERS_GUIDE_PATH ||
     path === EXPLORE_PATH ||
     path === COMPARE_PATH ||
+    path === DEALS_PATH ||
     path === "/news"
   ) {
     return true;
@@ -70,6 +76,21 @@ export function getCompareJsonLd() {
     name: "Compare Apple Products",
     description: COMPARE_DESCRIPTION,
     url: `${SITE_ORIGIN}${COMPARE_PATH}`,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: `${SITE_ORIGIN}/`,
+    },
+  };
+}
+
+export function getDealsJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": ["WebPage", "CollectionPage"],
+    name: "Apple Deals",
+    description: DEALS_DESCRIPTION,
+    url: `${SITE_ORIGIN}${DEALS_PATH}`,
     isPartOf: {
       "@type": "WebSite",
       name: SITE_NAME,
@@ -253,6 +274,18 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       robots: "index,follow",
       imageUrl: "",
       jsonLd: [getCompareJsonLd()],
+      ogType: "website",
+    };
+  }
+
+  if (isDealsPath(path) && path === DEALS_PATH) {
+    return {
+      title: DEALS_DOCUMENT_TITLE,
+      description: DEALS_DESCRIPTION,
+      canonicalUrl: `${SITE_ORIGIN}${DEALS_PATH}`,
+      robots: "index,follow",
+      imageUrl: "",
+      jsonLd: [getDealsJsonLd()],
       ogType: "website",
     };
   }

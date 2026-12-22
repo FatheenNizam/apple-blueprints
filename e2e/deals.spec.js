@@ -1,0 +1,282 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import fs from "node:fs";
+
+const ARTIFACTS = "/opt/cursor/artifacts";
+
+const viewports = [
+  { name: "mobile", width: 390, height: 844, columns: 1 },
+  { name: "tablet", width: 900, height: 1100, columns: 2 },
+  { name: "laptop", width: 1100, height: 1100, columns: 3 },
+  { name: "desktop", width: 1440, height: 1100, columns: 4 },
+];
+
+async function expectNoHorizontalOverflow(page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function expectNoAxeViolations(page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+}
+
+function collectPageErrors(page) {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  return errors;
+}
+
+async function waitForDeals(page) {
+  await expect(page.getByRole("heading", { name: "Deals" })).toBeVisible();
+  await expect(page.locator(".deals-card").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test.beforeAll(() => {
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+});
+
+test("deals page lists verified offers, filters, and product modal links", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  const contentfulRequests = [];
+  page.on("request", (request) => {
+    if (request.url().includes("cdn.contentful.com")) {
+      contentfulRequests.push(request.url());
+    }
+  });
+
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto("/deals");
+  await waitForDeals(page);
+  await expect(page.getByText("See verified Apple deals with the current price")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Featured" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Latest" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Best Discounts" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "All Deals" })).toBeVisible();
+  const firstCard = page.locator(".deals-card").first();
+  await expect(firstCard.locator(".deals-current-amount")).toHaveText(/^\$[0-9,.]+$/);
+  await expect(firstCard.locator(".deals-current-price")).not.toContainText("USD");
+  await expect(firstCard.locator("del.deals-reference-price")).toBeVisible();
+  await expect(firstCard.locator(".deals-reference-price .visually-hidden")).toHaveText(
+    /^Original price \$[0-9,.]+$/,
+  );
+  await expect(firstCard.locator(".deals-reference-price [aria-hidden='true']")).toHaveText(/^\$[0-9,.]+$/);
+  await expect(firstCard.locator(".deals-card-price")).not.toContainText("USD");
+  await expect(firstCard.locator(".deals-reference-price")).not.toContainText("Was");
+  await expect(firstCard.locator(".deals-card-price .deals-savings-badge")).toHaveText(/^Save \$[0-9,.]+$/);
+  await expect(firstCard.locator(".deals-savings-badge")).not.toContainText("%");
+  await expect(firstCard.locator(".deals-card-config")).not.toContainText(/^[^-]+ - /);
+  const currentPriceBox = await firstCard.locator(".deals-current-price").boundingBox();
+  const originalPriceBox = await firstCard.locator(".deals-reference-price").boundingBox();
+  const savingsBox = await firstCard.locator(".deals-savings-badge").boundingBox();
+  const currentToOriginalGap = originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width);
+  const originalToSavingsGap = savingsBox.x - (originalPriceBox.x + originalPriceBox.width);
+  expect(currentToOriginalGap).toBeGreaterThanOrEqual(5.5);
+  expect(currentToOriginalGap).toBeLessThanOrEqual(6.5);
+  expect(originalToSavingsGap).toBeGreaterThanOrEqual(9.5);
+  expect(originalToSavingsGap).toBeLessThanOrEqual(10.5);
+  expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
+  expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
+  await expect(page.locator(".deals-card").first().locator(".retailer-icon")).toBeVisible();
+  await expect(page.locator(".deals-card").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
+  await expect(page.locator(".deals-card").first().locator(".deals-condition-pill")).toHaveCount(0);
+  await expect(page.locator(".deals-card .product-availability-pills")).toHaveCount(0);
+  await expect(page.locator(".deals-card .verdict-pill")).toHaveCount(0);
+  await expect(page.locator(".deals-card .deals-guidance")).toHaveCount(0);
+  const dealCta = page.getByRole("link", { name: /View deal at Apple/ }).first();
+  await expect(dealCta).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(dealCta.locator(".external-link-icon")).toBeVisible();
+  const imageLink = firstCard.locator("a.deals-card-image");
+  await expect(imageLink).toHaveAttribute("href", await dealCta.getAttribute("href"));
+  await expect(imageLink).toHaveAttribute("target", "_blank");
+  await expect(imageLink).toHaveAttribute("rel", await dealCta.getAttribute("rel"));
+  await expect(imageLink).toHaveAttribute("aria-label", /View deal for .+ at Apple Certified Refurbished/);
+  await page.evaluate(() => {
+    window.__dealOutboundClicks = [];
+    window.gtag = (...args) => window.__dealOutboundClicks.push(args);
+  });
+  const popupPromise = page.waitForEvent("popup");
+  await imageLink.click();
+  const popup = await popupPromise;
+  await popup.close();
+  const tracked = await page.evaluate(() => window.__dealOutboundClicks);
+  expect(tracked[0]?.[0]).toBe("event");
+  expect(tracked[0]?.[1]).toBe("deal_outbound_click");
+  expect(tracked[0]?.[2]?.retailer_id).toBe("apple-refurbished-us");
+  await expect(firstCard.locator(".deals-card-footer .deals-verified")).toContainText(/Verified \d+[mhd] ago/);
+  await expect(firstCard.locator(".deals-footer-separator")).toBeVisible();
+  const detailsBox = await firstCard.getByRole("link", { name: "Product details" }).boundingBox();
+  const verifiedBox = await firstCard.locator(".deals-verified").boundingBox();
+  expect(verifiedBox.x).toBeGreaterThan(detailsBox.x + detailsBox.width);
+  const imageBox = await firstCard.locator(".deals-card-image").boundingBox();
+  expect(imageBox.height).toBeGreaterThanOrEqual(140);
+
+  await page.getByRole("tab", { name: "All Deals" }).click();
+  await expect(page).toHaveURL(/tab=all/);
+  await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("button", { name: "Mac", exact: true }).click();
+  await expect(page).toHaveURL(/category=mac/);
+  await expect(page.locator(".deals-card").first()).toBeVisible();
+
+  await page.locator(".deals-card").first().getByRole("link", { name: "Product details" }).click();
+  await expect(page).toHaveURL(/\/deals\/product\//);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/deals\?/);
+
+  await page.goto("/deals?category=vision");
+  await expect(page.getByText("No deals match these filters.")).toBeVisible();
+  await expect(page.locator(".deals-card")).toHaveCount(0);
+
+  expect(contentfulRequests).toEqual([]);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.goto("/deals");
+  await waitForDeals(page);
+  const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe(4);
+  await page.getByRole("tab", { name: "All Deals" }).click();
+  await expect(page.locator(".deals-card").nth(columns)).toBeVisible();
+  const priceRows = await page.locator(".deals-card").evaluateAll((cards) =>
+    cards.map((card) => {
+      const current = card.querySelector(".deals-current-price").getBoundingClientRect();
+      const original = card.querySelector(".deals-reference-price").getBoundingClientRect();
+      const savings = card.querySelector(".deals-savings-badge").getBoundingClientRect();
+      return {
+        current: card.querySelector(".deals-current-amount").textContent.trim(),
+        original: card.querySelector(".deals-reference-price [aria-hidden='true']").textContent.trim(),
+        savings: card.querySelector(".deals-savings-badge").textContent.trim(),
+        currentToOriginalGap: original.left - current.right,
+        originalToSavingsGap: savings.left - original.right,
+        sameLine: Math.abs(current.top - original.top) <= 8 && Math.abs(original.top - savings.top) <= 8,
+      };
+    }),
+  );
+  const fourDigitRow = priceRows.find((row) => row.current === "$4,249" && row.original === "$4,999");
+  expect(fourDigitRow).toBeTruthy();
+  expect(fourDigitRow.savings).toBe("Save $750");
+  expect(priceRows.every((row) => row.sameLine)).toBe(true);
+  expect(priceRows.every((row) => row.currentToOriginalGap >= 5.5 && row.currentToOriginalGap <= 6.5)).toBe(true);
+  expect(priceRows.every((row) => row.originalToSavingsGap >= 9.5 && row.originalToSavingsGap <= 10.5)).toBe(true);
+  const rowAlignment = await page.locator(".deals-card").evaluateAll((cards, columnCount) => {
+    const rows = [];
+    for (let index = 0; index < cards.length; index += columnCount) {
+      const row = cards.slice(index, index + columnCount);
+      if (row.length < 2) continue;
+      const tops = (selector) => row.map((card) => Math.round(card.querySelector(selector).getBoundingClientRect().top));
+      const spread = (values) => Math.max(...values) - Math.min(...values);
+      rows.push({
+        price: spread(tops(".deals-card-price")),
+        retailer: spread(tops(".deals-card-meta")),
+        cta: spread(tops(".deals-cta")),
+        footer: spread(tops(".deals-card-footer")),
+      });
+    }
+    return rows;
+  }, columns);
+  for (const row of rowAlignment) {
+    expect(row.price).toBe(0);
+    expect(row.retailer).toBe(0);
+    expect(row.cta).toBe(0);
+    expect(row.footer).toBe(0);
+  }
+  await expectNoHorizontalOverflow(page);
+});
+
+test("trailing slash deals route preserves query and hash", async ({ page }) => {
+  await page.goto("/deals/?tab=all#deals");
+  await expect(page).toHaveURL(/\/deals\?tab=all#deals/);
+  await waitForDeals(page);
+});
+
+for (const viewport of viewports) {
+  for (const colorScheme of ["light", "dark"]) {
+    test.describe(`deals ${viewport.name} ${colorScheme}`, () => {
+      test.use({
+        viewport: { width: viewport.width, height: viewport.height },
+        colorScheme,
+      });
+
+      test("layout, overflow, WCAG AA, and screenshots", async ({ page }) => {
+        const errors = collectPageErrors(page);
+        const contentfulRequests = [];
+        page.on("request", (request) => {
+          if (request.url().includes("cdn.contentful.com")) {
+            contentfulRequests.push(request.url());
+          }
+        });
+
+        await page.goto("/deals");
+        await waitForDeals(page);
+        const card = page.locator(".deals-card").first();
+        await expect(card.locator("del.deals-reference-price")).toBeVisible();
+        await expect(card.locator(".deals-card-price")).not.toContainText("USD");
+        await expect(card.locator(".deals-card-price .deals-savings-badge")).toBeVisible();
+        await expect(card.locator(".deals-card-footer .deals-verified")).toBeVisible();
+        await expect(card.getByRole("link", { name: /View deal at Apple/ })).toBeVisible();
+        const priceRow = await card.locator(".deals-card-price").boundingBox();
+        const cardBox = await card.boundingBox();
+        const currentPriceBox = await card.locator(".deals-current-price").boundingBox();
+        const originalPriceBox = await card.locator(".deals-reference-price").boundingBox();
+        const savingsBox = await card.locator(".deals-savings-badge").boundingBox();
+        expect(priceRow.x + priceRow.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
+        expect(originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width)).toBeGreaterThanOrEqual(5.5);
+        expect(originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width)).toBeLessThanOrEqual(6.5);
+        expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeGreaterThanOrEqual(9.5);
+        expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeLessThanOrEqual(10.5);
+        expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
+        expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
+        const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+        expect(columns).toBe(viewport.columns);
+        await page.getByRole("tab", { name: "All Deals" }).click();
+        await expect(page.locator(".deals-card").nth(columns)).toBeVisible();
+        const rowAlignment = await page.locator(".deals-card").evaluateAll((cards, columnCount) => {
+          const rows = [];
+          for (let index = 0; index < cards.length; index += columnCount) {
+            const row = cards.slice(index, index + columnCount);
+            if (row.length < 2) continue;
+            const tops = (selector) => row.map((card) => Math.round(card.querySelector(selector).getBoundingClientRect().top));
+            const spread = (values) => Math.max(...values) - Math.min(...values);
+            rows.push({
+              price: spread(tops(".deals-card-price")),
+              retailer: spread(tops(".deals-card-meta")),
+              cta: spread(tops(".deals-cta")),
+              footer: spread(tops(".deals-card-footer")),
+            });
+          }
+          return rows;
+        }, columns);
+        for (const row of rowAlignment) {
+          const maxSpread = viewport.columns === 4 ? 0 : 2;
+          expect(row.price).toBeLessThanOrEqual(maxSpread);
+          expect(row.retailer).toBeLessThanOrEqual(maxSpread);
+          expect(row.cta).toBeLessThanOrEqual(maxSpread);
+          expect(row.footer).toBeLessThanOrEqual(maxSpread);
+        }
+        await expectNoHorizontalOverflow(page);
+        await expectNoAxeViolations(page);
+        expect(contentfulRequests).toEqual([]);
+        expect(errors, errors.join("\n")).toEqual([]);
+
+        await page.screenshot({
+          path: `${ARTIFACTS}/deals-${viewport.name}-${colorScheme}.png`,
+          fullPage: false,
+        });
+        await page.locator(".deals-grid").screenshot({
+          path: `${ARTIFACTS}/deals-grid-${viewport.name}-${colorScheme}.png`,
+        });
+      });
+    });
+  }
+}

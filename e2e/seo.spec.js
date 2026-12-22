@@ -60,6 +60,15 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   );
   expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/compare");
   expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
+
+  await page.goto("/deals");
+  await expect(page).toHaveTitle("Apple Deals | Apple Blueprints");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://appleblueprints.com/deals");
+  expect(await readMeta(page, 'meta[name="description"]')).toBe(
+    "See verified Apple deals with current prices, original prices, and plain-language buying guidance.",
+  );
+  expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/deals");
+  expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
 });
 
 test("archived MagSafe charger slug redirects to the published product", async ({ page }) => {
@@ -165,7 +174,7 @@ test("catalog pages never request the Contentful CDA", async ({ page }) => {
     }
   });
 
-  for (const path of ["/", "/buyers-guide/", "/explore/", "/compare/", "/product/iphone-17/"]) {
+  for (const path of ["/", "/buyers-guide/", "/explore/", "/compare/", "/deals/", "/product/iphone-17/"]) {
     await page.goto(path);
     await page.locator("#navbar").waitFor();
     await page.locator("#footer").waitFor();
@@ -187,6 +196,7 @@ test("production build emits robots.txt, sitemap.xml, favicon, and manifest", as
   expect(sitemap).toContain("https://appleblueprints.com/buyers-guide");
   expect(sitemap).toContain("https://appleblueprints.com/explore");
   expect(sitemap).toContain("https://appleblueprints.com/compare");
+  expect(sitemap).toContain("https://appleblueprints.com/deals");
   if (existsSync(resolve(dist, "explore/index.html"))) {
     const exploreHtml = readFileSync(resolve(dist, "explore/index.html"), "utf8");
     expect(exploreHtml).toContain("Explore Apple Products | Apple Blueprints");

@@ -84,6 +84,22 @@ export const router = createBrowserRouter([
         element: <ProductPage />,
       },
       {
+        path: "/deals",
+        element: null,
+      },
+      {
+        path: "/deals/",
+        element: <TrailingSlashRedirect to="/deals" />,
+      },
+      {
+        path: "/deals/product/magsafe-charger-25w-qi2",
+        element: <PreserveHashRedirect to="/deals/product/magsafe-charger-25w" />,
+      },
+      {
+        path: "/deals/product/:product",
+        element: <ProductPage />,
+      },
+      {
         path: "/news/",
         element: <NewsArticle />,
       },

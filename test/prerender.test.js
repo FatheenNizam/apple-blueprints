@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   injectProductSeo,
   writeCompareHtmlPage,
+  writeDealsHtmlPage,
   writeExploreHtmlPage,
   writeProductHtmlPages,
 } from "../scripts/prerender.js";
@@ -121,6 +122,18 @@ test("compare HTML prerender writes page metadata without Contentful", async () 
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/compare"/);
   assert.match(html, /property="og:type" content="website"/);
   assert.match(html, /Compare two or three Apple products side by side by price, status, and release timing\./);
+});
+
+test("deals HTML prerender writes page metadata without Contentful", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-deals-prerender-"));
+  await writeFile(join(dir, "index.html"), template, "utf8");
+  const result = await writeDealsHtmlPage({ outDir: dir });
+  const html = await readFile(join(dir, "deals/index.html"), "utf8");
+  assert.equal(result.title, "Apple Deals | Apple Blueprints");
+  assert.match(html, /<title>Apple Deals \| Apple Blueprints<\/title>/);
+  assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/deals"/);
+  assert.match(html, /property="og:type" content="website"/);
+  assert.match(html, /See verified Apple deals with current prices, original prices, and plain-language buying guidance\./);
 });
 
 test("product HTML prerender never throws when the snapshot cannot be read", async () => {
