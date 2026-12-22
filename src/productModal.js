@@ -26,6 +26,16 @@ export const OLDER_GEN_LABEL = "Older gen";
 export const AVAILABLE_LATEST_LABEL = "Available · Latest model";
 export const AVAILABLE_OLDER_GEN_LABEL = "Available · Older gen";
 
+const BUY_GUIDE_HIDDEN_PILL_LABELS = new Set([AVAILABLE_LABEL, LATEST_MODEL_LABEL]);
+
+export function getBuyGuideCardPills(badge) {
+  if (badge?.field !== "availability") {
+    return [];
+  }
+
+  return (badge.pills ?? []).filter((pill) => !BUY_GUIDE_HIDDEN_PILL_LABELS.has(pill.label));
+}
+
 function availablePill() {
   return { label: AVAILABLE_LABEL, tone: "current", dot: true, field: "availability", prefix: "Availability: " };
 }

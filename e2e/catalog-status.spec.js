@@ -159,6 +159,37 @@ for (const colorScheme of ["light", "dark"]) {
   }
 }
 
+test("Buyer's Guide cards hide Available and Latest model while other pages keep them", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/buyers-guide");
+  await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();
+
+  const iphone17 = page.locator('.buy-guide-row[href="/buyers-guide/product/iphone-17"]');
+  await expect(iphone17).toBeVisible();
+  await expect(iphone17.getByText("From $929 USD")).toBeVisible();
+  await expect(iphone17.locator(".verdict-pill")).toBeVisible();
+  await expect(iphone17.locator(".product-availability-badge")).toHaveCount(0);
+  await expect(iphone17.getByText("Available", { exact: true })).toHaveCount(0);
+  await expect(iphone17.getByText("Latest model", { exact: true })).toHaveCount(0);
+
+  const iphoneSe = page.locator('.buy-guide-row[href="/buyers-guide/product/iphone-se-3rd-generation"]');
+  await expect(iphoneSe.locator(".product-availability-badge")).toHaveCount(1);
+  await expect(iphoneSe.locator(".product-availability-badge")).toContainText("Discontinued");
+
+  await iphone17.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "iPhone 17" })).toBeVisible();
+  await expect(dialog.locator(".product-availability-badge")).toHaveCount(2);
+  await expect(dialog.locator(".product-availability-badge").nth(0)).toContainText("Available");
+  await expect(dialog.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
+
+  await page.goto("/explore");
+  const exploreIphone = page.locator('#explore-available a[href="/explore/product/iphone-17"]');
+  await expect(exploreIphone.locator(".product-availability-badge")).toHaveCount(2);
+  await expect(exploreIphone.locator(".product-availability-badge").nth(0)).toContainText("Available");
+  await expect(exploreIphone.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
+});
+
 test("every published product keeps badge and Buyer's Guide verdict aligned", async ({ page }) => {
   test.setTimeout(300000);
   await page.setViewportSize({ width: 390, height: 844 });
