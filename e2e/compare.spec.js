@@ -325,6 +325,7 @@ test("compare defaults to three products on desktop and two on mobile without qu
   await expect(page.locator(".compare-header-title")).toHaveCount(2);
   await expect(page.locator(".compare-header-title").nth(0)).toHaveText("iPhone 17");
   await expect(page.locator(".compare-header-title").nth(1)).toHaveText("iPhone Air");
+  await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-air(?:,|%2C)iphone-16/);
   await expect(page.getByText("Swipe to see 3rd product →")).toHaveCount(0);
   await expectEqualProductColumnWidths(page);
 
@@ -367,10 +368,139 @@ test("presets, picking, and URL persistence work", async ({ page }) => {
   await expect(page.locator(".compare-header-title").nth(0)).toHaveText("MacBook Air 13-inch (M5)");
   await expect(page.locator(".compare-header-title").nth(1)).toHaveText("MacBook Air 15-inch (M5)");
   await expect(page.getByRole("button", { name: "MacBooks" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page).toHaveURL(/products=macbook-air-13-inch-m5(?:,|%2C)macbook-air-15-inch-m5(?:$|&)/);
+  await expect(page).toHaveURL(
+    /products=macbook-air-13-inch-m5(?:,|%2C)macbook-air-15-inch-m5(?:,|%2C)macbook-pro-14-inch-m6/,
+  );
 
   await expectNoCompareSlotControls(page);
   await expectNoHorizontalOverflow(page);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+async function expectVisibleCompareTitles(page, names) {
+  await expect(page.locator(".compare-header-title")).toHaveCount(names.length);
+  for (const [index, name] of names.entries()) {
+    await expect(page.locator(".compare-header-title").nth(index)).toHaveText(name);
+  }
+}
+
+async function expectProductsQuery(page, slugs) {
+  await expect(page).toHaveURL(new RegExp(`products=${slugs.join("(?:,|%2C)")}(?:$|&)`));
+}
+
+async function expectDesktopMobileDesktopSelection(page, { preset, titles, slugs }) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  if (preset) {
+    await page.goto("/compare");
+    await waitForCompare(page);
+    await page.getByRole("button", { name: preset }).click();
+  } else {
+    await page.goto(`/compare?products=${slugs.join(",")}`);
+    await waitForCompare(page);
+  }
+
+  await expectVisibleCompareTitles(page, titles);
+  await expectProductsQuery(page, slugs);
+  if (preset) {
+    await expect(page.getByRole("button", { name: preset })).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(page.locator(".compare-slot")).toHaveCount(3);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".compare-slot")).toHaveCount(2);
+  await expectVisibleCompareTitles(page, titles.slice(0, 2));
+  await expectProductsQuery(page, slugs);
+  if (preset) {
+    await expect(page.getByRole("button", { name: preset })).toHaveAttribute("aria-pressed", "true");
+  }
+  await expectEqualProductColumnWidths(page);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator(".compare-slot")).toHaveCount(3);
+  await expectVisibleCompareTitles(page, titles);
+  await expectProductsQuery(page, slugs);
+  if (preset) {
+    await expect(page.getByRole("button", { name: preset })).toHaveAttribute("aria-pressed", "true");
+  }
+  await expectEqualProductColumnWidths(page);
+}
+
+test("desktop to mobile to desktop resize keeps the MacBooks preset selection", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await expectDesktopMobileDesktopSelection(page, {
+    preset: "MacBooks",
+    titles: ["MacBook Air 13-inch (M5)", "MacBook Air 15-inch (M5)", "MacBook Pro 14-inch (M6)"],
+    slugs: ["macbook-air-13-inch-m5", "macbook-air-15-inch-m5", "macbook-pro-14-inch-m6"],
+  });
+  await expect(page.locator(".compare-header-title", { hasText: "iMac 24-inch (M6)" })).toHaveCount(0);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("desktop to mobile to desktop resize keeps the iPads preset selection", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await expectDesktopMobileDesktopSelection(page, {
+    preset: "iPads",
+    titles: ["iPad Air 11-inch (M4)", "iPad Pro 11-inch (M5)", "iPad (A16)"],
+    slugs: ["ipad-air-11-inch-m4", "ipad-pro-11-inch-m5", "ipad-a16"],
+  });
+  await expect(page.locator(".compare-header-title", { hasText: "iPad mini (A20 Pro)" })).toHaveCount(0);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("desktop to mobile to desktop resize keeps a custom three-product selection", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await expectDesktopMobileDesktopSelection(page, {
+    titles: ["iPhone 17 Pro", "iPhone 17 Pro Max", "iPhone Air"],
+    slugs: ["iphone-17-pro", "iphone-17-pro-max", "iphone-air"],
+  });
+  await expect(page.locator(".compare-header-title", { hasText: "iPhone 18 Pro" })).toHaveCount(0);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("opening a three-product compare URL on mobile preserves the hidden third product", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/compare?products=iphone-17-pro,iphone-17-pro-max,iphone-air");
+  await waitForCompare(page);
+  await expectVisibleCompareTitles(page, ["iPhone 17 Pro", "iPhone 17 Pro Max"]);
+  await expectProductsQuery(page, ["iphone-17-pro", "iphone-17-pro-max", "iphone-air"]);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expectVisibleCompareTitles(page, ["iPhone 17 Pro", "iPhone 17 Pro Max", "iPhone Air"]);
+  await expectProductsQuery(page, ["iphone-17-pro", "iphone-17-pro-max", "iphone-air"]);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("a two-product compare URL still fills column 3 on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/compare?products=iphone-17,iphone-16");
+  await waitForCompare(page);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
+  await expect(page.locator(".compare-header-title").nth(0)).toHaveText("iPhone 17");
+  await expect(page.locator(".compare-header-title").nth(1)).toHaveText("iPhone 16");
+  await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-16(?:,|%2C)/);
+});
+
+test("mobile picker swaps a hidden third product instead of creating duplicate columns", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/compare?products=iphone-17-pro,iphone-17-pro-max,iphone-air");
+  await waitForCompare(page);
+  await expectVisibleCompareTitles(page, ["iPhone 17 Pro", "iPhone 17 Pro Max", "iPhone Air"]);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectVisibleCompareTitles(page, ["iPhone 17 Pro", "iPhone 17 Pro Max"]);
+  await page.locator(".compare-slot-trigger").nth(0).click();
+  await page.locator("#compare-picker-search").fill("iPhone Air");
+  await page.getByRole("option", { name: "iPhone Air iPhone Air" }).click();
+  await expectVisibleCompareTitles(page, ["iPhone Air", "iPhone 17 Pro Max"]);
+  await expectProductsQuery(page, ["iphone-air", "iphone-17-pro-max", "iphone-17-pro"]);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expectVisibleCompareTitles(page, ["iPhone Air", "iPhone 17 Pro Max", "iPhone 17 Pro"]);
+  await expectProductsQuery(page, ["iphone-air", "iphone-17-pro-max", "iphone-17-pro"]);
+  const titles = await page.locator(".compare-header-title").allTextContents();
+  expect(new Set(titles).size).toBe(3);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 

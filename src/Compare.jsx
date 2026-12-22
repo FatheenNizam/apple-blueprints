@@ -40,10 +40,11 @@ export function Compare({ products }) {
   );
   const selectedProducts = useMemo(() => resolveCompareProducts(catalog, activeSlugs), [catalog, activeSlugs]);
   const selectedSlugs = selectedProducts.map((product) => product.fields.slug);
+  const visibleSlugs = selectedSlugs.slice(0, slotCount);
   const [openPicker, setOpenPicker] = useState(null);
   const models = useMemo(
-    () => selectedProducts.map((product) => buildCompareProductModel(product, catalog)),
-    [catalog, selectedProducts],
+    () => selectedProducts.slice(0, slotCount).map((product) => buildCompareProductModel(product, catalog)),
+    [catalog, selectedProducts, slotCount],
   );
   const rows = useMemo(() => buildCompareRows(models), [models]);
   const slots = Array.from({ length: slotCount }, (_, index) => selectedProducts[index] ?? null);
@@ -78,12 +79,7 @@ export function Compare({ products }) {
   };
 
   const handleSelect = (index, slug) => {
-    const next = replaceCompareSlug(
-      slots.map((product) => product?.fields?.slug || ""),
-      index,
-      slug,
-      slotCount,
-    );
+    const next = replaceCompareSlug(selectedSlugs, index, slug, Math.max(slotCount, selectedSlugs.length));
     updateSlugs(next);
     setOpenPicker(null);
   };
@@ -130,7 +126,7 @@ export function Compare({ products }) {
                 index={index}
                 product={product}
                 catalog={catalog}
-                excludeSlugs={selectedSlugs.filter((slug) => slug !== product?.fields?.slug)}
+                excludeSlugs={visibleSlugs.filter((slug) => slug !== product?.fields?.slug)}
                 open={openPicker === index}
                 onToggle={() => setOpenPicker((current) => (current === index ? null : index))}
                 onClose={() => setOpenPicker(null)}

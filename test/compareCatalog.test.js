@@ -250,9 +250,25 @@ test("query parsing keeps unique slugs and caps the comparison at three products
   );
 });
 
-test("duplicate slug handling refuses a second copy of the same product", () => {
+test("duplicate slug handling swaps products so a hidden third column stays unique", () => {
   assert.deepEqual(replaceCompareSlug(["iphone-17", ""], 1, "iphone-17", 2), ["iphone-17"]);
   assert.deepEqual(replaceCompareSlug(["iphone-17", "iphone-16"], 1, "iphone-air", 2), ["iphone-17", "iphone-air"]);
+  assert.deepEqual(replaceCompareSlug(["iphone-17", "iphone-16"], 1, "iphone-17", 2), ["iphone-16", "iphone-17"]);
+  assert.deepEqual(replaceCompareSlug(["iphone-17", "iphone-air", "iphone-16"], 0, "iphone-16", 2), [
+    "iphone-16",
+    "iphone-air",
+    "iphone-17",
+  ]);
+  assert.deepEqual(replaceCompareSlug(["iphone-17", "iphone-air", "iphone-16"], 1, "iphone-16", 2), [
+    "iphone-17",
+    "iphone-16",
+    "iphone-air",
+  ]);
+  assert.deepEqual(replaceCompareSlug(["iphone-17", "iphone-air", "iphone-16"], 0, "iphone-air", 3), [
+    "iphone-air",
+    "iphone-17",
+    "iphone-16",
+  ]);
 });
 
 test("presets resolve against the live catalog and skip missing products", () => {
@@ -318,9 +334,25 @@ test("viewport fitting always returns exactly two or three distinct products", (
   assert.deepEqual(fitCompareSlugsToCount(catalog, ["iphone-17", "iphone-16", "iphone-air"], 2), [
     "iphone-17",
     "iphone-16",
+    "iphone-air",
   ]);
   assert.equal(fitCompareSlugsToCount(catalog, ["iphone-17"], 3).length, 3);
   assert.equal(new Set(fitCompareSlugsToCount(catalog, ["macbook-air-13-inch-m5", "macbook-pro-14-inch-m6"], 3)).size, 3);
+});
+
+test("three-product selections stay intact when the visible column count drops to two", () => {
+  const macbooks = ["macbook-air-13-inch-m5", "macbook-air-15-inch-m5", "macbook-pro-14-inch-m6"];
+  const ipads = ["ipad-air-11-inch-m4", "ipad-pro-11-inch-m5", "ipad-a16"];
+  const custom = ["iphone-17", "iphone-16", "iphone-air"];
+
+  assert.deepEqual(fitCompareSlugsToCount(catalog, macbooks, 2), macbooks);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, macbooks, 3), macbooks);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, ipads, 2), ipads);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, custom, 2), custom);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, custom.slice(0, 2), 3), ["iphone-17", "iphone-16", "iphone-air"]);
+  assert.equal(isComparePresetActive(macbooks, fitCompareSlugsToCount(catalog, macbooks, 2), 2), true);
+  assert.equal(isComparePresetActive(macbooks, fitCompareSlugsToCount(catalog, macbooks, 2), 3), true);
+  assert.equal(isComparePresetActive(ipads, fitCompareSlugsToCount(catalog, ipads, 2), 3), true);
 });
 
 test("iPhone lineup falls back to the latest numbered models when iPhone 17 is missing", () => {
