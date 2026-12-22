@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { getContentfulConfig } from "./sitemap.js";
+import { DEFAULT_SNAPSHOT_PATH, getSnapshotProducts, readCatalogSnapshot } from "./read-catalog-snapshot.js";
 import { getRouteSeo } from "../src/seo.js";
 
 function escapeHtml(value) {
@@ -111,7 +111,9 @@ function resolveLinkedAsset(link, assetsById) {
 }
 
 export function hydrateContentfulProduct(item, assetsById) {
-  const images = (item?.fields?.images ?? []).map((link) => resolveLinkedAsset(link, assetsById)).filter(Boolean);
+  const images = (item?.fields?.images ?? [])
+    .map((link) => (link?.fields ? link : resolveLinkedAsset(link, assetsById)))
+    .filter(Boolean);
   return {
     ...item,
     fields: {
@@ -121,41 +123,25 @@ export function hydrateContentfulProduct(item, assetsById) {
   };
 }
 
-export async function fetchProductsForPrerender(env = {}, fetchImpl = fetch) {
-  const config = getContentfulConfig(env);
-  if (!config) {
-    return [];
-  }
-
-  const url = new URL(`https://cdn.contentful.com/spaces/${config.space}/environments/${config.environment}/entries`);
-  url.searchParams.set("content_type", "product");
-  url.searchParams.set("limit", "1000");
-  url.searchParams.set("include", "1");
-
-  const response = await fetchImpl(url, {
-    headers: {
-      Authorization: `Bearer ${config.accessToken}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Contentful prerender request failed with ${response.status}`);
-  }
-
-  const data = await response.json();
-  const assetsById = new Map((data.includes?.Asset ?? []).map((asset) => [asset.sys.id, asset]));
-  return (data.items ?? [])
-    .filter((item) => item?.fields?.slug)
-    .map((item) => hydrateContentfulProduct(item, assetsById));
+export async function fetchProductsForPrerender({ snapshot, snapshotPath = DEFAULT_SNAPSHOT_PATH } = {}) {
+  const catalog = snapshot ?? (await readCatalogSnapshot(snapshotPath));
+  const items = getSnapshotProducts(catalog);
+  const assetsById = new Map(
+    items
+      .flatMap((item) => item?.fields?.images ?? [])
+      .filter((asset) => asset?.sys?.id)
+      .map((asset) => [asset.sys.id, asset]),
+  );
+  return items.filter((item) => item?.fields?.slug).map((item) => hydrateContentfulProduct(item, assetsById));
 }
 
-export async function writeProductHtmlPages({ outDir, env = {}, fetchImpl = fetch } = {}) {
+export async function writeProductHtmlPages({ outDir, snapshot, snapshotPath = DEFAULT_SNAPSHOT_PATH } = {}) {
   const indexPath = join(outDir, "index.html");
   const template = await readFile(indexPath, "utf8");
   let products = [];
 
   try {
-    products = await fetchProductsForPrerender(env, fetchImpl);
+    products = await fetchProductsForPrerender({ snapshot, snapshotPath });
   } catch (error) {
     console.warn(`Product HTML prerender skipped: ${error.message}`);
     return { outDir, pages: [] };

@@ -115,7 +115,7 @@ test("product routes update the document title after catalog data loads", async 
 });
 
 test("catalog loading skeleton reserves space before product data arrives", async ({ page }) => {
-  await page.route("https://cdn.contentful.com/**", async (route) => {
+  await page.route("**/catalog-data.json", async (route) => {
     await new Promise((resolveDelay) => setTimeout(resolveDelay, 1500));
     await route.continue();
   });
@@ -156,6 +156,24 @@ for (const viewport of viewports) {
     });
   }
 }
+
+test("catalog pages never request the Contentful CDA", async ({ page }) => {
+  const contentfulRequests = [];
+  page.on("request", (request) => {
+    if (request.url().includes("cdn.contentful.com")) {
+      contentfulRequests.push(request.url());
+    }
+  });
+
+  for (const path of ["/", "/buyers-guide/", "/explore/", "/compare/", "/product/iphone-17/"]) {
+    await page.goto(path);
+    await page.locator("#navbar").waitFor();
+    await page.locator("#footer").waitFor();
+  }
+
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 17" })).toBeVisible();
+  expect(contentfulRequests).toEqual([]);
+});
 
 test("production build emits robots.txt, sitemap.xml, favicon, and manifest", async () => {
   const dist = resolve("src/dist");

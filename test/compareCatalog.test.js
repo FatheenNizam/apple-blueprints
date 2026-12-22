@@ -235,6 +235,18 @@ test("comparison models reuse paired pills, unlocked USD prices, and release cyc
   assert.equal(latest.announcedDateLabel, "September 9, 2025");
   assert.ok(latest.verdictLabel);
   assert.equal(latest.sources[0].url, "https://www.apple.com/iphone-17/");
+  const withImageSource = buildCompareProductModel(
+    {
+      ...catalog[0],
+      fields: {
+        ...catalog[0].fields,
+        images: [{ fields: { description: "https://images.macrumors.com/iphone-17.png" } }],
+      },
+    },
+    catalog,
+    NOW,
+  );
+  assert.equal(withImageSource.sources.at(-1).publisher, "Image source");
 
   const rows = buildCompareRows([latest, rumored]);
   assert.deepEqual(

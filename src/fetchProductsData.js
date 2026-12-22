@@ -1,7 +1,6 @@
-import { contentfulClient } from "./contentfulClient";
+import { loadCatalogSnapshot } from "./catalogSnapshot";
 
-export const fetchProductsData = async () =>
-  await contentfulClient.getEntries({
-    content_type: "product",
-    limit: 1000,
-  });
+export const fetchProductsData = async () => {
+  const snapshot = await loadCatalogSnapshot();
+  return snapshot.products;
+};

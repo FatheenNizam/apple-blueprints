@@ -224,7 +224,8 @@ export function Compare({ products }) {
         </div>
 
         {models.length >= 1 && (
-          <div className="compare-table-wrap">
+          <div className={`compare-table-wrap${slotCount === 3 ? " is-scrollable" : ""}`}>
+            {slotCount === 3 && <p className="compare-scroll-hint">Swipe to see 3rd product →</p>}
             <table className="compare-table">
               <caption className="visually-hidden">Side by side product comparison</caption>
               <thead>
@@ -526,7 +527,7 @@ function CompareCell({ rowId, model }) {
         {model.sources.map((source) => (
           <li key={`${source.publisher}-${source.url}`}>
             <a href={source.url} target="_blank" rel="noopener noreferrer">
-              {source.title}
+              {source.publisher === "Image source" ? "Image source" : source.title}
             </a>
           </li>
         ))}

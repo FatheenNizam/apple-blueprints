@@ -40,6 +40,21 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   assert.doesNotMatch(html, /pagead2\.googlesyndication\.com/);
   assert.doesNotMatch(html, /UA-136496029-2/);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/contentful/);
+  assert.doesNotMatch(html, /cdn\.contentful\.com/);
+  const catalogSnapshot = await readFile(join(dist, "catalog-data.json"), "utf8");
+  assert.match(catalogSnapshot, /"products"/);
+  const assetDir = join(dist, "assets");
+  if (existsSync(assetDir)) {
+    const { readdir } = await import("node:fs/promises");
+    for (const file of await readdir(assetDir)) {
+      if (!file.endsWith(".js")) {
+        continue;
+      }
+      const js = await readFile(join(assetDir, file), "utf8");
+      assert.doesNotMatch(js, /cdn\.contentful\.com/);
+      assert.doesNotMatch(js, /VITE_CONTENTFUL_ACCESS_TOKEN/);
+    }
+  }
   assert.match(html, /name="mobile-web-app-capable"/);
 
   const prerendered = join(dist, "product/iphone-18-pro/index.html");

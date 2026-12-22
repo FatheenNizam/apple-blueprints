@@ -7,7 +7,6 @@ import {
   STATIC_SITEMAP_PATHS,
   buildSitemapXml,
   collectSitemapPaths,
-  getContentfulConfig,
   writeSitemap,
 } from "../scripts/sitemap.js";
 
@@ -17,30 +16,23 @@ test("static sitemap always includes the timeline, buyers guide, explore, and co
   assert.match(xml, /https:\/\/appleblueprints.com\/buyers-guide/);
   assert.match(xml, /https:\/\/appleblueprints.com\/explore/);
   assert.match(xml, /https:\/\/appleblueprints.com\/compare/);
-  assert.equal(getContentfulConfig({}), null);
 });
 
-test("sitemap generation skips Contentful when env vars are missing", async () => {
-  const paths = await collectSitemapPaths({}, async () => {
-    throw new Error("fetch should not run without Contentful env vars");
+test("sitemap generation skips product URLs when the snapshot is missing", async () => {
+  const paths = await collectSitemapPaths({
+    snapshotPath: join(tmpdir(), "apple-blueprints-missing-catalog-snapshot.json"),
   });
   assert.deepEqual(paths, ["/", "/buyers-guide", "/explore", "/compare"]);
 });
 
-test("sitemap generation adds product routes when Contentful responds", async () => {
-  const paths = await collectSitemapPaths(
-    {
-      VITE_CONTENTFUL_SPACE_ID: "space",
-      VITE_CONTENTFUL_ACCESS_TOKEN: "token",
-      VITE_CONTENTFUL_ENVIRONMENT_ID: "master",
-    },
-    async () => ({
-      ok: true,
-      json: async () => ({
+test("sitemap generation adds product routes from the static snapshot", async () => {
+  const paths = await collectSitemapPaths({
+    snapshot: {
+      products: {
         items: [{ fields: { slug: "iphone-18-pro" } }, { fields: { slug: "mac-mini-m6-m5-pro" } }],
-      }),
-    }),
-  );
+      },
+    },
+  });
 
   assert.deepEqual(paths, [
     "/",
@@ -52,18 +44,12 @@ test("sitemap generation adds product routes when Contentful responds", async ()
   ]);
 });
 
-test("sitemap generation never throws when Contentful fails", async () => {
+test("sitemap generation never throws when the snapshot cannot be read", async () => {
   const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-sitemap-"));
   const outFile = join(dir, "sitemap.xml");
   const result = await writeSitemap({
     outFile,
-    env: {
-      VITE_CONTENTFUL_SPACE_ID: "space",
-      VITE_CONTENTFUL_ACCESS_TOKEN: "token",
-    },
-    fetchImpl: async () => {
-      throw new Error("network down");
-    },
+    snapshotPath: join(dir, "missing-catalog-data.json"),
   });
 
   assert.deepEqual(result.paths, ["/", "/buyers-guide", "/explore", "/compare"]);

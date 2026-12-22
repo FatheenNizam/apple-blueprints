@@ -176,6 +176,7 @@ for (const viewport of viewports) {
           await page.locator(".compare-slot-trigger").nth(2).click();
           await page.getByRole("option", { name: "iPhone Air iPhone Air" }).click();
           await expect(page.locator(".compare-header-title")).toHaveCount(3);
+          await expect(page.getByText("Swipe to see 3rd product →")).toBeVisible();
           await expectNoHorizontalOverflow(page);
         }
 

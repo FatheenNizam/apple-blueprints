@@ -1,16 +1,9 @@
 import { resolve } from "node:path";
-import { loadEnv } from "vite";
 import { writeCompareHtmlPage, writeExploreHtmlPage, writeProductHtmlPages } from "./prerender.js";
-
-const env = {
-  ...loadEnv("production", process.cwd(), ""),
-  ...process.env,
-};
 
 const outDir = resolve(process.cwd(), "src/dist");
 const result = await writeProductHtmlPages({
   outDir,
-  env,
 });
 
 if (result.pages.length === 0) {
