@@ -26,7 +26,7 @@ export const OLDER_GEN_LABEL = "Older gen";
 export const AVAILABLE_LATEST_LABEL = "Available · Latest model";
 export const AVAILABLE_OLDER_GEN_LABEL = "Available · Older gen";
 
-const EXPLORE_HIDDEN_PILL_LABELS = new Set([AVAILABLE_LABEL, LATEST_MODEL_LABEL]);
+const EXPLORE_HIDDEN_PILL_LABELS = new Set([AVAILABLE_LABEL, LATEST_MODEL_LABEL, OLDER_GEN_LABEL]);
 
 export function getExploreCardPills(badge) {
   if (badge?.field !== "availability") {

@@ -213,7 +213,7 @@ test("catalog-wide invariants: own release age and Latest model only for the new
   ]);
 });
 
-test("Explore cards hide Available and Latest model while keeping Older gen, Discontinued, and Rumored", () => {
+test("Explore cards hide Available, Latest model, and Older gen while keeping Discontinued and Rumored", () => {
   const products = loadCatalogProducts();
   const currentProducts = getCurrentExploreProducts(products);
   const comingSoonProducts = getComingSoonExploreProducts(products);
@@ -224,14 +224,11 @@ test("Explore cards hide Available and Latest model while keeping Older gen, Dis
   for (const product of currentProducts) {
     const cycle = getProductReleaseCycle(product, products, NOW);
     const pills = getExploreCardPills(getProductStatusBadge(product, cycle)).map((pill) => pill.label);
-    if (pills.includes("Available") || pills.includes("Latest model")) {
+    if (pills.includes("Available") || pills.includes("Latest model") || pills.includes("Older gen")) {
       leftover.push(`${product.fields.slug}: ${pills.join(", ")}`);
     }
-    if (getAvailability(product) === "current" && cycle?.isLatestGeneration) {
+    if (getAvailability(product) === "current") {
       assert.deepEqual(pills, [], `${product.fields.slug} should not show Explore status pills`);
-    }
-    if (getAvailability(product) === "current" && (cycle?.isSuperseded || cycle?.isLatestGeneration === false)) {
-      assert.deepEqual(pills, ["Older gen"], `${product.fields.slug} should keep the Older gen pill`);
     }
     if (getAvailability(product) === "discontinued") {
       assert.deepEqual(pills, ["Discontinued"], `${product.fields.slug} should keep the Discontinued pill`);
@@ -241,11 +238,7 @@ test("Explore cards hide Available and Latest model while keeping Older gen, Dis
   for (const slug of ["iphone-16", "macbook-pro-14-inch-m5-pro-m5-max", "macbook-pro-16-inch-m5-pro-m5-max"]) {
     const product = findProduct(products, slug);
     const cycle = getProductReleaseCycle(product, products, NOW);
-    assert.deepEqual(
-      getExploreCardPills(getProductStatusBadge(product, cycle)).map((pill) => pill.label),
-      ["Older gen"],
-      slug,
-    );
+    assert.deepEqual(getExploreCardPills(getProductStatusBadge(product, cycle)), [], slug);
     assert.equal(cycle.verdictLabel, "Newer model out", slug);
   }
 

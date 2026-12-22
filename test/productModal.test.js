@@ -291,7 +291,7 @@ test("sources parse publisher titles and pluralize report counts by status", () 
   );
 });
 
-test("Explore cards omit Available and Latest model pills", () => {
+test("Explore cards omit Available, Latest model, and Older gen pills", () => {
   const latest = getProductModalStatusPill("released", "current", { isLatestGeneration: true });
   const older = getProductModalStatusPill("released", "current", { isSuperseded: true, isLatestGeneration: false });
   const discontinued = getProductModalStatusPill("released", "discontinued");
@@ -304,7 +304,7 @@ test("Explore cards omit Available and Latest model pills", () => {
   );
   assert.deepEqual(
     getExploreCardPills(older).map((pill) => pill.label),
-    ["Older gen"],
+    [],
   );
   assert.deepEqual(
     getExploreCardPills(discontinued).map((pill) => pill.label),
