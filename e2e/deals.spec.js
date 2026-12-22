@@ -69,9 +69,12 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(firstCard.locator(".deals-reference-price")).not.toContainText("Was");
   await expect(firstCard.locator(".deals-card-price .deals-savings-badge")).toHaveText(/^Save \$[0-9,.]+$/);
   await expect(firstCard.locator(".deals-savings-badge")).not.toContainText("%");
-  const currentPriceBox = await firstCard.locator(".deals-current-price").boundingBox();
+  const originalPriceBox = await firstCard.locator(".deals-reference-price").boundingBox();
   const savingsBox = await firstCard.locator(".deals-savings-badge").boundingBox();
-  expect(savingsBox.x).toBeGreaterThan(currentPriceBox.x + currentPriceBox.width);
+  const priceRowBox = await firstCard.locator(".deals-card-price").boundingBox();
+  expect(savingsBox.x).toBeGreaterThan(originalPriceBox.x + originalPriceBox.width);
+  expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeLessThanOrEqual(12);
+  expect(savingsBox.x + savingsBox.width).toBeLessThan(priceRowBox.x + priceRowBox.width - 24);
   await expect(page.locator(".deals-card").first().locator(".retailer-icon")).toBeVisible();
   await expect(page.locator(".deals-card").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
   await expect(page.locator(".deals-card").first().locator(".deals-condition-pill")).toBeVisible();
@@ -138,7 +141,11 @@ for (const viewport of viewports) {
         await expect(card.locator(".deals-card-footer .deals-verified")).toBeVisible();
         const priceRow = await card.locator(".deals-card-price").boundingBox();
         const cardBox = await card.boundingBox();
+        const originalPriceBox = await card.locator(".deals-reference-price").boundingBox();
+        const savingsBox = await card.locator(".deals-savings-badge").boundingBox();
         expect(priceRow.x + priceRow.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
+        expect(savingsBox.x).toBeGreaterThan(originalPriceBox.x + originalPriceBox.width);
+        expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeLessThanOrEqual(12);
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
         expect(contentfulRequests).toEqual([]);

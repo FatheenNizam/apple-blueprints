@@ -4639,13 +4639,13 @@ td {
 .deals-card-price {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   margin: 0;
-  gap: 8px 12px;
+  gap: 8px;
 }
 
 .deals-price-amounts {
@@ -4680,7 +4680,6 @@ td {
 
 .deals-savings-badge {
   flex: 0 0 auto;
-  margin-left: auto;
   background-color: #b42318;
   color: #ffffff;
   font-weight: 600;
