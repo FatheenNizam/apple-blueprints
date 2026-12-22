@@ -119,8 +119,10 @@ export function readPriceBasis(value) {
   return typeof value === "string" && PRICE_BASIS_VALUES.has(value) ? value : null;
 }
 
+const VISIBLE_USD_PRICE_SUFFIX = /\$([0-9][0-9,]*(?:\.[0-9]+)?)\s+USD\b/gi;
+
 /**
- * Format a whole US dollar amount as `$1,199 USD`.
+ * Format a whole US dollar amount as `$1,199`.
  *
  * @param {unknown} amount
  * @returns {string}
@@ -130,7 +132,56 @@ export function formatUsdAmount(amount) {
     return "";
   }
 
-  return `${usdFormatter.format(amount)} USD`;
+  return usdFormatter.format(amount);
+}
+
+/**
+ * Remove a visible `USD` suffix from catalog copy such as `$1,299 USD`.
+ * Leaves ISO currency codes in structured data untouched because those are not
+ * written as `$amount USD`.
+ *
+ * @param {unknown} value
+ * @returns {unknown}
+ */
+export function stripVisibleUsdPriceSuffix(value) {
+  if (typeof value !== "string" || value.length === 0) {
+    return value;
+  }
+
+  return value.replace(VISIBLE_USD_PRICE_SUFFIX, "$$$1");
+}
+
+/**
+ * Strip visible USD suffixes from product descriptions and feature lists.
+ * `priceCurrency` and other machine-readable fields stay unchanged.
+ *
+ * @param {{ items?: Array<{ fields?: Record<string, unknown> }> } | null | undefined} products
+ * @returns {typeof products}
+ */
+export function sanitizeVisibleCatalogPrices(products) {
+  const items = products?.items;
+  if (!Array.isArray(items)) {
+    return products;
+  }
+
+  for (const item of items) {
+    const fields = item?.fields;
+    if (!fields) {
+      continue;
+    }
+
+    if (typeof fields.description === "string") {
+      fields.description = stripVisibleUsdPriceSuffix(fields.description);
+    }
+
+    if (Array.isArray(fields.features)) {
+      fields.features = fields.features.map((feature) =>
+        typeof feature === "string" ? stripVisibleUsdPriceSuffix(feature) : feature,
+      );
+    }
+  }
+
+  return products;
 }
 
 /**
@@ -182,7 +233,7 @@ export function getAvailabilityLabel(availability) {
 }
 
 /**
- * Format a whole US dollar starting price as `From $1,199 USD`.
+ * Format a whole US dollar starting price as `From $1,199`.
  * Missing, zero, and non-integer values return an empty string so the UI can omit them.
  *
  * @param {unknown} startingPrice

@@ -53,4 +53,18 @@ test("committed catalog snapshot has the runtime products and site content shape
   assert.equal(snapshot.products.items.length > 0, true);
   assert.equal(Boolean(snapshot.siteContent?.fields), true);
   assert.deepEqual(published.counts, snapshot.counts);
+
+  const visibleUsdPrice = /\$[0-9][0-9,]*(?:\.[0-9]+)?\s+USD\b/;
+  for (const catalog of [snapshot, published]) {
+    for (const product of catalog.products.items) {
+      const fields = product.fields ?? {};
+      assert.equal(visibleUsdPrice.test(fields.description || ""), false, fields.slug);
+      for (const feature of fields.features ?? []) {
+        assert.equal(visibleUsdPrice.test(String(feature)), false, `${fields.slug}: ${feature}`);
+      }
+      if (fields.priceCurrency) {
+        assert.equal(fields.priceCurrency, "USD");
+      }
+    }
+  }
 });
