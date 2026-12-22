@@ -7,7 +7,7 @@ import { ReleaseTimeline } from "./ReleaseTimeline";
 import { getProductReleaseCycle, shouldShowBuyGuideSubline } from "./releaseCycle";
 import { getProductDetailPath } from "./catalogView";
 import { CatalogContext } from "./CatalogContext";
-import { getProductStatusBadge } from "./productModal";
+import { getBuyGuideCardPills, getProductStatusBadge } from "./productModal";
 import { ProductAvailabilityPills } from "./ProductCommercial";
 
 export function BuyGuide({ groups, categoryGroups }) {
@@ -102,6 +102,7 @@ function BuyGuideRow({ cycle }) {
     featuredProduct,
     getProductReleaseCycle(featuredProduct, catalogProducts),
   );
+  const availabilityPills = getBuyGuideCardPills(availabilityBadge);
   const showSubline = shouldShowBuyGuideSubline(featured.name, cycle.productLine);
   const priceLabel = featured.priceLabel || "";
 
@@ -117,8 +118,8 @@ function BuyGuideRow({ cycle }) {
         </div>
         <div className="buy-guide-guidance">
           {priceLabel && <span className="buy-guide-price">{priceLabel}</span>}
-          {availabilityBadge?.field === "availability" && (
-            <ProductAvailabilityPills pills={availabilityBadge.pills} label={availabilityBadge.label} />
+          {availabilityPills.length > 0 && (
+            <ProductAvailabilityPills pills={availabilityPills} label={availabilityBadge.label} />
           )}
           <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
         </div>

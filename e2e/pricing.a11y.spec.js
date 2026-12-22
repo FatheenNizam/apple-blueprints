@@ -326,19 +326,23 @@ for (const colorScheme of ["light", "dark"]) {
       const guideRow = page.locator(".buy-guide-row", { hasText: "Mac mini (M6 / M5 Pro)" });
       await expect(guideRow.getByText("From $899 USD")).toBeVisible();
       await expect(guideRow.locator(".verdict-pill")).toBeVisible();
-      await assertPairedAvailabilityPills(guideRow, { availability: "current" }, colorScheme);
+      await expect(guideRow.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
+      await expect(guideRow.getByText("Available", { exact: true })).toHaveCount(0);
+      await expect(guideRow.getByText("Latest model", { exact: true })).toHaveCount(0);
       const priceBox = await guideRow.locator(".buy-guide-price").boundingBox();
-      const availabilityBox = await guideRow.locator(".product-availability-pills").boundingBox();
       const pillBox = await guideRow.locator(".verdict-pill").boundingBox();
       const modelBox = await guideRow.locator(".buy-guide-model").boundingBox();
+      const rowBox = await guideRow.boundingBox();
+      expect(priceBox.x).toBeGreaterThanOrEqual(rowBox.x - 1);
+      expect(pillBox.x + pillBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
       if (viewport.name === "desktop") {
-        expect(availabilityBox.y).toBeGreaterThanOrEqual(priceBox.y + priceBox.height - 1);
-        expect(pillBox.y).toBeGreaterThanOrEqual(availabilityBox.y + availabilityBox.height - 1);
+        expect(pillBox.y).toBeGreaterThanOrEqual(priceBox.y + priceBox.height - 1);
         expect(Math.abs(pillBox.x + pillBox.width - (priceBox.x + priceBox.width))).toBeLessThan(12);
       } else {
         expect(modelBox.height).toBeLessThan(28);
-        expect(availabilityBox.y).toBeGreaterThanOrEqual(modelBox.y + modelBox.height - 1);
-        expect(pillBox.y).toBeGreaterThanOrEqual(availabilityBox.y - 1);
+        expect(priceBox.y).toBeGreaterThanOrEqual(modelBox.y + modelBox.height - 1);
+        expect(Math.abs(priceBox.y - pillBox.y)).toBeLessThan(8);
+        expect(pillBox.x).toBeGreaterThan(priceBox.x + priceBox.width - 1);
       }
 
       if (viewport.name === "desktop" && colorScheme === "light") {
@@ -475,5 +479,6 @@ for (const width of [375, 430]) {
     const row = page.locator(".buy-guide-row", { hasText: "Studio Display XDR" });
     await expect(row.getByText("From $2,899 USD")).toBeVisible();
     await expect(row.locator(".verdict-pill")).toBeVisible();
+    await expect(row.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
   });
 }

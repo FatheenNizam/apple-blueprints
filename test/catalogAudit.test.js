@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { getBuyerGuideHeading, getProductStatusBadge } from "../src/productModal.js";
+import { getBuyGuideCardPills, getBuyerGuideHeading, getProductStatusBadge } from "../src/productModal.js";
 import { getAtAGlanceRows } from "../src/productFacts.js";
 import {
   daysBetween,
@@ -11,6 +11,7 @@ import {
   formatProductReleaseAge,
   getCalendarAgeParts,
   getProductDateValue,
+  getBuyGuideGroups,
   getProductReleaseCycle,
   parseCatalogDate,
   startOfUtcDay,
@@ -205,4 +206,33 @@ test("catalog-wide invariants: own release age and Latest model only for the new
     "macbook-pro-14-inch-m5-pro-m5-max",
     "macbook-pro-16-inch-m5-pro-m5-max",
   ]);
+});
+
+test("Buyer's Guide featured products omit Available and Latest model card pills", () => {
+  const products = loadCatalogProducts();
+  const groups = getBuyGuideGroups(products, NOW);
+  const featured = groups.flatMap((group) =>
+    group.subLines.map((cycle) => cycle.latestProduct ?? cycle.upcomingSuccessor),
+  );
+  assert.equal(featured.length > 0, true);
+
+  const leftover = [];
+  for (const summary of featured) {
+    const product = findProduct(products, summary.slug);
+    assert.ok(product, summary.slug);
+    const cycle = getProductReleaseCycle(product, products, NOW);
+    const pills = getBuyGuideCardPills(getProductStatusBadge(product, cycle)).map((pill) => pill.label);
+    if (pills.includes("Available") || pills.includes("Latest model")) {
+      leftover.push(`${summary.slug}: ${pills.join(", ")}`);
+    }
+    if (product.fields.status === "released" && getAvailability(product) === "current") {
+      assert.equal(cycle?.isLatestGeneration, true, `${summary.slug} should be the current generation`);
+      assert.deepEqual(pills, [], `${summary.slug} should not show Buyer's Guide status pills`);
+    }
+    if (getAvailability(product) === "discontinued") {
+      assert.deepEqual(pills, ["Discontinued"], `${summary.slug} should keep the Discontinued pill`);
+    }
+  }
+
+  assert.deepEqual(leftover, []);
 });
