@@ -1608,6 +1608,8 @@ body::before {
 .product-status-label {
   display: inline-flex;
   align-items: center;
+  width: fit-content;
+  max-width: 100%;
   padding: 4px 8px;
   gap: 6px;
   border-radius: 999px;
@@ -1640,6 +1642,7 @@ body::before {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+  width: fit-content;
   max-width: 100%;
   gap: 6px;
 }
@@ -1648,6 +1651,8 @@ body::before {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  width: fit-content;
+  max-width: 100%;
   padding: 4px 8px;
   gap: 6px;
   border-radius: 999px;
@@ -2349,6 +2354,8 @@ body::before {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  width: fit-content;
+  max-width: 100%;
   padding: 4px 8px;
   border-radius: 9999px;
   font-size: var(--text-xs);
@@ -4303,6 +4310,14 @@ td {
   flex-direction: column;
   min-width: 0;
   gap: 8px;
+}
+
+.compare-header-card .product-status-label,
+.compare-header-card .product-availability-pills,
+.compare-guide-cell .verdict-pill {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .compare-header-image {
