@@ -13,7 +13,6 @@ import {
   getCompareCategoryOptions,
   getCompareDefaultSlotCount,
   getComparePickerGroups,
-  getCompareShareUrl,
   isComparePresetActive,
   parseCompareProductSlugs,
   readCompareIsMobileViewport,
@@ -41,7 +40,6 @@ export function Compare({ products }) {
   );
   const selectedProducts = useMemo(() => resolveCompareProducts(catalog, activeSlugs), [catalog, activeSlugs]);
   const selectedSlugs = selectedProducts.map((product) => product.fields.slug);
-  const [copyState, setCopyState] = useState("idle");
   const [openPicker, setOpenPicker] = useState(null);
   const models = useMemo(
     () => selectedProducts.map((product) => buildCompareProductModel(product, catalog)),
@@ -72,15 +70,6 @@ export function Compare({ products }) {
     }
   }, [activeSlugs, catalog.length, navigate, onCompareHome, querySlugs]);
 
-  useEffect(() => {
-    if (copyState === "idle") {
-      return undefined;
-    }
-
-    const timeoutId = window.setTimeout(() => setCopyState("idle"), 2000);
-    return () => window.clearTimeout(timeoutId);
-  }, [copyState]);
-
   const updateSlugs = (nextSlugs) => {
     const fitted = fitCompareSlugsToCount(catalog, nextSlugs, slotCount);
     if (onCompareHome) {
@@ -99,16 +88,6 @@ export function Compare({ products }) {
     setOpenPicker(null);
   };
 
-  const handleCopyLink = async () => {
-    const shareUrl = getCompareShareUrl(selectedSlugs, window.location.origin);
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopyState("copied");
-    } catch {
-      setCopyState("error");
-    }
-  };
-
   const applyPreset = (preset) => {
     updateSlugs(preset.slugs);
     setOpenPicker(null);
@@ -120,20 +99,6 @@ export function Compare({ products }) {
         <div className="buy-guide-intro">
           <h2>{COMPARE_HEADING}</h2>
           <p>{COMPARE_INTRO}</p>
-        </div>
-        <div className="compare-toolbar">
-          <button
-            type="button"
-            className="compare-toolbar-button"
-            onClick={handleCopyLink}
-            disabled={selectedSlugs.length === 0}
-          >
-            {copyState === "copied" ? "Copied" : "Copy link"}
-          </button>
-          <span className="visually-hidden" aria-live="polite">
-            {copyState === "copied" ? "Comparison link copied" : ""}
-            {copyState === "error" ? "Unable to copy comparison link" : ""}
-          </span>
         </div>
       </div>
 

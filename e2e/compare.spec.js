@@ -186,7 +186,7 @@ test("compare default state loads a live preset with paired pills and unlocked p
   await expect(page.locator(".compare-header-title").nth(1)).toHaveText("iPhone Air");
   await expect(page.locator(".compare-header-title").nth(2)).toHaveText("iPhone 16");
   await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-air(?:,|%2C)iphone-16/);
-  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(0);
   await expect(page.locator(".compare-header-card .product-availability-badge")).toHaveCount(0);
   await expect(page.locator(".compare-header-card .product-status-label")).toHaveCount(0);
   await expect(page.locator(".compare-slot-trigger-chevron")).toHaveCount(3);
@@ -408,16 +408,14 @@ test("product titles open the modal without resetting the comparison", async ({ 
   await expect(page.locator(".compare-header-title", { hasText: "iPhone Air" })).toBeVisible();
 });
 
-test("copy link copies the shareable comparison URL", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("compare keeps a shareable products URL without a Copy link button", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/compare?products=iphone-17,iphone-air");
   await waitForCompare(page);
   await expect(page.locator(".compare-header-title")).toHaveCount(3);
-  await page.getByRole("button", { name: "Copy link" }).click();
-  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(/\/compare\?products=iphone-17(?:,|%2C)iphone-air(?:,|%2C)/);
+  await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(0);
+  await expect(page.locator(".compare-toolbar")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/compare\?products=iphone-17(?:,|%2C)iphone-air(?:,|%2C)/);
 });
 
 const viewports = [
