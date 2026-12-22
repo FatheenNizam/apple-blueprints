@@ -16,7 +16,7 @@ import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
 
-const DESKTOP_NAV_QUERY = "(min-width: 900px)";
+const DESKTOP_NAV_QUERY = "(min-width: 1024px)";
 const MENU_ID = "navbar-menu";
 const SEARCH_INPUT_ID = "product-search-input";
 
@@ -149,48 +149,92 @@ function NavItemIcon({ title }) {
 
   if (key === "timeline") {
     return (
-      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3.75" y="5.25" width="16.5" height="15" rx="2.25" />
-        <path d="M8 3.5v3.5M16 3.5v3.5M3.75 10h16.5" />
-        <path d="M8 13.4h.01M12 13.4h.01M16 13.4h.01M8 16.9h.01M12 16.9h.01" />
+      <svg
+        className="navbar-link-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="3" y="4" width="18" height="17" rx="2.4" />
+        <path d="M8 2.7v3.1M16 2.7v3.1M3 9.1h18" />
       </svg>
     );
   }
 
   if (key === "explore") {
     return (
-      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="8" cy="8" r="2.55" />
-        <circle cx="16" cy="8" r="2.55" />
-        <circle cx="8" cy="16" r="2.55" />
-        <circle cx="16" cy="16" r="2.55" />
+      <svg
+        className="navbar-link-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="7.5" cy="7.5" r="3.2" />
+        <circle cx="16.5" cy="7.5" r="3.2" />
+        <circle cx="7.5" cy="16.5" r="3.2" />
+        <circle cx="16.5" cy="16.5" r="3.2" />
       </svg>
     );
   }
 
   if (key === "compare") {
     return (
-      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3.75" y="5" width="16.5" height="14" rx="2.1" />
-        <path d="M12 5v14" />
+      <svg
+        className="navbar-link-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2.4" />
+        <path d="M12 4v16" />
       </svg>
     );
   }
 
   if (key === "buyer's guide") {
     return (
-      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6.4 9.2h11.2l-.85 10.05a1.7 1.7 0 0 1-1.7 1.55H8.95a1.7 1.7 0 0 1-1.7-1.55L6.4 9.2Z" />
-        <path d="M9 9.2V8.05a3 3 0 0 1 6 0V9.2" />
+      <svg
+        className="navbar-link-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M4 8h16v10.2a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 18.2V8Z" />
+        <path d="M8.1 8V6.35a3.9 3.9 0 0 1 7.8 0V8" />
       </svg>
     );
   }
 
   if (key === "deals") {
     return (
-      <svg className="navbar-link-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3.85 12.15 11.3 4.7a1.7 1.7 0 0 1 1.2-.5H19a1.7 1.7 0 0 1 1.7 1.7v6.5a1.7 1.7 0 0 1-.5 1.2l-7.45 7.45a1.7 1.7 0 0 1-2.4 0L3.85 14.55a1.7 1.7 0 0 1 0-2.4Z" />
-        <circle cx="16.15" cy="7.85" r="1.15" />
+      <svg
+        className="navbar-link-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M3.2 12.15 11.05 4.3A1.8 1.8 0 0 1 12.3 3.8H19.3A1.8 1.8 0 0 1 21.1 5.6v7a1.8 1.8 0 0 1-.53 1.27l-7.85 7.85a1.8 1.8 0 0 1-2.55 0L3.2 14.7a1.8 1.8 0 0 1 0-2.55Z" />
+        <circle cx="16.55" cy="8.15" r="1.2" />
       </svg>
     );
   }
