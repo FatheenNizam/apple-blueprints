@@ -3066,7 +3066,7 @@ td {
   align-items: start;
 
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(220px, 1.15fr) auto auto;
+    grid-template-columns: minmax(240px, max-content) minmax(0, 1fr) auto;
     grid-template-areas: "brand groups back";
     column-gap: 40px;
     row-gap: 0;
@@ -3085,6 +3085,10 @@ td {
   min-width: 0;
   max-width: 22rem;
   gap: 10px;
+
+  @media (min-width: 1024px) {
+    max-width: 28rem;
+  }
 }
 
 .footer-brand-link {
@@ -3127,6 +3131,10 @@ td {
   color: var(--text-secondary);
   font-size: var(--text-sm);
   line-height: 1.45;
+
+  @media (min-width: 1024px) {
+    max-width: 28rem;
+  }
 }
 
 .footer-back-to-top {
@@ -3183,8 +3191,8 @@ td {
 
   @media (min-width: 1024px) {
     grid-template-columns: repeat(2, minmax(7.5rem, max-content));
-    column-gap: 40px;
-    justify-self: end;
+    column-gap: 48px;
+    justify-self: center;
   }
 
   @media (min-width: 1100px) {
