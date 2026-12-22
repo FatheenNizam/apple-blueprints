@@ -5,9 +5,10 @@ import fs from "node:fs";
 const ARTIFACTS = "/opt/cursor/artifacts";
 
 const viewports = [
-  { name: "mobile", width: 390, height: 844 },
-  { name: "tablet", width: 900, height: 1100 },
-  { name: "desktop", width: 1440, height: 1100 },
+  { name: "mobile", width: 390, height: 844, columns: 1 },
+  { name: "tablet", width: 900, height: 1100, columns: 2 },
+  { name: "laptop", width: 1100, height: 1100, columns: 3 },
+  { name: "desktop", width: 1440, height: 1100, columns: 4 },
 ];
 
 async function expectNoHorizontalOverflow(page) {
@@ -131,6 +132,15 @@ test("deals page lists verified offers, filters, and product modal links", async
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
+test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.goto("/deals");
+  await waitForDeals(page);
+  const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe(4);
+  await expectNoHorizontalOverflow(page);
+});
+
 test("trailing slash deals route preserves query and hash", async ({ page }) => {
   await page.goto("/deals/?tab=all#deals");
   await expect(page).toHaveURL(/\/deals\?tab=all#deals/);
@@ -168,9 +178,7 @@ for (const viewport of viewports) {
         expect(priceRow.x + priceRow.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
         expect(savingsBox.x).toBeGreaterThan(originalPriceBox.x + originalPriceBox.width - 1);
         const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
-        if (viewport.name === "desktop") expect(columns).toBe(3);
-        if (viewport.name === "tablet") expect(columns).toBe(2);
-        if (viewport.name === "mobile") expect(columns).toBe(1);
+        expect(columns).toBe(viewport.columns);
         await page.getByRole("tab", { name: "All Deals" }).click();
         await expect(page.locator(".deals-card").nth(columns)).toBeVisible();
         const rowAlignment = await page.locator(".deals-card").evaluateAll((cards, columnCount) => {

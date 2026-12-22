@@ -4599,13 +4599,17 @@ td {
     min-width: 0;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (min-width: 1100px) {
+  @media (min-width: 960px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
+  }
+
+  @media (min-width: 1280px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -4883,6 +4887,38 @@ td {
 
   .deals-current-amount {
     font-size: 22px;
+  }
+}
+
+@media (min-width: 960px) {
+  .deals-card {
+    padding: 16px 12px 12px;
+  }
+
+  .deals-card-price {
+    gap: 4px;
+  }
+
+  .deals-current-amount {
+    font-size: 20px;
+  }
+
+  .deals-reference-price {
+    font-size: 13px;
+  }
+
+  .deals-savings-badge {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+
+  .deals-card-footer {
+    gap: 6px 8px;
+  }
+
+  .deals-secondary-link,
+  .deals-card-footer .deals-verified {
+    font-size: 12px;
   }
 }
 
