@@ -158,6 +158,34 @@ test("build catalog snapshot writes resolved products and site content", async (
   assert.equal(written.siteContent.fields.footerItems[0].fields.text, "Suggest edit");
 });
 
+test("catalog snapshots strip visible USD suffixes from product copy", () => {
+  const snapshot = createSnapshot({
+    products: {
+      sys: { type: "Array" },
+      total: 1,
+      skip: 0,
+      limit: 1000,
+      items: [
+        {
+          sys: { id: "airpods-max", type: "Entry" },
+          fields: {
+            slug: "airpods-max",
+            description: "Headphones priced at $549 USD.",
+            features: ["Starting at $549 USD"],
+            priceCurrency: "USD",
+          },
+        },
+      ],
+    },
+    siteContent: null,
+    generatedAt: "2026-12-22T02:00:00.000Z",
+  });
+
+  assert.equal(snapshot.products.items[0].fields.description, "Headphones priced at $549.");
+  assert.deepEqual(snapshot.products.items[0].fields.features, ["Starting at $549"]);
+  assert.equal(snapshot.products.items[0].fields.priceCurrency, "USD");
+});
+
 test("missing Contentful env vars preserve the existing snapshot", async () => {
   const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-snapshot-missing-env-"));
   const { generatedPath, publicPath } = await writeExistingSnapshot(dir);

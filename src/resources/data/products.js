@@ -434,7 +434,7 @@ export default [
               "Two Thunderbolt ports with USB 4 support",
               "Magic Keyboard, Force Touch trackpad, and Touch ID",
               "Wi-Fi 6",
-              "Starting at $999 USD",
+              "Starting at $999",
             ],
             sources: [
               {
@@ -454,7 +454,7 @@ export default [
               "Higher quality mics",
               "Two Thunderbolt ports with USB 4 support",
               "Magic Keyboard",
-              "Starting at $1,299 USD",
+              "Starting at $1,299",
             ],
             sources: [
               {
@@ -477,7 +477,7 @@ export default [
               "Supports up to two displays",
               "Supports Wi-Fi 6",
               "Supports Thunderbolt 3 and USB4 support",
-              "Starting at $699 USD",
+              "Starting at $699",
             ],
             sources: [
               {
@@ -501,7 +501,7 @@ export default [
               "Active Noise Cancellation",
               "Spatial audio",
               "Comes in five colors: Space Gray, Silver, Sky Blue, Green, and Pink",
-              "Starting at $549 USD",
+              "Starting at $549",
             ],
             sources: [
               {
@@ -530,7 +530,7 @@ export default [
               "M1 chip",
               "Touch ID keyboard",
               "Improved webcam, speakers, and mics",
-              "Starting at $1,299 USD",
+              "Starting at $1,299",
             ],
             sources: [
               {
@@ -1133,7 +1133,7 @@ export default [
             name: "AirPods X",
             status: "rumoured",
             description: "These new headphones will look similar to BeatsX, aimed for sports and running.",
-            features: ["Similar desgin to BeatsX", "Priced at around $200 USD"],
+            features: ["Similar desgin to BeatsX", "Priced at around $200"],
             sources: [
               {
                 name: "Jon Prosser",

@@ -10,10 +10,10 @@ import logoLight from "./resources/images/logo-light.png";
 const TAGLINE = "Tracking rumored, announced, and released Apple hardware.";
 const CATALOG_LINKS = [
   { text: "Timeline", url: "/" },
-  { text: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
   { text: "Explore", url: EXPLORE_PATH },
-  { text: "Deals", url: DEALS_PATH },
   { text: "Compare", url: COMPARE_PATH },
+  { text: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
+  { text: "Deals", url: DEALS_PATH },
 ];
 const DISCLAIMER =
   "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.";
@@ -64,54 +64,66 @@ export function Footer({ lastUpdated }) {
   return (
     <footer id="footer" className="section">
       <div className="footer-top">
-        <Link
-          className="footer-brand-link"
-          to="/#top"
-          aria-label="Apple Blueprints home"
-          title="Apple Blueprints home"
-          onClick={handleBrandClick}
-        >
-          <BrandLogo />
-        </Link>
-        <nav className="footer-nav footer-catalog-nav" aria-label="Catalog">
-          {CATALOG_LINKS.map((item) => (
-            <Link key={item.url} className="footer-nav-link" to={item.url}>
-              {item.text}
-            </Link>
-          ))}
-        </nav>
-        {footerItems.length > 0 && (
-          <nav className="footer-nav" aria-label="Footer links">
-            {footerItems.map((item) => {
-              const opensNewTab = /^https?:/i.test(item.url);
-
-              return (
-                <a
-                  key={`${item.text}-${item.url}`}
-                  className="footer-nav-link"
-                  href={item.url}
-                  {...(opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
-                >
-                  {item.text}
-                  {opensNewTab ? <ExternalLinkIcon /> : null}
-                </a>
-              );
-            })}
-          </nav>
-        )}
+        <div className="footer-brand">
+          <Link
+            className="footer-brand-link"
+            to="/#top"
+            aria-label="Apple Blueprints home"
+            title="Apple Blueprints home"
+            onClick={handleBrandClick}
+          >
+            <BrandLogo />
+          </Link>
+          <p className="footer-tagline">{TAGLINE}</p>
+        </div>
         <button type="button" className="footer-back-to-top" onClick={scrollToTop}>
           Back to top
           <BackToTopIcon />
         </button>
-        <p className="footer-tagline">{TAGLINE}</p>
+        <div className="footer-link-groups">
+          <nav className="footer-nav footer-catalog-nav" aria-label="Catalog">
+            <p className="footer-nav-heading">Pages</p>
+            {CATALOG_LINKS.map((item) => (
+              <Link key={item.url} className="footer-nav-link" to={item.url}>
+                {item.text}
+              </Link>
+            ))}
+          </nav>
+          {footerItems.length > 0 && (
+            <nav className="footer-nav footer-connect-nav" aria-label="Footer links">
+              <p className="footer-nav-heading">Connect</p>
+              {footerItems.map((item) => {
+                const opensNewTab = /^https?:/i.test(item.url);
+                const isSuggestEdit = item.text.trim().toLowerCase() === "suggest edit";
+
+                return (
+                  <a
+                    key={`${item.text}-${item.url}`}
+                    className="footer-nav-link"
+                    href={item.url}
+                    {...(opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
+                  >
+                    {item.text}
+                    {opensNewTab && !isSuggestEdit ? <ExternalLinkIcon /> : null}
+                  </a>
+                );
+              })}
+            </nav>
+          )}
+        </div>
       </div>
 
       <div className="footer-legal">
         <p className="footer-disclaimer">{DISCLAIMER}</p>
         <p className="footer-credit">
           © {new Date().getFullYear()} Apple Blueprints. Created by{" "}
-          <a className="external-text-link" href="https://www.fatheennizam.com/" target="_blank" rel="noopener noreferrer">
+          <a
+            className="external-text-link"
+            href="https://www.fatheennizam.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Fatheen Nizam
             <ExternalLinkIcon />
             <span className="visually-hidden"> (opens in a new tab)</span>

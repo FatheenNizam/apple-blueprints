@@ -166,7 +166,7 @@ test("Buyer's Guide cards hide Available and Latest model while other pages keep
 
   const iphone17 = page.locator('.buy-guide-row[href="/buyers-guide/product/iphone-17"]');
   await expect(iphone17).toBeVisible();
-  await expect(iphone17.getByText("From $929 USD")).toBeVisible();
+  await expect(iphone17.getByText("From $929")).toBeVisible();
   await expect(iphone17.locator(".verdict-pill")).toBeVisible();
   await expect(iphone17.locator(".product-availability-badge")).toHaveCount(0);
   await expect(iphone17.getByText("Available", { exact: true })).toHaveCount(0);
