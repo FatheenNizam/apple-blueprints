@@ -8,7 +8,7 @@ const PRODUCTS = [
   {
     slug: "mac-mini-m6-m5-pro",
     name: "Mac mini (M6 / M5 Pro)",
-    price: "From $899 USD",
+    price: "From $899",
     availability: "current",
     availabilityLabel: "Available · Latest model",
     status: "Released",
@@ -17,7 +17,7 @@ const PRODUCTS = [
   {
     slug: "studio-display-xdr",
     name: "Studio Display XDR",
-    price: "From $2,899 USD",
+    price: "From $2,899",
     availability: "current",
     availabilityLabel: "Available · Latest model",
     status: "Released",
@@ -26,7 +26,7 @@ const PRODUCTS = [
   {
     slug: "iphone-18-pro",
     name: "iPhone 18 Pro",
-    price: "From $1,199 USD",
+    price: "From $1,199",
     availability: "current",
     availabilityLabel: "Available · Latest model",
     status: "Released",
@@ -35,7 +35,7 @@ const PRODUCTS = [
   {
     slug: "airpods-max-2",
     name: "AirPods Max 2",
-    price: "From $549 USD",
+    price: "From $549",
     availability: "current",
     availabilityLabel: "Available · Latest model",
     status: "Released",
@@ -44,7 +44,7 @@ const PRODUCTS = [
   {
     slug: "iphone-16",
     name: "iPhone 16",
-    price: "From $829 USD",
+    price: "From $829",
     availability: "current",
     availabilityLabel: "Available · Older gen",
     tone: "older-gen",
@@ -54,7 +54,7 @@ const PRODUCTS = [
   {
     slug: "iphone-17",
     name: "iPhone 17",
-    price: "From $929 USD",
+    price: "From $929",
     availability: "current",
     availabilityLabel: "Available · Latest model",
     status: "Released",
@@ -63,7 +63,7 @@ const PRODUCTS = [
   {
     slug: "macbook-air-13-inch-m5",
     name: "MacBook Air 13-inch (M5)",
-    price: "From $1,299 USD",
+    price: "From $1,299",
     availability: "current",
     availabilityLabel: "Available · Latest model",
     status: "Released",
@@ -72,7 +72,7 @@ const PRODUCTS = [
   {
     slug: "macbook-pro-14-inch-m5-pro-m5-max",
     name: "MacBook Pro 14-inch (M5 Pro / M5 Max)",
-    price: /^From \$[0-9,]+ USD$/,
+    price: /^From \$[0-9,]+$/,
     availability: "current",
     availabilityLabel: "Available · Older gen",
     tone: "older-gen",
@@ -82,8 +82,8 @@ const PRODUCTS = [
   {
     slug: "iphone-14",
     name: "iPhone 14",
-    price: "Launch price: $829 USD",
-    compactPrice: "Launched at $829 USD",
+    price: "Launch price: $829",
+    compactPrice: "Launched at $829",
     availability: "discontinued",
     availabilityLabel: "Discontinued",
     status: "Released",
@@ -92,7 +92,7 @@ const PRODUCTS = [
   {
     slug: "iphone-13",
     name: "iPhone 13",
-    price: "Launch price: $829 USD",
+    price: "Launch price: $829",
     availability: "discontinued",
     availabilityLabel: "Discontinued",
     status: "Released",
@@ -324,7 +324,7 @@ for (const colorScheme of ["light", "dark"]) {
       await assertNoPageOverflow(page);
       await assertNoAxeViolations(page);
       const guideRow = page.locator(".buy-guide-row", { hasText: "Mac mini (M6 / M5 Pro)" });
-      await expect(guideRow.getByText("From $899 USD")).toBeVisible();
+      await expect(guideRow.getByText("From $899")).toBeVisible();
       await expect(guideRow.locator(".verdict-pill")).toBeVisible();
       await expect(guideRow.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
       await expect(guideRow.getByText("Available", { exact: true })).toHaveCount(0);
@@ -477,7 +477,7 @@ for (const width of [375, 430]) {
     await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();
     await assertNoPageOverflow(page);
     const row = page.locator(".buy-guide-row", { hasText: "Studio Display XDR" });
-    await expect(row.getByText("From $2,899 USD")).toBeVisible();
+    await expect(row.getByText("From $2,899")).toBeVisible();
     await expect(row.locator(".verdict-pill")).toBeVisible();
     await expect(row.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
   });
