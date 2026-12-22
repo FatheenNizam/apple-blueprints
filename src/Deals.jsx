@@ -358,7 +358,7 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
           <span className="deals-reference-price">Was {formatDealPrice(deal.referencePrice, deal.currency)}</span>
         </p>
         <p className="deals-savings-badge">
-          Save {formatDealPrice(deal.savingsAmount, deal.currency).replace(` ${deal.currency}`, "")} · {deal.savingsPercent}% off
+          Save {formatDealPrice(deal.savingsAmount, deal.currency).replace(` ${deal.currency}`, "")}
         </p>
         <p className="deals-card-meta">
           <span className="deals-retailer">

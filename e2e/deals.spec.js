@@ -61,7 +61,8 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(page.getByRole("tab", { name: "All Deals" })).toBeVisible();
   await expect(page.locator(".deals-card").first().locator(".deals-current-price")).toHaveText(/\$[0-9,.]+ USD/);
   await expect(page.locator(".deals-card").first().locator(".deals-reference-price")).toHaveText(/Was \$[0-9,.]+ USD/);
-  await expect(page.locator(".deals-savings-badge").first()).toBeVisible();
+  await expect(page.locator(".deals-savings-badge").first()).toHaveText(/^Save \$[0-9,.]+$/);
+  await expect(page.locator(".deals-savings-badge").first()).not.toContainText("%");
   await expect(page.locator(".deals-card").first().locator(".retailer-icon")).toBeVisible();
   await expect(page.locator(".deals-card").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
   await expect(page.locator(".deals-card").first().locator(".deals-condition-pill")).toBeVisible();
