@@ -51,31 +51,23 @@ test("prerender injects product title, canonical, image, and JSON-LD", () => {
   assert.match(html, /"priceCurrency":"USD"/);
 });
 
-test("product HTML prerender skips Contentful when env vars are missing", async () => {
+test("product HTML prerender skips pages when the snapshot is missing", async () => {
   const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-prerender-"));
   await writeFile(join(dir, "index.html"), template, "utf8");
   const result = await writeProductHtmlPages({
     outDir: dir,
-    env: {},
-    fetchImpl: async () => {
-      throw new Error("fetch should not run without Contentful env vars");
-    },
+    snapshotPath: join(dir, "missing-catalog-data.json"),
   });
   assert.deepEqual(result.pages, []);
 });
 
-test("product HTML prerender writes per-product files when Contentful responds", async () => {
+test("product HTML prerender writes per-product files from the static snapshot", async () => {
   const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-prerender-"));
   await writeFile(join(dir, "index.html"), template, "utf8");
   const result = await writeProductHtmlPages({
     outDir: dir,
-    env: {
-      VITE_CONTENTFUL_SPACE_ID: "space",
-      VITE_CONTENTFUL_ACCESS_TOKEN: "token",
-    },
-    fetchImpl: async () => ({
-      ok: true,
-      json: async () => ({
+    snapshot: {
+      products: {
         items: [
           {
             sys: { id: "entry" },
@@ -86,15 +78,14 @@ test("product HTML prerender writes per-product files when Contentful responds",
               status: "released",
               startingPrice: 1199,
               productLine: "iPhone Pro",
-              images: [{ sys: { id: "asset" } }],
+              images: [
+                { sys: { id: "asset" }, fields: { file: { url: "//images.ctfassets.net/example/iphone-18-pro.png" } } },
+              ],
             },
           },
         ],
-        includes: {
-          Asset: [{ sys: { id: "asset" }, fields: { file: { url: "//images.ctfassets.net/example/iphone-18-pro.png" } } }],
-        },
-      }),
-    }),
+      },
+    },
   });
 
   assert.equal(result.pages.length, 1);
@@ -115,18 +106,12 @@ test("explore HTML prerender writes collection metadata without Contentful", asy
   assert.match(html, /Browse Apple products by category, budget, or what's coming next\./);
 });
 
-test("product HTML prerender never throws when Contentful fails", async () => {
+test("product HTML prerender never throws when the snapshot cannot be read", async () => {
   const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-prerender-"));
   await writeFile(join(dir, "index.html"), template, "utf8");
   const result = await writeProductHtmlPages({
     outDir: dir,
-    env: {
-      VITE_CONTENTFUL_SPACE_ID: "space",
-      VITE_CONTENTFUL_ACCESS_TOKEN: "token",
-    },
-    fetchImpl: async () => {
-      throw new Error("network down");
-    },
+    snapshotPath: join(dir, "missing-catalog-data.json"),
   });
   assert.deepEqual(result.pages, []);
 });

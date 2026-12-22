@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { getBuyerGuideHeading, getProductStatusBadge } from "../src/productModal.js";
 import { getAtAGlanceRows } from "../src/productFacts.js";
@@ -17,40 +19,12 @@ import { getAvailability } from "../src/productPricing.js";
 
 const NOW = new Date("2026-12-21T12:00:00Z");
 
-function loadLocalEnv() {
-  try {
-    const text = readFileSync(new URL("../.env", import.meta.url), "utf8");
-    for (const line of text.split("\n")) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#") || !trimmed.includes("=")) {
-        continue;
-      }
-      const separator = trimmed.indexOf("=");
-      const key = trimmed.slice(0, separator);
-      const value = trimmed.slice(separator + 1);
-      if (!process.env[key]) {
-        process.env[key] = value;
-      }
-    }
-  } catch {
-    // Local .env is optional when CI injects Contentful credentials.
-  }
-}
-
-async function loadCatalogProducts() {
-  loadLocalEnv();
-  const space = process.env.VITE_CONTENTFUL_SPACE_ID || process.env.CONTENTFUL_SPACE_ID;
-  const token = process.env.VITE_CONTENTFUL_ACCESS_TOKEN || process.env.CONTENTFUL_ACCESS_TOKEN;
-  const environment = process.env.VITE_CONTENTFUL_ENVIRONMENT_ID || process.env.CONTENTFUL_ENVIRONMENT_ID || "master";
-  assert.ok(space && token, "Contentful credentials are required for the catalog-wide audit");
-
-  const url = new URL(`https://cdn.contentful.com/spaces/${space}/environments/${environment}/entries`);
-  url.searchParams.set("content_type", "product");
-  url.searchParams.set("limit", "1000");
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-  assert.equal(response.ok, true, `Contentful catalog request failed with ${response.status}`);
-  const data = await response.json();
-  return data.items ?? [];
+function loadCatalogProducts() {
+  const snapshotPath = join(dirname(fileURLToPath(import.meta.url)), "../src/generated/catalog-data.json");
+  const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
+  const products = snapshot?.products?.items ?? [];
+  assert.equal(products.length > 0, true, "Committed catalog snapshot must include products");
+  return products;
 }
 
 function findProduct(products, slug) {
@@ -58,7 +32,7 @@ function findProduct(products, slug) {
 }
 
 test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 badges honest", async () => {
-  const products = await loadCatalogProducts();
+  const products = loadCatalogProducts();
   assert.equal(products.length >= 163, true);
 
   const iphone16 = findProduct(products, "iphone-16");
@@ -105,7 +79,7 @@ test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 b
 });
 
 test("catalog-wide invariants: own release age and Latest model only for the newest generation", async () => {
-  const products = await loadCatalogProducts();
+  const products = loadCatalogProducts();
   assert.equal(products.length, 163);
 
   const nowMs = startOfUtcDay(NOW);

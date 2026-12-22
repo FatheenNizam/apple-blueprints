@@ -1,6 +1,6 @@
-import { contentfulClient } from "./contentfulClient";
+import { loadCatalogSnapshot } from "./catalogSnapshot";
 
-export const fetchSiteContentData = async () =>
-  await contentfulClient
-    .getEntries({ "sys.id": import.meta.env.VITE_CONTENTFUL_ENTRY_ID })
-    .then((data) => data.items[0]);
+export const fetchSiteContentData = async () => {
+  const snapshot = await loadCatalogSnapshot();
+  return snapshot.siteContent ?? null;
+};
