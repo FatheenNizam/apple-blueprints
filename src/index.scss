@@ -4630,6 +4630,23 @@ td {
   justify-content: center;
   width: 100%;
   height: 152px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.deals-card-image:hover {
+  text-decoration: none;
+}
+
+.deals-card-image:hover img {
+  opacity: 0.88;
+}
+
+.deals-card-image:focus-visible {
+  outline: 2px solid var(--apple-system-blue);
+  outline-offset: 2px;
 }
 
 .deals-card-image img,

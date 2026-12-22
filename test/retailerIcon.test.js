@@ -30,4 +30,7 @@ test("deal cards no longer render availability or Buyer's Guide badges", async (
   assert.match(source, /formatCompactVerifiedAge/);
   assert.match(source, /formatDealConfiguration/);
   assert.doesNotMatch(source, /Last verified/);
+  assert.match(source, /className="deals-card-image"/);
+  assert.match(source, /View deal for \$\{name\} at \$\{retailerName\}/);
+  assert.match(source, /trackOutboundClick\(deal, outbound\.isAffiliate\)/);
 });

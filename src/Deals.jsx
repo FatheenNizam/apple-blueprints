@@ -344,7 +344,14 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
 
   return (
     <article className="deals-card">
-      <div className="deals-card-image">
+      <a
+        className="deals-card-image"
+        href={outbound.href}
+        target="_blank"
+        rel={outbound.rel}
+        aria-label={`View deal for ${name} at ${retailerName}`}
+        onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
+      >
         {imageUrl ? (
           <img
             src={getExploreImageSrc(imageUrl)}
@@ -358,7 +365,7 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
         ) : (
           <span className="is-empty" aria-hidden="true" />
         )}
-      </div>
+      </a>
       <div className="deals-card-copy">
         <h3 className="deals-card-name">{name.replace(/-/g, "\u2011")}</h3>
         {configuration ? <p className="deals-card-config">{configuration}</p> : null}

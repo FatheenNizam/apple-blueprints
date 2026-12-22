@@ -85,6 +85,23 @@ test("deals page lists verified offers, filters, and product modal links", async
   const dealCta = page.getByRole("link", { name: /View deal at Apple/ }).first();
   await expect(dealCta).toHaveAttribute("rel", "noopener noreferrer");
   await expect(dealCta.locator(".external-link-icon")).toBeVisible();
+  const imageLink = firstCard.locator("a.deals-card-image");
+  await expect(imageLink).toHaveAttribute("href", await dealCta.getAttribute("href"));
+  await expect(imageLink).toHaveAttribute("target", "_blank");
+  await expect(imageLink).toHaveAttribute("rel", await dealCta.getAttribute("rel"));
+  await expect(imageLink).toHaveAttribute("aria-label", /View deal for .+ at Apple Certified Refurbished/);
+  await page.evaluate(() => {
+    window.__dealOutboundClicks = [];
+    window.gtag = (...args) => window.__dealOutboundClicks.push(args);
+  });
+  const popupPromise = page.waitForEvent("popup");
+  await imageLink.click();
+  const popup = await popupPromise;
+  await popup.close();
+  const tracked = await page.evaluate(() => window.__dealOutboundClicks);
+  expect(tracked[0]?.[0]).toBe("event");
+  expect(tracked[0]?.[1]).toBe("deal_outbound_click");
+  expect(tracked[0]?.[2]?.retailer_id).toBe("apple-refurbished-us");
   await expect(firstCard.locator(".deals-card-footer .deals-verified")).toContainText(/Verified \d+[mhd] ago/);
   await expect(firstCard.locator(".deals-footer-separator")).toBeVisible();
   const detailsBox = await firstCard.getByRole("link", { name: "Product details" }).boundingBox();
