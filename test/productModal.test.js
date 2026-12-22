@@ -9,6 +9,7 @@ import {
   getModalSourceEntries,
   getProductHeroDatePrefix,
   getProductShareUrl,
+  getExploreCardPills,
   getBuyGuideCardPills,
   getProductModalStatusPill,
   getProductStatusLabel,
@@ -289,6 +290,30 @@ test("sources parse publisher titles and pluralize report counts by status", () 
     }).length,
     1,
   );
+});
+
+test("Explore cards omit Available, Latest model, and Older gen pills", () => {
+  const latest = getProductModalStatusPill("released", "current", { isLatestGeneration: true });
+  const older = getProductModalStatusPill("released", "current", { isSuperseded: true, isLatestGeneration: false });
+  const discontinued = getProductModalStatusPill("released", "discontinued");
+  const rumored = getProductModalStatusPill("rumored", null);
+  const announced = getProductModalStatusPill("announced", null);
+
+  assert.deepEqual(
+    getExploreCardPills(latest).map((pill) => pill.label),
+    [],
+  );
+  assert.deepEqual(
+    getExploreCardPills(older).map((pill) => pill.label),
+    [],
+  );
+  assert.deepEqual(
+    getExploreCardPills(discontinued).map((pill) => pill.label),
+    ["Discontinued"],
+  );
+  assert.deepEqual(getExploreCardPills(rumored), []);
+  assert.deepEqual(getExploreCardPills(announced), []);
+  assert.equal(getProductStatusLabel("rumored"), "Rumored");
 });
 
 test("Buyer's Guide cards omit Available and Latest model pills", () => {

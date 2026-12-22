@@ -53,16 +53,42 @@ test("explore hub lists categories, current models, upcoming products, and budge
       .first(),
   ).toBeVisible();
   await expect(page.locator("#explore-available .verdict-pill").first()).toBeVisible();
-  await expect(page.locator("#explore-available .product-availability-badge").first()).toBeVisible();
+  await expect(
+    page.locator("#explore-available .product-availability-pills, #explore-available .product-availability-badge"),
+  ).toHaveCount(0);
   const olderCard = page.locator('#explore-available a[href="/explore/product/iphone-16"]');
-  await expect(olderCard.locator(".product-availability-badge")).toHaveCount(2);
-  await expect(olderCard.locator(".product-availability-badge").nth(0)).toContainText("Available");
-  await expect(olderCard.locator(".product-availability-badge").nth(1)).toContainText("Older gen");
+  await expect(olderCard.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
+  await expect(olderCard.getByText("Available", { exact: true })).toHaveCount(0);
+  await expect(olderCard.getByText("Older gen", { exact: true })).toHaveCount(0);
+  await expect(olderCard.locator(".verdict-pill")).toContainText("Newer model out");
+  const olderPriceBox = await olderCard.locator(".explore-product-price").boundingBox();
+  const olderVerdictBox = await olderCard.locator(".verdict-pill").boundingBox();
+  expect(olderVerdictBox.y - (olderPriceBox.y + olderPriceBox.height)).toBeLessThan(16);
   const latestCard = page.locator('#explore-available a[href="/explore/product/iphone-17"]');
-  await expect(latestCard.locator(".product-availability-badge")).toHaveCount(2);
-  await expect(latestCard.locator(".product-availability-badge").nth(0)).toContainText("Available");
-  await expect(latestCard.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
+  await expect(latestCard.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
+  await expect(latestCard.getByText("Available", { exact: true })).toHaveCount(0);
+  await expect(latestCard.getByText("Latest model", { exact: true })).toHaveCount(0);
+  await expect(latestCard.locator(".verdict-pill")).toBeVisible();
+  const latestPriceBox = await latestCard.locator(".explore-product-price").boundingBox();
+  const latestVerdictBox = await latestCard.locator(".verdict-pill").boundingBox();
+  expect(latestVerdictBox.y - (latestPriceBox.y + latestPriceBox.height)).toBeLessThan(16);
+  const proCard = page.locator('#explore-available a[href="/explore/product/iphone-18-pro"]');
+  await expect(proCard.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
+  await expect(proCard.locator(".verdict-pill")).toBeVisible();
+  for (const slug of ["macbook-pro-14-inch-m5-pro-m5-max", "macbook-pro-16-inch-m5-pro-m5-max"]) {
+    const macbookCard = page.locator(`#explore-available a[href="/explore/product/${slug}"]`);
+    await expect(macbookCard.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
+    await expect(macbookCard.getByText("Available", { exact: true })).toHaveCount(0);
+    await expect(macbookCard.getByText("Older gen", { exact: true })).toHaveCount(0);
+    await expect(macbookCard.locator(".verdict-pill")).toContainText("Newer model out");
+  }
   await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
+  await expect(
+    page
+      .locator(".explore-section", { hasText: "Coming soon" })
+      .locator(".product-status-label", { hasText: "Rumored" })
+      .first(),
+  ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Shop by budget" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Under $300" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "$300 to $699" })).toBeVisible();
@@ -104,6 +130,9 @@ test("budget tiers and category selector narrow current models", async ({ page }
 
   await page.getByRole("tab", { name: "$1,200 and up" }).click();
   await expect(budgetCards.filter({ hasText: "iPhone 18 Pro" })).toBeVisible();
+  const budgetPro = budgetCards.filter({ hasText: "iPhone 18 Pro" }).first();
+  await expect(budgetPro.locator(".product-availability-pills, .product-availability-badge")).toHaveCount(0);
+  await expect(budgetPro.locator(".verdict-pill")).toBeVisible();
 
   await page.getByRole("tablist", { name: "Budget categories" }).getByRole("tab", { name: "Mac" }).click();
   await expect(budgetCards.filter({ hasText: "iPhone 18 Pro" })).toHaveCount(0);
@@ -140,6 +169,30 @@ test("clicking an explore product opens the modal over explore and restores scro
   await expect(page).toHaveURL(/\/explore$/);
 });
 
+test("browse by category uses five columns on desktop and stays within the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await waitForExplore(page);
+  const tiles = page.locator(".explore-category-tile");
+  await expect(tiles).toHaveCount(9);
+  const firstRowTops = await tiles.evaluateAll((nodes) =>
+    nodes.slice(0, 5).map((node) => Math.round(node.getBoundingClientRect().top)),
+  );
+  expect(Math.max(...firstRowTops) - Math.min(...firstRowTops)).toBeLessThan(2);
+  const sixthTop = await tiles.nth(5).evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  expect(sixthTop).toBeGreaterThan(firstRowTops[0] + 8);
+  await expectNoHorizontalOverflow(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await waitForExplore(page);
+  const mobileTops = await tiles.evaluateAll((nodes) =>
+    nodes.slice(0, 2).map((node) => Math.round(node.getBoundingClientRect().top)),
+  );
+  expect(Math.abs(mobileTops[0] - mobileTops[1])).toBeLessThan(2);
+  const thirdTop = await tiles.nth(2).evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  expect(thirdTop).toBeGreaterThan(mobileTops[0] + 8);
+  await expectNoHorizontalOverflow(page);
+});
+
 test("explore stays uncrowded at tablet width", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await waitForExplore(page);
@@ -150,6 +203,14 @@ test("explore stays uncrowded at tablet width", async ({ page }) => {
   await expect(menu.getByRole("link", { name: "Compare" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Deals" })).toBeVisible();
+  await page.getByRole("button", { name: "Menu" }).click();
+  const tabletTiles = page.locator(".explore-category-tile");
+  const tabletTops = await tabletTiles.evaluateAll((nodes) =>
+    nodes.slice(0, 3).map((node) => Math.round(node.getBoundingClientRect().top)),
+  );
+  expect(Math.max(...tabletTops) - Math.min(...tabletTops)).toBeLessThan(2);
+  const fourthTop = await tabletTiles.nth(3).evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  expect(fourthTop).toBeGreaterThan(tabletTops[0] + 8);
   await expectNoHorizontalOverflow(page);
   await expectNoAxeViolations(page);
 });
@@ -199,6 +260,11 @@ for (const viewport of viewports) {
         await productLink.scrollIntoViewIfNeeded();
         await productLink.click();
         await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
+        await expect(page.getByRole("dialog").locator(".product-availability-badge")).toHaveCount(2);
+        await expect(page.getByRole("dialog").locator(".product-availability-badge").nth(0)).toContainText("Available");
+        await expect(page.getByRole("dialog").locator(".product-availability-badge").nth(1)).toContainText(
+          "Latest model",
+        );
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
         if (viewport.name === "desktop" && colorScheme === "light") {
