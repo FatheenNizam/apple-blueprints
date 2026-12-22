@@ -5,16 +5,19 @@ import {
   COMPARE_INTRO,
   COMPARE_MAX_SLOTS,
   COMPARE_MIN_SLOTS,
+  COMPARE_MOBILE_MEDIA_QUERY,
   buildComparePath,
   buildCompareProductModel,
   buildCompareRows,
   getCompareCategoryOptions,
+  getCompareDefaultSlotCount,
   getComparePickerGroups,
   getCompareShareUrl,
   getCompareSlotCount,
   getDefaultCompareSlugs,
   getSuggestedCompareProducts,
   parseCompareProductSlugs,
+  readCompareIsMobileViewport,
   replaceCompareSlug,
   resolveComparePresets,
   resolveCompareProducts,
@@ -33,15 +36,21 @@ export function Compare({ products }) {
   const onCompareHome = location.pathname === "/compare" || location.pathname === "/compare/";
   const querySlugs = parseCompareProductSlugs(searchParams.toString());
   const presets = useMemo(() => resolveComparePresets(catalog), [catalog]);
-  const defaultSlugs = useMemo(() => getDefaultCompareSlugs(catalog), [catalog]);
-  const selectedProducts = useMemo(() => resolveCompareProducts(catalog, querySlugs), [catalog, querySlugs]);
+  const [isMobileViewport, setIsMobileViewport] = useState(() => readCompareIsMobileViewport());
+  const defaultSlotCount = getCompareDefaultSlotCount(isMobileViewport);
+  const defaultSlugs = useMemo(
+    () => getDefaultCompareSlugs(catalog, { count: defaultSlotCount }),
+    [catalog, defaultSlotCount],
+  );
+  const activeSlugs = querySlugs.length > 0 ? querySlugs : defaultSlugs;
+  const selectedProducts = useMemo(() => resolveCompareProducts(catalog, activeSlugs), [catalog, activeSlugs]);
   const selectedSlugs = selectedProducts.map((product) => product.fields.slug);
   const [requestedSlots, setRequestedSlots] = useState(COMPARE_MIN_SLOTS);
   const [copyState, setCopyState] = useState("idle");
   const [openPicker, setOpenPicker] = useState(null);
   const slotCount = getCompareSlotCount(
     selectedSlugs.length,
-    Math.max(requestedSlots, querySlugs.length || COMPARE_MIN_SLOTS),
+    Math.max(requestedSlots, querySlugs.length || defaultSlugs.length || COMPARE_MIN_SLOTS),
   );
   const models = useMemo(
     () => selectedProducts.map((product) => buildCompareProductModel(product, catalog)),
@@ -55,6 +64,18 @@ export function Compare({ products }) {
       showSuggestions ? getSuggestedCompareProducts(selectedProducts[0], catalog, { excludeSlugs: selectedSlugs }) : [],
     [catalog, selectedProducts, selectedSlugs, showSuggestions],
   );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+
+    const media = window.matchMedia(COMPARE_MOBILE_MEDIA_QUERY);
+    const syncViewport = () => setIsMobileViewport(media.matches);
+    syncViewport();
+    media.addEventListener("change", syncViewport);
+    return () => media.removeEventListener("change", syncViewport);
+  }, []);
 
   useEffect(() => {
     if (!onCompareHome || catalog.length === 0 || querySlugs.length > 0 || defaultSlugs.length === 0) {
@@ -229,6 +250,12 @@ export function Compare({ products }) {
             {slotCount === 3 && <p className="compare-scroll-hint">Swipe to see 3rd product →</p>}
             <table className="compare-table">
               <caption className="visually-hidden">Side by side product comparison</caption>
+              <colgroup>
+                <col className="compare-col-label" />
+                {slots.map((_, index) => (
+                  <col key={`compare-col-${index}`} className="compare-col-product" />
+                ))}
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col" className="compare-row-label">

@@ -4,12 +4,14 @@ import {
   buildComparePath,
   buildCompareProductModel,
   buildCompareRows,
+  getCompareDefaultSlotCount,
   getCompareShareUrl,
   getDefaultCompareSlugs,
   getComparePickerGroups,
   getSuggestedCompareProducts,
   normalizeCompareSlugs,
   parseCompareProductSlugs,
+  readCompareIsMobileViewport,
   replaceCompareSlug,
   resolveComparePresets,
   serializeCompareSearch,
@@ -141,6 +143,16 @@ const catalog = [
     description: "The latest Apple Watch Ultra.",
   }),
   product({
+    slug: "iphone-15",
+    productName: "iPhone 15",
+    productLine: "iPhone",
+    status: "released",
+    availability: "discontinued",
+    releasedDate: "2023-09-22",
+    launchPriceUsd: 829,
+    description: "The iPhone before iPhone 16.",
+  }),
+  product({
     slug: "iphone-13",
     productName: "iPhone 13",
     productLine: "iPhone",
@@ -194,12 +206,36 @@ test("presets resolve against the live catalog and skip missing products", () =>
   assert.deepEqual(presets[3].slugs, ["ipad-air-11-inch-m4", "ipad-pro-11-inch-m5"]);
   assert.deepEqual(presets[4].slugs, ["apple-watch-series-12", "apple-watch-ultra-4"]);
   assert.deepEqual(getDefaultCompareSlugs(catalog), ["iphone-17", "iphone-16"]);
+  assert.deepEqual(getDefaultCompareSlugs(catalog, { count: 2 }), ["iphone-17", "iphone-16"]);
+  assert.deepEqual(getDefaultCompareSlugs(catalog, { count: 3 }), ["iphone-17", "iphone-16", "iphone-air"]);
   assert.equal(
     resolveComparePresets(catalog.filter((item) => item.fields.slug !== "iphone-air")).some(
       (preset) => preset.id === "iphone-17-air",
     ),
     false,
   );
+});
+
+test("responsive defaults keep the first two products on mobile and add iPhone Air on desktop", () => {
+  assert.equal(getCompareDefaultSlotCount(true), 2);
+  assert.equal(getCompareDefaultSlotCount(false), 3);
+  assert.equal(
+    readCompareIsMobileViewport({
+      matchMedia: (query) => ({ matches: query === "(max-width: 767px)" }),
+    }),
+    true,
+  );
+  assert.equal(
+    readCompareIsMobileViewport({
+      matchMedia: () => ({ matches: false }),
+    }),
+    false,
+  );
+  assert.equal(readCompareIsMobileViewport({ innerWidth: 390 }), true);
+  assert.equal(readCompareIsMobileViewport({ innerWidth: 1440 }), false);
+
+  const withoutAir = catalog.filter((item) => item.fields.slug !== "iphone-air");
+  assert.deepEqual(getDefaultCompareSlugs(withoutAir, { count: 3 }), ["iphone-17", "iphone-16", "iphone-15"]);
 });
 
 test("named iPhone 17 vs Air preset falls back to the latest models on those lines", () => {

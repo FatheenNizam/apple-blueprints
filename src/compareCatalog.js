@@ -23,6 +23,10 @@ export const COMPARE_INTRO =
   "Pick two or three Apple products and review price, status, and release timing side by side.";
 export const COMPARE_MIN_SLOTS = 2;
 export const COMPARE_MAX_SLOTS = 3;
+export const COMPARE_MOBILE_DEFAULT_SLOTS = COMPARE_MIN_SLOTS;
+export const COMPARE_DESKTOP_DEFAULT_SLOTS = COMPARE_MAX_SLOTS;
+export const COMPARE_MOBILE_BREAKPOINT_PX = 767;
+export const COMPARE_MOBILE_MEDIA_QUERY = `(max-width: ${COMPARE_MOBILE_BREAKPOINT_PX}px)`;
 export const COMPARE_QUERY_KEY = "products";
 
 export const COMPARE_PRESET_SPECS = [
@@ -271,8 +275,66 @@ export function resolveComparePresets(products) {
   }).filter(Boolean);
 }
 
-export function getDefaultCompareSlugs(products) {
-  return resolveComparePresets(products)[0]?.slugs ?? [];
+export function getCompareDefaultSlotCount(isMobile = false) {
+  return isMobile ? COMPARE_MOBILE_DEFAULT_SLOTS : COMPARE_DESKTOP_DEFAULT_SLOTS;
+}
+
+export function readCompareIsMobileViewport(viewportWindow = globalThis) {
+  const mediaWindow = viewportWindow ?? globalThis;
+  if (typeof mediaWindow?.matchMedia === "function") {
+    return mediaWindow.matchMedia(COMPARE_MOBILE_MEDIA_QUERY).matches;
+  }
+
+  const width = Number(mediaWindow?.innerWidth);
+  if (Number.isFinite(width) && width > 0) {
+    return width <= COMPARE_MOBILE_BREAKPOINT_PX;
+  }
+
+  return false;
+}
+
+function pickDefaultCompareCompanion(products, selectedSlugs) {
+  const excluded = new Set(normalizeCompareSlugs(selectedSlugs, { max: 50 }));
+  const isAvailable = (product) => {
+    const slug = String(product?.fields?.slug || "")
+      .trim()
+      .toLowerCase();
+    return Boolean(slug) && !excluded.has(slug) && isReleasedProduct(product);
+  };
+
+  const namedAir = findProductByName(products, "iPhone Air");
+  if (isAvailable(namedAir)) {
+    return namedAir;
+  }
+
+  const latestAir = pickLatestOnLine(products, "iPhone Air");
+  if (isAvailable(latestAir)) {
+    return latestAir;
+  }
+
+  const previousDefault = findCatalogProduct(products, selectedSlugs[1]);
+  const olderGeneration = previousDefault ? getGenerationNeighbors(previousDefault, products).previous : null;
+  if (isAvailable(olderGeneration)) {
+    return olderGeneration;
+  }
+
+  const latestDefault = findCatalogProduct(products, selectedSlugs[0]);
+  return getSuggestedCompareProducts(latestDefault, products, { excludeSlugs: selectedSlugs, limit: 1 })[0] ?? null;
+}
+
+export function getDefaultCompareSlugs(products, { count = COMPARE_MIN_SLOTS } = {}) {
+  const limit = Math.min(COMPARE_MAX_SLOTS, Math.max(COMPARE_MIN_SLOTS, Number(count) || COMPARE_MIN_SLOTS));
+  const base = resolveComparePresets(products)[0]?.slugs ?? [];
+  if (base.length === 0) {
+    return [];
+  }
+
+  if (limit <= base.length) {
+    return base.slice(0, limit);
+  }
+
+  const companion = pickDefaultCompareCompanion(products, base);
+  return normalizeCompareSlugs([...base, companion?.fields?.slug].filter(Boolean), { max: limit });
 }
 
 export function getSuggestedCompareProducts(product, products, { excludeSlugs = [], limit = 4 } = {}) {
