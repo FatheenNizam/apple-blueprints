@@ -74,10 +74,17 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(firstCard.locator(".deals-card-price .deals-savings-badge")).toHaveText(/^Save \$[0-9,.]+$/);
   await expect(firstCard.locator(".deals-savings-badge")).not.toContainText("%");
   await expect(firstCard.locator(".deals-card-config")).not.toContainText(/^[^-]+ - /);
+  const currentPriceBox = await firstCard.locator(".deals-current-price").boundingBox();
   const originalPriceBox = await firstCard.locator(".deals-reference-price").boundingBox();
   const savingsBox = await firstCard.locator(".deals-savings-badge").boundingBox();
-  expect(savingsBox.x).toBeGreaterThan(originalPriceBox.x + originalPriceBox.width);
-  expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeLessThanOrEqual(12);
+  const currentToOriginalGap = originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width);
+  const originalToSavingsGap = savingsBox.x - (originalPriceBox.x + originalPriceBox.width);
+  expect(currentToOriginalGap).toBeGreaterThanOrEqual(9);
+  expect(currentToOriginalGap).toBeLessThanOrEqual(11);
+  expect(originalToSavingsGap).toBeGreaterThanOrEqual(9);
+  expect(originalToSavingsGap).toBeLessThanOrEqual(11);
+  expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
+  expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
   await expect(page.locator(".deals-card").first().locator(".retailer-icon")).toBeVisible();
   await expect(page.locator(".deals-card").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
   await expect(page.locator(".deals-card").first().locator(".deals-condition-pill")).toHaveCount(0);
@@ -139,6 +146,51 @@ test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => 
   await waitForDeals(page);
   const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
   expect(columns).toBe(4);
+  await page.getByRole("tab", { name: "All Deals" }).click();
+  await expect(page.locator(".deals-card").nth(columns)).toBeVisible();
+  const priceRows = await page.locator(".deals-card").evaluateAll((cards) =>
+    cards.map((card) => {
+      const current = card.querySelector(".deals-current-price").getBoundingClientRect();
+      const original = card.querySelector(".deals-reference-price").getBoundingClientRect();
+      const savings = card.querySelector(".deals-savings-badge").getBoundingClientRect();
+      return {
+        current: card.querySelector(".deals-current-amount").textContent.trim(),
+        original: card.querySelector(".deals-reference-price [aria-hidden='true']").textContent.trim(),
+        savings: card.querySelector(".deals-savings-badge").textContent.trim(),
+        currentToOriginalGap: original.left - current.right,
+        originalToSavingsGap: savings.left - original.right,
+        sameLine: Math.abs(current.top - original.top) <= 8 && Math.abs(original.top - savings.top) <= 8,
+      };
+    }),
+  );
+  const fourDigitRow = priceRows.find((row) => row.current === "$4,249" && row.original === "$4,999");
+  expect(fourDigitRow).toBeTruthy();
+  expect(fourDigitRow.savings).toBe("Save $750");
+  expect(priceRows.every((row) => row.sameLine)).toBe(true);
+  expect(priceRows.every((row) => row.currentToOriginalGap >= 9 && row.currentToOriginalGap <= 11)).toBe(true);
+  expect(priceRows.every((row) => row.originalToSavingsGap >= 9 && row.originalToSavingsGap <= 11)).toBe(true);
+  const rowAlignment = await page.locator(".deals-card").evaluateAll((cards, columnCount) => {
+    const rows = [];
+    for (let index = 0; index < cards.length; index += columnCount) {
+      const row = cards.slice(index, index + columnCount);
+      if (row.length < 2) continue;
+      const tops = (selector) => row.map((card) => Math.round(card.querySelector(selector).getBoundingClientRect().top));
+      const spread = (values) => Math.max(...values) - Math.min(...values);
+      rows.push({
+        price: spread(tops(".deals-card-price")),
+        retailer: spread(tops(".deals-card-meta")),
+        cta: spread(tops(".deals-cta")),
+        footer: spread(tops(".deals-card-footer")),
+      });
+    }
+    return rows;
+  }, columns);
+  for (const row of rowAlignment) {
+    expect(row.price).toBe(0);
+    expect(row.retailer).toBe(0);
+    expect(row.cta).toBe(0);
+    expect(row.footer).toBe(0);
+  }
   await expectNoHorizontalOverflow(page);
 });
 
@@ -175,10 +227,14 @@ for (const viewport of viewports) {
         await expect(card.getByRole("link", { name: /View deal at Apple/ })).toBeVisible();
         const priceRow = await card.locator(".deals-card-price").boundingBox();
         const cardBox = await card.boundingBox();
+        const currentPriceBox = await card.locator(".deals-current-price").boundingBox();
         const originalPriceBox = await card.locator(".deals-reference-price").boundingBox();
         const savingsBox = await card.locator(".deals-savings-badge").boundingBox();
         expect(priceRow.x + priceRow.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
-        expect(savingsBox.x).toBeGreaterThan(originalPriceBox.x + originalPriceBox.width - 1);
+        expect(originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width)).toBeGreaterThanOrEqual(9);
+        expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeGreaterThanOrEqual(9);
+        expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
+        expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
         const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
         expect(columns).toBe(viewport.columns);
         await page.getByRole("tab", { name: "All Deals" }).click();
@@ -200,7 +256,7 @@ for (const viewport of viewports) {
           return rows;
         }, columns);
         for (const row of rowAlignment) {
-          const maxSpread = viewport.name === "desktop" ? 0 : 2;
+          const maxSpread = viewport.columns === 4 ? 0 : 2;
           expect(row.price).toBeLessThanOrEqual(maxSpread);
           expect(row.retailer).toBeLessThanOrEqual(maxSpread);
           expect(row.cta).toBeLessThanOrEqual(maxSpread);

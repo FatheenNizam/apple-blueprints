@@ -4705,7 +4705,7 @@ td {
   width: 100%;
   min-width: 0;
   margin: 0;
-  gap: 8px;
+  gap: 0.625rem;
 }
 
 .deals-current-price {
@@ -4887,10 +4887,6 @@ td {
 @media (min-width: 960px) {
   .deals-card {
     padding: 16px 12px 12px;
-  }
-
-  .deals-card-price {
-    gap: 4px;
   }
 
   .deals-current-amount {
