@@ -79,10 +79,10 @@ test("deals page lists verified offers, filters, and product modal links", async
   const savingsBox = await firstCard.locator(".deals-savings-badge").boundingBox();
   const currentToOriginalGap = originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width);
   const originalToSavingsGap = savingsBox.x - (originalPriceBox.x + originalPriceBox.width);
-  expect(currentToOriginalGap).toBeGreaterThanOrEqual(9);
-  expect(currentToOriginalGap).toBeLessThanOrEqual(11);
-  expect(originalToSavingsGap).toBeGreaterThanOrEqual(9);
-  expect(originalToSavingsGap).toBeLessThanOrEqual(11);
+  expect(currentToOriginalGap).toBeGreaterThanOrEqual(5.5);
+  expect(currentToOriginalGap).toBeLessThanOrEqual(6.5);
+  expect(originalToSavingsGap).toBeGreaterThanOrEqual(9.5);
+  expect(originalToSavingsGap).toBeLessThanOrEqual(10.5);
   expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
   expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
   await expect(page.locator(".deals-card").first().locator(".retailer-icon")).toBeVisible();
@@ -167,8 +167,8 @@ test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => 
   expect(fourDigitRow).toBeTruthy();
   expect(fourDigitRow.savings).toBe("Save $750");
   expect(priceRows.every((row) => row.sameLine)).toBe(true);
-  expect(priceRows.every((row) => row.currentToOriginalGap >= 9 && row.currentToOriginalGap <= 11)).toBe(true);
-  expect(priceRows.every((row) => row.originalToSavingsGap >= 9 && row.originalToSavingsGap <= 11)).toBe(true);
+  expect(priceRows.every((row) => row.currentToOriginalGap >= 5.5 && row.currentToOriginalGap <= 6.5)).toBe(true);
+  expect(priceRows.every((row) => row.originalToSavingsGap >= 9.5 && row.originalToSavingsGap <= 10.5)).toBe(true);
   const rowAlignment = await page.locator(".deals-card").evaluateAll((cards, columnCount) => {
     const rows = [];
     for (let index = 0; index < cards.length; index += columnCount) {
@@ -231,8 +231,10 @@ for (const viewport of viewports) {
         const originalPriceBox = await card.locator(".deals-reference-price").boundingBox();
         const savingsBox = await card.locator(".deals-savings-badge").boundingBox();
         expect(priceRow.x + priceRow.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
-        expect(originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width)).toBeGreaterThanOrEqual(9);
-        expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeGreaterThanOrEqual(9);
+        expect(originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width)).toBeGreaterThanOrEqual(5.5);
+        expect(originalPriceBox.x - (currentPriceBox.x + currentPriceBox.width)).toBeLessThanOrEqual(6.5);
+        expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeGreaterThanOrEqual(9.5);
+        expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeLessThanOrEqual(10.5);
         expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
         expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
         const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
