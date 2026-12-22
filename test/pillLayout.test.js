@@ -54,3 +54,10 @@ test("compare picker labels truncate with an ellipsis", async () => {
   assert.match(label, /white-space:\s*nowrap/);
   assert.match(chevron, /flex-shrink:\s*0/);
 });
+
+test("compare header prices use regular font weight", async () => {
+  const scss = await readFile(join(root, "src/index.scss"), "utf8");
+  const price = ruleBody(scss, ".compare-header-price");
+
+  assert.match(price, /font-weight:\s*400/);
+});

@@ -429,6 +429,7 @@ for (const viewport of viewports) {
         await waitForCompare(page);
         await expect(page.locator(".compare-header-price", { hasText: "From $929" })).toBeVisible();
         await expect(page.locator(".compare-header-price", { hasText: "From $829" })).toBeVisible();
+        await expect(page.locator(".compare-header-price").first()).toHaveCSS("font-weight", "400");
         await expect(page.locator(".compare-header-card .product-availability-badge")).toHaveCount(0);
         await expect(page.locator(".compare-header-card .product-status-label")).toHaveCount(0);
         await expect(page.locator(".compare-slot-trigger-chevron")).toHaveCount(viewport.name === "desktop" ? 3 : 2);
