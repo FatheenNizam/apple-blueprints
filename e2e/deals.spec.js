@@ -94,6 +94,10 @@ test("deals page lists verified offers, filters, and product modal links", async
   const dealCta = page.getByRole("link", { name: /View deal at Apple/ }).first();
   await expect(dealCta).toHaveAttribute("rel", "noopener noreferrer");
   await expect(dealCta.locator(".external-link-icon")).toBeVisible();
+  const dealIconBox = await dealCta.locator(".external-link-icon").boundingBox();
+  expect(dealIconBox.width).toBeGreaterThanOrEqual(14.5);
+  expect(dealIconBox.height).toBeGreaterThanOrEqual(14.5);
+  await expect(dealCta.locator(".external-link-icon")).toHaveCSS("stroke-width", "2.1px");
   const imageLink = firstCard.locator("a.deals-card-image");
   await expect(imageLink).toHaveAttribute("href", await dealCta.getAttribute("href"));
   await expect(imageLink).toHaveAttribute("target", "_blank");
