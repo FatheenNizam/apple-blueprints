@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+test("retailer icon registry covers every configured store", async () => {
+  const retailers = JSON.parse(await readFile(join(root, "src/data/retailers.json"), "utf8"));
+  const source = await readFile(join(root, "src/RetailerIcon.jsx"), "utf8");
+  for (const retailer of retailers.retailers) {
+    assert.match(source, new RegExp(`"${retailer.retailerId}"`));
+  }
+});
+
+test("deal cards no longer render availability or Buyer's Guide badges", async () => {
+  const source = await readFile(join(root, "src/Deals.jsx"), "utf8");
+  assert.doesNotMatch(source, /ProductAvailabilityPills/);
+  assert.doesNotMatch(source, /verdict-pill/);
+  assert.doesNotMatch(source, /deals-guidance/);
+  assert.match(source, /RetailerIcon/);
+  assert.match(source, /ExternalLinkIcon/);
+});

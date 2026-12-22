@@ -1801,9 +1801,11 @@ body::before {
   cursor: pointer;
 }
 
-.product-hero-action i {
+.product-hero-action i,
+.product-hero-action .external-link-icon {
   flex: 0 0 auto;
   width: 12px;
+  height: 12px;
   font-size: 12px;
   line-height: 1;
   text-align: center;
@@ -2931,7 +2933,8 @@ body::before {
 }
 
 .source-link-icon {
-  font-size: 13px;
+  width: 13px;
+  height: 13px;
 }
 
 table {
@@ -3121,6 +3124,7 @@ td {
 .footer-nav-link {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 36px;
   padding: 6px 12px;
   border-radius: var(--border-radius-navbar);
@@ -3159,6 +3163,9 @@ td {
 }
 
 .footer-credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -4363,6 +4370,12 @@ td {
   color: var(--link);
 }
 
+.compare-source-list .external-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .compare-toolbar-button:hover,
   .compare-slot-trigger:hover,
@@ -4505,7 +4518,6 @@ td {
 .deals-loading,
 .deals-result-count,
 .deals-card-config,
-.deals-guidance,
 .deals-verified,
 .deals-reference-price {
   margin: 0;
@@ -4649,8 +4661,9 @@ td {
 }
 
 .deals-savings-badge {
-  background-color: var(--released-product-bg);
-  color: var(--released-product-text-color);
+  background-color: #b42318;
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .deals-condition-pill {
@@ -4668,6 +4681,21 @@ td {
   font-size: var(--text-xs);
 }
 
+.deals-retailer {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+
+.retailer-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
+
 .deals-card-actions {
   display: flex;
   flex-wrap: wrap;
@@ -4677,21 +4705,46 @@ td {
 }
 
 .deals-cta {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 8px 14px;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 18px;
+  gap: 8px;
   border-radius: 999px;
   background: var(--apple-system-blue);
   color: #ffffff;
   font-weight: 600;
   font-size: var(--text-xs);
+  line-height: 1.3;
+  text-align: center;
   text-decoration: none;
+  white-space: normal;
 }
 
 .deals-cta:hover {
   text-decoration: none;
+}
+
+.external-link-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.external-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .deals-secondary-link {
@@ -4705,6 +4758,11 @@ td {
 
 @media (prefers-color-scheme: dark) {
   .deals-cta {
+    color: #0a1016;
+  }
+
+  .deals-savings-badge {
+    background-color: #ff453a;
     color: #0a1016;
   }
 }

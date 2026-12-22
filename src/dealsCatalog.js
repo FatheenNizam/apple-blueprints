@@ -144,30 +144,6 @@ export function getDealRelevanceScore(deal, cycle) {
   return savingsAmount * 0.35 + savingsPercent * 8 + guideScore;
 }
 
-export function getDealBuyingGuidance(cycle) {
-  if (!cycle) {
-    return "Check the Buyer's Guide if you are deciding whether to buy this model now.";
-  }
-
-  if (cycle.verdict === "wait" || cycle.verdict === "caution") {
-    return "A newer model may be coming soon. A large discount can still be a good deal, but waiting may be smarter if you are not in a hurry.";
-  }
-
-  if (cycle.verdict === "superseded") {
-    return "A newer model is already out. This can still be worth buying if the price is right for what you need.";
-  }
-
-  if (cycle.verdict === "buy") {
-    return "The Buyer's Guide currently rates this model as a good time to buy.";
-  }
-
-  if (cycle.verdict === "mid-cycle") {
-    return "This model is still a good pick if it fits what you need.";
-  }
-
-  return cycle.summary || "Compare this price with the Buyer's Guide before you decide.";
-}
-
 function matchesTab(deal, tab) {
   if (tab === "featured") {
     return Boolean(deal.featured);

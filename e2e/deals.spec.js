@@ -62,8 +62,15 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(page.locator(".deals-card").first().locator(".deals-current-price")).toHaveText(/\$[0-9,.]+ USD/);
   await expect(page.locator(".deals-card").first().locator(".deals-reference-price")).toHaveText(/Was \$[0-9,.]+ USD/);
   await expect(page.locator(".deals-savings-badge").first()).toBeVisible();
-  await expect(page.locator(".verdict-pill").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /View deal at / }).first()).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.locator(".deals-card").first().locator(".retailer-icon")).toBeVisible();
+  await expect(page.locator(".deals-card").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
+  await expect(page.locator(".deals-card").first().locator(".deals-condition-pill")).toBeVisible();
+  await expect(page.locator(".deals-card .product-availability-pills")).toHaveCount(0);
+  await expect(page.locator(".deals-card .verdict-pill")).toHaveCount(0);
+  await expect(page.locator(".deals-card .deals-guidance")).toHaveCount(0);
+  const dealCta = page.getByRole("link", { name: /View deal at / }).first();
+  await expect(dealCta).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(dealCta.locator(".external-link-icon")).toBeVisible();
 
   await page.getByRole("tab", { name: "All Deals" }).click();
   await expect(page).toHaveURL(/tab=all/);

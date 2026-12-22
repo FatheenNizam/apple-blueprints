@@ -18,6 +18,8 @@ test("browser catalog modules never call the Contentful CDA", async () => {
     "src/dealsCatalog.js",
     "src/dealsSnapshot.js",
     "src/affiliates.js",
+    "src/RetailerIcon.jsx",
+    "src/ExternalLinkIcon.jsx",
     "src/index.jsx",
     "scripts/sitemap.js",
     "scripts/prerender.js",

@@ -15,16 +15,15 @@ import {
   filterDeals,
   formatDealPrice,
   getActiveDealChips,
-  getDealBuyingGuidance,
   parseDealSearchParams,
   sortDeals,
 } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
+import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getExploreCategoryGroups, getExploreImageSrc, getExploreImageSrcSet } from "./exploreCatalog";
 import { getProductImageUrl } from "./productFacts";
-import { getProductStatusBadge } from "./productModal";
-import { ProductAvailabilityPills } from "./ProductCommercial";
-import { buildReleaseCycleIndex, getProductReleaseCycle } from "./releaseCycle";
+import { RetailerIcon } from "./RetailerIcon";
+import { buildReleaseCycleIndex } from "./releaseCycle";
 
 function conditionLabel(condition) {
   return DEAL_CONDITIONS.find((item) => item.id === condition)?.label || condition;
@@ -303,8 +302,6 @@ export function Deals({ products }) {
                 product={productsBySlug.get(deal.productSlug)}
                 retailer={retailerById.get(deal.retailerId)}
                 affiliates={snapshot.affiliates}
-                cycleIndex={cycleIndex}
-                catalog={catalog}
                 pathname={location.pathname}
                 search={location.search}
               />
@@ -329,11 +326,9 @@ function FilterPill({ selected, onClick, label }) {
   );
 }
 
-function DealCard({ deal, product, retailer, affiliates, cycleIndex, catalog, pathname, search }) {
+function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
   const name = product?.fields?.productName || deal.configuration?.summary || deal.productSlug;
   const imageUrl = getProductImageUrl(product);
-  const cycle = product ? getProductReleaseCycle(product, cycleIndex || catalog) : null;
-  const availabilityBadge = product ? getProductStatusBadge(product, cycle) : null;
   const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
   const productPath = `${getProductDetailPath(deal.productSlug, pathname)}${search}`;
   const verified = deal.verifiedAt ? new Date(deal.verifiedAt) : null;
@@ -366,14 +361,12 @@ function DealCard({ deal, product, retailer, affiliates, cycleIndex, catalog, pa
           Save {formatDealPrice(deal.savingsAmount, deal.currency).replace(` ${deal.currency}`, "")} · {deal.savingsPercent}% off
         </p>
         <p className="deals-card-meta">
-          <span>{retailerName}</span>
+          <span className="deals-retailer">
+            <RetailerIcon retailerId={deal.retailerId} />
+            <span>{retailerName}</span>
+          </span>
           <span className="deals-condition-pill">{conditionLabel(deal.condition)}</span>
         </p>
-        {availabilityBadge?.field === "availability" && (
-          <ProductAvailabilityPills pills={availabilityBadge.pills} label={availabilityBadge.label} />
-        )}
-        {cycle?.verdictLabel && <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>}
-        <p className="deals-guidance">{getDealBuyingGuidance(cycle)}</p>
         {verified && (
           <p className="deals-verified">
             Last verified{" "}
@@ -390,7 +383,9 @@ function DealCard({ deal, product, retailer, affiliates, cycleIndex, catalog, pa
             rel={outbound.rel}
             onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
           >
-            View deal at {retailerName}
+            <span>View deal at {retailerName}</span>
+            <ExternalLinkIcon />
+            <span className="visually-hidden"> (opens in a new tab)</span>
           </a>
           <Link className="deals-secondary-link" to={productPath}>
             Product details

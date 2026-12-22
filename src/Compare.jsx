@@ -21,6 +21,7 @@ import {
   swapCompareSlugs,
 } from "./compareCatalog";
 import { getProductDetailPath } from "./catalogView";
+import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
 import { ProductAvailabilityPills } from "./ProductCommercial";
 
@@ -526,8 +527,10 @@ function CompareCell({ rowId, model }) {
       <ul className="compare-source-list">
         {model.sources.map((source) => (
           <li key={`${source.publisher}-${source.url}`}>
-            <a href={source.url} target="_blank" rel="noopener noreferrer">
-              {source.publisher === "Image source" ? "Image source" : source.title}
+            <a href={source.url} target="_blank" rel="noopener noreferrer" className="external-text-link">
+              <span>{source.publisher === "Image source" ? "Image source" : source.title}</span>
+              <ExternalLinkIcon />
+              <span className="visually-hidden"> (opens in a new tab)</span>
             </a>
           </li>
         ))}
