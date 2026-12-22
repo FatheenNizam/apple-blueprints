@@ -4,11 +4,15 @@ const EDU_OR_REFURB = /(?:edu|education|refurbished|refurb|\/us-edu\/)/i;
 const IGNORED_PRICE_CONTEXT =
   /(?:trade[- ]?in|\/mo|per month|lease|applecare|education|refurbished|monthly|installment|financ)/i;
 
+export const DEFAULT_PRICE_CHECK_SOURCE = "snapshot";
+export const PRICE_CHECK_SOURCES = new Set(["snapshot", "contentful"]);
+
 export function parseArgs(argv = []) {
   const args = {
     dryRun: true,
     help: false,
     apply: false,
+    source: DEFAULT_PRICE_CHECK_SOURCE,
     reportJson: "price-check-report.json",
     reportMd: "price-check-report.md",
   };
@@ -23,6 +27,11 @@ export function parseArgs(argv = []) {
     } else if (arg === "--apply") {
       args.apply = true;
       args.dryRun = false;
+    } else if (arg === "--source") {
+      args.source = argv[i + 1] || args.source;
+      i += 1;
+    } else if (arg.startsWith("--source=")) {
+      args.source = arg.slice("--source=".length) || args.source;
     } else if (arg === "--report-json") {
       args.reportJson = argv[i + 1] || args.reportJson;
       i += 1;
@@ -39,26 +48,29 @@ export function helpText() {
   return `Daily Apple US price check
 
 Usage:
-  node scripts/price-check.mjs [--dry-run] [--help]
+  node scripts/price-check.mjs [--dry-run] [--source=snapshot] [--help]
 
-Reads current Contentful products, fetches each priceSourceUrl on apple.com,
-and compares the live US retail/unlocked starting price with Contentful.
+Reads current catalog products from src/generated/catalog-data.json by default,
+fetches each priceSourceUrl on apple.com, and compares the live US
+retail/unlocked starting price with the catalog.
 
 Options:
-  --dry-run           Report only (default). Never writes to Contentful.
-  --apply             Reserved; this script still refuses to modify launchPriceUsd.
-  --report-json PATH  JSON report path (default: price-check-report.json)
-  --report-md PATH    Markdown report path (default: price-check-report.md)
-  --help              Show this help
+  --dry-run              Report only (default). Never writes to Contentful.
+  --apply                Reserved; this script still refuses to modify launchPriceUsd.
+  --source=snapshot      Read products from the committed catalog snapshot (default).
+  --source=contentful    Opt in to Contentful Delivery or Management API reads.
+  --report-json PATH     JSON report path (default: price-check-report.json)
+  --report-md PATH       Markdown report path (default: price-check-report.md)
+  --help                 Show this help
 
-Environment:
+Environment (only used with --source=contentful):
   VITE_CONTENTFUL_SPACE_ID / CONTENTFUL_SPACE_ID
   VITE_CONTENTFUL_ACCESS_TOKEN / CONTENTFUL_ACCESS_TOKEN
   CONTENTFUL_MANAGEMENT_TOKEN
   VITE_CONTENTFUL_ENVIRONMENT_ID / CONTENTFUL_ENVIRONMENT_ID
 
 Exit codes:
-  0  Check completed with no mismatches or anomalies, or skipped because secrets are missing
+  0  Check completed with no mismatches or anomalies, or skipped because Contentful secrets are missing in opt-in API mode
   1  Price mismatches found
   2  Anomalies found (failed fetch, redirect, conflicting Apple prices, or >25% jump)
 `;
@@ -557,6 +569,7 @@ export function buildReports(result) {
     "# Apple US price check",
     "",
     `- Mode: ${result.mode}`,
+    `- Source: ${result.source || "snapshot"}`,
     `- Checked at: ${result.checkedAt}`,
     `- Status: ${result.status}`,
     `- Current products: ${result.summary.currentProducts}`,
