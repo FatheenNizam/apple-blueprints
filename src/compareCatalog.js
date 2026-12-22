@@ -19,8 +19,7 @@ import {
 } from "./releaseCycle.js";
 
 export const COMPARE_HEADING = "Compare";
-export const COMPARE_INTRO =
-  "Pick two or three Apple products and review price, status, and release timing side by side.";
+export const COMPARE_INTRO = "Compare Apple products side by side across price, status, and release timing.";
 export const COMPARE_MIN_SLOTS = 2;
 export const COMPARE_MAX_SLOTS = 3;
 export const COMPARE_MOBILE_DEFAULT_SLOTS = COMPARE_MIN_SLOTS;
@@ -335,6 +334,77 @@ export function getDefaultCompareSlugs(products, { count = COMPARE_MIN_SLOTS } =
 
   const companion = pickDefaultCompareCompanion(products, base);
   return normalizeCompareSlugs([...base, companion?.fields?.slug].filter(Boolean), { max: limit });
+}
+
+function pickPaddedCompareProduct(products, selectedSlugs) {
+  const defaults = getDefaultCompareSlugs(products, { count: COMPARE_MAX_SLOTS });
+  if (defaults.some((slug) => selectedSlugs.includes(slug))) {
+    for (const slug of defaults) {
+      if (!selectedSlugs.includes(slug)) {
+        const product = findCatalogProduct(products, slug);
+        if (product) {
+          return product;
+        }
+      }
+    }
+  }
+
+  const selected = resolveCompareProducts(products, selectedSlugs);
+  for (const product of selected) {
+    const suggestions = getSuggestedCompareProducts(product, products, { excludeSlugs: selectedSlugs, limit: 8 });
+    const current = suggestions.find(
+      (candidate) => candidate?.fields?.status === "released" && candidate?.fields?.availability !== "discontinued",
+    );
+    if (current) {
+      return current;
+    }
+  }
+
+  for (const slug of defaults) {
+    if (!selectedSlugs.includes(slug)) {
+      const product = findCatalogProduct(products, slug);
+      if (product) {
+        return product;
+      }
+    }
+  }
+
+  for (const product of selected) {
+    const suggestion = getSuggestedCompareProducts(product, products, { excludeSlugs: selectedSlugs, limit: 1 })[0];
+    if (suggestion) {
+      return suggestion;
+    }
+  }
+
+  return (
+    (products ?? []).find((product) => {
+      const slug = String(product?.fields?.slug || "")
+        .trim()
+        .toLowerCase();
+      return Boolean(slug) && !selectedSlugs.includes(slug) && isReleasedProduct(product);
+    }) ?? null
+  );
+}
+
+export function fitCompareSlugsToCount(products, slugs, count = COMPARE_MIN_SLOTS) {
+  const limit = Math.min(COMPARE_MAX_SLOTS, Math.max(COMPARE_MIN_SLOTS, Number(count) || COMPARE_MIN_SLOTS));
+  const next = normalizeCompareSlugs(slugs, { max: COMPARE_MAX_SLOTS }).slice(0, limit);
+  if (next.length === 0) {
+    return getDefaultCompareSlugs(products, { count: limit });
+  }
+
+  while (next.length < limit) {
+    const companion = pickPaddedCompareProduct(products, next);
+    const slug = String(companion?.fields?.slug || "")
+      .trim()
+      .toLowerCase();
+    if (!slug || next.includes(slug)) {
+      break;
+    }
+    next.push(slug);
+  }
+
+  return next;
 }
 
 export function getSuggestedCompareProducts(product, products, { excludeSlugs = [], limit = 4 } = {}) {

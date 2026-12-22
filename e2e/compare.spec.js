@@ -84,10 +84,8 @@ async function expectEqualProductColumnWidths(page) {
       return style.display !== "none" && style.visibility !== "hidden";
     };
     const measure = (nodes) => nodes.filter(isVisible).map((node) => node.getBoundingClientRect().width);
-    const headerCells = [...document.querySelectorAll(".compare-table thead th")].filter(
-      (cell) => !cell.classList.contains("compare-row-label"),
-    );
-    const bodyCells = [...document.querySelectorAll(".compare-table tbody tr:first-of-type td")];
+    const headerCells = [...document.querySelectorAll(".compare-hero-grid .compare-column")];
+    const bodyCells = [...document.querySelectorAll(".compare-section:first-of-type .compare-spec-cell")];
     const slots = [...document.querySelectorAll(".compare-slot")];
     return {
       headers: measure(headerCells),
@@ -104,9 +102,7 @@ async function expectEqualProductColumnWidths(page) {
 async function expectPickerColumnsAlignWithTable(page) {
   const alignment = await page.evaluate(() => {
     const slots = [...document.querySelectorAll(".compare-slot")];
-    const columns = [...document.querySelectorAll(".compare-table thead th")].filter(
-      (cell) => !cell.classList.contains("compare-row-label") && getComputedStyle(cell).display !== "none",
-    );
+    const columns = [...document.querySelectorAll(".compare-hero-grid .compare-column")];
     return slots.map((slot, index) => {
       const slotBox = slot.getBoundingClientRect();
       const columnBox = columns[index]?.getBoundingClientRect();
@@ -133,11 +129,31 @@ async function expectPickerColumnsAlignWithTable(page) {
   }
 }
 
+async function expectNoCompareSlotControls(page) {
+  await expect(page.getByRole("button", { name: "Add product" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove" })).toHaveCount(0);
+}
+
+async function expectDropdownTriggerGap(page, minimumGap = 12) {
+  const gaps = await page.evaluate(() => {
+    const triggers = [...document.querySelectorAll(".compare-slot-trigger")];
+    return triggers.slice(1).map((trigger, index) => {
+      const previous = triggers[index].getBoundingClientRect();
+      const current = trigger.getBoundingClientRect();
+      return current.left - previous.right;
+    });
+  });
+  expect(gaps.length).toBeGreaterThan(0);
+  for (const [index, gap] of gaps.entries()) {
+    expect(gap, `dropdown gap ${index + 1}: ${gap.toFixed(2)}`).toBeGreaterThanOrEqual(minimumGap);
+  }
+}
+
 async function expectNoClippedCompareContent(page) {
   const clipped = await page.evaluate(() => {
     const nodes = [
       ...document.querySelectorAll(
-        ".compare-header-card, .compare-header-title, .compare-header-image, .compare-table td, .compare-table th, .product-availability-pills, .product-availability-badge, .product-status-label, .verdict-pill",
+        ".compare-header-card, .compare-header-title, .compare-header-image, .compare-spec-cell, .compare-column, .product-availability-pills, .product-availability-badge, .product-status-label, .verdict-pill",
       ),
     ];
     return nodes
@@ -172,10 +188,12 @@ test("compare default state loads a live preset with paired pills and unlocked p
   ).toContainText("Available");
   await expect(page.getByText(/From \$[0-9,]+ USD/).first()).toBeVisible();
   await expect(page.getByText(/carrier|activated/i)).toHaveCount(0);
-  await expect(page.getByRole("rowheader", { name: "Buyer's Guide" })).toBeVisible();
-  await expect(page.getByRole("rowheader", { name: "Release Date & Age" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Buyer's Guide" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Release Date & Age" })).toBeVisible();
   await expectEqualProductColumnWidths(page);
   await expectPickerColumnsAlignWithTable(page);
+  await expectDropdownTriggerGap(page);
+  await expectNoCompareSlotControls(page);
   await expectNoClippedCompareContent(page);
   await expectNoHorizontalOverflow(page);
   expect(errors, errors.join("\n")).toEqual([]);
@@ -186,20 +204,28 @@ test("product pickers align with the comparison table columns", async ({ page })
 
   await page.goto("/compare?products=iphone-17,iphone-16");
   await waitForCompare(page);
-  await expect(page.locator(".compare-slot")).toHaveCount(2);
+  await expect(page.locator(".compare-slot")).toHaveCount(3);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
   await expectPickerColumnsAlignWithTable(page);
+  await expectDropdownTriggerGap(page);
+  await expectNoCompareSlotControls(page);
 
   await page.goto("/compare?products=iphone-17,iphone-16,iphone-air");
   await waitForCompare(page);
   await expect(page.locator(".compare-slot")).toHaveCount(3);
   await expectPickerColumnsAlignWithTable(page);
+  await expectDropdownTriggerGap(page);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/compare?products=iphone-17,iphone-16");
+  await page.goto("/compare?products=iphone-17,iphone-16,iphone-air");
   await waitForCompare(page);
   await expect(page.locator(".compare-slot")).toHaveCount(2);
-  await expect(page.locator(".compare-slot-spacer")).toBeHidden();
+  await expect(page.locator(".compare-header-title")).toHaveCount(2);
+  await expect(page.locator(".compare-slot-spacer")).toHaveCount(0);
+  await expect(page.getByText("Swipe to see 3rd product →")).toHaveCount(0);
   await expectPickerColumnsAlignWithTable(page);
+  await expectDropdownTriggerGap(page);
+  await expectNoCompareSlotControls(page);
 });
 
 test("compare defaults to three products on desktop and two on mobile without query params", async ({ page }) => {
@@ -213,6 +239,8 @@ test("compare defaults to three products on desktop and two on mobile without qu
   await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-16(?:,|%2C)iphone-air/);
   await expectEqualProductColumnWidths(page);
   await expectPickerColumnsAlignWithTable(page);
+  await expectDropdownTriggerGap(page);
+  await expectNoCompareSlotControls(page);
   await expectNoHorizontalOverflow(page);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -225,55 +253,56 @@ test("compare defaults to three products on desktop and two on mobile without qu
   await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-16(?:$|&)/);
   await expect(page).not.toHaveURL(/iphone-air/);
   await expectEqualProductColumnWidths(page);
+  await expectDropdownTriggerGap(page);
+  await expectNoCompareSlotControls(page);
   await expectNoHorizontalOverflow(page);
 
-  await page.goto("/compare?products=iphone-17,iphone-air");
+  await page.goto("/compare?products=iphone-17,iphone-air,iphone-16");
   await waitForCompare(page);
   await expect(page.locator(".compare-header-title")).toHaveCount(2);
   await expect(page.locator(".compare-header-title").nth(0)).toHaveText("iPhone 17");
   await expect(page.locator(".compare-header-title").nth(1)).toHaveText("iPhone Air");
+  await expect(page.getByText("Swipe to see 3rd product →")).toHaveCount(0);
   await expectEqualProductColumnWidths(page);
 
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
-test("presets, picking, swapping, removing, and URL persistence work", async ({ page }) => {
+test("presets, picking, swapping, and URL persistence work", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/compare");
   await waitForCompare(page);
+  await expectNoCompareSlotControls(page);
 
   await page.getByRole("button", { name: "iPhone 17 vs iPhone Air" }).click();
-  await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-air/);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
   await expect(page.locator(".compare-header-title", { hasText: "iPhone 17" })).toBeVisible();
   await expect(page.locator(".compare-header-title", { hasText: "iPhone Air" })).toBeVisible();
   await expect(page.locator(".compare-header-price", { hasText: "From $929 USD" })).toBeVisible();
+  await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-air(?:,|%2C)/);
 
   await page.getByRole("button", { name: "Swap" }).click();
-  await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17/);
+  await expect(page.locator(".compare-header-title").nth(0)).toHaveText("iPhone Air");
+  await expect(page.locator(".compare-header-title").nth(1)).toHaveText("iPhone 17");
 
   await page.reload();
   await waitForCompare(page);
-  await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17/);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
   await expect(page.locator(".compare-header-title").nth(0)).toHaveText("iPhone Air");
 
-  await page.getByRole("button", { name: "Add product" }).click();
-  await expect(page.locator(".compare-slot")).toHaveCount(3);
   await page.locator(".compare-slot-trigger").nth(2).click();
   await page.locator("#compare-picker-search").fill("MacBook Air 13");
   await page.locator(".compare-picker-option", { hasText: "MacBook Air 13-inch (M5)" }).click();
-  await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17(?:,|%2C)macbook-air-13-inch-m5/);
   await expect(page.locator(".compare-header-title")).toHaveCount(3);
-
-  await page.locator(".compare-slot").nth(2).getByRole("button", { name: "Remove" }).click();
-  await expect(page.locator(".compare-header-title")).toHaveCount(2);
-  await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17/);
+  await expect(page.locator(".compare-header-title", { hasText: "MacBook Air 13-inch (M5)" })).toBeVisible();
 
   await page.locator(".compare-slot-trigger").nth(1).click();
   await page.getByRole("tab", { name: "Mac" }).click();
   await page.locator("#compare-picker-search").fill("MacBook Pro 14-inch (M6)");
   await page.getByRole("option", { name: /MacBook Pro 14-inch \(M6\)/ }).click();
   await expect(page.locator(".compare-header-title", { hasText: "MacBook Pro 14-inch (M6)" })).toBeVisible();
+  await expectNoCompareSlotControls(page);
 
   await expectNoHorizontalOverflow(page);
   expect(errors, errors.join("\n")).toEqual([]);
@@ -285,36 +314,43 @@ test("product modal Compare button preselects that product", async ({ page }) =>
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "iPhone 17" })).toBeVisible();
   await dialog.getByRole("link", { name: "Compare" }).click();
-  await expect(page).toHaveURL(/\/compare\?products=iphone-17$/);
   await waitForCompare(page);
   await expect(page.locator(".compare-slot-trigger").nth(0)).toHaveText("iPhone 17");
-  await expect(page.locator(".compare-slot-trigger").nth(1)).toHaveText("Choose a product");
-  await expect(page.getByRole("button", { name: "iPhone 16" })).toBeVisible();
-  await page.getByRole("button", { name: "iPhone 16" }).click();
-  await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-16/);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
+  await expect(page.locator(".compare-slot")).toHaveCount(3);
+  await expectNoCompareSlotControls(page);
+  await page.locator(".compare-slot-trigger").nth(1).click();
+  await page.getByRole("option", { name: "iPhone 16 iPhone" }).click();
+  await expect(page.locator(".compare-header-title", { hasText: "iPhone 16" })).toBeVisible();
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
   await expectNoHorizontalOverflow(page);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
 test("product titles open the modal without resetting the comparison", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/compare?products=iphone-17,iphone-air");
   await waitForCompare(page);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
   await page.locator(".compare-header-title", { hasText: "iPhone 17" }).click();
-  await expect(page).toHaveURL(/\/compare\/product\/iphone-17\?products=iphone-17(?:,|%2C)iphone-air/);
+  await expect(page).toHaveURL(/\/compare\/product\/iphone-17\?products=/);
   await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 17" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL(/\/compare\?products=iphone-17(?:,|%2C)iphone-air/);
+  await expect(page).toHaveURL(/\/compare\?products=/);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
   await expect(page.locator(".compare-header-title", { hasText: "iPhone Air" })).toBeVisible();
 });
 
 test("copy link copies the shareable comparison URL", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/compare?products=iphone-17,iphone-air");
   await waitForCompare(page);
+  await expect(page.locator(".compare-header-title")).toHaveCount(3);
   await page.getByRole("button", { name: "Copy link" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(/\/compare\?products=iphone-17(?:,|%2C)iphone-air/);
+  expect(copied).toMatch(/\/compare\?products=iphone-17(?:,|%2C)iphone-air(?:,|%2C)/);
 });
 
 const viewports = [
@@ -338,10 +374,13 @@ for (const viewport of viewports) {
         await expect(page.locator(".compare-header-price", { hasText: "From $829 USD" })).toBeVisible();
         await expect(page.locator(".product-availability-badge", { hasText: "Latest model" }).first()).toBeVisible();
         await expect(page.locator(".product-availability-badge", { hasText: "Older gen" }).first()).toBeVisible();
+        await expect(page.locator(".compare-header-title")).toHaveCount(viewport.name === "desktop" ? 3 : 2);
+        await expect(page.locator(".compare-slot")).toHaveCount(viewport.name === "desktop" ? 3 : 2);
         await expectEqualProductColumnWidths(page);
-        if (viewport.name === "desktop") {
-          await expectPickerColumnsAlignWithTable(page);
-        }
+        await expectPickerColumnsAlignWithTable(page);
+        await expectDropdownTriggerGap(page);
+        await expectNoCompareSlotControls(page);
+        await expect(page.getByText("Swipe to see 3rd product →")).toHaveCount(0);
         await expectNoClippedCompareContent(page);
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
@@ -355,11 +394,11 @@ for (const viewport of viewports) {
 
         await page.goto("/compare?products=iphone-17,iphone-16,iphone-air");
         await waitForCompare(page);
-        await expect(page.locator(".compare-header-title")).toHaveCount(3);
+        await expect(page.locator(".compare-header-title")).toHaveCount(viewport.name === "desktop" ? 3 : 2);
         await expectEqualProductColumnWidths(page);
-        if (viewport.name === "desktop") {
-          await expectPickerColumnsAlignWithTable(page);
-        }
+        await expectPickerColumnsAlignWithTable(page);
+        await expectDropdownTriggerGap(page);
+        await expectNoCompareSlotControls(page);
         await expectNoClippedCompareContent(page);
         await expectNoHorizontalOverflow(page);
 
@@ -367,11 +406,7 @@ for (const viewport of viewports) {
           await page.screenshot({ path: `${ARTIFACTS}/compare-desktop-dark-three.png`, fullPage: true });
         }
         if (viewport.name === "mobile" && colorScheme === "light") {
-          await page.screenshot({ path: `${ARTIFACTS}/compare-mobile-light-three.png`, fullPage: true });
-        }
-
-        if (viewport.name === "mobile") {
-          await expect(page.getByText("Swipe to see 3rd product →")).toBeVisible();
+          await page.screenshot({ path: `${ARTIFACTS}/compare-mobile-light.png`, fullPage: true });
         }
 
         expect(errors, errors.join("\n")).toEqual([]);
@@ -398,6 +433,7 @@ for (const viewport of viewports) {
         const errors = collectPageErrors(page, { includeNetwork: true });
         await page.goto("/compare?products=iphone-18,iphone-16");
         await waitForCompare(page);
+        await expect(page.locator(".compare-header-title")).toHaveCount(viewport.name === "desktop" ? 3 : 2);
         await expect(page.locator(".compare-header-title", { hasText: "iPhone 18" })).toBeVisible();
         await expect(page.locator(".compare-header-title", { hasText: "iPhone 16" })).toBeVisible();
 
@@ -411,11 +447,11 @@ for (const viewport of viewports) {
         const headerBox = await olderHeader.boundingBox();
         expect(pillsBox.width).toBeLessThanOrEqual(headerBox.width + 1);
 
-        const guideRow = page.locator(".compare-table tbody tr", {
-          has: page.locator(".compare-row-label", { hasText: "Buyer's Guide" }),
+        const guideSection = page.locator(".compare-section", {
+          has: page.getByRole("heading", { name: "Buyer's Guide" }),
         });
-        const guideCells = guideRow.locator("td");
-        await expect(guideCells).toHaveCount(2);
+        const guideCells = guideSection.locator(".compare-spec-cell");
+        await expect(guideCells).toHaveCount(viewport.name === "desktop" ? 3 : 2);
         await expectPillHugsText(guideCells.nth(0).locator(".verdict-pill"), guideCells.nth(0));
         await expectPillHugsText(guideCells.nth(1).locator(".verdict-pill"), guideCells.nth(1));
         await expect(guideCells.nth(0).locator(".verdict-pill")).toHaveText("Rumored");

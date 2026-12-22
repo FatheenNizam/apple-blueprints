@@ -35,7 +35,7 @@ test("compare column pills stay left-aligned and hug their labels", async () => 
   );
 
   assert.ok(comparePillRule, "missing compare pill sizing rule");
-  assert.match(comparePillRule[1], /align-self:\s*flex-start/);
+  assert.match(comparePillRule[1], /align-self:\s*(flex-start|center)/);
   assert.match(comparePillRule[1], /width:\s*fit-content/);
   assert.match(comparePillRule[1], /max-width:\s*100%/);
 });

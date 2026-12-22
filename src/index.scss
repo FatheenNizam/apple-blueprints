@@ -4122,7 +4122,6 @@ td {
 
 .compare-toolbar-button,
 .compare-slot-trigger,
-.compare-text-button,
 .compare-preset,
 .compare-picker-category,
 .compare-picker-option {
@@ -4201,29 +4200,57 @@ td {
   flex-direction: column;
   min-width: 0;
   max-width: 100%;
-  gap: 16px;
+  gap: 36px;
 }
 
-.compare-slot-row {
+.compare-grid {
   display: grid;
-  grid-template-columns: 148px repeat(2, minmax(0, 1fr));
-  box-sizing: border-box;
-  padding-inline: 1px;
-  gap: 0;
-}
-
-.compare-board.cols-3 .compare-slot-row {
-  grid-template-columns: 148px repeat(3, minmax(0, 1fr));
-}
-
-.compare-slot-spacer {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   min-width: 0;
+  gap: 28px;
+}
+
+.compare-board.cols-3 .compare-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.compare-column,
+.compare-spec-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.compare-column {
+  gap: 20px;
+}
+
+.compare-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 18px;
+}
+
+.compare-section-heading {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  font-weight: var(--heading-subsection-weight);
+  font-size: var(--heading-subsection-size);
+  line-height: var(--heading-subsection-line-height);
+  font-family: var(--font-heading);
+  letter-spacing: var(--heading-subsection-tracking);
 }
 
 .compare-slot {
   display: flex;
   position: relative;
   flex-direction: column;
+  box-sizing: border-box;
   min-width: 0;
   gap: 8px;
 }
@@ -4236,20 +4263,6 @@ td {
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.compare-slot-actions {
-  display: flex;
-  min-height: 24px;
-}
-
-.compare-text-button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--link);
-  font-size: var(--text-xs);
-  cursor: pointer;
 }
 
 .compare-picker {
@@ -4338,88 +4351,34 @@ td {
   font-size: var(--text-sm);
 }
 
-.compare-table-wrap {
-  position: relative;
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius);
-  background: var(--month-card-bg);
-}
-
-.compare-scroll-hint {
-  display: none;
-  margin: 0;
-  padding: 10px 14px 0;
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-}
-
-.compare-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.compare-col-label {
-  width: 148px;
-}
-
-.compare-board.cols-2 .compare-col-product {
-  width: calc((100% - 148px) / 2);
-}
-
-.compare-board.cols-3 .compare-col-product {
-  width: calc((100% - 148px) / 3);
-}
-
-.compare-table th,
-.compare-table td {
-  box-sizing: border-box;
-  min-width: 0;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-}
-
-.compare-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--month-card-bg);
-}
-
-.compare-row-label {
-  width: 148px;
-  color: var(--text-secondary);
-  font-weight: 600;
-  font-size: var(--text-xs);
-}
-
 .compare-header-card {
   display: flex;
   flex-direction: column;
+  align-items: center;
   min-width: 0;
-  gap: 8px;
+  text-align: center;
+  gap: 10px;
 }
 
 .compare-header-card .product-status-label,
 .compare-header-card .product-availability-pills,
 .compare-guide-cell .verdict-pill {
-  align-self: flex-start;
+  align-self: center;
   width: fit-content;
   max-width: 100%;
+}
+
+.compare-guide-cell .verdict-pill {
+  align-self: flex-start;
 }
 
 .compare-header-image {
   display: block;
   width: 100%;
   max-width: 100%;
-  height: 120px;
+  height: 168px;
   object-fit: contain;
-  object-position: center;
+  object-position: center bottom;
 }
 
 .compare-header-image.is-empty {
@@ -4456,7 +4415,7 @@ td {
 
 .compare-guide-cell p,
 .compare-stack p,
-.compare-table td p {
+.compare-spec-cell p {
   margin: 0;
   color: var(--text-primary);
   font-size: var(--text-sm);
@@ -4503,120 +4462,34 @@ td {
     align-items: stretch;
   }
 
-  .compare-slot-row,
-  .compare-board.cols-3 .compare-slot-row {
+  .compare-board {
+    gap: 28px;
+  }
+
+  .compare-grid,
+  .compare-board.cols-3 .compare-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-inline: 15px;
-    gap: 12px;
+    gap: 16px;
   }
 
-  .compare-slot-spacer {
-    display: none;
+  .compare-column {
+    gap: 14px;
   }
 
-  .compare-board.cols-3 .compare-scroll-hint {
-    display: block;
+  .compare-section-heading {
+    padding-bottom: 10px;
   }
 
-  .compare-table-wrap.is-scrollable::after {
-    position: sticky;
-    right: 0;
-    width: 28px;
-    height: 0;
-    float: right;
-    box-shadow: -18px 0 18px 8px var(--month-card-bg);
-    content: "";
-    pointer-events: none;
-  }
-
-  .compare-table,
-  .compare-table thead,
-  .compare-table tbody,
-  .compare-table tr,
-  .compare-table th,
-  .compare-table td {
-    display: block;
-  }
-
-  .compare-table tr {
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .compare-table th,
-  .compare-table td {
-    padding: 4px 0;
-    border: 0;
-    background: transparent;
-  }
-
-  .compare-table thead tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .compare-table thead .compare-row-label {
-    display: none;
-  }
-
-  .compare-table tbody tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 12px;
-  }
-
-  .compare-table th,
-  .compare-table td,
   .compare-header-card,
   .compare-guide-cell,
-  .compare-stack {
+  .compare-stack,
+  .compare-spec-cell {
     min-width: 0;
     max-width: 100%;
   }
 
-  .compare-table tbody .compare-row-label {
-    grid-column: 1 / -1;
-    width: auto;
-  }
-
-  .compare-board.cols-3 .compare-table {
-    display: table;
-    min-width: 560px;
-    table-layout: fixed;
-  }
-
-  .compare-board.cols-3 .compare-table thead {
-    display: table-header-group;
-  }
-
-  .compare-board.cols-3 .compare-table tbody {
-    display: table-row-group;
-  }
-
-  .compare-board.cols-3 .compare-table tr,
-  .compare-board.cols-3 .compare-table thead tr,
-  .compare-board.cols-3 .compare-table tbody tr {
-    display: table-row;
-    padding: 0;
-  }
-
-  .compare-board.cols-3 .compare-table th,
-  .compare-board.cols-3 .compare-table td {
-    display: table-cell;
-    padding: 14px 12px;
-    border-bottom: 1px solid var(--border);
-    background: var(--month-card-bg);
-  }
-
-  .compare-board.cols-3 .compare-table thead .compare-row-label,
-  .compare-board.cols-3 .compare-table tbody .compare-row-label {
-    display: table-cell;
-    width: 148px;
-  }
-
   .compare-header-image {
-    height: 88px;
+    height: 112px;
   }
 
   .compare-picker {

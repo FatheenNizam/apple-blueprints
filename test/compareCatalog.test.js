@@ -6,6 +6,7 @@ import {
   buildCompareRows,
   getCompareDefaultSlotCount,
   getCompareShareUrl,
+  fitCompareSlugsToCount,
   getDefaultCompareSlugs,
   getComparePickerGroups,
   getSuggestedCompareProducts,
@@ -236,6 +237,19 @@ test("responsive defaults keep the first two products on mobile and add iPhone A
 
   const withoutAir = catalog.filter((item) => item.fields.slug !== "iphone-air");
   assert.deepEqual(getDefaultCompareSlugs(withoutAir, { count: 3 }), ["iphone-17", "iphone-16", "iphone-15"]);
+});
+
+test("viewport fitting always returns exactly two or three distinct products", () => {
+  assert.deepEqual(fitCompareSlugsToCount(catalog, [], 2), ["iphone-17", "iphone-16"]);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, [], 3), ["iphone-17", "iphone-16", "iphone-air"]);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, ["iphone-17", "iphone-16"], 2), ["iphone-17", "iphone-16"]);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, ["iphone-17", "iphone-16"], 3), ["iphone-17", "iphone-16", "iphone-air"]);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, ["iphone-17", "iphone-16", "iphone-air"], 2), [
+    "iphone-17",
+    "iphone-16",
+  ]);
+  assert.equal(fitCompareSlugsToCount(catalog, ["iphone-17"], 3).length, 3);
+  assert.equal(new Set(fitCompareSlugsToCount(catalog, ["macbook-air-13-inch-m5", "macbook-pro-14-inch-m6"], 3)).size, 3);
 });
 
 test("named iPhone 17 vs Air preset falls back to the latest models on those lines", () => {

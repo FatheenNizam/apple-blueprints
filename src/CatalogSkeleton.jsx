@@ -9,7 +9,7 @@ export function CatalogSkeleton({ view }) {
   const intro = isDeals
     ? "See verified Apple deals with the current price, the original price, and whether now is a good time to buy."
     : isCompare
-      ? "Pick two or three Apple products and review price, status, and release timing side by side."
+      ? "Compare Apple products side by side across price, status, and release timing."
       : isExplore
         ? "Browse Apple products by category, budget, or what's coming next."
         : isBuyGuide
