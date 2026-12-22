@@ -4458,8 +4458,13 @@ td {
   overflow-wrap: anywhere;
 }
 
-.compare-source-list a {
+.compare-source-list a,
+.compare-deal-link {
   color: var(--link);
+}
+
+.compare-deal-link {
+  text-decoration: none;
 }
 
 .compare-source-list .external-text-link {

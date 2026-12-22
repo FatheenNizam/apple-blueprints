@@ -1,4 +1,6 @@
-import { COMPARE_PATH } from "./catalogView.js";
+import { COMPARE_PATH, DEALS_PATH } from "./catalogView.js";
+import dealsCatalog from "./data/deals.json" with { type: "json" };
+import specsCatalog from "./data/specs.json" with { type: "json" };
 import { getFuzzySearchWords, tokenizeSearchText, tokenMatchesHaystack } from "./fuzzySearch.js";
 import { buildGenerationIndex, getGenerationLineKey, getGenerationNeighbors } from "./generationLineage.js";
 import { formatCatalogDate, getProductImageUrl } from "./productFacts.js";
@@ -9,7 +11,7 @@ import {
   getProductLineGroup,
 } from "./productLineHierarchy.js";
 import { getModalSourceEntries, getProductStatusBadge } from "./productModal.js";
-import { formatProductDetailPrice, getProductPriceDisplay } from "./productPricing.js";
+import { formatProductDetailPrice, formatUsdAmount, getProductPriceDisplay, getStartingPrice } from "./productPricing.js";
 import { productLinePriority } from "./productLinePriority.js";
 import {
   formatProductReleaseAge,
@@ -533,7 +535,82 @@ function formatReleaseDateLabel(product) {
   return formatCatalogDate(getProductDateValue(product));
 }
 
-export function buildCompareProductModel(product, catalogProducts, now = new Date()) {
+export const COMPARE_SPEC_ROWS = [
+  { id: "chip", label: "Chip" },
+  { id: "display", label: "Display" },
+  { id: "camera", label: "Camera" },
+  { id: "battery", label: "Battery" },
+  { id: "storage", label: "Memory & Storage" },
+  { id: "connectivity", label: "Connectivity & Ports" },
+  { id: "design", label: "Design & Weight" },
+  { id: "biometrics", label: "Biometrics" },
+  { id: "audio", label: "Audio" },
+  { id: "health", label: "Health & Fitness" },
+];
+
+export const COMPARE_EMPTY_VALUE = "-";
+
+export function getCompareProductSpecs(slug, specs = specsCatalog) {
+  const key = String(slug || "")
+    .trim()
+    .toLowerCase();
+  const entry = specs?.[key];
+  if (!entry || typeof entry !== "object") {
+    return {};
+  }
+
+  return COMPARE_SPEC_ROWS.reduce((fields, row) => {
+    const value = typeof entry[row.id] === "string" ? entry[row.id].trim() : "";
+    if (value) {
+      fields[row.id] = value;
+    }
+    return fields;
+  }, {});
+}
+
+export function getCatalogStartingPrice(product) {
+  const explicit = Number(product?.fields?.price);
+  if (Number.isFinite(explicit) && explicit > 0) {
+    return explicit;
+  }
+
+  return getStartingPrice(product);
+}
+
+export function getQualifyingCompareDeal(product, deals = dealsCatalog.deals) {
+  const slug = String(product?.fields?.slug || "")
+    .trim()
+    .toLowerCase();
+  const startingPrice = getCatalogStartingPrice(product);
+  if (!slug || !Number.isFinite(startingPrice) || startingPrice <= 0) {
+    return null;
+  }
+
+  const qualifying = (deals ?? [])
+    .filter((deal) => String(deal?.productSlug || "").toLowerCase() === slug)
+    .filter((deal) => deal?.status === "active" && deal?.inStock)
+    .map((deal) => ({
+      deal,
+      price: Number(deal?.currentPrice ?? deal?.price),
+    }))
+    .filter((item) => Number.isFinite(item.price) && item.price < startingPrice)
+    .sort((left, right) => left.price - right.price);
+
+  const best = qualifying[0];
+  if (!best) {
+    return null;
+  }
+
+  const savings = startingPrice - best.price;
+  return {
+    price: best.price,
+    savings,
+    href: DEALS_PATH,
+    label: `Refurbished from ${formatUsdAmount(best.price)} · Save ${formatUsdAmount(savings)}`,
+  };
+}
+
+export function buildCompareProductModel(product, catalogProducts, now = new Date(), options = {}) {
   if (!product) {
     return null;
   }
@@ -543,6 +620,8 @@ export function buildCompareProductModel(product, catalogProducts, now = new Dat
   const pricing = getProductPriceDisplay(product);
   const productLine = getEffectiveProductLine(product);
   const sources = getModalSourceEntries(product);
+  const specs = getCompareProductSpecs(product.fields?.slug, options.specs ?? specsCatalog);
+  const deal = getQualifyingCompareDeal(product, options.deals ?? dealsCatalog.deals);
 
   return {
     slug: product.fields?.slug || "",
@@ -564,22 +643,25 @@ export function buildCompareProductModel(product, catalogProducts, now = new Dat
     announcedDateLabel: formatCatalogDate(product?.fields?.announcedDate),
     features: Array.isArray(product.fields?.features) ? product.fields.features.filter(Boolean) : [],
     sources,
+    specs,
+    deal,
   };
 }
 
 export function buildCompareRows(models) {
   const columns = (models ?? []).filter(Boolean);
-  const hasAnnouncement = columns.some((model) => model.announcedDateLabel);
-  const hasSources = columns.some((model) => model.sources?.length);
+  const hasDeals = columns.some((model) => model.deal);
   const hasFeatures = columns.some((model) => model.features?.length);
+  const hasSources = columns.some((model) => model.sources?.length);
 
   return [
     { id: "buyers-guide", label: "Buyer's Guide" },
-    { id: "release", label: "Release Date & Age" },
-    hasAnnouncement ? { id: "announced", label: "Announcement Date" } : null,
-    { id: "product-line", label: "Product Line" },
-    { id: "overview", label: "Overview" },
-    hasFeatures ? { id: "features", label: "What's New" } : null,
+    hasDeals ? { id: "active-deals", label: "Active Deals" } : null,
+    ...COMPARE_SPEC_ROWS.filter((row) => columns.some((model) => model.specs?.[row.id])).map((row) => ({
+      id: row.id,
+      label: row.label,
+    })),
+    hasFeatures ? { id: "features", label: "Key Highlights" } : null,
     hasSources ? { id: "sources", label: "Official Sources" } : null,
   ].filter(Boolean);
 }

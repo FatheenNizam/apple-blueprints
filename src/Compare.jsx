@@ -7,6 +7,8 @@ import {
   buildComparePath,
   buildCompareProductModel,
   buildCompareRows,
+  COMPARE_EMPTY_VALUE,
+  COMPARE_SPEC_ROWS,
   fitCompareSlugsToCount,
   getCompareCategoryOptions,
   getCompareDefaultSlotCount,
@@ -398,42 +400,34 @@ function CompareCell({ rowId, model }) {
         {model.verdictLabel ? (
           <span className={`verdict-pill verdict-${model.verdict}`}>{model.verdictLabel}</span>
         ) : null}
-        {model.cycleContext ? <p>{model.cycleContext}</p> : <p className="compare-missing">No cycle details yet</p>}
-      </div>
-    );
-  }
-
-  if (rowId === "release") {
-    return (
-      <div className="compare-stack">
-        <p>{model.releaseDateLabel || "Not listed"}</p>
+        <p>{model.releaseDateLabel || COMPARE_EMPTY_VALUE}</p>
         {model.releaseAgeLabel ? <p className="compare-muted">{model.releaseAgeLabel}</p> : null}
+        {model.cycleContext ? <p>{model.cycleContext}</p> : null}
       </div>
     );
   }
 
-  if (rowId === "announced") {
-    return <p>{model.announcedDateLabel || "Not listed"}</p>;
-  }
+  if (rowId === "active-deals") {
+    if (!model.deal) {
+      return <p className="compare-missing">{COMPARE_EMPTY_VALUE}</p>;
+    }
 
-  if (rowId === "product-line") {
     return (
-      <div className="compare-stack">
-        <p>{model.categoryLabel || model.productLine || "Not listed"}</p>
-        {model.productLine && model.productLine !== model.categoryLabel ? (
-          <p className="compare-muted">{model.productLine}</p>
-        ) : null}
-      </div>
+      <p>
+        <Link className="compare-deal-link" to={model.deal.href}>
+          {model.deal.label}
+        </Link>
+      </p>
     );
   }
 
-  if (rowId === "overview") {
-    return <p>{model.description || "Not listed"}</p>;
+  if (COMPARE_SPEC_ROWS.some((row) => row.id === rowId)) {
+    return <p>{model.specs?.[rowId] || COMPARE_EMPTY_VALUE}</p>;
   }
 
   if (rowId === "features") {
     if (!model.features.length) {
-      return <p className="compare-missing">Not listed</p>;
+      return <p className="compare-missing">{COMPARE_EMPTY_VALUE}</p>;
     }
 
     return (
@@ -447,7 +441,7 @@ function CompareCell({ rowId, model }) {
 
   if (rowId === "sources") {
     if (!model.sources.length) {
-      return <p className="compare-missing">Not listed</p>;
+      return <p className="compare-missing">{COMPARE_EMPTY_VALUE}</p>;
     }
 
     return (

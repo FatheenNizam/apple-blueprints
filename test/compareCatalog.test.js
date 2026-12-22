@@ -7,6 +7,7 @@ import {
   getCompareDefaultSlotCount,
   getCompareShareUrl,
   fitCompareSlugsToCount,
+  getQualifyingCompareDeal,
   getDefaultCompareSlugs,
   getComparePickerGroups,
   getSuggestedCompareProducts,
@@ -301,8 +302,98 @@ test("comparison models reuse paired pills, unlocked USD prices, and release cyc
   const rows = buildCompareRows([latest, rumored]);
   assert.deepEqual(
     rows.map((row) => row.id),
-    ["buyers-guide", "release", "announced", "product-line", "overview", "features", "sources"],
+    ["buyers-guide", "chip", "display", "camera", "battery", "storage", "connectivity", "design", "biometrics", "features", "sources"],
   );
+  assert.equal(latest.specs.chip.includes("A19"), true);
+  assert.equal(rumored.specs.chip, undefined);
+});
+
+test("compare rows omit empty spec sections and keep a dash for missing cells", () => {
+  const airpods = buildCompareProductModel(
+    {
+      sys: { id: "airpods-5" },
+      fields: {
+        slug: "airpods-5",
+        productName: "AirPods 5",
+        productLine: "AirPods",
+        status: "released",
+        availability: "current",
+        releasedDate: "2026-09-18",
+        currentPriceUsd: 129,
+        features: ["Active Noise Cancellation"],
+      },
+    },
+    catalog,
+    NOW,
+  );
+  const olderAirpods = buildCompareProductModel(
+    {
+      sys: { id: "airpods-4" },
+      fields: {
+        slug: "airpods-4",
+        productName: "AirPods 4",
+        productLine: "AirPods",
+        status: "released",
+        availability: "current",
+        releasedDate: "2024-09-20",
+        currentPriceUsd: 129,
+        features: ["Personalized Spatial Audio"],
+      },
+    },
+    catalog,
+    NOW,
+  );
+  const unknown = buildCompareProductModel(
+    {
+      sys: { id: "mystery-device" },
+      fields: {
+        slug: "mystery-device",
+        productName: "Mystery Device",
+        productLine: "Accessory",
+        status: "released",
+        availability: "current",
+        releasedDate: "2026-01-01",
+        features: ["Fallback highlight"],
+      },
+    },
+    catalog,
+    NOW,
+  );
+
+  assert.deepEqual(
+    buildCompareRows([airpods, olderAirpods]).map((row) => row.id),
+    ["buyers-guide", "chip", "battery", "connectivity", "design", "audio", "features"],
+  );
+  assert.equal(airpods.specs.camera, undefined);
+  assert.equal(airpods.specs.health, undefined);
+  assert.deepEqual(
+    buildCompareRows([unknown]).map((row) => row.id),
+    ["buyers-guide", "features"],
+  );
+  assert.deepEqual(unknown.specs, {});
+});
+
+test("qualifying refurbished deals must be active, in stock, and below the catalog starting price", () => {
+  const product = {
+    fields: {
+      slug: "macbook-air-13-inch-m5",
+      startingPrice: 1299,
+      currentPriceUsd: 1299,
+    },
+  };
+  const deals = [
+    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: true, currentPrice: 1099 },
+    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: true, currentPrice: 1399 },
+    { productSlug: "macbook-air-13-inch-m5", status: "expired", inStock: true, currentPrice: 999 },
+    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: false, currentPrice: 899 },
+  ];
+
+  const deal = getQualifyingCompareDeal(product, deals);
+  assert.equal(deal.price, 1099);
+  assert.equal(deal.savings, 200);
+  assert.equal(deal.label, "Refurbished from $1,099 · Save $200");
+  assert.equal(deal.href, "/deals");
+  assert.equal(getQualifyingCompareDeal(product, deals.slice(1)), null);
 });
 
 test("same-line suggestions prefer neighboring generations", () => {

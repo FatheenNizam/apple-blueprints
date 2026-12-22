@@ -189,7 +189,13 @@ test("compare default state loads a live preset with paired pills and unlocked p
   await expect(page.getByText(/From \$[0-9,]+/).first()).toBeVisible();
   await expect(page.getByText(/carrier|activated/i)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Buyer's Guide" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Release Date & Age" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chip" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Display" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Camera" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Product Line" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Overview" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Announcement Date" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Health & Fitness" })).toHaveCount(0);
   await expectEqualProductColumnWidths(page);
   await expectPickerColumnsAlignWithTable(page);
   await expectDropdownTriggerGap(page);
@@ -197,6 +203,17 @@ test("compare default state loads a live preset with paired pills and unlocked p
   await expectNoClippedCompareContent(page);
   await expectNoHorizontalOverflow(page);
   expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("compare shows qualifying refurbished deals and hides non-qualifying prices", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/compare?products=macbook-air-13-inch-m5,macbook-air-15-inch-m5,macbook-pro-14-inch-m5-pro-m5-max");
+  await waitForCompare(page);
+  await expect(page.getByRole("heading", { name: "Active Deals" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Refurbished from \$[0-9,]+ · Save \$[0-9,]+/ }).first()).toBeVisible();
+  await expect(page.getByText(/USD/)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Health & Fitness" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Camera" })).toBeVisible();
 });
 
 test("product pickers align with the comparison table columns", async ({ page }) => {
