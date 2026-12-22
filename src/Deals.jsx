@@ -15,7 +15,6 @@ import {
   filterDeals,
   formatCompactVerifiedAge,
   formatDealConfiguration,
-  formatDealPrice,
   formatDealPriceAmount,
   getActiveDealChips,
   getRetailerShortName,
@@ -373,13 +372,12 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
           <div className="deals-card-price">
             <p className="deals-current-price">
               <span className="deals-current-amount">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
-              <span className="deals-current-currency">{deal.currency}</span>
             </p>
             <del className="deals-reference-price">
               <span className="visually-hidden">
-                Original price {formatDealPrice(deal.referencePrice, deal.currency)}
+                Original price {formatDealPriceAmount(deal.referencePrice, deal.currency)}
               </span>
-              <span aria-hidden="true">{formatDealPrice(deal.referencePrice, deal.currency)}</span>
+              <span aria-hidden="true">{formatDealPriceAmount(deal.referencePrice, deal.currency)}</span>
             </del>
             <p className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</p>
           </div>

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   formatCompactVerifiedAge,
   formatDealConfiguration,
+  formatDealPrice,
   formatDealPriceAmount,
   getDealRelevanceScore,
   getRetailerShortName,
@@ -74,6 +75,8 @@ test("relevance sort uses savings and Buyer's Guide score, never affiliate commi
 
 test("deal card helpers format prices, configuration, retailers, and compact verification times", () => {
   assert.equal(formatDealPriceAmount(3059, "USD"), "$3,059");
+  assert.equal(formatDealPrice(4249, "USD"), "$4,249");
+  assert.equal(formatDealPrice(4999, "USD"), "$4,999");
   assert.equal(
     formatDealConfiguration(
       "Studio Display XDR - Nano-texture glass - Tilt- and height-adjustable stand",

@@ -110,8 +110,7 @@ export function formatDealPriceAmount(amount, currency = "USD") {
 }
 
 export function formatDealPrice(amount, currency = "USD") {
-  const formatted = formatDealPriceAmount(amount, currency);
-  return formatted ? `${formatted} ${currency}` : "";
+  return formatDealPriceAmount(amount, currency);
 }
 
 const RETAILER_SHORT_NAMES = {

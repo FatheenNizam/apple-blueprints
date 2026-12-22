@@ -62,13 +62,14 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(page.getByRole("tab", { name: "Best Discounts" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "All Deals" })).toBeVisible();
   const firstCard = page.locator(".deals-card").first();
-  await expect(firstCard.locator(".deals-current-amount")).toHaveText(/\$[0-9,.]+/);
-  await expect(firstCard.locator(".deals-current-currency")).toHaveText("USD");
+  await expect(firstCard.locator(".deals-current-amount")).toHaveText(/^\$[0-9,.]+$/);
+  await expect(firstCard.locator(".deals-current-price")).not.toContainText("USD");
   await expect(firstCard.locator("del.deals-reference-price")).toBeVisible();
   await expect(firstCard.locator(".deals-reference-price .visually-hidden")).toHaveText(
-    /Original price \$[0-9,.]+ USD/,
+    /^Original price \$[0-9,.]+$/,
   );
-  await expect(firstCard.locator(".deals-reference-price [aria-hidden='true']")).toHaveText(/\$[0-9,.]+ USD/);
+  await expect(firstCard.locator(".deals-reference-price [aria-hidden='true']")).toHaveText(/^\$[0-9,.]+$/);
+  await expect(firstCard.locator(".deals-card-price")).not.toContainText("USD");
   await expect(firstCard.locator(".deals-reference-price")).not.toContainText("Was");
   await expect(firstCard.locator(".deals-card-price .deals-savings-badge")).toHaveText(/^Save \$[0-9,.]+$/);
   await expect(firstCard.locator(".deals-savings-badge")).not.toContainText("%");
@@ -168,6 +169,7 @@ for (const viewport of viewports) {
         await waitForDeals(page);
         const card = page.locator(".deals-card").first();
         await expect(card.locator("del.deals-reference-price")).toBeVisible();
+        await expect(card.locator(".deals-card-price")).not.toContainText("USD");
         await expect(card.locator(".deals-card-price .deals-savings-badge")).toBeVisible();
         await expect(card.locator(".deals-card-footer .deals-verified")).toBeVisible();
         await expect(card.getByRole("link", { name: /View deal at Apple/ })).toBeVisible();
@@ -198,10 +200,11 @@ for (const viewport of viewports) {
           return rows;
         }, columns);
         for (const row of rowAlignment) {
-          expect(row.price).toBeLessThanOrEqual(2);
-          expect(row.retailer).toBeLessThanOrEqual(2);
-          expect(row.cta).toBeLessThanOrEqual(2);
-          expect(row.footer).toBeLessThanOrEqual(2);
+          const maxSpread = viewport.name === "desktop" ? 0 : 2;
+          expect(row.price).toBeLessThanOrEqual(maxSpread);
+          expect(row.retailer).toBeLessThanOrEqual(maxSpread);
+          expect(row.cta).toBeLessThanOrEqual(maxSpread);
+          expect(row.footer).toBeLessThanOrEqual(maxSpread);
         }
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
