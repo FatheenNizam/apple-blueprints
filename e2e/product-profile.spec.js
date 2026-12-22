@@ -37,11 +37,14 @@ test("released product modal keeps catalog context, facts, related products, and
   await expect(dialog.getByRole("heading", { name: "Related products" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Copy link" })).toBeVisible();
   await expect(dialog.locator("#suggest-button")).toBeVisible();
+  await expect(dialog.locator("#suggest-button")).toHaveAttribute("target", "_blank");
+  await expect(dialog.locator("#suggest-button")).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(dialog.locator("#suggest-button .external-link-icon")).toHaveCount(0);
   const copyBox = await dialog.getByRole("button", { name: "Copy link" }).boundingBox();
   const suggestBox = await dialog.locator("#suggest-button").boundingBox();
   expect(Math.abs(copyBox.height - suggestBox.height)).toBeLessThanOrEqual(1);
   expect(Math.abs(copyBox.y - suggestBox.y)).toBeLessThanOrEqual(1);
-  await expect(dialog.locator(".product-facts-table")).toContainText("From $1,199 USD");
+  await expect(dialog.locator(".product-facts-table")).toContainText("From $1,199");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Announced");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Released");
   await expect(dialog.locator(".product-dates-table")).toContainText("Announced");

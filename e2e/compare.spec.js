@@ -89,7 +89,7 @@ test("compare default state loads a live preset with paired pills and unlocked p
   await expect(
     page.locator(".compare-header-card").first().locator(".product-availability-badge").nth(0),
   ).toContainText("Available");
-  await expect(page.getByText(/From \$[0-9,]+ USD/).first()).toBeVisible();
+  await expect(page.getByText(/From \$[0-9,]+/).first()).toBeVisible();
   await expect(page.getByText(/carrier|activated/i)).toHaveCount(0);
   await expect(page.getByRole("rowheader", { name: "Buyer's Guide" })).toBeVisible();
   await expect(page.getByRole("rowheader", { name: "Release Date & Age" })).toBeVisible();
@@ -107,7 +107,7 @@ test("presets, picking, swapping, removing, and URL persistence work", async ({ 
   await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-air/);
   await expect(page.locator(".compare-header-title", { hasText: "iPhone 17" })).toBeVisible();
   await expect(page.locator(".compare-header-title", { hasText: "iPhone Air" })).toBeVisible();
-  await expect(page.locator(".compare-header-price", { hasText: "From $929 USD" })).toBeVisible();
+  await expect(page.locator(".compare-header-price", { hasText: "From $929" })).toBeVisible();
 
   await page.getByRole("button", { name: "Swap" }).click();
   await expect(page).toHaveURL(/products=iphone-air(?:,|%2C)iphone-17/);
@@ -194,8 +194,8 @@ for (const viewport of viewports) {
         const errors = collectPageErrors(page);
         await page.goto("/compare?products=iphone-17,iphone-16");
         await waitForCompare(page);
-        await expect(page.locator(".compare-header-price", { hasText: "From $929 USD" })).toBeVisible();
-        await expect(page.locator(".compare-header-price", { hasText: "From $829 USD" })).toBeVisible();
+        await expect(page.locator(".compare-header-price", { hasText: "From $929" })).toBeVisible();
+        await expect(page.locator(".compare-header-price", { hasText: "From $829" })).toBeVisible();
         await expect(page.locator(".product-availability-badge", { hasText: "Latest model" }).first()).toBeVisible();
         await expect(page.locator(".product-availability-badge", { hasText: "Older gen" }).first()).toBeVisible();
         await expectNoHorizontalOverflow(page);

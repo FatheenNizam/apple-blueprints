@@ -222,9 +222,9 @@ test("comparison models reuse paired pills, unlocked USD prices, and release cyc
     NOW,
   );
 
-  assert.equal(latest.priceLabel, "From $929 USD");
-  assert.equal(older.priceLabel, "From $829 USD");
-  assert.equal(discontinued.priceLabel, "Launch price: $829 USD");
+  assert.equal(latest.priceLabel, "From $929");
+  assert.equal(older.priceLabel, "From $829");
+  assert.equal(discontinued.priceLabel, "Launch price: $829");
   assert.equal(rumored.priceLabel, "");
   assert.equal(latest.badge.label, "Available · Latest model");
   assert.equal(older.badge.label, "Available · Older gen");

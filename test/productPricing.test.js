@@ -13,14 +13,18 @@ import {
   getStartingPrice,
   readAvailability,
   readStartingPrice,
+  sanitizeVisibleCatalogPrices,
+  stripVisibleUsdPriceSuffix,
 } from "../src/productPricing.js";
 
-test("starting price formats whole US dollars with an explicit USD suffix", () => {
-  assert.equal(formatUsdAmount(1199), "$1,199 USD");
-  assert.equal(formatStartingPrice(1199), "From $1,199 USD");
-  assert.equal(formatStartingPrice(599), "From $599 USD");
-  assert.equal(formatStartingPrice(2499), "From $2,499 USD");
-  assert.equal(formatStartingPrice(9), "From $9 USD");
+test("starting price formats whole US dollars without a USD suffix", () => {
+  assert.equal(formatUsdAmount(1199), "$1,199");
+  assert.equal(formatStartingPrice(1199), "From $1,199");
+  assert.equal(formatStartingPrice(599), "From $599");
+  assert.equal(formatStartingPrice(2499), "From $2,499");
+  assert.equal(formatStartingPrice(9), "From $9");
+  assert.equal(formatUsdAmount(1199).includes("USD"), false);
+  assert.equal(formatStartingPrice(1199).includes("USD"), false);
   assert.equal(formatStartingPrice(null), "");
   assert.equal(formatStartingPrice(undefined), "");
   assert.equal(formatStartingPrice(0), "");
@@ -87,7 +91,7 @@ test("commercial fields stay optional and strictly typed", () => {
   assert.equal(getAvailabilityLabel(null), "");
   assert.equal(
     formatProductStartingPrice({ fields: { startingPrice: 1199, availability: "current" } }),
-    "From $1,199 USD",
+    "From $1,199",
   );
   assert.equal(formatProductStartingPrice({ fields: {} }), "");
 });
@@ -105,8 +109,8 @@ test("current products keep a single USD starting price when launch price is unc
   };
 
   const display = getProductPriceDisplay(product);
-  assert.equal(display.compactLabel, "From $1,199 USD");
-  assert.equal(display.detailLabel, "From $1,199 USD");
+  assert.equal(display.compactLabel, "From $1,199");
+  assert.equal(display.detailLabel, "From $1,199");
   assert.deepEqual(display.detailNotes, []);
   assert.equal(display.priceChangedSinceLaunch, false);
   assert.equal(getStartingPrice(product), 1199);
@@ -125,13 +129,13 @@ test("current products show only the live unlocked USD price", () => {
   };
 
   const display = getProductPriceDisplay(product);
-  assert.equal(display.compactLabel, "From $1,299 USD");
-  assert.equal(display.detailLabel, "From $1,299 USD");
+  assert.equal(display.compactLabel, "From $1,299");
+  assert.equal(display.detailLabel, "From $1,299");
   assert.deepEqual(display.detailNotes, []);
   assert.equal(display.launchFactsValue, "");
   assert.equal(display.launchPriceUsd, 1099);
-  assert.equal(formatProductStartingPrice(product), "From $1,299 USD");
-  assert.equal(formatProductDetailPrice(product), "From $1,299 USD");
+  assert.equal(formatProductStartingPrice(product), "From $1,299");
+  assert.equal(formatProductDetailPrice(product), "From $1,299");
 });
 
 test("current iPhones show only the unlocked USD price", () => {
@@ -144,7 +148,7 @@ test("current iPhones show only the unlocked USD price", () => {
       carrierActivatedPriceUsd: 799,
     },
   });
-  assert.equal(iphone16.detailLabel, "From $829 USD");
+  assert.equal(iphone16.detailLabel, "From $829");
   assert.deepEqual(iphone16.detailNotes, []);
   assert.equal(iphone16.launchPriceUsd, 799);
 
@@ -157,8 +161,8 @@ test("current iPhones show only the unlocked USD price", () => {
       carrierActivatedPriceUsd: 899,
     },
   });
-  assert.equal(iphone17.compactLabel, "From $929 USD");
-  assert.equal(iphone17.detailLabel, "From $929 USD");
+  assert.equal(iphone17.compactLabel, "From $929");
+  assert.equal(iphone17.detailLabel, "From $929");
   assert.deepEqual(iphone17.detailNotes, []);
   assert.equal(iphone17.launchPriceUsd, 829);
 });
@@ -174,11 +178,11 @@ test("discontinued products never imply a current retail price", () => {
       priceBasis: "historical-launch",
     },
   });
-  assert.equal(iphone13.compactLabel, "Launched at $829 USD");
-  assert.equal(iphone13.detailLabel, "Launch price: $829 USD");
+  assert.equal(iphone13.compactLabel, "Launched at $829");
+  assert.equal(iphone13.detailLabel, "Launch price: $829");
   assert.deepEqual(iphone13.detailNotes, []);
   assert.equal(iphone13.factsLabel, "Launch price");
-  assert.equal(iphone13.factsValue, "$829 USD");
+  assert.equal(iphone13.factsValue, "$829");
   assert.equal(
     getStartingPrice({ fields: { availability: "discontinued", launchPriceUsd: 829, startingPrice: 799 } }),
     829,
@@ -201,17 +205,43 @@ test("rumored products render no price even if commercial fields are present", (
   assert.equal(getJsonLdPrice({ fields: { status: "rumored", startingPrice: 1199 } }), null);
 });
 
+test("visible catalog copy drops a USD suffix while ISO currency codes stay intact", () => {
+  assert.equal(stripVisibleUsdPriceSuffix("Starting at $1,299 USD"), "Starting at $1,299");
+  assert.equal(stripVisibleUsdPriceSuffix("$29 USD each, $99 USD for pack of 4"), "$29 each, $99 for pack of 4");
+  assert.equal(
+    stripVisibleUsdPriceSuffix("a more affordable price of $249 USD."),
+    "a more affordable price of $249.",
+  );
+  assert.equal(stripVisibleUsdPriceSuffix("priceCurrency USD"), "priceCurrency USD");
+
+  const products = {
+    items: [
+      {
+        fields: {
+          description: "Priced at $249 USD.",
+          features: ["Starting at $549 USD"],
+          priceCurrency: "USD",
+        },
+      },
+    ],
+  };
+  sanitizeVisibleCatalogPrices(products);
+  assert.equal(products.items[0].fields.description, "Priced at $249.");
+  assert.deepEqual(products.items[0].fields.features, ["Starting at $549"]);
+  assert.equal(products.items[0].fields.priceCurrency, "USD");
+});
+
 test("missing standardized fields fall back to startingPrice", () => {
   assert.equal(
     formatProductStartingPrice({ fields: { status: "released", availability: "current", startingPrice: 899 } }),
-    "From $899 USD",
+    "From $899",
   );
   assert.equal(
     formatProductDetailPrice({ fields: { status: "released", availability: "discontinued", startingPrice: 799 } }),
-    "Launch price: $799 USD",
+    "Launch price: $799",
   );
   assert.equal(
     formatProductStartingPrice({ fields: { status: "released", availability: "discontinued", startingPrice: 799 } }),
-    "Launched at $799 USD",
+    "Launched at $799",
   );
 });

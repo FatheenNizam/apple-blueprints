@@ -61,6 +61,7 @@ async function expectFooterContent(page, footer, colorScheme) {
   await expect(extraNav).toHaveCount(1);
   await expect(extraNav.locator(".footer-nav-heading")).toHaveText("Connect");
   await expect(extraNav.getByRole("link", { name: "Suggest edit" })).toBeVisible();
+  await expect(extraNav.getByRole("link", { name: "Suggest edit" }).locator(".external-link-icon")).toHaveCount(0);
   await expect(extraNav.getByRole("link", { name: /Follow/ })).toBeVisible();
   await expect(extraNav.getByRole("link", { name: /Donate/ })).toBeVisible();
   await expect(extraNav.getByRole("link", { name: /Follow/ })).toHaveAttribute("target", "_blank");

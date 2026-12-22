@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sanitizeVisibleCatalogPrices } from "../src/productPricing.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const GENERATED_SNAPSHOT_PATH = resolve(ROOT, "src/generated/catalog-data.json");
@@ -196,6 +197,7 @@ export async function fetchSiteContentFromContentful(config, fetchImpl = fetch) 
 }
 
 export function createSnapshot({ products, siteContent, generatedAt = new Date().toISOString() }) {
+  sanitizeVisibleCatalogPrices(products);
   return {
     generatedAt,
     counts: {

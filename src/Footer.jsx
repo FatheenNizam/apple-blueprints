@@ -94,6 +94,7 @@ export function Footer({ lastUpdated }) {
               <p className="footer-nav-heading">Connect</p>
               {footerItems.map((item) => {
                 const opensNewTab = /^https?:/i.test(item.url);
+                const isSuggestEdit = item.text.trim().toLowerCase() === "suggest edit";
 
                 return (
                   <a
@@ -104,7 +105,7 @@ export function Footer({ lastUpdated }) {
                     {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
                   >
                     {item.text}
-                    {opensNewTab ? <ExternalLinkIcon /> : null}
+                    {opensNewTab && !isSuggestEdit ? <ExternalLinkIcon /> : null}
                   </a>
                 );
               })}
