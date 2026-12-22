@@ -17,7 +17,12 @@ import {
   groupExploreProductsByCategory,
 } from "./exploreCatalog";
 import { getProductImageUrl } from "./productFacts";
-import { formatProductHeroDate, getProductStatusBadge, getProductStatusLabel } from "./productModal";
+import {
+  formatProductHeroDate,
+  getExploreCardPills,
+  getProductStatusBadge,
+  getProductStatusLabel,
+} from "./productModal";
 import { formatProductStartingPrice } from "./productPricing";
 import { ProductAvailabilityPills } from "./ProductCommercial";
 import { ProductLineIcon } from "./ProductLineIcon";
@@ -248,6 +253,7 @@ function ExploreProductCard({ product, cycleIndex, pathname, variant }) {
   const priceLabel = isComingSoon ? "" : formatProductStartingPrice(product);
   const cycle = isComingSoon ? null : getProductReleaseCycle(product, cycleIndex);
   const availabilityBadge = isComingSoon ? null : getProductStatusBadge(product, cycle);
+  const availabilityPills = getExploreCardPills(availabilityBadge);
   const statusLabel = isComingSoon ? getProductStatusLabel(product.fields.status) : "";
   const windowLabel = isComingSoon ? formatProductHeroDate(product) : "";
 
@@ -270,8 +276,11 @@ function ExploreProductCard({ product, cycleIndex, pathname, variant }) {
       <span className="explore-product-copy">
         <span className="explore-product-name">{name.replace(/-/g, "\u2011")}</span>
         {priceLabel && <span className="explore-product-price">{priceLabel}</span>}
-        {availabilityBadge?.field === "availability" && (
-          <ProductAvailabilityPills pills={availabilityBadge.pills} label={availabilityBadge.label} />
+        {availabilityPills.length > 0 && (
+          <ProductAvailabilityPills
+            pills={availabilityPills}
+            label={availabilityPills.map((pill) => pill.label).join(" · ")}
+          />
         )}
         {cycle?.verdictLabel && <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>}
         {statusLabel && (

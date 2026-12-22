@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { getBuyerGuideHeading, getProductStatusBadge } from "../src/productModal.js";
+import {
+  getExploreCardPills,
+  getBuyerGuideHeading,
+  getProductStatusBadge,
+  getProductStatusLabel,
+} from "../src/productModal.js";
 import { getAtAGlanceRows } from "../src/productFacts.js";
 import {
   daysBetween,
@@ -16,6 +21,7 @@ import {
   startOfUtcDay,
 } from "../src/releaseCycle.js";
 import { getAvailability } from "../src/productPricing.js";
+import { getComingSoonExploreProducts, getCurrentExploreProducts } from "../src/exploreCatalog.js";
 
 const NOW = new Date("2026-12-21T12:00:00Z");
 
@@ -205,4 +211,60 @@ test("catalog-wide invariants: own release age and Latest model only for the new
     "macbook-pro-14-inch-m5-pro-m5-max",
     "macbook-pro-16-inch-m5-pro-m5-max",
   ]);
+});
+
+test("Explore cards hide Available and Latest model while keeping Older gen, Discontinued, and Rumored", () => {
+  const products = loadCatalogProducts();
+  const currentProducts = getCurrentExploreProducts(products);
+  const comingSoonProducts = getComingSoonExploreProducts(products);
+  assert.equal(currentProducts.length > 0, true);
+  assert.equal(comingSoonProducts.length > 0, true);
+
+  const leftover = [];
+  for (const product of currentProducts) {
+    const cycle = getProductReleaseCycle(product, products, NOW);
+    const pills = getExploreCardPills(getProductStatusBadge(product, cycle)).map((pill) => pill.label);
+    if (pills.includes("Available") || pills.includes("Latest model")) {
+      leftover.push(`${product.fields.slug}: ${pills.join(", ")}`);
+    }
+    if (getAvailability(product) === "current" && cycle?.isLatestGeneration) {
+      assert.deepEqual(pills, [], `${product.fields.slug} should not show Explore status pills`);
+    }
+    if (getAvailability(product) === "current" && (cycle?.isSuperseded || cycle?.isLatestGeneration === false)) {
+      assert.deepEqual(pills, ["Older gen"], `${product.fields.slug} should keep the Older gen pill`);
+    }
+    if (getAvailability(product) === "discontinued") {
+      assert.deepEqual(pills, ["Discontinued"], `${product.fields.slug} should keep the Discontinued pill`);
+    }
+  }
+
+  for (const slug of ["iphone-16", "macbook-pro-14-inch-m5-pro-m5-max", "macbook-pro-16-inch-m5-pro-m5-max"]) {
+    const product = findProduct(products, slug);
+    const cycle = getProductReleaseCycle(product, products, NOW);
+    assert.deepEqual(
+      getExploreCardPills(getProductStatusBadge(product, cycle)).map((pill) => pill.label),
+      ["Older gen"],
+      slug,
+    );
+    assert.equal(cycle.verdictLabel, "Newer model out", slug);
+  }
+
+  for (const slug of ["iphone-17", "iphone-18-pro"]) {
+    const product = findProduct(products, slug);
+    const cycle = getProductReleaseCycle(product, products, NOW);
+    assert.deepEqual(getExploreCardPills(getProductStatusBadge(product, cycle)), [], slug);
+    assert.ok(cycle?.verdictLabel, `${slug} should keep a Buyer's Guide verdict`);
+  }
+
+  const rumored = comingSoonProducts.filter((product) => product.fields.status === "rumored");
+  assert.equal(rumored.length > 0, true);
+  for (const product of rumored) {
+    assert.equal(getProductStatusLabel(product.fields.status), "Rumored", product.fields.slug);
+    assert.deepEqual(
+      getExploreCardPills(getProductStatusBadge(product, getProductReleaseCycle(product, products, NOW))),
+      [],
+    );
+  }
+
+  assert.deepEqual(leftover, []);
 });
