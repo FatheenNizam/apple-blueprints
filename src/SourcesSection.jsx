@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { formatSourcesCountLabel, getModalSourceEntries } from "./productModal";
 
 export function SourcesSection({ product }) {
@@ -31,7 +32,7 @@ export function SourcesSection({ product }) {
               <span className="product-source-publisher">{entry.publisher}</span>
               <a href={entry.url} target="_blank" rel="noopener noreferrer" className="source-link">
                 <span className="source-link-text">{entry.title}</span>
-                <i className="fa-solid fa-arrow-up-right-from-square source-link-icon" aria-hidden="true"></i>
+                <ExternalLinkIcon className="external-link-icon source-link-icon" />
               </a>
             </li>
           ))}

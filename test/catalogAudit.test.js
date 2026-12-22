@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
+  getBuyGuideCardPills,
   getExploreCardPills,
   getBuyerGuideHeading,
   getProductStatusBadge,
@@ -16,6 +17,7 @@ import {
   formatProductReleaseAge,
   getCalendarAgeParts,
   getProductDateValue,
+  getBuyGuideGroups,
   getProductReleaseCycle,
   parseCatalogDate,
   startOfUtcDay,
@@ -257,6 +259,35 @@ test("Explore cards hide Available, Latest model, and Older gen while keeping Di
       getExploreCardPills(getProductStatusBadge(product, getProductReleaseCycle(product, products, NOW))),
       [],
     );
+  }
+
+  assert.deepEqual(leftover, []);
+});
+
+test("Buyer's Guide featured products omit Available and Latest model card pills", () => {
+  const products = loadCatalogProducts();
+  const groups = getBuyGuideGroups(products, NOW);
+  const featured = groups.flatMap((group) =>
+    group.subLines.map((cycle) => cycle.latestProduct ?? cycle.upcomingSuccessor),
+  );
+  assert.equal(featured.length > 0, true);
+
+  const leftover = [];
+  for (const summary of featured) {
+    const product = findProduct(products, summary.slug);
+    assert.ok(product, summary.slug);
+    const cycle = getProductReleaseCycle(product, products, NOW);
+    const pills = getBuyGuideCardPills(getProductStatusBadge(product, cycle)).map((pill) => pill.label);
+    if (pills.includes("Available") || pills.includes("Latest model")) {
+      leftover.push(`${summary.slug}: ${pills.join(", ")}`);
+    }
+    if (product.fields.status === "released" && getAvailability(product) === "current") {
+      assert.equal(cycle?.isLatestGeneration, true, `${summary.slug} should be the current generation`);
+      assert.deepEqual(pills, [], `${summary.slug} should not show Buyer's Guide status pills`);
+    }
+    if (getAvailability(product) === "discontinued") {
+      assert.deepEqual(pills, ["Discontinued"], `${summary.slug} should keep the Discontinued pill`);
+    }
   }
 
   assert.deepEqual(leftover, []);

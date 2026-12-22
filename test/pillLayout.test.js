@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function ruleBody(scss, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = scss.match(new RegExp(`${escaped}\\s*\\{([\\s\\S]*?)\\n\\}`));
+  assert.ok(match, `missing ${selector} rule`);
+  return match[1];
+}
+
+test("status, availability, and verdict pills size to their text", async () => {
+  const scss = await readFile(join(root, "src/index.scss"), "utf8");
+
+  for (const selector of [
+    ".product-status-label",
+    ".product-availability-pills",
+    ".product-availability-badge",
+    ".verdict-pill",
+  ]) {
+    const body = ruleBody(scss, selector);
+    assert.match(body, /width:\s*fit-content/);
+    assert.match(body, /max-width:\s*100%/);
+  }
+});
+
+test("compare column pills stay left-aligned and hug their labels", async () => {
+  const scss = await readFile(join(root, "src/index.scss"), "utf8");
+  const comparePillRule = scss.match(
+    /\.compare-header-card \.product-status-label,[\s\S]*?\.compare-guide-cell \.verdict-pill\s*\{([\s\S]*?)\n\}/,
+  );
+
+  assert.ok(comparePillRule, "missing compare pill sizing rule");
+  assert.match(comparePillRule[1], /align-self:\s*flex-start/);
+  assert.match(comparePillRule[1], /width:\s*fit-content/);
+  assert.match(comparePillRule[1], /max-width:\s*100%/);
+});

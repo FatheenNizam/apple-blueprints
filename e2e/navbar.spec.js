@@ -1,10 +1,61 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+const NAV_ORDER = ["Timeline", "Explore", "Compare", "Buyer's Guide", "Deals"];
+
 const viewports = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1440, height: 900 },
 ];
+
+async function expectNavOrder(locator) {
+  await expect(locator).toHaveText(NAV_ORDER);
+}
+
+async function expectNavIcons(locator, size) {
+  const icons = locator.locator(".navbar-link-icon");
+  await expect(icons).toHaveCount(NAV_ORDER.length);
+  for (let index = 0; index < NAV_ORDER.length; index += 1) {
+    const icon = icons.nth(index);
+    await expect(icon).toHaveAttribute("aria-hidden", "true");
+    await expect(icon).toHaveAttribute("viewBox", "0 0 24 24");
+    await expect(icon).toHaveAttribute("stroke-width", "1.8");
+    const box = await icon.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(size - 0.5);
+    expect(box.width).toBeLessThanOrEqual(size + 0.5);
+    expect(box.height).toBeGreaterThanOrEqual(size - 0.5);
+    expect(box.height).toBeLessThanOrEqual(size + 0.5);
+  }
+}
+
+async function expectDesktopNavFits(page) {
+  const metrics = await page.locator("#navbar").evaluate((navbar) => {
+    const links = [...navbar.querySelectorAll(".navbar-link")];
+    const tops = links.map((link) => Math.round(link.getBoundingClientRect().top));
+    const rights = links.map((link) => link.getBoundingClientRect().right);
+    const search = navbar.querySelector(".navbar-icon-button")?.getBoundingClientRect();
+    const navBox = navbar.getBoundingClientRect();
+    const linksBox = navbar.querySelector(".navbar-links")?.getBoundingClientRect();
+    const logoBox = navbar.querySelector(".navbar-logo")?.getBoundingClientRect();
+    const firstLinkLeft = Math.min(...links.map((link) => link.getBoundingClientRect().left));
+    return {
+      wrap: Math.max(...tops) - Math.min(...tops),
+      overflow: navbar.scrollWidth - navbar.clientWidth,
+      lastLinkRight: Math.max(...rights),
+      searchLeft: search?.left ?? 0,
+      navRight: navBox.right,
+      logoRight: logoBox?.right ?? 0,
+      firstLinkLeft,
+      centerDelta: linksBox ? Math.abs(linksBox.left + linksBox.width / 2 - (navBox.left + navBox.width / 2)) : 99,
+    };
+  });
+  expect(metrics.wrap).toBe(0);
+  expect(metrics.overflow).toBeLessThanOrEqual(1);
+  expect(metrics.lastLinkRight).toBeLessThanOrEqual(metrics.searchLeft - 4);
+  expect(metrics.firstLinkLeft).toBeGreaterThanOrEqual(metrics.logoRight + 8);
+  expect(metrics.searchLeft).toBeLessThanOrEqual(metrics.navRight);
+  expect(metrics.centerDelta).toBeLessThanOrEqual(2);
+}
 
 const colorSchemes = ["light", "dark"];
 
@@ -111,8 +162,11 @@ for (const viewport of viewports) {
           await expect(menu.locator(".navbar-dropdown-link").first()).toHaveCSS("border-radius", "12px");
           await expect(menuButton).toHaveAttribute("aria-expanded", "true");
           await expect(menu.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
+          await expectNavOrder(menu.locator(".navbar-dropdown-link"));
+          await expectNavIcons(menu, 20);
           await expect(menu.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
           await expect(menu.getByRole("link", { name: "Explore" })).toBeVisible();
+          await expect(menu.getByRole("link", { name: "Deals" })).toBeVisible();
           await expect(menu.getByRole("link", { name: "Compare" })).toBeVisible();
           await expectNoAxeViolations(page);
 
@@ -142,8 +196,12 @@ for (const viewport of viewports) {
           await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
           const links = page.locator(".navbar-links");
           await expect(links.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
+          await expectNavOrder(links.locator(".navbar-link"));
+          await expectNavIcons(links, 18);
+          await expectDesktopNavFits(page);
           await expect(links.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
           await expect(links.getByRole("link", { name: "Explore" })).toBeVisible();
+          await expect(links.getByRole("link", { name: "Deals" })).toBeVisible();
           await expect(links.getByRole("link", { name: "Compare" })).toBeVisible();
           await links.getByRole("link", { name: "Explore" }).click();
           await expect(page).toHaveURL(/\/explore$/);
@@ -166,6 +224,22 @@ for (const viewport of viewports) {
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
       });
+    });
+  }
+}
+
+for (const width of [1024, 1280, 1440]) {
+  for (const colorScheme of colorSchemes) {
+    test(`navbar fits at ${width}px ${colorScheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      await expect(page.locator("#navbar")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
+      await expectNavOrder(page.locator(".navbar-links .navbar-link"));
+      await expectNavIcons(page.locator(".navbar-links"), 18);
+      await expectDesktopNavFits(page);
+      await expectNoHorizontalOverflow(page);
     });
   }
 }

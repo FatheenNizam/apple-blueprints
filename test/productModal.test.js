@@ -10,6 +10,7 @@ import {
   getProductHeroDatePrefix,
   getProductShareUrl,
   getExploreCardPills,
+  getBuyGuideCardPills,
   getProductModalStatusPill,
   getProductStatusLabel,
   parseSourceEntry,
@@ -313,6 +314,27 @@ test("Explore cards omit Available, Latest model, and Older gen pills", () => {
   assert.deepEqual(getExploreCardPills(rumored), []);
   assert.deepEqual(getExploreCardPills(announced), []);
   assert.equal(getProductStatusLabel("rumored"), "Rumored");
+});
+
+test("Buyer's Guide cards omit Available and Latest model pills", () => {
+  const latest = getProductModalStatusPill("released", "current", { isLatestGeneration: true });
+  const older = getProductModalStatusPill("released", "current", { isSuperseded: true, isLatestGeneration: false });
+  const discontinued = getProductModalStatusPill("released", "discontinued");
+  const rumored = getProductModalStatusPill("rumored", null);
+
+  assert.deepEqual(
+    getBuyGuideCardPills(latest).map((pill) => pill.label),
+    [],
+  );
+  assert.deepEqual(
+    getBuyGuideCardPills(older).map((pill) => pill.label),
+    ["Older gen"],
+  );
+  assert.deepEqual(
+    getBuyGuideCardPills(discontinued).map((pill) => pill.label),
+    ["Discontinued"],
+  );
+  assert.deepEqual(getBuyGuideCardPills(rumored), []);
 });
 
 test("Buyer's Guide stays on released products and is omitted for rumored products", () => {

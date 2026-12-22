@@ -54,6 +54,7 @@ async function expectFooterContent(page, footer, colorScheme) {
   await expect(catalogNav.getByRole("link", { name: "Timeline" })).toBeVisible();
   await expect(catalogNav.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
   await expect(catalogNav.getByRole("link", { name: "Explore" })).toBeVisible();
+  await expect(catalogNav.getByRole("link", { name: "Deals" })).toBeVisible();
   await expect(catalogNav.getByRole("link", { name: "Compare" })).toBeVisible();
 
   const extraNav = footer.getByRole("navigation", { name: "Footer links", exact: true });

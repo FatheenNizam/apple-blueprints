@@ -16,7 +16,7 @@ async function expectNoAxeViolations(page) {
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 }
 
-function collectPageErrors(page) {
+function collectPageErrors(page, { includeNetwork = false } = {}) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => {
@@ -24,7 +24,44 @@ function collectPageErrors(page) {
       errors.push(message.text());
     }
   });
+  if (includeNetwork) {
+    page.on("requestfailed", (request) => {
+      errors.push(`requestfailed ${request.failure()?.errorText || "failed"} ${request.url()}`);
+    });
+    page.on("response", (response) => {
+      if (response.status() >= 400) {
+        errors.push(`http ${response.status()} ${response.url()}`);
+      }
+    });
+  }
   return errors;
+}
+
+async function expectPillHugsText(pill, container) {
+  const pillBox = await pill.boundingBox();
+  const containerBox = await container.boundingBox();
+  expect(pillBox, "pill bounding box").toBeTruthy();
+  expect(containerBox, "container bounding box").toBeTruthy();
+  expect(pillBox.width).toBeGreaterThan(24);
+  expect(pillBox.width).toBeLessThan(containerBox.width);
+
+  const hug = await pill.evaluate((element) => {
+    const styles = getComputedStyle(element);
+    const padding =
+      Number.parseFloat(styles.paddingLeft) +
+      Number.parseFloat(styles.paddingRight) +
+      Number.parseFloat(styles.borderLeftWidth) +
+      Number.parseFloat(styles.borderRightWidth);
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const textWidth = range.getBoundingClientRect().width;
+    return {
+      pillWidth: element.getBoundingClientRect().width,
+      textWidth,
+      padding,
+    };
+  });
+  expect(hug.pillWidth).toBeLessThanOrEqual(hug.textWidth + hug.padding + 16);
 }
 
 async function waitForCompare(page) {
@@ -191,3 +228,49 @@ test("trailing slash compare route resolves", async ({ page }) => {
   await expect(page).toHaveURL(/\/compare(\?products=.*)?$/);
   await waitForCompare(page);
 });
+
+for (const viewport of viewports) {
+  for (const colorScheme of ["light", "dark"]) {
+    test.describe(`compare pills ${viewport.name} ${colorScheme}`, () => {
+      test.use({
+        viewport: { width: viewport.width, height: viewport.height },
+        colorScheme,
+      });
+
+      test("status and Buyer's Guide pills hug their text", async ({ page }) => {
+        const errors = collectPageErrors(page, { includeNetwork: true });
+        await page.goto("/compare?products=iphone-18,iphone-16");
+        await waitForCompare(page);
+        await expect(page.locator(".compare-header-title", { hasText: "iPhone 18" })).toBeVisible();
+        await expect(page.locator(".compare-header-title", { hasText: "iPhone 16" })).toBeVisible();
+
+        const rumoredHeader = page.locator(".compare-header-card", { hasText: "iPhone 18" });
+        const olderHeader = page.locator(".compare-header-card", { hasText: "iPhone 16" });
+        await expectPillHugsText(rumoredHeader.locator(".product-status-label"), rumoredHeader);
+        await expect(olderHeader.locator(".product-availability-badge")).toHaveCount(2);
+        await expectPillHugsText(olderHeader.locator(".product-availability-badge").nth(0), olderHeader);
+        await expectPillHugsText(olderHeader.locator(".product-availability-badge").nth(1), olderHeader);
+        const pillsBox = await olderHeader.locator(".product-availability-pills").boundingBox();
+        const headerBox = await olderHeader.boundingBox();
+        expect(pillsBox.width).toBeLessThanOrEqual(headerBox.width + 1);
+
+        const guideRow = page.locator(".compare-table tbody tr", {
+          has: page.locator(".compare-row-label", { hasText: "Buyer's Guide" }),
+        });
+        const guideCells = guideRow.locator("td");
+        await expect(guideCells).toHaveCount(2);
+        await expectPillHugsText(guideCells.nth(0).locator(".verdict-pill"), guideCells.nth(0));
+        await expectPillHugsText(guideCells.nth(1).locator(".verdict-pill"), guideCells.nth(1));
+        await expect(guideCells.nth(0).locator(".verdict-pill")).toHaveText("Rumored");
+        await expect(guideCells.nth(1).locator(".verdict-pill")).toHaveText("Newer model out");
+
+        await expectNoHorizontalOverflow(page);
+        await page.screenshot({
+          path: `${ARTIFACTS}/compare-pills-${viewport.name}-${colorScheme}.png`,
+          fullPage: true,
+        });
+        expect(errors, errors.join("\n")).toEqual([]);
+      });
+    });
+  }
+}
