@@ -353,13 +353,20 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
       <div className="deals-card-copy">
         <h3 className="deals-card-name">{name.replace(/-/g, "\u2011")}</h3>
         <p className="deals-card-config">{deal.configuration?.summary}</p>
-        <p className="deals-card-price">
-          <span className="deals-current-price">{formatDealPrice(deal.currentPrice, deal.currency)}</span>
-          <span className="deals-reference-price">Was {formatDealPrice(deal.referencePrice, deal.currency)}</span>
-        </p>
-        <p className="deals-savings-badge">
-          Save {formatDealPrice(deal.savingsAmount, deal.currency).replace(` ${deal.currency}`, "")}
-        </p>
+        <div className="deals-card-price">
+          <div className="deals-price-amounts">
+            <span className="deals-current-price">{formatDealPrice(deal.currentPrice, deal.currency)}</span>
+            <del className="deals-reference-price">
+              <span className="visually-hidden">
+                Original price {formatDealPrice(deal.referencePrice, deal.currency)}
+              </span>
+              <span aria-hidden="true">{formatDealPrice(deal.referencePrice, deal.currency)}</span>
+            </del>
+          </div>
+          <p className="deals-savings-badge">
+            Save {formatDealPrice(deal.savingsAmount, deal.currency).replace(` ${deal.currency}`, "")}
+          </p>
+        </div>
         <p className="deals-card-meta">
           <span className="deals-retailer">
             <RetailerIcon retailerId={deal.retailerId} />
@@ -367,14 +374,6 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
           </span>
           <span className="deals-condition-pill">{conditionLabel(deal.condition)}</span>
         </p>
-        {verified && (
-          <p className="deals-verified">
-            Last verified{" "}
-            <time dateTime={deal.verifiedAt} title={format(verified, "MMMM d, yyyy, h:mm a")}>
-              {formatDistanceToNow(verified, { addSuffix: true })}
-            </time>
-          </p>
-        )}
         <div className="deals-card-actions">
           <a
             className="deals-cta"
@@ -387,12 +386,24 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
             <ExternalLinkIcon />
             <span className="visually-hidden"> (opens in a new tab)</span>
           </a>
-          <Link className="deals-secondary-link" to={productPath}>
-            Product details
-          </Link>
-          <Link className="deals-secondary-link" to={`/compare?products=${deal.productSlug}`}>
-            Compare
-          </Link>
+          <div className="deals-card-footer">
+            <div className="deals-card-links">
+              <Link className="deals-secondary-link" to={productPath}>
+                Product details
+              </Link>
+              <Link className="deals-secondary-link" to={`/compare?products=${deal.productSlug}`}>
+                Compare
+              </Link>
+            </div>
+            {verified && (
+              <p className="deals-verified">
+                Last verified{" "}
+                <time dateTime={deal.verifiedAt} title={format(verified, "MMMM d, yyyy, h:mm a")}>
+                  {formatDistanceToNow(verified, { addSuffix: true })}
+                </time>
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </article>

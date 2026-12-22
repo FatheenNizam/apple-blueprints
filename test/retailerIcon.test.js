@@ -21,4 +21,9 @@ test("deal cards no longer render availability or Buyer's Guide badges", async (
   assert.doesNotMatch(source, /deals-guidance/);
   assert.match(source, /RetailerIcon/);
   assert.match(source, /ExternalLinkIcon/);
+  assert.match(source, /<del className="deals-reference-price">/);
+  assert.match(source, /Original price/);
+  assert.doesNotMatch(source, /Was \{formatDealPrice/);
+  assert.match(source, /deals-card-price/);
+  assert.match(source, /deals-card-footer/);
 });

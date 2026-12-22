@@ -59,10 +59,19 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(page.getByRole("tab", { name: "Latest" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Best Discounts" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "All Deals" })).toBeVisible();
-  await expect(page.locator(".deals-card").first().locator(".deals-current-price")).toHaveText(/\$[0-9,.]+ USD/);
-  await expect(page.locator(".deals-card").first().locator(".deals-reference-price")).toHaveText(/Was \$[0-9,.]+ USD/);
-  await expect(page.locator(".deals-savings-badge").first()).toHaveText(/^Save \$[0-9,.]+$/);
-  await expect(page.locator(".deals-savings-badge").first()).not.toContainText("%");
+  const firstCard = page.locator(".deals-card").first();
+  await expect(firstCard.locator(".deals-current-price")).toHaveText(/\$[0-9,.]+ USD/);
+  await expect(firstCard.locator("del.deals-reference-price")).toBeVisible();
+  await expect(firstCard.locator(".deals-reference-price .visually-hidden")).toHaveText(
+    /Original price \$[0-9,.]+ USD/,
+  );
+  await expect(firstCard.locator(".deals-reference-price [aria-hidden='true']")).toHaveText(/\$[0-9,.]+ USD/);
+  await expect(firstCard.locator(".deals-reference-price")).not.toContainText("Was");
+  await expect(firstCard.locator(".deals-card-price .deals-savings-badge")).toHaveText(/^Save \$[0-9,.]+$/);
+  await expect(firstCard.locator(".deals-savings-badge")).not.toContainText("%");
+  const currentPriceBox = await firstCard.locator(".deals-current-price").boundingBox();
+  const savingsBox = await firstCard.locator(".deals-savings-badge").boundingBox();
+  expect(savingsBox.x).toBeGreaterThan(currentPriceBox.x + currentPriceBox.width);
   await expect(page.locator(".deals-card").first().locator(".retailer-icon")).toBeVisible();
   await expect(page.locator(".deals-card").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
   await expect(page.locator(".deals-card").first().locator(".deals-condition-pill")).toBeVisible();
@@ -72,6 +81,10 @@ test("deals page lists verified offers, filters, and product modal links", async
   const dealCta = page.getByRole("link", { name: /View deal at / }).first();
   await expect(dealCta).toHaveAttribute("rel", "noopener noreferrer");
   await expect(dealCta.locator(".external-link-icon")).toBeVisible();
+  await expect(firstCard.locator(".deals-card-footer .deals-verified")).toContainText(/Last verified/);
+  const detailsBox = await firstCard.getByRole("link", { name: "Product details" }).boundingBox();
+  const verifiedBox = await firstCard.locator(".deals-verified").boundingBox();
+  expect(verifiedBox.x).toBeGreaterThan(detailsBox.x + detailsBox.width);
 
   await page.getByRole("tab", { name: "All Deals" }).click();
   await expect(page).toHaveURL(/tab=all/);
@@ -119,6 +132,13 @@ for (const viewport of viewports) {
 
         await page.goto("/deals");
         await waitForDeals(page);
+        const card = page.locator(".deals-card").first();
+        await expect(card.locator("del.deals-reference-price")).toBeVisible();
+        await expect(card.locator(".deals-card-price .deals-savings-badge")).toBeVisible();
+        await expect(card.locator(".deals-card-footer .deals-verified")).toBeVisible();
+        const priceRow = await card.locator(".deals-card-price").boundingBox();
+        const cardBox = await card.boundingBox();
+        expect(priceRow.x + priceRow.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
         expect(contentfulRequests).toEqual([]);
