@@ -1,0 +1,871 @@
+{
+  "iphone-16": {
+    "chip": "A18 chip (6-core CPU, 5-core GPU)",
+    "display": "6.1-inch Super Retina XDR OLED",
+    "camera": "48MP Fusion Main + 12MP Ultra Wide rear; 12MP TrueDepth front",
+    "battery": "Up to 22 hours video playback",
+    "storage": "128GB",
+    "connectivity": "USB-C (USB 2), Wi-Fi 7, Bluetooth 5.3, 5G, MagSafe",
+    "design": "Aluminum design, Ceramic Shield front, IP68, 170 g",
+    "biometrics": "Face ID",
+    "sources": [
+      "https://www.apple.com/iphone-16/specs/"
+    ]
+  },
+  "iphone-16-plus": {
+    "chip": "A18 chip (6-core CPU, 5-core GPU)",
+    "display": "6.7-inch Super Retina XDR OLED",
+    "camera": "48MP Fusion Main + 12MP Ultra Wide rear; 12MP TrueDepth front",
+    "battery": "Up to 27 hours video playback",
+    "storage": "128GB, 256GB, 512GB",
+    "connectivity": "USB-C (USB 2), Wi-Fi 7, Bluetooth 5.3, 5G, MagSafe",
+    "design": "Aluminum design, Ceramic Shield front, IP68, 199 g",
+    "biometrics": "Face ID",
+    "sources": [
+      "https://support.apple.com/en-us/121030"
+    ]
+  },
+  "iphone-17": {
+    "chip": "A19 chip (6-core CPU, 5-core GPU)",
+    "display": "6.3-inch Super Retina XDR OLED, ProMotion up to 120Hz, Always-On",
+    "camera": "48MP Dual Fusion rear (Main + Ultra Wide); 18MP Center Stage front",
+    "battery": "Up to 30 hours video playback",
+    "storage": "256GB, 512GB",
+    "connectivity": "USB-C (USB 2), Wi-Fi 7, Bluetooth 6, 5G, MagSafe",
+    "design": "Aluminum design, Ceramic Shield 2 front, IP68, 177 g",
+    "biometrics": "Face ID",
+    "sources": [
+      "https://www.apple.com/iphone-17/specs/"
+    ]
+  },
+  "iphone-17e": {
+    "chip": "A19 chip (6-core CPU, 4-core GPU)",
+    "display": "6.1-inch Super Retina XDR OLED",
+    "camera": "48MP Fusion rear; 12MP TrueDepth front",
+    "battery": "Up to 26 hours video playback",
+    "storage": "256GB, 512GB",
+    "connectivity": "USB-C (USB 2), Wi-Fi 6, Bluetooth 5.3, 5G (C1X modem), MagSafe up to 15W",
+    "design": "Aluminum design, Ceramic Shield 2 front, IP68, 169 g",
+    "biometrics": "Face ID",
+    "sources": [
+      "https://www.apple.com/iphone-17e/specs/"
+    ]
+  },
+  "iphone-16e": {
+    "chip": "A18 chip (6-core CPU, 4-core GPU)",
+    "display": "6.1-inch Super Retina XDR OLED",
+    "camera": "48MP Fusion rear; 12MP TrueDepth front",
+    "battery": "Up to 26 hours video playback",
+    "storage": "128GB, 256GB, 512GB",
+    "connectivity": "USB-C (USB 2), Wi-Fi 6, Bluetooth 5.3, 5G (C1 modem)",
+    "design": "Aluminum design, Ceramic Shield front, IP68, 167 g",
+    "biometrics": "Face ID",
+    "sources": [
+      "https://support.apple.com/en-us/122208"
+    ]
+  },
+  "iphone-air": {
+    "chip": "A19 Pro chip (6-core CPU, 5-core GPU)",
+    "display": "6.5-inch Super Retina XDR OLED, ProMotion up to 120Hz, Always-On",
+    "camera": "48MP Fusion rear; 18MP Center Stage front",
+    "battery": "Up to 27 hours video playback",
+    "storage": "256GB, 512GB, 1TB",
+    "connectivity": "USB-C (USB 2), Wi-Fi 7, Bluetooth 6, 5G (C1X modem), MagSafe up to 20W",
+    "design": "Titanium design, 5.6 mm thin, Ceramic Shield 2 front and back, IP68, 165 g",
+    "biometrics": "Face ID",
+    "sources": [
+      "https://www.apple.com/iphone-air/specs/"
+    ]
+  },
+  "iphone-duo": {
+    "chip": "A20 Pro chip (6-core CPU, 7-core GPU)",
+    "display": "7.6-inch inner folding OLED with nano-texture finish + 5.4-inch outer OLED, ProMotion up to 120Hz",
+    "camera": "48MP Dual Fusion rear (Main + Ultra Wide); 12MP Center Stage outer front; under-display inner camera",
+    "battery": "Up to 44 hours video playback on outer display; up to 31 hours on inner display",
+    "storage": "256GB, 512GB, 1TB, 2TB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 6, 5G (C2 modem), MagSafe",
+    "design": "Titanium foldable design, Ceramic Shield 2 front, Ceramic Shield back, IP68, 254 g",
+    "biometrics": "Touch ID in side button",
+    "sources": [
+      "https://www.apple.com/iphone-duo/specs/"
+    ]
+  },
+  "iphone-18-pro": {
+    "chip": "A20 Pro chip (6-core CPU, 7-core GPU)",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 6, 5G (C2 modem), MagSafe",
+    "biometrics": "Face ID",
+    "display": "6.3-inch Super Retina XDR OLED, ProMotion up to 120Hz, Always-On",
+    "camera": "48MP Pro Fusion rear (Main with variable aperture, Ultra Wide, 4x Telephoto); 18MP Center Stage front",
+    "battery": "Up to 36 hours video playback",
+    "storage": "256GB, 512GB, 1TB, 2TB",
+    "design": "Aluminum unibody, Ceramic Shield 2 front, Ceramic Shield back, IP68, 211 g",
+    "sources": [
+      "https://www.apple.com/iphone-18-pro/specs/"
+    ]
+  },
+  "iphone-18-pro-max": {
+    "chip": "A20 Pro chip (6-core CPU, 7-core GPU)",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 6, 5G (C2 modem), MagSafe",
+    "biometrics": "Face ID",
+    "display": "6.9-inch Super Retina XDR OLED, ProMotion up to 120Hz, Always-On",
+    "camera": "48MP Pro Fusion rear (Main with variable aperture, Ultra Wide, 4x Telephoto); 18MP Center Stage front",
+    "battery": "Up to 45 hours video playback",
+    "storage": "256GB, 512GB, 1TB, 2TB",
+    "design": "Aluminum unibody, Ceramic Shield 2 front, Ceramic Shield back, IP68, 249 g",
+    "sources": [
+      "https://www.apple.com/iphone-18-pro/specs/"
+    ]
+  },
+  "iphone-17-pro": {
+    "chip": "A19 Pro chip (6-core CPU, 6-core GPU)",
+    "camera": "48MP Pro Fusion rear (Main, Ultra Wide, 4x Telephoto); 18MP Center Stage front",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 6, 5G, MagSafe",
+    "biometrics": "Face ID",
+    "display": "6.3-inch Super Retina XDR OLED, ProMotion up to 120Hz, Always-On",
+    "battery": "Up to 33 hours video playback",
+    "storage": "256GB, 512GB, 1TB",
+    "design": "Aluminum unibody, Ceramic Shield 2 front, IP68, 206 g",
+    "sources": [
+      "https://support.apple.com/en-us/125090"
+    ]
+  },
+  "iphone-17-pro-max": {
+    "chip": "A19 Pro chip (6-core CPU, 6-core GPU)",
+    "camera": "48MP Pro Fusion rear (Main, Ultra Wide, 4x Telephoto); 18MP Center Stage front",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 6, 5G, MagSafe",
+    "biometrics": "Face ID",
+    "display": "6.9-inch Super Retina XDR OLED, ProMotion up to 120Hz, Always-On",
+    "battery": "Up to 39 hours video playback",
+    "storage": "256GB, 512GB, 1TB, 2TB",
+    "design": "Aluminum unibody, Ceramic Shield 2 front, IP68, 233 g",
+    "sources": [
+      "https://support.apple.com/en-us/125091"
+    ]
+  },
+  "iphone-16-pro": {
+    "chip": "A18 Pro chip (6-core CPU, 6-core GPU)",
+    "display": "6.3-inch Super Retina XDR OLED, ProMotion up to 120Hz",
+    "camera": "48MP Fusion Main, 48MP Ultra Wide, 12MP 5x Telephoto rear; 12MP TrueDepth front",
+    "battery": "Up to 27 hours video playback",
+    "storage": "128GB, 256GB, 512GB, 1TB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 5.3, 5G, MagSafe",
+    "design": "Titanium design, Ceramic Shield front, IP68, 199 g",
+    "biometrics": "Face ID",
+    "sources": [
+      "https://support.apple.com/en-us/121031"
+    ]
+  },
+  "iphone-16-pro-max": {
+    "chip": "A18 Pro chip (6-core CPU, 6-core GPU)",
+    "battery": "Up to 33 hours video playback",
+    "display": "6.9-inch Super Retina XDR OLED, ProMotion up to 120Hz",
+    "camera": "48MP Fusion Main, 48MP Ultra Wide, 12MP 5x Telephoto rear; 12MP TrueDepth front",
+    "storage": "256GB, 512GB, 1TB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 5.3, 5G, MagSafe",
+    "design": "Titanium design, Ceramic Shield front, IP68, 227 g",
+    "biometrics": "Face ID",
+    "sources": [
+      "https://support.apple.com/en-us/121032"
+    ]
+  },
+  "macbook-air-13-inch-m5": {
+    "chip": "M5 chip (10-core CPU, up to 10-core GPU)",
+    "display": "13.6-inch Liquid Retina, 500 nits",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 18 hours video streaming",
+    "storage": "16GB to 32GB unified memory; 512GB to 4TB SSD",
+    "connectivity": "MagSafe 3, 2x Thunderbolt 4, 3.5 mm jack, Wi-Fi 7, Bluetooth 6",
+    "design": "Aluminum enclosure, fanless, 1.23 kg",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/macbook-air/specs/"
+    ]
+  },
+  "macbook-air-15-inch-m5": {
+    "chip": "M5 chip (10-core CPU, 10-core GPU)",
+    "display": "15.3-inch Liquid Retina, 500 nits",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 18 hours video streaming",
+    "storage": "16GB to 32GB unified memory; 512GB to 4TB SSD",
+    "connectivity": "MagSafe 3, 2x Thunderbolt 4, 3.5 mm jack, Wi-Fi 7, Bluetooth 6",
+    "design": "Aluminum enclosure, fanless, six-speaker sound, 1.51 kg",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/macbook-air/specs/"
+    ]
+  },
+  "macbook-air-13-inch-m4": {
+    "chip": "M4 chip (10-core CPU, 8-core or 10-core GPU)",
+    "display": "13.6-inch Liquid Retina, 500 nits",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 18 hours video streaming",
+    "storage": "16GB to 32GB unified memory; 256GB to 2TB SSD",
+    "connectivity": "MagSafe 3, 2x Thunderbolt 4, 3.5 mm jack, Wi-Fi 6E, Bluetooth 5.3",
+    "design": "Aluminum enclosure, fanless, 1.24 kg",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://support.apple.com/en-us/122209"
+    ]
+  },
+  "macbook-air-15-inch-m4": {
+    "chip": "M4 chip (10-core CPU, 10-core GPU)",
+    "display": "15.3-inch Liquid Retina, 500 nits",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 18 hours video streaming",
+    "storage": "16GB to 32GB unified memory; 256GB to 2TB SSD",
+    "connectivity": "MagSafe 3, 2x Thunderbolt 4, 3.5 mm jack, Wi-Fi 6E, Bluetooth 5.3",
+    "design": "Aluminum enclosure, fanless, six-speaker sound, 1.51 kg",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://support.apple.com/en-us/122210"
+    ]
+  },
+  "macbook-neo": {
+    "chip": "A18 Pro chip (6-core CPU, 5-core GPU)",
+    "display": "13.0-inch Liquid Retina, 500 nits",
+    "camera": "1080p FaceTime HD camera",
+    "battery": "Up to 16 hours video streaming",
+    "storage": "8GB unified memory; 256GB or 512GB SSD",
+    "connectivity": "1x USB 3 (USB-C), 1x USB 2 (USB-C), 3.5 mm jack, Wi-Fi 6E, Bluetooth 6",
+    "design": "Colorful aluminum design, 1.23 kg",
+    "biometrics": "Touch ID (Magic Keyboard with Touch ID configuration)",
+    "sources": [
+      "https://www.apple.com/macbook-neo/specs/",
+      "https://support.apple.com/en-us/126322"
+    ]
+  },
+  "macbook-pro-14-inch-m6": {
+    "chip": "M6 chip (12-core CPU, 12-core GPU)",
+    "display": "14.2-inch Liquid Retina XDR, ProMotion up to 120Hz, nano-texture option",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 24 hours video streaming",
+    "storage": "16GB to 32GB unified memory; 1TB to 4TB SSD",
+    "connectivity": "MagSafe 3, 3x Thunderbolt 4, HDMI, SDXC, 3.5 mm jack, Wi-Fi 7, Bluetooth 6",
+    "design": "Aluminum enclosure, 1.55 kg",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/macbook-pro/liquid-retina-xdr-display/specs/"
+    ]
+  },
+  "macbook-pro-14-inch-m5-pro-m5-max": {
+    "chip": "M5 Pro (15-core or 18-core CPU, 16-core or 20-core GPU) or M5 Max (18-core CPU, 32-core or 40-core GPU)",
+    "display": "14.2-inch Liquid Retina XDR, ProMotion up to 120Hz, nano-texture option",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 22 hours video streaming (M5 Pro); up to 20 hours (M5 Max)",
+    "storage": "24GB to 128GB unified memory; 1TB to 8TB SSD",
+    "connectivity": "MagSafe 3, 3x Thunderbolt 5, HDMI, SDXC, 3.5 mm jack, Wi-Fi 7, Bluetooth 6",
+    "design": "Aluminum enclosure, 1.60 kg (M5 Pro) or 1.62 kg (M5 Max)",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/macbook-pro/liquid-retina-xdr-display/specs/"
+    ]
+  },
+  "macbook-pro-16-inch-m5-pro-m5-max": {
+    "chip": "M5 Pro (18-core CPU, 20-core GPU) or M5 Max (18-core CPU, 32-core or 40-core GPU)",
+    "display": "16.2-inch Liquid Retina XDR, ProMotion up to 120Hz, nano-texture option",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 24 hours video streaming (M5 Pro); up to 22 hours (M5 Max)",
+    "storage": "24GB to 128GB unified memory; 1TB to 8TB SSD",
+    "connectivity": "MagSafe 3, 3x Thunderbolt 5, HDMI, SDXC, 3.5 mm jack, Wi-Fi 7, Bluetooth 6",
+    "design": "Aluminum enclosure, 2.14 kg (M5 Pro) or 2.15 kg (M5 Max)",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/macbook-pro/liquid-retina-xdr-display/specs/"
+    ]
+  },
+  "macbook-pro-14-inch-proled-xdr": {
+    "chip": "M5 Pro (15-core or 18-core CPU, 16-core or 20-core GPU) or M5 Max (18-core CPU, 32-core or 40-core GPU)",
+    "display": "14.2-inch tandem OLED PROLED XDR, touch, ProMotion 10Hz to 120Hz, up to 2,000 nits peak, nano-texture option",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 22 hours video streaming (M5 Pro); up to 20 hours (M5 Max)",
+    "storage": "24GB to 128GB unified memory; 1TB to 16TB SSD",
+    "connectivity": "MagSafe 3, 3x Thunderbolt 5, HDMI, SDXC, 3.5 mm jack, Wi-Fi 7, Bluetooth 6",
+    "design": "Aluminum enclosure, Dynamic Island, 1.38 kg (M5 Pro) or 1.40 kg (M5 Max)",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/macbook-pro/proled-xdr-display/specs/"
+    ]
+  },
+  "macbook-pro-16-inch-proled-xdr": {
+    "chip": "M5 Pro (18-core CPU, 20-core GPU) or M5 Max (18-core CPU, 32-core or 40-core GPU)",
+    "display": "16.3-inch tandem OLED PROLED XDR, touch, ProMotion 10Hz to 120Hz, up to 2,000 nits peak, nano-texture option",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 24 hours video streaming (M5 Pro); up to 22 hours (M5 Max)",
+    "storage": "24GB to 128GB unified memory; 1TB to 16TB SSD",
+    "connectivity": "MagSafe 3, 3x Thunderbolt 5, HDMI, SDXC, 3.5 mm jack, Wi-Fi 7, Bluetooth 6",
+    "design": "Aluminum enclosure, Dynamic Island, 1.82 kg (M5 Pro) or 1.84 kg (M5 Max)",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/macbook-pro/proled-xdr-display/specs/"
+    ]
+  },
+  "macbook-pro-14-inch-m5": {
+    "chip": "M5 chip (10-core CPU, 10-core GPU)",
+    "display": "14.2-inch Liquid Retina XDR, ProMotion up to 120Hz, nano-texture option",
+    "camera": "12MP Center Stage camera",
+    "battery": "Up to 24 hours video streaming",
+    "storage": "16GB to 32GB unified memory; 512GB to 4TB SSD",
+    "connectivity": "MagSafe 3, 3x Thunderbolt 4, HDMI, SDXC, 3.5 mm jack, Wi-Fi 6E, Bluetooth 5.3",
+    "design": "Aluminum enclosure, 1.55 kg",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://support.apple.com/en-us/125405"
+    ]
+  },
+  "mac-mini-m6-m5-pro": {
+    "chip": "M6 (12-core CPU, 12-core GPU) or M5 Pro (15-core or 18-core CPU, 16-core or 20-core GPU)",
+    "storage": "M6: 16GB to 32GB unified memory, 256GB to 2TB SSD; M5 Pro: 24GB to 64GB unified memory, 512GB to 8TB SSD",
+    "connectivity": "Front: 2x USB-C, 3.5 mm jack; back: 3x Thunderbolt 4 (M6) or Thunderbolt 5 (M5 Pro), HDMI, 2.5Gb Ethernet; Wi-Fi 7, Bluetooth 6",
+    "design": "Compact aluminum desktop, 0.67 kg (M6) or 0.73 kg (M5 Pro)",
+    "sources": [
+      "https://www.apple.com/mac-mini/specs/"
+    ]
+  },
+  "mac-mini-m4": {
+    "chip": "M4 chip (10-core CPU, 10-core GPU)",
+    "storage": "16GB to 32GB unified memory; 256GB to 2TB SSD",
+    "connectivity": "Front: 2x USB-C, 3.5 mm jack; back: 3x Thunderbolt 4, HDMI, Gigabit Ethernet; Wi-Fi 6E, Bluetooth 5.3",
+    "design": "Compact aluminum desktop, 0.67 kg",
+    "sources": [
+      "https://support.apple.com/en-us/121555"
+    ]
+  },
+  "mac-mini-m4-pro": {
+    "chip": "M4 Pro chip (12-core CPU, 16-core GPU; up to 14-core CPU, 20-core GPU)",
+    "storage": "24GB to 64GB unified memory; 512GB to 8TB SSD",
+    "connectivity": "Front: 2x USB-C, 3.5 mm jack; back: 3x Thunderbolt 5, HDMI, Gigabit Ethernet; Wi-Fi 6E, Bluetooth 5.3",
+    "design": "Compact aluminum desktop, 0.73 kg",
+    "sources": [
+      "https://support.apple.com/en-us/121555"
+    ]
+  },
+  "mac-studio-m5-max-m5-ultra": {
+    "chip": "M5 Max (18-core CPU, 32-core or 40-core GPU) or M5 Ultra (30-core or 36-core CPU, 64-core or 80-core GPU)",
+    "storage": "M5 Max: 36GB to 128GB unified memory, 512GB to 8TB SSD; M5 Ultra: 96GB to 512GB unified memory, 1TB to 16TB SSD",
+    "connectivity": "4x Thunderbolt 5 (back), 2x USB-C or 2x Thunderbolt 5 (front), 2x USB-A, HDMI 2.1, SDXC, 10Gb Ethernet, 3.5 mm jack; Wi-Fi 7, Bluetooth 6",
+    "design": "Aluminum desktop, 2.7 kg (M5 Max) or 3.6 kg (M5 Ultra)",
+    "sources": [
+      "https://www.apple.com/mac-studio/specs/"
+    ]
+  },
+  "mac-studio-m4-max": {
+    "chip": "M4 Max chip (14-core CPU, 32-core GPU; up to 16-core CPU, 40-core GPU)",
+    "storage": "36GB to 128GB unified memory; 512GB to 8TB SSD",
+    "connectivity": "4x Thunderbolt 5 (back), 2x USB-C (front), 2x USB-A, HDMI 2.1, SDXC, 10Gb Ethernet, 3.5 mm jack; Wi-Fi 6E, Bluetooth 5.3",
+    "design": "Aluminum desktop, 2.74 kg",
+    "sources": [
+      "https://support.apple.com/en-us/122211"
+    ]
+  },
+  "mac-studio-m3-ultra": {
+    "chip": "M3 Ultra chip (28-core CPU, 60-core GPU; up to 32-core CPU, 80-core GPU)",
+    "storage": "96GB or 256GB unified memory; 1TB to 16TB SSD",
+    "connectivity": "4x Thunderbolt 5 (back), 2x Thunderbolt 5 (front), 2x USB-A, HDMI 2.1, SDXC, 10Gb Ethernet, 3.5 mm jack; Wi-Fi 6E, Bluetooth 5.3",
+    "design": "Aluminum desktop, 3.64 kg",
+    "sources": [
+      "https://support.apple.com/en-us/122211"
+    ]
+  },
+  "imac-24-inch-m6": {
+    "chip": "M6 chip (10-core CPU and 10-core GPU, or 12-core CPU and 12-core GPU)",
+    "display": "24-inch 4.5K Retina, 500 nits, nano-texture option on 12-core model",
+    "camera": "12MP Center Stage camera",
+    "storage": "16GB to 32GB unified memory; 256GB to 2TB SSD",
+    "connectivity": "2x Thunderbolt / USB 4 (10-core) or 4x Thunderbolt 4 (12-core), 3.5 mm jack, Wi-Fi 7, Bluetooth 6",
+    "design": "Slim all-in-one in seven colors, 4.42 kg (10-core) or 4.44 kg (12-core)",
+    "biometrics": "Touch ID (Magic Keyboard with Touch ID on 12-core model)",
+    "sources": [
+      "https://www.apple.com/imac/specs/"
+    ]
+  },
+  "imac-m4": {
+    "chip": "M4 chip (10-core CPU, 10-core GPU)",
+    "display": "24-inch 4.5K Retina, 500 nits, nano-texture option",
+    "camera": "12MP Center Stage camera",
+    "storage": "16GB to 32GB unified memory; 256GB to 2TB SSD",
+    "connectivity": "4x Thunderbolt 4, 3.5 mm jack, Gigabit Ethernet, Wi-Fi 6E, Bluetooth 5.3",
+    "design": "Slim all-in-one in seven colors, 4.44 kg",
+    "biometrics": "Touch ID (Magic Keyboard with Touch ID)",
+    "sources": [
+      "https://support.apple.com/en-us/121557"
+    ]
+  },
+  "ipad-a16": {
+    "chip": "A16 chip (5-core CPU, 4-core GPU)",
+    "display": "11-inch Liquid Retina",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "128GB, 256GB, 512GB",
+    "connectivity": "USB-C (USB 2), Wi-Fi 6, Bluetooth 5.3, 5G on cellular models",
+    "design": "Aluminum enclosure, 477 g (Wi-Fi)",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/ipad-11/specs/"
+    ]
+  },
+  "ipad-10th-generation": {
+    "chip": "A14 Bionic chip (6-core CPU, 4-core GPU)",
+    "display": "10.9-inch Liquid Retina",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "storage": "64GB, 256GB",
+    "connectivity": "USB-C, Wi-Fi 6, Bluetooth 5.2, cellular on cellular models",
+    "design": "Aluminum enclosure, 477 g (Wi-Fi)",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://support.apple.com/en-us/111840"
+    ]
+  },
+  "ipad-air-11-inch-m4": {
+    "chip": "M4 chip (8-core CPU, 9-core GPU)",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "128GB, 256GB, 512GB, 1TB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 6, 5G on cellular models (C1X modem)",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "biometrics": "Touch ID",
+    "display": "11-inch Liquid Retina, 500 nits",
+    "design": "Aluminum enclosure, 464 g (Wi-Fi)",
+    "sources": [
+      "https://www.apple.com/ipad-air/specs/"
+    ]
+  },
+  "ipad-air-13-inch-m4": {
+    "chip": "M4 chip (8-core CPU, 9-core GPU)",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "128GB, 256GB, 512GB, 1TB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 6, 5G on cellular models (C1X modem)",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "biometrics": "Touch ID",
+    "display": "13-inch Liquid Retina, 600 nits",
+    "design": "Aluminum enclosure, 616 g (Wi-Fi)",
+    "sources": [
+      "https://www.apple.com/ipad-air/specs/"
+    ]
+  },
+  "ipad-air-11-inch-m3": {
+    "chip": "M3 chip (8-core CPU, 9-core GPU)",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "128GB, 256GB, 512GB, 1TB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 6E, Bluetooth 5.3, 5G on cellular models",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "biometrics": "Touch ID",
+    "display": "11-inch Liquid Retina, 500 nits",
+    "design": "Aluminum enclosure, 460 g (Wi-Fi)",
+    "sources": [
+      "https://support.apple.com/en-us/122241"
+    ]
+  },
+  "ipad-air-13-inch-m3": {
+    "chip": "M3 chip (8-core CPU, 9-core GPU)",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "128GB, 256GB, 512GB, 1TB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 6E, Bluetooth 5.3, 5G on cellular models",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "biometrics": "Touch ID",
+    "display": "13-inch Liquid Retina, 600 nits",
+    "design": "Aluminum enclosure, 616 g (Wi-Fi)",
+    "sources": [
+      "https://support.apple.com/en-us/122242"
+    ]
+  },
+  "ipad-pro-11-inch-m5": {
+    "chip": "M5 chip (9-core CPU on 256GB/512GB, 10-core CPU on 1TB/2TB; 10-core GPU)",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "256GB, 512GB, 1TB, 2TB",
+    "connectivity": "Thunderbolt / USB 4, Wi-Fi 7, Bluetooth 6, 5G on cellular models (C1X modem)",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "biometrics": "Face ID",
+    "display": "11-inch Ultra Retina XDR tandem OLED, ProMotion 10Hz to 120Hz",
+    "design": "Aluminum enclosure, 5.3 mm thin, 444 g (Wi-Fi)",
+    "sources": [
+      "https://www.apple.com/ipad-pro/specs/"
+    ]
+  },
+  "ipad-pro-13-inch-m5": {
+    "chip": "M5 chip (9-core CPU on 256GB/512GB, 10-core CPU on 1TB/2TB; 10-core GPU)",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "256GB, 512GB, 1TB, 2TB",
+    "connectivity": "Thunderbolt / USB 4, Wi-Fi 7, Bluetooth 6, 5G on cellular models (C1X modem)",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "biometrics": "Face ID",
+    "display": "13-inch Ultra Retina XDR tandem OLED, ProMotion 10Hz to 120Hz",
+    "design": "Aluminum enclosure, 5.1 mm thin, 579 g (Wi-Fi)",
+    "sources": [
+      "https://www.apple.com/ipad-pro/specs/"
+    ]
+  },
+  "ipad-pro-11-inch-m4": {
+    "chip": "M4 chip (9-core CPU on 256GB/512GB, 10-core CPU on 1TB/2TB; 10-core GPU)",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "256GB, 512GB, 1TB, 2TB",
+    "connectivity": "Thunderbolt / USB 4, Wi-Fi 6E, Bluetooth 5.3, 5G on cellular models",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "biometrics": "Face ID",
+    "display": "11-inch Ultra Retina XDR tandem OLED, ProMotion 10Hz to 120Hz",
+    "design": "Aluminum enclosure, 5.3 mm thin, 444 g (Wi-Fi)",
+    "sources": [
+      "https://support.apple.com/en-us/119892"
+    ]
+  },
+  "ipad-pro-13-inch-m4": {
+    "chip": "M4 chip (9-core CPU on 256GB/512GB, 10-core CPU on 1TB/2TB; 10-core GPU)",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "256GB, 512GB, 1TB, 2TB",
+    "connectivity": "Thunderbolt / USB 4, Wi-Fi 6E, Bluetooth 5.3, 5G on cellular models",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "biometrics": "Face ID",
+    "display": "13-inch Ultra Retina XDR tandem OLED, ProMotion 10Hz to 120Hz",
+    "design": "Aluminum enclosure, 5.1 mm thin, 579 g (Wi-Fi)",
+    "sources": [
+      "https://support.apple.com/en-us/119891"
+    ]
+  },
+  "ipad-mini-a20-pro": {
+    "chip": "A20 Pro chip (5-core or 6-core CPU, 7-core GPU)",
+    "display": "8.5-inch Super Retina XDR OLED, nano-texture option",
+    "camera": "12MP Wide rear; landscape 12MP Center Stage front",
+    "battery": "Up to 10 hours web or video on Wi-Fi",
+    "storage": "128GB, 256GB, 512GB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 7, Bluetooth 6, 5G on cellular models (C2 modem)",
+    "design": "Aluminum enclosure, IP67 water and dust resistance, 255 g (Wi-Fi)",
+    "audio": "Stereo audio using Acoustic Display",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://www.apple.com/ipad-mini/specs/"
+    ]
+  },
+  "ipad-mini-a17-pro": {
+    "chip": "A17 Pro chip (6-core CPU, 5-core GPU)",
+    "display": "8.3-inch Liquid Retina",
+    "camera": "12MP Wide rear; 12MP Center Stage front",
+    "storage": "128GB, 256GB, 512GB",
+    "connectivity": "USB-C (USB 3), Wi-Fi 6E, Bluetooth 5.3, 5G on cellular models",
+    "design": "Aluminum enclosure, 293 g (Wi-Fi)",
+    "biometrics": "Touch ID",
+    "sources": [
+      "https://support.apple.com/en-us/121456"
+    ]
+  },
+  "apple-watch-series-12": {
+    "chip": "S11 chip (64-bit dual-core)",
+    "display": "Always-On Retina wide-angle OLED, up to 2,000 nits",
+    "battery": "Up to 24 hours normal use; up to 38 hours Low Power Mode",
+    "storage": "64GB capacity",
+    "connectivity": "Wi-Fi, Bluetooth 5.3, 5G and LTE on cellular models, Precision L1 GPS",
+    "design": "42mm or 46mm; aluminum, titanium, or ceramic case; 50m water resistance, IP6X; from 31.5 g",
+    "health": "ECG, Blood Oxygen, temperature sensing, sleep apnea and hypertension notifications, readiness score",
+    "sources": [
+      "https://www.apple.com/apple-watch-series-12/specs/"
+    ]
+  },
+  "apple-watch-series-11": {
+    "chip": "S10 chip (64-bit dual-core)",
+    "display": "Always-On Retina wide-angle OLED, up to 2,000 nits",
+    "battery": "Up to 24 hours normal use; up to 38 hours Low Power Mode",
+    "storage": "64GB capacity",
+    "connectivity": "Wi-Fi 4, Bluetooth 5.3, cellular on cellular models, L1 GPS",
+    "design": "42mm or 46mm; aluminum or titanium case; 50m water resistance, IP6X; from 29.7 g",
+    "health": "ECG, Blood Oxygen, temperature sensing, sleep apnea and hypertension notifications",
+    "sources": [
+      "https://support.apple.com/en-us/125093"
+    ]
+  },
+  "apple-watch-series-10": {
+    "chip": "S10 SiP (64-bit dual-core)",
+    "display": "Always-On Retina wide-angle OLED, up to 2,000 nits",
+    "battery": "Up to 18 hours normal use; up to 36 hours Low Power Mode",
+    "connectivity": "Wi-Fi 4, Bluetooth 5.3, LTE on cellular models, L1 GPS",
+    "design": "42mm or 46mm; aluminum or titanium case; 50m water resistance, IP6X; from 29.3 g",
+    "health": "ECG, Blood Oxygen, temperature sensing, sleep apnea notifications",
+    "sources": [
+      "https://support.apple.com/en-us/121202"
+    ]
+  },
+  "apple-watch-ultra-4": {
+    "chip": "S11 chip (64-bit dual-core)",
+    "display": "Always-On Retina wide-angle OLED, flat sapphire crystal, up to 3,000 nits",
+    "battery": "Up to 50 hours normal use; up to 84 hours Low Power Mode",
+    "storage": "64GB capacity",
+    "connectivity": "Wi-Fi, Bluetooth 5.3, cellular, precision dual-frequency GPS, satellite communications",
+    "design": "49mm Grade 5 titanium case; 100m water resistance, IP6X; about 63 g",
+    "health": "ECG, Blood Oxygen, temperature sensing, sleep apnea and hypertension notifications, readiness score",
+    "sources": [
+      "https://www.apple.com/apple-watch-ultra-4/specs/"
+    ]
+  },
+  "apple-watch-ultra-3": {
+    "chip": "S10 chip (64-bit dual-core)",
+    "display": "Always-On Retina wide-angle OLED, flat sapphire crystal, up to 3,000 nits",
+    "battery": "Up to 42 hours normal use; up to 72 hours Low Power Mode",
+    "connectivity": "Wi-Fi 4, Bluetooth 5.3, cellular, dual-frequency GPS, satellite connectivity",
+    "design": "49mm Grade 5 titanium case; 100m water resistance, IP6X; about 61.6 g",
+    "health": "ECG, Blood Oxygen, temperature sensing, sleep apnea notifications",
+    "sources": [
+      "https://support.apple.com/en-us/125095"
+    ]
+  },
+  "apple-watch-se-3rd-generation": {
+    "chip": "S10 chip (64-bit dual-core)",
+    "display": "Always-On Retina OLED, up to 1,000 nits",
+    "battery": "Up to 18 hours normal use; up to 32 hours Low Power Mode",
+    "storage": "64GB capacity",
+    "connectivity": "Wi-Fi 4, Bluetooth 5.3, 5G and LTE on cellular models, L1 GPS",
+    "design": "40mm or 44mm aluminum case; 50m water resistance; from 26.3 g",
+    "health": "Heart rate, temperature sensing, sleep score, sleep apnea notifications",
+    "sources": [
+      "https://www.apple.com/apple-watch-se-3/specs/"
+    ]
+  },
+  "apple-watch-se-2nd-generation": {
+    "chip": "S8 SiP (64-bit dual-core)",
+    "display": "Retina LTPO OLED, up to 1,000 nits",
+    "battery": "Up to 18 hours normal use",
+    "connectivity": "Wi-Fi 4, Bluetooth 5.3, LTE on cellular models, L1 GPS",
+    "design": "40mm or 44mm aluminum case; 50m water resistance; from 26.4 g",
+    "health": "Heart rate notifications, irregular rhythm notifications, sleep stages",
+    "sources": [
+      "https://support.apple.com/en-us/111853"
+    ]
+  },
+  "airpods-5": {
+    "chip": "H2 headphone chip",
+    "battery": "Up to 4 hours with ANC (USB-C case) or 5 hours (Wireless Charging Case); up to 20 or 22 hours with case",
+    "connectivity": "Bluetooth 5.3, USB-C charging",
+    "design": "Open-ear design, IP57 dust, sweat, and water resistance, 4.3 g each",
+    "audio": "Active Noise Cancellation, Adaptive Audio, Transparency, Conversation Awareness, Personalized Spatial Audio, Adaptive EQ",
+    "sources": [
+      "https://www.apple.com/airpods-5/specs/"
+    ]
+  },
+  "airpods-4": {
+    "chip": "H2 headphone chip",
+    "battery": "Up to 5 hours listening; up to 30 hours with case (ANC model: up to 4 hours with ANC, up to 20 hours with case)",
+    "connectivity": "Bluetooth 5.3, USB-C charging",
+    "design": "Open-ear design, IP54 dust, sweat, and water resistance, 4.3 g each",
+    "audio": "Personalized Spatial Audio, Adaptive EQ, Voice Isolation; Active Noise Cancellation on ANC model",
+    "sources": [
+      "https://support.apple.com/en-us/121203",
+      "https://support.apple.com/en-us/121204"
+    ]
+  },
+  "airpods-pro-3rd-generation": {
+    "chip": "H2 headphone chip",
+    "battery": "Up to 8 hours with ANC; up to 24 hours with MagSafe Charging Case",
+    "connectivity": "Bluetooth 5.3, MagSafe Charging Case (USB-C)",
+    "design": "In-ear with silicone tips (XXS to L), IP57 dust, sweat, and water resistance, 5.55 g each",
+    "audio": "Active Noise Cancellation, Adaptive Audio, Transparency, Personalized Spatial Audio, Adaptive EQ",
+    "health": "Heart rate sensing during workouts, Hearing Test, Hearing Aid, Hearing Protection",
+    "sources": [
+      "https://www.apple.com/airpods-pro/specs/"
+    ]
+  },
+  "airpods-pro-2nd-generation": {
+    "chip": "H2 headphone chip",
+    "battery": "Up to 6 hours listening; up to 30 hours with MagSafe Charging Case",
+    "connectivity": "Bluetooth 5.3, MagSafe Charging Case (USB-C)",
+    "design": "In-ear with silicone tips (XS to L), IP54 dust, sweat, and water resistance, 5.3 g each",
+    "audio": "Pro-level Active Noise Cancellation, Adaptive Audio, Transparency, Personalized Spatial Audio",
+    "health": "Hearing Test, Hearing Aid, Hearing Protection",
+    "sources": [
+      "https://support.apple.com/en-us/111834"
+    ]
+  },
+  "airpods-max-2": {
+    "chip": "H2 headphone chip (each ear cup)",
+    "battery": "Up to 20 hours with Active Noise Cancellation",
+    "connectivity": "Bluetooth 5.3, USB-C charging",
+    "design": "Over-ear with Digital Crown, Smart Case, 386.2 g",
+    "audio": "Active Noise Cancellation, Adaptive Audio, Transparency, Personalized Spatial Audio, lossless audio via USB-C",
+    "sources": [
+      "https://www.apple.com/airpods-max/specs/"
+    ]
+  },
+  "airpods-max-usb-c": {
+    "chip": "H1 headphone chip (each ear cup)",
+    "battery": "Up to 20 hours with Active Noise Cancellation",
+    "connectivity": "Bluetooth 5.0, USB-C charging",
+    "design": "Over-ear with Digital Crown, Smart Case, 386.2 g",
+    "audio": "Active Noise Cancellation, Transparency, Personalized Spatial Audio, lossless audio via USB-C",
+    "sources": [
+      "https://support.apple.com/en-us/121205"
+    ]
+  },
+  "apple-tv-4k-4th-generation": {
+    "chip": "A19 chip",
+    "storage": "128GB",
+    "connectivity": "HDMI 2.1, Gigabit Ethernet, Wi-Fi 7, Bluetooth 6, Thread",
+    "design": "Compact set-top box with far-field microphones, 217 g",
+    "audio": "4K Dolby Vision, HDR10+, Dolby Atmos; Siri Remote with USB-C and Precision Finding",
+    "sources": [
+      "https://www.apple.com/apple-tv-4k/specs/"
+    ]
+  },
+  "apple-tv-4k-3rd-generation": {
+    "chip": "A15 Bionic chip",
+    "storage": "64GB (Wi-Fi) or 128GB (Wi-Fi + Ethernet)",
+    "connectivity": "HDMI 2.1, Wi-Fi 6, Bluetooth 5.0; Gigabit Ethernet and Thread on Wi-Fi + Ethernet model",
+    "design": "Compact set-top box, 208 g (Wi-Fi) or 214 g (Wi-Fi + Ethernet)",
+    "audio": "4K Dolby Vision, HDR10+, Dolby Atmos",
+    "sources": [
+      "https://support.apple.com/en-us/111839"
+    ]
+  },
+  "homepod-2nd-generation": {
+    "connectivity": "802.11n Wi-Fi, Bluetooth 5.0, Thread, Ultra Wideband",
+    "design": "5.6 inches wide, 6.6 inches tall, 2.3 kg",
+    "audio": "4-inch woofer, five horn-loaded tweeters, Spatial Audio with Dolby Atmos, stereo pair",
+    "health": "Temperature and humidity sensing, Sound Recognition for smoke and CO alarms",
+    "sources": [
+      "https://www.apple.com/homepod-2nd-generation/specs/"
+    ]
+  },
+  "homepod-mini-2": {
+    "connectivity": "Wi-Fi 6E, Bluetooth 6, Thread, Ultra Wideband",
+    "design": "3.3 inches tall, 3.9 inches wide, 335 g",
+    "audio": "Full-range driver, dual passive radiators, 360-degree sound, stereo pair, surround sound with Apple TV 4K",
+    "health": "Temperature and humidity sensing, Sound Recognition for smoke and CO alarms",
+    "sources": [
+      "https://www.apple.com/homepod-mini/specs/"
+    ]
+  },
+  "apple-homeview": {
+    "chip": "A18 chip",
+    "display": "7-inch square Liquid Retina touch display, 500 nits",
+    "camera": "12MP Center Stage camera",
+    "connectivity": "USB-C, Wi-Fi 6E, Bluetooth 6, Thread",
+    "design": "Tabletop speaker base (952 g) or wall-mounted (286 g)",
+    "audio": "Spatial Audio with Dolby Atmos; two full-range drivers plus woofer on tabletop model",
+    "health": "Temperature and humidity sensing, Sound Recognition for smoke and CO alarms",
+    "sources": [
+      "https://www.apple.com/apple-homeview/specs/"
+    ]
+  },
+  "apple-vision-pro-m5": {
+    "chip": "M5 chip (10-core CPU, 10-core GPU) + R1 chip",
+    "display": "Micro-OLED 3D display system, 23 million pixels, up to 120Hz",
+    "camera": "Stereoscopic 3D main camera system for spatial photos and video",
+    "battery": "Up to 2.5 hours general use; up to 3 hours video playback",
+    "storage": "16GB unified memory; 256GB, 512GB, 1TB",
+    "connectivity": "Wi-Fi 6, Bluetooth 5.3",
+    "design": "Dual Knit Band, 750 to 800 g (external battery 353 g)",
+    "audio": "Spatial Audio with dynamic head tracking",
+    "biometrics": "Optic ID",
+    "sources": [
+      "https://www.apple.com/apple-vision-pro/specs/"
+    ]
+  },
+  "apple-vision-pro": {
+    "chip": "M2 chip (8-core CPU, 10-core GPU) + R1 chip",
+    "display": "Micro-OLED 3D display system, 23 million pixels, up to 100Hz",
+    "camera": "Stereoscopic 3D main camera system for spatial photos and video",
+    "battery": "Up to 2 hours general use; up to 2.5 hours video watching",
+    "storage": "16GB unified memory; 256GB, 512GB, 1TB",
+    "connectivity": "Wi-Fi 6, Bluetooth 5.3",
+    "audio": "Spatial Audio with dynamic head tracking",
+    "biometrics": "Optic ID",
+    "sources": [
+      "https://support.apple.com/en-us/117810"
+    ]
+  },
+  "studio-display-2026": {
+    "display": "27-inch 5K Retina, 600 nits, 60Hz, nano-texture option",
+    "camera": "12MP Center Stage camera with Desk View",
+    "connectivity": "2x Thunderbolt 5 (96W host charging), 2x USB-C",
+    "design": "Tilt-adjustable stand, 6.3 kg",
+    "audio": "Six-speaker system with Spatial Audio, three-mic array",
+    "sources": [
+      "https://www.apple.com/studio-display/specs/"
+    ]
+  },
+  "studio-display-xdr": {
+    "display": "27-inch 5K Retina XDR, mini-LED with 2,304 dimming zones, up to 2,000 nits peak HDR, 120Hz Adaptive Sync",
+    "camera": "12MP Center Stage camera with Desk View",
+    "connectivity": "2x Thunderbolt 5 (140W host charging), 2x USB-C",
+    "design": "Tilt- and height-adjustable stand, 8.5 kg",
+    "audio": "Six-speaker system with Spatial Audio, three-mic array",
+    "sources": [
+      "https://www.apple.com/studio-display-xdr/specs/"
+    ]
+  },
+  "studio-display": {
+    "display": "27-inch 5K Retina, 600 nits, nano-texture option",
+    "camera": "12MP Center Stage camera",
+    "connectivity": "1x Thunderbolt 3 upstream (96W host charging), 3x USB-C",
+    "design": "Tilt-adjustable stand, 6.3 kg",
+    "audio": "Six-speaker system with Spatial Audio, three-mic array",
+    "sources": [
+      "https://support.apple.com/en-us/111890"
+    ]
+  },
+  "airtag-2nd-generation": {
+    "battery": "User-replaceable CR2032 coin cell, more than a year",
+    "connectivity": "Bluetooth, second-generation Ultra Wideband, NFC",
+    "design": "31.9 mm diameter, IP67 water and dust resistance, 11.8 g",
+    "audio": "Built-in speaker, 50% louder than previous AirTag",
+    "sources": [
+      "https://www.apple.com/airtag/"
+    ]
+  },
+  "apple-pencil-pro": {
+    "connectivity": "Bluetooth, magnetic pairing and charging",
+    "design": "166 mm long, 8.9 mm diameter, 19.15 g",
+    "features": "Squeeze, barrel roll, haptic feedback, hover, double tap, Find My",
+    "sources": [
+      "https://support.apple.com/en-us/120123"
+    ]
+  },
+  "apple-pencil-usb-c": {
+    "connectivity": "Bluetooth, USB-C pairing and charging",
+    "design": "155 mm long, 8.9 mm diameter, 20.5 g, magnetic attachment",
+    "features": "Pixel-perfect precision, tilt sensitivity, hover; no pressure sensitivity",
+    "sources": [
+      "https://support.apple.com/en-us/121318"
+    ]
+  },
+  "magic-keyboard-for-ipad-air": {
+    "connectivity": "Smart Connector, USB-C pass-through charging",
+    "design": "Cantilever design, white or black",
+    "features": "14-key function row, large glass trackpad, 1 mm key travel",
+    "sources": [
+      "https://support.apple.com/en-us/122272"
+    ]
+  },
+  "magic-keyboard-for-ipad-pro-m4": {
+    "connectivity": "Smart Connector, USB-C pass-through charging",
+    "design": "Aluminum hinge, cantilever design, white or black",
+    "features": "Backlit keys, larger glass trackpad with haptic feedback, 14-key function row",
+    "sources": [
+      "https://support.apple.com/en-us/120136"
+    ]
+  },
+  "magic-keyboard-folio": {
+    "connectivity": "Smart Connector",
+    "design": "Two-piece detachable design with adjustable stand",
+    "features": "14-key function row, click-anywhere trackpad, 1 mm key travel",
+    "sources": [
+      "https://support.apple.com/en-us/111845"
+    ]
+  },
+  "iphone-air-magsafe-battery": {
+    "battery": "Up to 65 percent additional charge to iPhone Air",
+    "connectivity": "MagSafe, USB-C (can charge smaller accessories)",
+    "design": "Thin and light, designed exclusively for iPhone Air",
+    "features": "Up to 12W fast wireless charging on the go",
+    "sources": [
+      "https://support.apple.com/en-us/125312"
+    ]
+  },
+  "magsafe-charger-25w": {
+    "connectivity": "MagSafe, Qi2",
+    "features": "Up to 25W wireless charging",
+    "sources": [
+      "https://www.apple.com/newsroom/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/"
+    ]
+  },
+  "apple-polishing-cloth": {
+    "design": "Soft, non-abrasive microfiber",
+    "features": "Safe for nano-texture glass; cleans Apple displays",
+    "sources": [
+      "https://www.apple.com/shop/product/mlh74am/a/polishing-cloth"
+    ]
+  }
+}

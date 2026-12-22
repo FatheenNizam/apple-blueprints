@@ -4,16 +4,20 @@ import {
   buildComparePath,
   buildCompareProductModel,
   buildCompareRows,
+  getCompareDefaultSlotCount,
   getCompareShareUrl,
+  fitCompareSlugsToCount,
+  getQualifyingCompareDeal,
   getDefaultCompareSlugs,
   getComparePickerGroups,
   getSuggestedCompareProducts,
+  isComparePresetActive,
   normalizeCompareSlugs,
   parseCompareProductSlugs,
+  readCompareIsMobileViewport,
   replaceCompareSlug,
   resolveComparePresets,
   serializeCompareSearch,
-  swapCompareSlugs,
 } from "../src/compareCatalog.js";
 
 const NOW = new Date("2026-12-21T12:00:00Z");
@@ -81,6 +85,16 @@ const catalog = [
     description: "The latest MacBook Air.",
   }),
   product({
+    slug: "macbook-air-15-inch-m5",
+    productName: "MacBook Air 15-inch (M5)",
+    productLine: "MacBook Air",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-03-11",
+    currentPriceUsd: 1499,
+    description: "The latest 15-inch MacBook Air.",
+  }),
+  product({
     slug: "macbook-pro-14-inch-m6",
     productName: "MacBook Pro 14-inch (M6)",
     productLine: "MacBook Pro",
@@ -121,6 +135,16 @@ const catalog = [
     description: "The latest iPad Pro.",
   }),
   product({
+    slug: "ipad-a16",
+    productName: "iPad (A16)",
+    productLine: "iPad",
+    status: "released",
+    availability: "current",
+    releasedDate: "2025-03-12",
+    currentPriceUsd: 349,
+    description: "The latest iPad.",
+  }),
+  product({
     slug: "apple-watch-series-12",
     productName: "Apple Watch Series 12",
     productLine: "Apple Watch Series",
@@ -139,6 +163,56 @@ const catalog = [
     releasedDate: "2026-09-18",
     currentPriceUsd: 799,
     description: "The latest Apple Watch Ultra.",
+  }),
+  product({
+    slug: "apple-watch-se-3rd-generation",
+    productName: "Apple Watch SE (3rd generation)",
+    productLine: "Apple Watch SE",
+    status: "released",
+    availability: "current",
+    releasedDate: "2025-09-19",
+    currentPriceUsd: 249,
+    description: "The latest Apple Watch SE.",
+  }),
+  product({
+    slug: "airpods-5",
+    productName: "AirPods 5",
+    productLine: "AirPods",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-09-18",
+    currentPriceUsd: 129,
+    description: "The latest AirPods.",
+  }),
+  product({
+    slug: "airpods-pro-3rd-generation",
+    productName: "AirPods Pro (3rd generation)",
+    productLine: "AirPods Pro",
+    status: "released",
+    availability: "current",
+    releasedDate: "2025-09-19",
+    currentPriceUsd: 249,
+    description: "The latest AirPods Pro.",
+  }),
+  product({
+    slug: "airpods-max-2",
+    productName: "AirPods Max 2",
+    productLine: "AirPods Max",
+    status: "released",
+    availability: "current",
+    releasedDate: "2026-04-01",
+    currentPriceUsd: 549,
+    description: "The latest AirPods Max.",
+  }),
+  product({
+    slug: "iphone-15",
+    productName: "iPhone 15",
+    productLine: "iPhone",
+    status: "released",
+    availability: "discontinued",
+    releasedDate: "2023-09-22",
+    launchPriceUsd: 829,
+    description: "The iPhone before iPhone 16.",
   }),
   product({
     slug: "iphone-13",
@@ -179,33 +253,80 @@ test("query parsing keeps unique slugs and caps the comparison at three products
 test("duplicate slug handling refuses a second copy of the same product", () => {
   assert.deepEqual(replaceCompareSlug(["iphone-17", ""], 1, "iphone-17", 2), ["iphone-17"]);
   assert.deepEqual(replaceCompareSlug(["iphone-17", "iphone-16"], 1, "iphone-air", 2), ["iphone-17", "iphone-air"]);
-  assert.deepEqual(swapCompareSlugs(["iphone-17", "iphone-16"], 0, 1), ["iphone-16", "iphone-17"]);
 });
 
 test("presets resolve against the live catalog and skip missing products", () => {
   const presets = resolveComparePresets(catalog);
   assert.deepEqual(
     presets.map((preset) => preset.id),
-    ["iphone-generations", "iphone-17-air", "macbook-air-pro", "ipad-air-pro", "watch-ultra"],
+    ["iphones", "macbooks", "ipads", "apple-watch", "airpods"],
   );
-  assert.deepEqual(presets[0].slugs, ["iphone-17", "iphone-16"]);
-  assert.deepEqual(presets[1].slugs, ["iphone-17", "iphone-air"]);
-  assert.deepEqual(presets[2].slugs, ["macbook-air-13-inch-m5", "macbook-pro-14-inch-m6"]);
-  assert.deepEqual(presets[3].slugs, ["ipad-air-11-inch-m4", "ipad-pro-11-inch-m5"]);
-  assert.deepEqual(presets[4].slugs, ["apple-watch-series-12", "apple-watch-ultra-4"]);
-  assert.deepEqual(getDefaultCompareSlugs(catalog), ["iphone-17", "iphone-16"]);
+  assert.deepEqual(
+    presets.map((preset) => preset.label),
+    ["iPhones", "MacBooks", "iPads", "Apple Watch", "AirPods"],
+  );
+  assert.deepEqual(presets[0].slugs, ["iphone-17", "iphone-air", "iphone-16"]);
+  assert.deepEqual(presets[1].slugs, ["macbook-air-13-inch-m5", "macbook-air-15-inch-m5", "macbook-pro-14-inch-m6"]);
+  assert.deepEqual(presets[2].slugs, ["ipad-air-11-inch-m4", "ipad-pro-11-inch-m5", "ipad-a16"]);
+  assert.deepEqual(presets[3].slugs, ["apple-watch-series-12", "apple-watch-ultra-4", "apple-watch-se-3rd-generation"]);
+  assert.deepEqual(presets[4].slugs, ["airpods-5", "airpods-pro-3rd-generation", "airpods-max-2"]);
+  assert.deepEqual(getDefaultCompareSlugs(catalog), ["iphone-17", "iphone-air"]);
+  assert.deepEqual(getDefaultCompareSlugs(catalog, { count: 2 }), ["iphone-17", "iphone-air"]);
+  assert.deepEqual(getDefaultCompareSlugs(catalog, { count: 3 }), ["iphone-17", "iphone-air", "iphone-16"]);
   assert.equal(
     resolveComparePresets(catalog.filter((item) => item.fields.slug !== "iphone-air")).some(
-      (preset) => preset.id === "iphone-17-air",
+      (preset) => preset.id === "iphones",
     ),
     false,
   );
+  assert.equal(isComparePresetActive(presets[0].slugs, ["iphone-17", "iphone-air", "iphone-16"], 3), true);
+  assert.equal(isComparePresetActive(presets[0].slugs, ["iphone-17", "iphone-air"], 2), true);
+  assert.equal(isComparePresetActive(presets[0].slugs, ["iphone-17", "iphone-16"], 2), false);
 });
 
-test("named iPhone 17 vs Air preset falls back to the latest models on those lines", () => {
+test("responsive defaults keep the first two products on mobile and the full iPhone lineup on desktop", () => {
+  assert.equal(getCompareDefaultSlotCount(true), 2);
+  assert.equal(getCompareDefaultSlotCount(false), 3);
+  assert.equal(
+    readCompareIsMobileViewport({
+      matchMedia: (query) => ({ matches: query === "(max-width: 767px)" }),
+    }),
+    true,
+  );
+  assert.equal(
+    readCompareIsMobileViewport({
+      matchMedia: () => ({ matches: false }),
+    }),
+    false,
+  );
+  assert.equal(readCompareIsMobileViewport({ innerWidth: 390 }), true);
+  assert.equal(readCompareIsMobileViewport({ innerWidth: 1440 }), false);
+
+  const withoutAir = catalog.filter((item) => item.fields.slug !== "iphone-air");
+  assert.deepEqual(getDefaultCompareSlugs(withoutAir, { count: 3 }), [
+    "macbook-air-13-inch-m5",
+    "macbook-air-15-inch-m5",
+    "macbook-pro-14-inch-m6",
+  ]);
+});
+
+test("viewport fitting always returns exactly two or three distinct products", () => {
+  assert.deepEqual(fitCompareSlugsToCount(catalog, [], 2), ["iphone-17", "iphone-air"]);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, [], 3), ["iphone-17", "iphone-air", "iphone-16"]);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, ["iphone-17", "iphone-16"], 2), ["iphone-17", "iphone-16"]);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, ["iphone-17", "iphone-16"], 3), ["iphone-17", "iphone-16", "iphone-air"]);
+  assert.deepEqual(fitCompareSlugsToCount(catalog, ["iphone-17", "iphone-16", "iphone-air"], 2), [
+    "iphone-17",
+    "iphone-16",
+  ]);
+  assert.equal(fitCompareSlugsToCount(catalog, ["iphone-17"], 3).length, 3);
+  assert.equal(new Set(fitCompareSlugsToCount(catalog, ["macbook-air-13-inch-m5", "macbook-pro-14-inch-m6"], 3)).size, 3);
+});
+
+test("iPhone lineup falls back to the latest numbered models when iPhone 17 is missing", () => {
   const withoutNamed = catalog.filter((item) => item.fields.slug !== "iphone-17");
-  const preset = resolveComparePresets(withoutNamed).find((item) => item.id === "iphone-17-air");
-  assert.deepEqual(preset.slugs, ["iphone-16", "iphone-air"]);
+  const preset = resolveComparePresets(withoutNamed).find((item) => item.id === "iphones");
+  assert.deepEqual(preset.slugs, ["iphone-16", "iphone-air", "iphone-15"]);
 });
 
 test("comparison models reuse paired pills, unlocked USD prices, and release cycle verdicts", () => {
@@ -251,8 +372,98 @@ test("comparison models reuse paired pills, unlocked USD prices, and release cyc
   const rows = buildCompareRows([latest, rumored]);
   assert.deepEqual(
     rows.map((row) => row.id),
-    ["buyers-guide", "release", "announced", "product-line", "overview", "features", "sources"],
+    ["buyers-guide", "chip", "display", "camera", "battery", "storage", "connectivity", "design", "biometrics", "features", "sources"],
   );
+  assert.equal(latest.specs.chip.includes("A19"), true);
+  assert.equal(rumored.specs.chip, undefined);
+});
+
+test("compare rows omit empty spec sections and keep a dash for missing cells", () => {
+  const airpods = buildCompareProductModel(
+    {
+      sys: { id: "airpods-5" },
+      fields: {
+        slug: "airpods-5",
+        productName: "AirPods 5",
+        productLine: "AirPods",
+        status: "released",
+        availability: "current",
+        releasedDate: "2026-09-18",
+        currentPriceUsd: 129,
+        features: ["Active Noise Cancellation"],
+      },
+    },
+    catalog,
+    NOW,
+  );
+  const olderAirpods = buildCompareProductModel(
+    {
+      sys: { id: "airpods-4" },
+      fields: {
+        slug: "airpods-4",
+        productName: "AirPods 4",
+        productLine: "AirPods",
+        status: "released",
+        availability: "current",
+        releasedDate: "2024-09-20",
+        currentPriceUsd: 129,
+        features: ["Personalized Spatial Audio"],
+      },
+    },
+    catalog,
+    NOW,
+  );
+  const unknown = buildCompareProductModel(
+    {
+      sys: { id: "mystery-device" },
+      fields: {
+        slug: "mystery-device",
+        productName: "Mystery Device",
+        productLine: "Accessory",
+        status: "released",
+        availability: "current",
+        releasedDate: "2026-01-01",
+        features: ["Fallback highlight"],
+      },
+    },
+    catalog,
+    NOW,
+  );
+
+  assert.deepEqual(
+    buildCompareRows([airpods, olderAirpods]).map((row) => row.id),
+    ["buyers-guide", "chip", "battery", "connectivity", "design", "audio", "features"],
+  );
+  assert.equal(airpods.specs.camera, undefined);
+  assert.equal(airpods.specs.health, undefined);
+  assert.deepEqual(
+    buildCompareRows([unknown]).map((row) => row.id),
+    ["buyers-guide", "features"],
+  );
+  assert.deepEqual(unknown.specs, {});
+});
+
+test("qualifying refurbished deals must be active, in stock, and below the catalog starting price", () => {
+  const product = {
+    fields: {
+      slug: "macbook-air-13-inch-m5",
+      startingPrice: 1299,
+      currentPriceUsd: 1299,
+    },
+  };
+  const deals = [
+    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: true, currentPrice: 1099 },
+    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: true, currentPrice: 1399 },
+    { productSlug: "macbook-air-13-inch-m5", status: "expired", inStock: true, currentPrice: 999 },
+    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: false, currentPrice: 899 },
+  ];
+
+  const deal = getQualifyingCompareDeal(product, deals);
+  assert.equal(deal.price, 1099);
+  assert.equal(deal.savings, 200);
+  assert.equal(deal.label, "Refurbished from $1,099 · Save $200");
+  assert.equal(deal.href, "/deals");
+  assert.equal(getQualifyingCompareDeal(product, deals.slice(1)), null);
 });
 
 test("same-line suggestions prefer neighboring generations", () => {

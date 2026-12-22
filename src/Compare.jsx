@@ -3,27 +3,26 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import {
   COMPARE_HEADING,
   COMPARE_INTRO,
-  COMPARE_MAX_SLOTS,
-  COMPARE_MIN_SLOTS,
+  COMPARE_MOBILE_MEDIA_QUERY,
   buildComparePath,
   buildCompareProductModel,
   buildCompareRows,
+  COMPARE_EMPTY_VALUE,
+  COMPARE_SPEC_ROWS,
+  fitCompareSlugsToCount,
   getCompareCategoryOptions,
+  getCompareDefaultSlotCount,
   getComparePickerGroups,
-  getCompareShareUrl,
-  getCompareSlotCount,
-  getDefaultCompareSlugs,
-  getSuggestedCompareProducts,
+  isComparePresetActive,
   parseCompareProductSlugs,
+  readCompareIsMobileViewport,
   replaceCompareSlug,
   resolveComparePresets,
   resolveCompareProducts,
-  swapCompareSlugs,
 } from "./compareCatalog";
 import { getProductDetailPath } from "./catalogView";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
-import { ProductAvailabilityPills } from "./ProductCommercial";
 
 export function Compare({ products }) {
   const catalog = products ?? [];
@@ -33,61 +32,48 @@ export function Compare({ products }) {
   const onCompareHome = location.pathname === "/compare" || location.pathname === "/compare/";
   const querySlugs = parseCompareProductSlugs(searchParams.toString());
   const presets = useMemo(() => resolveComparePresets(catalog), [catalog]);
-  const defaultSlugs = useMemo(() => getDefaultCompareSlugs(catalog), [catalog]);
-  const selectedProducts = useMemo(() => resolveCompareProducts(catalog, querySlugs), [catalog, querySlugs]);
-  const selectedSlugs = selectedProducts.map((product) => product.fields.slug);
-  const [requestedSlots, setRequestedSlots] = useState(COMPARE_MIN_SLOTS);
-  const [copyState, setCopyState] = useState("idle");
-  const [openPicker, setOpenPicker] = useState(null);
-  const slotCount = getCompareSlotCount(
-    selectedSlugs.length,
-    Math.max(requestedSlots, querySlugs.length || COMPARE_MIN_SLOTS),
+  const [isMobileViewport, setIsMobileViewport] = useState(() => readCompareIsMobileViewport());
+  const slotCount = getCompareDefaultSlotCount(isMobileViewport);
+  const activeSlugs = useMemo(
+    () => fitCompareSlugsToCount(catalog, querySlugs, slotCount),
+    [catalog, querySlugs, slotCount],
   );
+  const selectedProducts = useMemo(() => resolveCompareProducts(catalog, activeSlugs), [catalog, activeSlugs]);
+  const selectedSlugs = selectedProducts.map((product) => product.fields.slug);
+  const [openPicker, setOpenPicker] = useState(null);
   const models = useMemo(
     () => selectedProducts.map((product) => buildCompareProductModel(product, catalog)),
     [catalog, selectedProducts],
   );
   const rows = useMemo(() => buildCompareRows(models), [models]);
   const slots = Array.from({ length: slotCount }, (_, index) => selectedProducts[index] ?? null);
-  const showSuggestions = selectedProducts.length === 1;
-  const suggestions = useMemo(
-    () =>
-      showSuggestions ? getSuggestedCompareProducts(selectedProducts[0], catalog, { excludeSlugs: selectedSlugs }) : [],
-    [catalog, selectedProducts, selectedSlugs, showSuggestions],
-  );
 
   useEffect(() => {
-    if (!onCompareHome || catalog.length === 0 || querySlugs.length > 0 || defaultSlugs.length === 0) {
-      return;
-    }
-
-    navigate(buildComparePath(defaultSlugs), { replace: true });
-  }, [catalog.length, defaultSlugs, navigate, onCompareHome, querySlugs.length]);
-
-  useEffect(() => {
-    if (!onCompareHome || querySlugs.length === 0) {
-      return;
-    }
-
-    if (selectedSlugs.join(",") !== querySlugs.join(",")) {
-      navigate(buildComparePath(selectedSlugs), { replace: true });
-    }
-  }, [navigate, onCompareHome, querySlugs, selectedSlugs]);
-
-  useEffect(() => {
-    if (copyState === "idle") {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return undefined;
     }
 
-    const timeoutId = window.setTimeout(() => setCopyState("idle"), 2000);
-    return () => window.clearTimeout(timeoutId);
-  }, [copyState]);
+    const media = window.matchMedia(COMPARE_MOBILE_MEDIA_QUERY);
+    const syncViewport = () => setIsMobileViewport(media.matches);
+    syncViewport();
+    media.addEventListener("change", syncViewport);
+    return () => media.removeEventListener("change", syncViewport);
+  }, []);
 
-  const updateSlugs = (nextSlugs, nextSlotCount = slotCount) => {
-    const normalized = nextSlugs.filter(Boolean);
-    setRequestedSlots(getCompareSlotCount(normalized.length, nextSlotCount));
+  useEffect(() => {
+    if (!onCompareHome || catalog.length === 0 || activeSlugs.length === 0) {
+      return;
+    }
+
+    if (activeSlugs.join(",") !== querySlugs.join(",")) {
+      navigate(buildComparePath(activeSlugs), { replace: true });
+    }
+  }, [activeSlugs, catalog.length, navigate, onCompareHome, querySlugs]);
+
+  const updateSlugs = (nextSlugs) => {
+    const fitted = fitCompareSlugsToCount(catalog, nextSlugs, slotCount);
     if (onCompareHome) {
-      navigate(buildComparePath(normalized), { replace: true });
+      navigate(buildComparePath(fitted), { replace: true });
     }
   };
 
@@ -98,42 +84,12 @@ export function Compare({ products }) {
       slug,
       slotCount,
     );
-    updateSlugs(next, slotCount);
+    updateSlugs(next);
     setOpenPicker(null);
-  };
-
-  const handleRemove = (index) => {
-    const next = slots.map((product) => product?.fields?.slug || "").filter((_, slotIndex) => slotIndex !== index);
-    const remaining = next.filter(Boolean);
-    const nextCount = remaining.length <= COMPARE_MIN_SLOTS ? COMPARE_MIN_SLOTS : remaining.length;
-    updateSlugs(remaining, nextCount);
-    setOpenPicker(null);
-  };
-
-  const handleSwap = () => {
-    if (selectedSlugs.length < 2) {
-      return;
-    }
-
-    updateSlugs(swapCompareSlugs(selectedSlugs, 0, 1), slotCount);
-  };
-
-  const handleAddSlot = () => {
-    setRequestedSlots(COMPARE_MAX_SLOTS);
-  };
-
-  const handleCopyLink = async () => {
-    const shareUrl = getCompareShareUrl(selectedSlugs, window.location.origin);
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopyState("copied");
-    } catch {
-      setCopyState("error");
-    }
   };
 
   const applyPreset = (preset) => {
-    updateSlugs(preset.slugs, Math.max(COMPARE_MIN_SLOTS, preset.slugs.length));
+    updateSlugs(preset.slugs);
     setOpenPicker(null);
   };
 
@@ -144,36 +100,12 @@ export function Compare({ products }) {
           <h2>{COMPARE_HEADING}</h2>
           <p>{COMPARE_INTRO}</p>
         </div>
-        <div className="compare-toolbar">
-          <button
-            type="button"
-            className="compare-toolbar-button"
-            onClick={handleCopyLink}
-            disabled={selectedSlugs.length === 0}
-          >
-            {copyState === "copied" ? "Copied" : "Copy link"}
-          </button>
-          {selectedSlugs.length >= 2 && (
-            <button type="button" className="compare-toolbar-button" onClick={handleSwap}>
-              Swap
-            </button>
-          )}
-          {slotCount < COMPARE_MAX_SLOTS && (
-            <button type="button" className="compare-toolbar-button" onClick={handleAddSlot}>
-              Add product
-            </button>
-          )}
-          <span className="visually-hidden" aria-live="polite">
-            {copyState === "copied" ? "Comparison link copied" : ""}
-            {copyState === "error" ? "Unable to copy comparison link" : ""}
-          </span>
-        </div>
       </div>
 
       {presets.length > 0 && (
         <ul className="compare-presets" aria-label="Quick comparisons">
           {presets.map((preset) => {
-            const active = preset.slugs.join(",") === selectedSlugs.join(",");
+            const active = isComparePresetActive(preset.slugs, selectedSlugs, slotCount);
             return (
               <li key={preset.id}>
                 <button
@@ -190,104 +122,59 @@ export function Compare({ products }) {
         </ul>
       )}
 
-      {showSuggestions && suggestions.length > 0 && (
-        <div className="compare-suggestions">
-          <p className="compare-suggestions-label">Compare with a similar model</p>
-          <ul className="compare-presets" aria-label="Suggested comparisons">
-            {suggestions.map((product) => (
-              <li key={product.fields.slug}>
-                <button type="button" className="compare-preset" onClick={() => handleSelect(1, product.fields.slug)}>
-                  {product.fields.productName}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <div className={`compare-board cols-${slotCount}`} data-columns={slotCount}>
-        <div className="compare-slot-row">
+        <div className="compare-grid compare-hero-grid">
           {slots.map((product, index) => (
-            <CompareSlot
-              key={`slot-${index}`}
-              index={index}
-              product={product}
-              catalog={catalog}
-              excludeSlugs={selectedSlugs.filter((slug) => slug !== product?.fields?.slug)}
-              open={openPicker === index}
-              onToggle={() => setOpenPicker((current) => (current === index ? null : index))}
-              onClose={() => setOpenPicker(null)}
-              onSelect={(slug) => handleSelect(index, slug)}
-              onRemove={() => handleRemove(index)}
-              canRemove={Boolean(product) || slotCount > COMPARE_MIN_SLOTS}
-            />
+            <div className="compare-column" key={`column-${index}`}>
+              <CompareSlot
+                index={index}
+                product={product}
+                catalog={catalog}
+                excludeSlugs={selectedSlugs.filter((slug) => slug !== product?.fields?.slug)}
+                open={openPicker === index}
+                onToggle={() => setOpenPicker((current) => (current === index ? null : index))}
+                onClose={() => setOpenPicker(null)}
+                onSelect={(slug) => handleSelect(index, slug)}
+              />
+              {product ? (
+                <CompareHeaderCard product={product} model={models[index]} />
+              ) : (
+                <span className="compare-empty-header">Choose a product</span>
+              )}
+            </div>
           ))}
         </div>
 
-        {models.length >= 1 && (
-          <div className={`compare-table-wrap${slotCount === 3 ? " is-scrollable" : ""}`}>
-            {slotCount === 3 && <p className="compare-scroll-hint">Swipe to see 3rd product →</p>}
-            <table className="compare-table">
-              <caption className="visually-hidden">Side by side product comparison</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="compare-row-label">
-                    Product
-                  </th>
-                  {slots.map((product, index) => (
-                    <th key={`head-${index}`} scope="col">
-                      {product ? (
-                        <CompareHeaderCard product={product} model={models[index]} />
-                      ) : (
-                        <span className="compare-empty-header">Choose a product</span>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id}>
-                    <th scope="row" className="compare-row-label">
-                      {row.label}
-                    </th>
-                    {slots.map((product, index) => (
-                      <td key={`${row.id}-${index}`}>
-                        {models[index] ? (
-                          <CompareCell rowId={row.id} model={models[index]} />
-                        ) : (
-                          <span className="compare-missing">Select a product</span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
+        {models.length >= 1 &&
+          rows.map((row) => (
+            <section className="compare-section" key={row.id} aria-labelledby={`compare-section-${row.id}`}>
+              <h3 className="compare-section-heading" id={`compare-section-${row.id}`}>
+                {row.label}
+              </h3>
+              <div className="compare-grid">
+                {slots.map((product, index) => (
+                  <div className="compare-spec-cell" key={`${row.id}-${index}`}>
+                    {models[index] ? (
+                      <CompareCell rowId={row.id} model={models[index]} />
+                    ) : (
+                      <span className="compare-missing">Select a product</span>
+                    )}
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              </div>
+            </section>
+          ))}
       </div>
     </div>
   );
 }
 
-function CompareSlot({
-  index,
-  product,
-  catalog,
-  excludeSlugs,
-  open,
-  onToggle,
-  onClose,
-  onSelect,
-  onRemove,
-  canRemove,
-}) {
+function CompareSlot({ index, product, catalog, excludeSlugs, open, onToggle, onClose, onSelect }) {
   const slotNumber = index + 1;
 
   return (
     <div className="compare-slot">
-      <p className="compare-slot-label">Product {slotNumber}</p>
+      <p className="compare-slot-label visually-hidden">Product {slotNumber}</p>
       <button
         type="button"
         className="compare-slot-trigger"
@@ -295,15 +182,11 @@ function CompareSlot({
         aria-haspopup="listbox"
         onClick={onToggle}
       >
-        {product ? product.fields.productName : "Choose a product"}
+        <span className="compare-slot-trigger-label">
+          {product ? product.fields.productName : "Choose a product"}
+        </span>
+        <CompareChevron />
       </button>
-      <div className="compare-slot-actions">
-        {canRemove && (
-          <button type="button" className="compare-text-button" onClick={onRemove}>
-            Remove
-          </button>
-        )}
-      </div>
       {open && (
         <ComparePicker
           catalog={catalog}
@@ -420,6 +303,14 @@ function ComparePicker({ catalog, excludeSlugs, selectedSlug, onSelect, onClose 
   );
 }
 
+function CompareChevron() {
+  return (
+    <svg className="compare-slot-trigger-chevron" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
+      <path d="M1.2 1.4 6 6.2 10.8 1.4" />
+    </svg>
+  );
+}
+
 function CompareHeaderCard({ product, model }) {
   const location = useLocation();
   const imageUrl = model?.imageUrl;
@@ -440,26 +331,7 @@ function CompareHeaderCard({ product, model }) {
       <Link className="compare-header-title" to={detailPath}>
         {model.name}
       </Link>
-      <CompareStatusPills model={model} />
       {model.priceLabel ? <p className="compare-header-price">{model.priceLabel}</p> : null}
-    </div>
-  );
-}
-
-function CompareStatusPills({ model }) {
-  const badge = model?.badge;
-  if (!badge) {
-    return null;
-  }
-
-  if (badge.field === "availability") {
-    return <ProductAvailabilityPills pills={badge.pills} label={badge.label} />;
-  }
-
-  return (
-    <div className={`product-status-label ${badge.tone}-product`}>
-      {badge.dot && <span className="product-status-dot" aria-hidden="true" />}
-      <span className="product-status-label-text">{badge.label}</span>
     </div>
   );
 }
@@ -471,42 +343,34 @@ function CompareCell({ rowId, model }) {
         {model.verdictLabel ? (
           <span className={`verdict-pill verdict-${model.verdict}`}>{model.verdictLabel}</span>
         ) : null}
-        {model.cycleContext ? <p>{model.cycleContext}</p> : <p className="compare-missing">No cycle details yet</p>}
-      </div>
-    );
-  }
-
-  if (rowId === "release") {
-    return (
-      <div className="compare-stack">
-        <p>{model.releaseDateLabel || "Not listed"}</p>
+        <p>{model.releaseDateLabel || COMPARE_EMPTY_VALUE}</p>
         {model.releaseAgeLabel ? <p className="compare-muted">{model.releaseAgeLabel}</p> : null}
+        {model.cycleContext ? <p>{model.cycleContext}</p> : null}
       </div>
     );
   }
 
-  if (rowId === "announced") {
-    return <p>{model.announcedDateLabel || "Not listed"}</p>;
-  }
+  if (rowId === "active-deals") {
+    if (!model.deal) {
+      return <p className="compare-missing">{COMPARE_EMPTY_VALUE}</p>;
+    }
 
-  if (rowId === "product-line") {
     return (
-      <div className="compare-stack">
-        <p>{model.categoryLabel || model.productLine || "Not listed"}</p>
-        {model.productLine && model.productLine !== model.categoryLabel ? (
-          <p className="compare-muted">{model.productLine}</p>
-        ) : null}
-      </div>
+      <p>
+        <Link className="compare-deal-link" to={model.deal.href}>
+          {model.deal.label}
+        </Link>
+      </p>
     );
   }
 
-  if (rowId === "overview") {
-    return <p>{model.description || "Not listed"}</p>;
+  if (COMPARE_SPEC_ROWS.some((row) => row.id === rowId)) {
+    return <p>{model.specs?.[rowId] || COMPARE_EMPTY_VALUE}</p>;
   }
 
   if (rowId === "features") {
     if (!model.features.length) {
-      return <p className="compare-missing">Not listed</p>;
+      return <p className="compare-missing">{COMPARE_EMPTY_VALUE}</p>;
     }
 
     return (
@@ -520,7 +384,7 @@ function CompareCell({ rowId, model }) {
 
   if (rowId === "sources") {
     if (!model.sources.length) {
-      return <p className="compare-missing">Not listed</p>;
+      return <p className="compare-missing">{COMPARE_EMPTY_VALUE}</p>;
     }
 
     return (

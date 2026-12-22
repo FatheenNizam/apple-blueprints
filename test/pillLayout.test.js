@@ -28,14 +28,36 @@ test("status, availability, and verdict pills size to their text", async () => {
   }
 });
 
-test("compare column pills stay left-aligned and hug their labels", async () => {
+test("compare Buyer's Guide pills stay left-aligned and hug their labels", async () => {
   const scss = await readFile(join(root, "src/index.scss"), "utf8");
-  const comparePillRule = scss.match(
-    /\.compare-header-card \.product-status-label,[\s\S]*?\.compare-guide-cell \.verdict-pill\s*\{([\s\S]*?)\n\}/,
-  );
+  const comparePillRule = scss.match(/\.compare-guide-cell \.verdict-pill\s*\{([\s\S]*?)\n\}/);
 
   assert.ok(comparePillRule, "missing compare pill sizing rule");
   assert.match(comparePillRule[1], /align-self:\s*flex-start/);
   assert.match(comparePillRule[1], /width:\s*fit-content/);
   assert.match(comparePillRule[1], /max-width:\s*100%/);
+});
+
+test("compare picker labels truncate with an ellipsis", async () => {
+  const scss = await readFile(join(root, "src/index.scss"), "utf8");
+  const trigger = scss.match(/\.compare-slot-trigger\s*\{([\s\S]*?)\n\}/g)?.at(-1) ?? "";
+  const label = ruleBody(scss, ".compare-slot-trigger-label");
+  const chevron = ruleBody(scss, ".compare-slot-trigger-chevron");
+
+  assert.match(trigger, /display:\s*flex/);
+  assert.match(trigger, /justify-content:\s*space-between/);
+  assert.match(trigger, /gap:\s*8px/);
+  assert.match(trigger, /overflow:\s*hidden/);
+  assert.match(label, /min-width:\s*0/);
+  assert.match(label, /overflow:\s*hidden/);
+  assert.match(label, /text-overflow:\s*ellipsis/);
+  assert.match(label, /white-space:\s*nowrap/);
+  assert.match(chevron, /flex-shrink:\s*0/);
+});
+
+test("compare header prices use regular font weight", async () => {
+  const scss = await readFile(join(root, "src/index.scss"), "utf8");
+  const price = ruleBody(scss, ".compare-header-price");
+
+  assert.match(price, /font-weight:\s*400/);
 });

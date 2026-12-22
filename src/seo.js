@@ -24,7 +24,7 @@ export const DEFAULT_DESCRIPTION = "Track rumored, announced, and released Apple
 export const BUYERS_GUIDE_DESCRIPTION = "See what's good to buy today and what's worth waiting for.";
 export const EXPLORE_DESCRIPTION = "Browse Apple products by category, budget, or what's coming next.";
 export const COMPARE_DESCRIPTION =
-  "Compare two or three Apple products side by side by price, status, and release timing.";
+  "Compare Apple products side by side across specs, deals, and Buyer's Guide timing.";
 export const DEALS_DESCRIPTION =
   "See verified Apple deals with current prices, original prices, and plain-language buying guidance.";
 export const NOT_FOUND_TITLE = "Page not found | Apple Blueprints";

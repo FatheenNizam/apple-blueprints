@@ -9,7 +9,7 @@ export function CatalogSkeleton({ view }) {
   const intro = isDeals
     ? "See verified Apple deals with the current price, the original price, and whether now is a good time to buy."
     : isCompare
-      ? "Pick two or three Apple products and review price, status, and release timing side by side."
+      ? "Compare Apple products side by side across specs, deals, and Buyer's Guide timing."
       : isExplore
         ? "Browse Apple products by category, budget, or what's coming next."
         : isBuyGuide
@@ -43,7 +43,7 @@ export function CatalogSkeleton({ view }) {
         <div className="catalog-skeleton-card" />
         <div className="catalog-skeleton-card" />
         <div className="catalog-skeleton-card" />
-        <div className="catalog-skeleton-card" />
+        {!isCompare && <div className="catalog-skeleton-card" />}
       </div>
       <span className="visually-hidden">Loading products</span>
     </div>

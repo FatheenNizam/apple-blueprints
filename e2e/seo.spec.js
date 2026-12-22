@@ -56,7 +56,7 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   await expect(page).toHaveTitle("Compare Apple Products | Apple Blueprints");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://appleblueprints.com/compare");
   expect(await readMeta(page, 'meta[name="description"]')).toBe(
-    "Compare two or three Apple products side by side by price, status, and release timing.",
+    "Compare Apple products side by side across specs, deals, and Buyer's Guide timing.",
   );
   expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/compare");
   expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
