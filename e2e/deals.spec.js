@@ -154,6 +154,30 @@ for (const viewport of viewports) {
         if (viewport.name === "desktop") expect(columns).toBe(3);
         if (viewport.name === "tablet") expect(columns).toBe(2);
         if (viewport.name === "mobile") expect(columns).toBe(1);
+        await page.getByRole("tab", { name: "All Deals" }).click();
+        await expect(page.locator(".deals-card").nth(columns)).toBeVisible();
+        const rowAlignment = await page.locator(".deals-card").evaluateAll((cards, columnCount) => {
+          const rows = [];
+          for (let index = 0; index < cards.length; index += columnCount) {
+            const row = cards.slice(index, index + columnCount);
+            if (row.length < 2) continue;
+            const tops = (selector) => row.map((card) => Math.round(card.querySelector(selector).getBoundingClientRect().top));
+            const spread = (values) => Math.max(...values) - Math.min(...values);
+            rows.push({
+              price: spread(tops(".deals-card-price")),
+              retailer: spread(tops(".deals-card-meta")),
+              cta: spread(tops(".deals-cta")),
+              footer: spread(tops(".deals-card-footer")),
+            });
+          }
+          return rows;
+        }, columns);
+        for (const row of rowAlignment) {
+          expect(row.price).toBeLessThanOrEqual(2);
+          expect(row.retailer).toBeLessThanOrEqual(2);
+          expect(row.cta).toBeLessThanOrEqual(2);
+          expect(row.footer).toBeLessThanOrEqual(2);
+        }
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
         expect(contentfulRequests).toEqual([]);
@@ -162,6 +186,9 @@ for (const viewport of viewports) {
         await page.screenshot({
           path: `${ARTIFACTS}/deals-${viewport.name}-${colorScheme}.png`,
           fullPage: false,
+        });
+        await page.locator(".deals-grid").screenshot({
+          path: `${ARTIFACTS}/deals-grid-${viewport.name}-${colorScheme}.png`,
         });
       });
     });

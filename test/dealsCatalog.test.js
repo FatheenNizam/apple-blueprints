@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   formatCompactVerifiedAge,
   formatDealConfiguration,
@@ -90,6 +93,24 @@ test("deal card helpers format prices, configuration, retailers, and compact ver
     formatDealConfiguration("14-inch MacBook Pro Apple M5 Pro chip with 15-Core CPU and 16-Core GPU - Silver", "MacBook Pro 14-inch (M5 Pro / M5 Max)"),
     "Apple M5 Pro chip with 15-Core CPU and 16-Core GPU · Silver",
   );
+  assert.equal(
+    formatDealConfiguration(
+      "Apple Watch SE 3 GPS+Cellular, 40mm Starlight Aluminum Case with M/L Starlight Sport Band",
+      "Apple Watch SE (3rd generation)",
+    ),
+    "GPS + Cellular · 40mm Starlight Aluminum Case with M/L Starlight Sport Band",
+  );
+  assert.equal(
+    formatDealConfiguration("24-inch iMac Apple M4 Chip with 8-Core CPU and 8-Core GPU - Silver", "iMac (M4)"),
+    "24-inch · Apple M4 Chip with 8-Core CPU and 8-Core GPU · Silver",
+  );
+  assert.equal(
+    formatDealConfiguration(
+      "24-inch iMac Apple M4 Chip with 10-Core CPU and 10-Core GPU, Gigabit Ethernet- Silver",
+      "iMac (M4)",
+    ),
+    "24-inch · Apple M4 Chip with 10-Core CPU and 10-Core GPU · Gigabit Ethernet · Silver",
+  );
   assert.equal(getRetailerShortName({ retailerId: "apple-refurbished-us", displayName: "Apple Certified Refurbished" }), "Apple");
   assert.equal(getRetailerShortName({ retailerId: "best-buy-us", displayName: "Best Buy" }), "Best Buy");
   assert.equal(retailerCommunicatesCondition("Apple Certified Refurbished", "refurbished"), true);
@@ -97,4 +118,23 @@ test("deal card helpers format prices, configuration, retailers, and compact ver
   assert.equal(formatCompactVerifiedAge("2026-12-22T05:00:00.000Z", Date.parse("2026-12-22T15:00:00.000Z")), "Verified 10h ago");
   assert.equal(formatCompactVerifiedAge("2026-12-22T14:48:00.000Z", Date.parse("2026-12-22T15:00:00.000Z")), "Verified 12m ago");
   assert.equal(formatCompactVerifiedAge("2026-12-20T15:00:00.000Z", Date.parse("2026-12-22T15:00:00.000Z")), "Verified 2d ago");
+});
+
+test("formatted deal configurations drop repeated product names, stray numbers, and edge dots", async () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const deals = JSON.parse(await readFile(join(root, "src/data/deals.json"), "utf8")).deals;
+  const catalog = JSON.parse(await readFile(join(root, "src/generated/catalog-data.json"), "utf8"));
+  const productsBySlug = new Map(catalog.products.items.map((product) => [product.fields.slug, product]));
+
+  assert.equal(deals.length, 172);
+  for (const deal of deals) {
+    const product = productsBySlug.get(deal.productSlug);
+    const name = product.fields.productName;
+    const formatted = formatDealConfiguration(deal.configuration.summary, name);
+    const core = name.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    assert.equal(formatted.startsWith("·") || formatted.endsWith("·"), false, formatted);
+    assert.doesNotMatch(formatted, /^\d+\s/, formatted);
+    assert.doesNotMatch(formatted, new RegExp(`(?:^|\\s)${core.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s|$)`, "i"), formatted);
+    assert.doesNotMatch(formatted, /GPS\+Cellular/i, formatted);
+  }
 });

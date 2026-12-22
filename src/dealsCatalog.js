@@ -152,19 +152,48 @@ function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function productNameCore(productName) {
+  return String(productName || "")
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .trim();
+}
+
 function configurationNamePrefixes(productName) {
   const name = String(productName || "").trim();
   if (!name) {
     return [];
   }
 
-  const withoutGeneration = name.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const withoutGeneration = productNameCore(name);
   const prefixes = new Set([name, withoutGeneration, `Apple ${name}`, `Apple ${withoutGeneration}`]);
   const sizeMatch = withoutGeneration.match(/^(.+?)\s+(\d+(?:\.\d+)?-inch)$/i);
   if (sizeMatch) {
     prefixes.add(`${sizeMatch[2]} ${sizeMatch[1]}`);
   }
+
+  const ordinal = name.match(/\((\d+)(?:st|nd|rd|th)\s+generation\)/i);
+  if (ordinal) {
+    prefixes.add(`${withoutGeneration} ${ordinal[1]}`);
+    prefixes.add(`${name} ${ordinal[1]}`);
+  }
+
   return [...prefixes].filter(Boolean).sort((left, right) => right.length - left.length);
+}
+
+function stripRepeatedProductName(text, productName) {
+  const cores = [...new Set([productNameCore(productName), productNameCore(productName).replace(/^Apple\s+/i, "")])]
+    .filter((core) => core.length >= 3)
+    .sort((left, right) => right.length - left.length);
+
+  let next = text;
+  for (const core of cores) {
+    const pattern = new RegExp(`(?:^|\\s)${escapeRegExp(core)}(?=\\s|$|[-–,])`, "i");
+    if (pattern.test(next)) {
+      next = next.replace(pattern, " ").replace(/\s+/g, " ").trim();
+      break;
+    }
+  }
+  return next;
 }
 
 export function formatDealConfiguration(summary, productName) {
@@ -182,7 +211,13 @@ export function formatDealConfiguration(summary, productName) {
     }
   }
 
+  text = stripRepeatedProductName(text, productName);
+
   return text
+    .replace(/^(\d+(?:\.\d+)?-inch)\s+/i, "$1 · ")
+    .replace(/\bGPS\+Cellular\b/gi, "GPS + Cellular")
+    .replace(/\bWi-Fi\+Cellular\b/gi, "Wi-Fi + Cellular")
+    .replace(/\bEthernet-\s+/gi, "Ethernet · ")
     .replace(/\s+[-–—]\s+/g, " · ")
     .replace(/,\s+/g, " · ")
     .replace(/(?:\s*·\s*){2,}/g, " · ")
