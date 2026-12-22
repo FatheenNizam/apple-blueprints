@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { DEFAULT_SNAPSHOT_PATH, getSnapshotProducts, readCatalogSnapshot } from "./read-catalog-snapshot.js";
 
 export const SITE_ORIGIN = "https://appleblueprints.com";
 export const STATIC_SITEMAP_PATHS = ["/", "/buyers-guide", "/explore"];
@@ -37,39 +38,19 @@ export function getContentfulConfig(env = {}) {
   return { space, accessToken, environment };
 }
 
-export async function fetchProductSitemapPaths(env = {}, fetchImpl = fetch) {
-  const config = getContentfulConfig(env);
-  if (!config) {
-    return [];
-  }
-
-  const url = new URL(`https://cdn.contentful.com/spaces/${config.space}/environments/${config.environment}/entries`);
-  url.searchParams.set("content_type", "product");
-  url.searchParams.set("limit", "1000");
-  url.searchParams.set("select", "fields.slug");
-
-  const response = await fetchImpl(url, {
-    headers: {
-      Authorization: `Bearer ${config.accessToken}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Contentful sitemap request failed with ${response.status}`);
-  }
-
-  const data = await response.json();
-  return (data.items ?? [])
+export async function fetchProductSitemapPaths({ snapshot, snapshotPath = DEFAULT_SNAPSHOT_PATH } = {}) {
+  const catalog = snapshot ?? (await readCatalogSnapshot(snapshotPath));
+  return getSnapshotProducts(catalog)
     .map((item) => item?.fields?.slug)
     .filter(Boolean)
     .map((slug) => `/product/${slug}`);
 }
 
-export async function collectSitemapPaths(env = {}, fetchImpl = fetch) {
+export async function collectSitemapPaths({ snapshot, snapshotPath = DEFAULT_SNAPSHOT_PATH } = {}) {
   const paths = [...STATIC_SITEMAP_PATHS];
 
   try {
-    const productPaths = await fetchProductSitemapPaths(env, fetchImpl);
+    const productPaths = await fetchProductSitemapPaths({ snapshot, snapshotPath });
     paths.push(...productPaths);
   } catch (error) {
     console.warn(`Sitemap product URLs skipped: ${error.message}`);
@@ -78,8 +59,8 @@ export async function collectSitemapPaths(env = {}, fetchImpl = fetch) {
   return paths;
 }
 
-export async function writeSitemap({ outFile, env = {}, fetchImpl = fetch } = {}) {
-  const paths = await collectSitemapPaths(env, fetchImpl);
+export async function writeSitemap({ outFile, snapshot, snapshotPath = DEFAULT_SNAPSHOT_PATH } = {}) {
+  const paths = await collectSitemapPaths({ snapshot, snapshotPath });
   const xml = buildSitemapXml(paths);
   await mkdir(dirname(outFile), { recursive: true });
   await writeFile(outFile, xml, "utf8");

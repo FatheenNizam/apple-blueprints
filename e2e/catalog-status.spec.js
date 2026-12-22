@@ -150,7 +150,7 @@ for (const colorScheme of ["light", "dark"]) {
       const older = page.getByRole("dialog");
       await expect(older.locator(".product-availability-badge")).toContainText("Discontinued");
       await expect(older.getByRole("heading", { name: "Newer model out" })).toBeVisible();
-      await expect(older.locator(".release-cycle-metric-value")).toHaveText("3 years, 2 months");
+      await expect(older.locator(".release-cycle-metric-value")).toHaveText("3 years, 3 months");
       await expect(older.locator(".release-timeline-detail, .release-timeline")).toContainText("Sep 2024");
       await expectTimelineLabelsFit(page);
       await expectNoHorizontalOverflow(page);

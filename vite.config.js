@@ -1,10 +1,8 @@
 import { resolve } from "node:path";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig } from "vite";
 import { writeSitemap } from "./scripts/sitemap.js";
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
-
+export default defineConfig(() => {
   return {
     root: "src",
     publicDir: resolve(process.cwd(), "public"),
@@ -14,7 +12,6 @@ export default defineConfig(({ mode }) => {
         async closeBundle() {
           await writeSitemap({
             outFile: resolve(process.cwd(), "src/dist/sitemap.xml"),
-            env,
           });
         },
       },
