@@ -419,12 +419,14 @@ function pickPaddedCompareProduct(products, selectedSlugs) {
 
 export function fitCompareSlugsToCount(products, slugs, count = COMPARE_MIN_SLOTS) {
   const limit = Math.min(COMPARE_MAX_SLOTS, Math.max(COMPARE_MIN_SLOTS, Number(count) || COMPARE_MIN_SLOTS));
-  const next = normalizeCompareSlugs(slugs, { max: COMPARE_MAX_SLOTS }).slice(0, limit);
+  const next = normalizeCompareSlugs(slugs, { max: COMPARE_MAX_SLOTS });
   if (next.length === 0) {
     return getDefaultCompareSlugs(products, { count: limit });
   }
 
-  while (next.length < limit) {
+  // Keep a full 3-product selection even when the viewport only shows 2 columns.
+  const target = Math.min(COMPARE_MAX_SLOTS, Math.max(limit, next.length));
+  while (next.length < target) {
     const companion = pickPaddedCompareProduct(products, next);
     const slug = String(companion?.fields?.slug || "")
       .trim()
@@ -709,9 +711,16 @@ export function replaceCompareSlug(slugs, index, nextSlug, slotCount = COMPARE_M
     return current.filter(Boolean);
   }
 
+  if (current[index] === normalizedNext) {
+    return normalizeCompareSlugs(current);
+  }
+
   const duplicateIndex = current.findIndex((slug, slugIndex) => slugIndex !== index && slug === normalizedNext);
   if (duplicateIndex >= 0) {
-    return current.filter(Boolean);
+    const previous = current[index] || "";
+    current[index] = normalizedNext;
+    current[duplicateIndex] = previous;
+    return normalizeCompareSlugs(current);
   }
 
   current[index] = normalizedNext;
