@@ -4206,12 +4206,18 @@ td {
 
 .compare-slot-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: 148px repeat(2, minmax(0, 1fr));
+  box-sizing: border-box;
+  padding-inline: 1px;
+  gap: 0;
 }
 
 .compare-board.cols-3 .compare-slot-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 148px repeat(3, minmax(0, 1fr));
+}
+
+.compare-slot-spacer {
+  min-width: 0;
 }
 
 .compare-slot {
@@ -4492,12 +4498,6 @@ td {
   }
 }
 
-@media (max-width: $tabletBreakpoint) {
-  .compare-board.cols-3 .compare-slot-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: $mobileBreakpoint) {
   .compare-header {
     align-items: stretch;
@@ -4506,6 +4506,12 @@ td {
   .compare-slot-row,
   .compare-board.cols-3 .compare-slot-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 15px;
+    gap: 12px;
+  }
+
+  .compare-slot-spacer {
+    display: none;
   }
 
   .compare-board.cols-3 .compare-scroll-hint {

@@ -228,6 +228,7 @@ export function Compare({ products }) {
 
       <div className={`compare-board cols-${slotCount}`} data-columns={slotCount}>
         <div className="compare-slot-row">
+          <div className="compare-slot-spacer" aria-hidden="true" />
           {slots.map((product, index) => (
             <CompareSlot
               key={`slot-${index}`}

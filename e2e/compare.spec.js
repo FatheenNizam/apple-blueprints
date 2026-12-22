@@ -101,6 +101,38 @@ async function expectEqualProductColumnWidths(page) {
   await expectEqualWidths(widths.slots, "slot");
 }
 
+async function expectPickerColumnsAlignWithTable(page) {
+  const alignment = await page.evaluate(() => {
+    const slots = [...document.querySelectorAll(".compare-slot")];
+    const columns = [...document.querySelectorAll(".compare-table thead th")].filter(
+      (cell) => !cell.classList.contains("compare-row-label") && getComputedStyle(cell).display !== "none",
+    );
+    return slots.map((slot, index) => {
+      const slotBox = slot.getBoundingClientRect();
+      const columnBox = columns[index]?.getBoundingClientRect();
+      return {
+        slotLeft: slotBox.left,
+        slotWidth: slotBox.width,
+        columnLeft: columnBox?.left ?? null,
+        columnWidth: columnBox?.width ?? null,
+      };
+    });
+  });
+
+  expect(alignment.length).toBeGreaterThan(1);
+  for (const [index, column] of alignment.entries()) {
+    expect(column.columnLeft, `missing table column for picker ${index + 1}`).not.toBeNull();
+    expect(
+      Math.abs(column.slotLeft - column.columnLeft),
+      `picker ${index + 1} left ${column.slotLeft.toFixed(2)} vs column ${column.columnLeft.toFixed(2)}`,
+    ).toBeLessThanOrEqual(2);
+    expect(
+      Math.abs(column.slotWidth - column.columnWidth),
+      `picker ${index + 1} width ${column.slotWidth.toFixed(2)} vs column ${column.columnWidth.toFixed(2)}`,
+    ).toBeLessThanOrEqual(2);
+  }
+}
+
 async function expectNoClippedCompareContent(page) {
   const clipped = await page.evaluate(() => {
     const nodes = [
@@ -143,9 +175,31 @@ test("compare default state loads a live preset with paired pills and unlocked p
   await expect(page.getByRole("rowheader", { name: "Buyer's Guide" })).toBeVisible();
   await expect(page.getByRole("rowheader", { name: "Release Date & Age" })).toBeVisible();
   await expectEqualProductColumnWidths(page);
+  await expectPickerColumnsAlignWithTable(page);
   await expectNoClippedCompareContent(page);
   await expectNoHorizontalOverflow(page);
   expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("product pickers align with the comparison table columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.goto("/compare?products=iphone-17,iphone-16");
+  await waitForCompare(page);
+  await expect(page.locator(".compare-slot")).toHaveCount(2);
+  await expectPickerColumnsAlignWithTable(page);
+
+  await page.goto("/compare?products=iphone-17,iphone-16,iphone-air");
+  await waitForCompare(page);
+  await expect(page.locator(".compare-slot")).toHaveCount(3);
+  await expectPickerColumnsAlignWithTable(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/compare?products=iphone-17,iphone-16");
+  await waitForCompare(page);
+  await expect(page.locator(".compare-slot")).toHaveCount(2);
+  await expect(page.locator(".compare-slot-spacer")).toBeHidden();
+  await expectPickerColumnsAlignWithTable(page);
 });
 
 test("compare defaults to three products on desktop and two on mobile without query params", async ({ page }) => {
@@ -158,6 +212,7 @@ test("compare defaults to three products on desktop and two on mobile without qu
   await expect(page.locator(".compare-slot")).toHaveCount(3);
   await expect(page).toHaveURL(/products=iphone-17(?:,|%2C)iphone-16(?:,|%2C)iphone-air/);
   await expectEqualProductColumnWidths(page);
+  await expectPickerColumnsAlignWithTable(page);
   await expectNoHorizontalOverflow(page);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -284,6 +339,9 @@ for (const viewport of viewports) {
         await expect(page.locator(".product-availability-badge", { hasText: "Latest model" }).first()).toBeVisible();
         await expect(page.locator(".product-availability-badge", { hasText: "Older gen" }).first()).toBeVisible();
         await expectEqualProductColumnWidths(page);
+        if (viewport.name === "desktop") {
+          await expectPickerColumnsAlignWithTable(page);
+        }
         await expectNoClippedCompareContent(page);
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
@@ -299,6 +357,9 @@ for (const viewport of viewports) {
         await waitForCompare(page);
         await expect(page.locator(".compare-header-title")).toHaveCount(3);
         await expectEqualProductColumnWidths(page);
+        if (viewport.name === "desktop") {
+          await expectPickerColumnsAlignWithTable(page);
+        }
         await expectNoClippedCompareContent(page);
         await expectNoHorizontalOverflow(page);
 
