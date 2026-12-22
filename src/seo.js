@@ -20,11 +20,14 @@ import { getProductImageUrl } from "./productFacts.js";
 
 export const SITE_ORIGIN = "https://appleblueprints.com";
 export const SITE_NAME = "Apple Blueprints";
+export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+export const DEFAULT_OG_IMAGE_WIDTH = "1200";
+export const DEFAULT_OG_IMAGE_HEIGHT = "630";
+export const DEFAULT_OG_IMAGE_ALT = SITE_NAME;
 export const DEFAULT_DESCRIPTION = "Track rumored, announced, and released Apple products by year.";
 export const BUYERS_GUIDE_DESCRIPTION = "See what's good to buy today and what's worth waiting for.";
 export const EXPLORE_DESCRIPTION = "Browse Apple products by category, budget, or what's coming next.";
-export const COMPARE_DESCRIPTION =
-  "Compare Apple products side by side across specs, deals, and Buyer's Guide timing.";
+export const COMPARE_DESCRIPTION = "Compare Apple products side by side across specs, deals, and Buyer's Guide timing.";
 export const DEALS_DESCRIPTION =
   "See verified Apple deals with current prices, original prices, and plain-language buying guidance.";
 export const NOT_FOUND_TITLE = "Page not found | Apple Blueprints";
@@ -213,7 +216,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       description: NOT_FOUND_DESCRIPTION,
       canonicalUrl: getCanonicalUrl(path),
       robots: "noindex,follow",
-      imageUrl: "",
+      imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [],
       ogType: "website",
     };
@@ -226,9 +229,13 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       trimMetaDescription(product?.fields?.description) ||
       `${name} release status, rumors, and details on Apple Blueprints.`;
     const canonicalUrl = `${SITE_ORIGIN}/product/${slug}`;
-    const imageUrl = getProductImageUrl(product);
+    const productImageUrl = getProductImageUrl(product);
+    const imageUrl = productImageUrl || DEFAULT_OG_IMAGE;
     const jsonLd = product
-      ? [getProductJsonLd(product, { canonicalUrl, imageUrl }), getBreadcrumbJsonLd(product, { canonicalUrl })]
+      ? [
+          getProductJsonLd(product, { canonicalUrl, imageUrl: productImageUrl }),
+          getBreadcrumbJsonLd(product, { canonicalUrl }),
+        ]
       : [];
 
     return {
@@ -248,7 +255,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       description: BUYERS_GUIDE_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${BUYERS_GUIDE_PATH}`,
       robots: "index,follow",
-      imageUrl: "",
+      imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [],
       ogType: "website",
     };
@@ -260,7 +267,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       description: EXPLORE_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${EXPLORE_PATH}`,
       robots: "index,follow",
-      imageUrl: "",
+      imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [getExploreJsonLd()],
       ogType: "website",
     };
@@ -272,7 +279,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       description: COMPARE_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${COMPARE_PATH}`,
       robots: "index,follow",
-      imageUrl: "",
+      imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [getCompareJsonLd()],
       ogType: "website",
     };
@@ -284,7 +291,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       description: DEALS_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${DEALS_PATH}`,
       robots: "index,follow",
-      imageUrl: "",
+      imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [getDealsJsonLd()],
       ogType: "website",
     };
@@ -295,7 +302,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
     description: DEFAULT_DESCRIPTION,
     canonicalUrl: `${SITE_ORIGIN}/`,
     robots: "index,follow",
-    imageUrl: "",
+    imageUrl: DEFAULT_OG_IMAGE,
     jsonLd: [],
     ogType: "website",
   };
@@ -358,6 +365,10 @@ export function applyRouteSeo(seo) {
   upsertMeta("property", "og:url", seo.canonicalUrl);
   upsertMeta("property", "og:site_name", SITE_NAME);
   upsertMeta("property", "og:image", seo.imageUrl || "");
+  const usesDefaultOgImage = seo.imageUrl === DEFAULT_OG_IMAGE;
+  upsertMeta("property", "og:image:width", usesDefaultOgImage ? DEFAULT_OG_IMAGE_WIDTH : "");
+  upsertMeta("property", "og:image:height", usesDefaultOgImage ? DEFAULT_OG_IMAGE_HEIGHT : "");
+  upsertMeta("property", "og:image:alt", seo.imageUrl ? (usesDefaultOgImage ? DEFAULT_OG_IMAGE_ALT : seo.title) : "");
   upsertMeta("name", "twitter:card", seo.imageUrl ? "summary_large_image" : "summary");
   upsertMeta("name", "twitter:title", seo.title);
   upsertMeta("name", "twitter:description", seo.description);

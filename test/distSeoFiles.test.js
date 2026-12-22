@@ -37,8 +37,27 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   const dealsSnapshot = await readFile(join(dist, "deals-data.json"), "utf8");
   assert.match(dealsSnapshot, /"deals"/);
   assert.equal(manifest.name, "Apple Blueprints");
+  assert.deepEqual(
+    manifest.icons.map((icon) => icon.src),
+    [
+      "/icons/android-chrome-192x192.png",
+      "/icons/android-chrome-512x512.png",
+      "/icons/icon-192.png",
+      "/icons/icon-512.png",
+    ],
+  );
   assert.equal(existsSync(join(dist, "favicon.ico")), true);
   assert.equal(existsSync(join(dist, "icons/android-chrome-192x192.png")), true);
+  assert.equal(existsSync(join(dist, "icons/icon-192.png")), true);
+  assert.equal(existsSync(join(dist, "icons/icon-512.png")), true);
+  assert.equal(existsSync(join(dist, "og-image.png")), true);
+  assert.equal(existsSync(join(dist, "brand-mark.png")), true);
+  assert.match(html, /property="og:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(exploreHtml, /property="og:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(compareHtml, /property="og:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(dealsHtml, /property="og:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
   assert.equal(existsSync(join(dist, "_headers")), true);
   assert.equal(existsSync(join(dist, "_redirects")), true);
   const redirects = await readFile(join(dist, "_redirects"), "utf8");

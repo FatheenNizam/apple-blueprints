@@ -32,6 +32,9 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
     "Track rumored, announced, and released Apple products by year.",
   );
   expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/");
+  expect(await readMeta(page, 'meta[property="og:image"]')).toBe("https://appleblueprints.com/og-image.png");
+  expect(await readMeta(page, 'meta[name="twitter:image"]')).toBe("https://appleblueprints.com/og-image.png");
+  expect(await readMeta(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
 
   await page.goto("/buyers-guide");
   await expect(page).toHaveTitle("Buyer's Guide | Apple Blueprints");
@@ -42,6 +45,8 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   expect(await readMeta(page, 'meta[name="description"]')).toBe(
     "See what's good to buy today and what's worth waiting for.",
   );
+  expect(await readMeta(page, 'meta[property="og:image"]')).toBe("https://appleblueprints.com/og-image.png");
+  expect(await readMeta(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
 
   await page.goto("/explore");
   await expect(page).toHaveTitle("Explore Apple Products | Apple Blueprints");
@@ -51,6 +56,9 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   );
   expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/explore");
   expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
+  expect(await readMeta(page, 'meta[property="og:image"]')).toBe("https://appleblueprints.com/og-image.png");
+  expect(await readMeta(page, 'meta[name="twitter:image"]')).toBe("https://appleblueprints.com/og-image.png");
+  expect(await readMeta(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
 
   await page.goto("/compare");
   await expect(page).toHaveTitle("Compare Apple Products | Apple Blueprints");
@@ -60,6 +68,8 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   );
   expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/compare");
   expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
+  expect(await readMeta(page, 'meta[property="og:image"]')).toBe("https://appleblueprints.com/og-image.png");
+  expect(await readMeta(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
 
   await page.goto("/deals");
   await expect(page).toHaveTitle("Apple Deals | Apple Blueprints");
@@ -69,6 +79,8 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   );
   expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/deals");
   expect(await readMeta(page, 'meta[property="og:type"]')).toBe("website");
+  expect(await readMeta(page, 'meta[property="og:image"]')).toBe("https://appleblueprints.com/og-image.png");
+  expect(await readMeta(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
 });
 
 test("archived MagSafe charger slug redirects to the published product", async ({ page }) => {
@@ -121,6 +133,10 @@ test("product routes update the document title after catalog data loads", async 
     "href",
     "https://appleblueprints.com/product/iphone-18-pro",
   );
+  const productOgImage = await readMeta(page, 'meta[property="og:image"]');
+  expect(productOgImage).toBeTruthy();
+  expect(productOgImage).not.toBe("https://appleblueprints.com/og-image.png");
+  expect(await readMeta(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
 });
 
 test("catalog loading skeleton reserves space before product data arrives", async ({ page }) => {
@@ -214,8 +230,18 @@ test("production build emits robots.txt, sitemap.xml, favicon, and manifest", as
     expect(productHtml).toContain('rel="canonical" href="https://appleblueprints.com/product/iphone-18-pro"');
   }
   expect(manifest.name).toBe("Apple Blueprints");
+  expect(manifest.icons.map((icon) => icon.src)).toEqual([
+    "/icons/android-chrome-192x192.png",
+    "/icons/android-chrome-512x512.png",
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+  ]);
   expect(existsSync(resolve(dist, "favicon.ico"))).toBeTruthy();
   expect(existsSync(resolve(dist, "icons/android-chrome-192x192.png"))).toBeTruthy();
+  expect(existsSync(resolve(dist, "icons/icon-192.png"))).toBeTruthy();
+  expect(existsSync(resolve(dist, "icons/icon-512.png"))).toBeTruthy();
+  expect(existsSync(resolve(dist, "og-image.png"))).toBeTruthy();
+  expect(existsSync(resolve(dist, "brand-mark.png"))).toBeTruthy();
   expect(readFileSync(resolve(dist, "_redirects"), "utf8")).toContain(
     "/product/magsafe-charger-25w-qi2  /product/magsafe-charger-25w  301",
   );

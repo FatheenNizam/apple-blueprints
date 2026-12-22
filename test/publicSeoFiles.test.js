@@ -28,7 +28,16 @@ test("web app manifest uses the Apple Blueprints name and real icon paths", asyn
   assert.equal(manifest.short_name, "Apple Blueprints");
   assert.deepEqual(
     manifest.icons.map((icon) => icon.src),
-    ["/icons/android-chrome-192x192.png", "/icons/android-chrome-512x512.png"],
+    [
+      "/icons/android-chrome-192x192.png",
+      "/icons/android-chrome-512x512.png",
+      "/icons/icon-192.png",
+      "/icons/icon-512.png",
+    ],
+  );
+  assert.deepEqual(
+    manifest.icons.map((icon) => icon.purpose),
+    ["any", "any", "maskable", "maskable"],
   );
 });
 
@@ -55,8 +64,15 @@ test("index.html includes default SEO tags and drops legacy trackers", async () 
   assert.match(html, /<meta name="description"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/appleblueprints.com\/"/);
   assert.match(html, /property="og:title"/);
-  assert.match(html, /name="twitter:card"/);
+  assert.match(html, /property="og:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /property="og:image:height" content="630"/);
+  assert.match(html, /property="og:image:alt" content="Apple Blueprints"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/appleblueprints.com\/og-image.png"/);
+  assert.match(html, /name="msapplication-TileColor" content="#001337"/);
   assert.match(html, /application\/ld\+json/);
+  assert.match(html, /"logo": "https:\/\/appleblueprints.com\/brand-mark.png"/);
   assert.match(html, /name="mobile-web-app-capable"/);
   assert.doesNotMatch(html, /apple-mobile-web-app-capable/);
   assert.doesNotMatch(html, /pagead2\.googlesyndication\.com/);
@@ -64,4 +80,23 @@ test("index.html includes default SEO tags and drops legacy trackers", async () 
   assert.doesNotMatch(html, /UA-136496029-2/);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/contentful/);
   assert.match(html, /G-1XTTKB4HWR/);
+});
+
+test("public brand assets include the default social card, mark, and maskable icons", async () => {
+  const { existsSync } = await import("node:fs");
+  for (const relativePath of [
+    "public/favicon.ico",
+    "public/favicon-16x16.png",
+    "public/favicon-32x32.png",
+    "public/apple-touch-icon.png",
+    "public/mstile-150x150.png",
+    "public/og-image.png",
+    "public/brand-mark.png",
+    "public/icons/android-chrome-192x192.png",
+    "public/icons/android-chrome-512x512.png",
+    "public/icons/icon-192.png",
+    "public/icons/icon-512.png",
+  ]) {
+    assert.equal(existsSync(join(root, relativePath)), true, relativePath);
+  }
 });
