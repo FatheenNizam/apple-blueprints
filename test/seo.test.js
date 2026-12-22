@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   BUYERS_GUIDE_DESCRIPTION,
   COMPARE_DESCRIPTION,
+  DEALS_DESCRIPTION,
   DEFAULT_DESCRIPTION,
   EXPLORE_DESCRIPTION,
   NOT_FOUND_TITLE,
@@ -38,11 +39,15 @@ test("known catalog and product paths are recognized", () => {
   assert.equal(isKnownAppPath("/compare"), true);
   assert.equal(isKnownAppPath("/compare/"), true);
   assert.equal(isKnownAppPath("/compare/product/iphone-17"), true);
+  assert.equal(isKnownAppPath("/deals"), true);
+  assert.equal(isKnownAppPath("/deals/"), true);
+  assert.equal(isKnownAppPath("/deals/product/macbook-air-13-inch-m5"), true);
   assert.equal(isKnownAppPath("/missing-page"), false);
   assert.equal(getProductSlugFromPath("/product/mac-mini-m6-m5-pro"), "mac-mini-m6-m5-pro");
   assert.equal(getProductSlugFromPath("/buyers-guide/product/iphone-14"), "iphone-14");
   assert.equal(getProductSlugFromPath("/explore/product/iphone-18-pro"), "iphone-18-pro");
   assert.equal(getProductSlugFromPath("/compare/product/iphone-17"), "iphone-17");
+  assert.equal(getProductSlugFromPath("/deals/product/macbook-air-13-inch-m5"), "macbook-air-13-inch-m5");
 });
 
 test("route SEO covers timeline, buyers guide, products, and 404", () => {
@@ -85,6 +90,22 @@ test("compare route SEO includes page metadata and keeps product canonicals", ()
 
   const productSeo = getRouteSeo({
     pathname: "/compare/product/iphone-18-pro",
+    product: releasedProduct,
+  });
+  assert.equal(productSeo.canonicalUrl, "https://appleblueprints.com/product/iphone-18-pro");
+  assert.equal(productSeo.ogType, "product");
+});
+
+test("deals route SEO includes collection metadata and keeps product canonicals", () => {
+  const seo = getRouteSeo({ pathname: "/deals" });
+  assert.equal(seo.title, "Apple Deals | Apple Blueprints");
+  assert.equal(seo.description, DEALS_DESCRIPTION);
+  assert.equal(seo.canonicalUrl, "https://appleblueprints.com/deals");
+  assert.equal(seo.ogType, "website");
+  assert.deepEqual(seo.jsonLd[0]["@type"], ["WebPage", "CollectionPage"]);
+
+  const productSeo = getRouteSeo({
+    pathname: "/deals/product/iphone-18-pro",
     product: releasedProduct,
   });
   assert.equal(productSeo.canonicalUrl, "https://appleblueprints.com/product/iphone-18-pro");

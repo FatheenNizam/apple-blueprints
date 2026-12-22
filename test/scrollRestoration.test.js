@@ -21,6 +21,8 @@ test("base page routes strip product modal segments", () => {
   assert.equal(getBasePageRoute("/explore/product/iphone-18-pro"), "/explore");
   assert.equal(getBasePageRoute("/compare"), "/compare");
   assert.equal(getBasePageRoute("/compare/product/iphone-17"), "/compare");
+  assert.equal(getBasePageRoute("/deals"), "/deals");
+  assert.equal(getBasePageRoute("/deals/product/macbook-air-13-inch-m5"), "/deals");
   assert.equal(getBasePageRoute("/buyers-guide/product/iphone-18-pro"), "/buyers-guide");
   assert.equal(getBasePageRoute("/news"), "/news");
   assert.equal(getBasePageRoute("/missing-page"), "/missing-page");

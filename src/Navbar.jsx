@@ -3,10 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   BUYERS_GUIDE_PATH,
   COMPARE_PATH,
+  DEALS_PATH,
   EXPLORE_PATH,
   getCatalogHomePath,
   isBuyersGuidePath,
   isComparePath,
+  isDealsPath,
   isExplorePath,
 } from "./catalogView";
 import { ProductFiltersContext } from "./ProductFiltersContext";
@@ -22,6 +24,7 @@ const FALLBACK_MENU_ITEMS = [
   { title: "Timeline", url: "/" },
   { title: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
   { title: "Explore", url: EXPLORE_PATH },
+  { title: "Deals", url: DEALS_PATH },
   { title: "Compare", url: COMPARE_PATH },
 ];
 
@@ -78,6 +81,10 @@ function isNavItemCurrent(url, pathname) {
 
   if (path === COMPARE_PATH) {
     return isComparePath(pathname);
+  }
+
+  if (path === DEALS_PATH) {
+    return isDealsPath(pathname);
   }
 
   return pathname === path;
@@ -215,7 +222,15 @@ export function Navbar() {
 
     if (!canFocusInPlace) {
       const homePath = onProductPage ? getCatalogHomePath(location.pathname) : "/";
-      const destination = isExplorePath(homePath) || isExplorePath(location.pathname) ? "/" : homePath;
+      const destination =
+        isExplorePath(homePath) ||
+        isExplorePath(location.pathname) ||
+        isComparePath(homePath) ||
+        isComparePath(location.pathname) ||
+        isDealsPath(homePath) ||
+        isDealsPath(location.pathname)
+          ? "/"
+          : homePath;
       if (location.pathname !== destination) {
         navigate(destination);
       }

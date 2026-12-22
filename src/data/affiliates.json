@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "disclosure": "Apple Blueprints does not currently earn a commission from these store links. If affiliate programs are approved later, we will label those links clearly. Deal order never uses commission.",
+  "programs": [
+    {
+      "programId": "best-buy-us",
+      "retailerId": "best-buy-us",
+      "network": "best-buy-affiliate",
+      "status": "not-applied",
+      "regions": ["US"],
+      "linkTemplate": null,
+      "partnerTag": null
+    },
+    {
+      "programId": "amazon-us",
+      "retailerId": "amazon-us",
+      "network": "amazon-associates",
+      "status": "not-applied",
+      "regions": ["US"],
+      "linkTemplate": null,
+      "partnerTag": null
+    },
+    {
+      "programId": "bhphoto-us",
+      "retailerId": "bhphoto-us",
+      "network": "impact",
+      "status": "not-applied",
+      "regions": ["US"],
+      "linkTemplate": null,
+      "partnerTag": null
+    },
+    {
+      "programId": "adorama-us",
+      "retailerId": "adorama-us",
+      "network": "impact",
+      "status": "not-applied",
+      "regions": ["US"],
+      "linkTemplate": null,
+      "partnerTag": null
+    },
+    {
+      "programId": "walmart-us",
+      "retailerId": "walmart-us",
+      "network": "impact",
+      "status": "not-applied",
+      "regions": ["US"],
+      "linkTemplate": null,
+      "partnerTag": null
+    },
+    {
+      "programId": "target-us",
+      "retailerId": "target-us",
+      "network": "impact",
+      "status": "not-applied",
+      "regions": ["US"],
+      "linkTemplate": null,
+      "partnerTag": null
+    }
+  ]
+}

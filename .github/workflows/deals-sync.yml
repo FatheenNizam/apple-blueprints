@@ -1,0 +1,50 @@
+name: Daily deals sync
+
+on:
+  schedule:
+    - cron: "20 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deals-sync
+  cancel-in-progress: false
+
+jobs:
+  deals-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BESTBUY_API_KEY: ${{ secrets.BESTBUY_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Sync verified deals from Apple Refurbished and Best Buy
+        run: node scripts/sync-deals.mjs
+
+      - name: Validate deal data
+        run: node scripts/validate-deals.mjs
+
+      - name: Rebuild the static deals snapshot
+        run: node scripts/build-deals-snapshot.mjs
+
+      - name: Commit updated deal files when they change
+        run: |
+          if git diff --quiet -- src/data/deals.json src/data/price-history.json src/generated/deals-data.json public/deals-data.json; then
+            echo "No deal data changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/deals.json src/data/price-history.json src/generated/deals-data.json public/deals-data.json
+          git commit -m "Sync verified Apple deals"
+          git push

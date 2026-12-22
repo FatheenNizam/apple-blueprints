@@ -23,6 +23,7 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   assert.match(sitemap, /https:\/\/appleblueprints.com\/buyers-guide/);
   assert.match(sitemap, /https:\/\/appleblueprints.com\/explore/);
   assert.match(sitemap, /https:\/\/appleblueprints.com\/compare/);
+  assert.match(sitemap, /https:\/\/appleblueprints.com\/deals/);
   const exploreHtml = await readFile(join(dist, "explore/index.html"), "utf8");
   assert.match(exploreHtml, /Explore Apple Products \| Apple Blueprints/);
   assert.match(exploreHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/explore"/);
@@ -30,6 +31,11 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   const compareHtml = await readFile(join(dist, "compare/index.html"), "utf8");
   assert.match(compareHtml, /Compare Apple Products \| Apple Blueprints/);
   assert.match(compareHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/compare"/);
+  const dealsHtml = await readFile(join(dist, "deals/index.html"), "utf8");
+  assert.match(dealsHtml, /Apple Deals \| Apple Blueprints/);
+  assert.match(dealsHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/deals"/);
+  const dealsSnapshot = await readFile(join(dist, "deals-data.json"), "utf8");
+  assert.match(dealsSnapshot, /"deals"/);
   assert.equal(manifest.name, "Apple Blueprints");
   assert.equal(existsSync(join(dist, "favicon.ico")), true);
   assert.equal(existsSync(join(dist, "icons/android-chrome-192x192.png")), true);

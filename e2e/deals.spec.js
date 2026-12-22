@@ -1,0 +1,126 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import fs from "node:fs";
+
+const ARTIFACTS = "/opt/cursor/artifacts";
+
+const viewports = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1440, height: 1100 },
+];
+
+async function expectNoHorizontalOverflow(page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function expectNoAxeViolations(page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+}
+
+function collectPageErrors(page) {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  return errors;
+}
+
+async function waitForDeals(page) {
+  await expect(page.getByRole("heading", { name: "Deals" })).toBeVisible();
+  await expect(page.locator(".deals-card").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test.beforeAll(() => {
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+});
+
+test("deals page lists verified offers, filters, and product modal links", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  const contentfulRequests = [];
+  page.on("request", (request) => {
+    if (request.url().includes("cdn.contentful.com")) {
+      contentfulRequests.push(request.url());
+    }
+  });
+
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto("/deals");
+  await waitForDeals(page);
+  await expect(page.getByText("See verified Apple deals with the current price")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Featured" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Latest" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Best Discounts" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "All Deals" })).toBeVisible();
+  await expect(page.locator(".deals-card").first().locator(".deals-current-price")).toHaveText(/\$[0-9,.]+ USD/);
+  await expect(page.locator(".deals-card").first().locator(".deals-reference-price")).toHaveText(/Was \$[0-9,.]+ USD/);
+  await expect(page.locator(".deals-savings-badge").first()).toBeVisible();
+  await expect(page.locator(".verdict-pill").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /View deal at / }).first()).toHaveAttribute("rel", "noopener noreferrer");
+
+  await page.getByRole("tab", { name: "All Deals" }).click();
+  await expect(page).toHaveURL(/tab=all/);
+  await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("button", { name: "Mac", exact: true }).click();
+  await expect(page).toHaveURL(/category=mac/);
+  await expect(page.locator(".deals-card").first()).toBeVisible();
+
+  await page.locator(".deals-card").first().getByRole("link", { name: "Product details" }).click();
+  await expect(page).toHaveURL(/\/deals\/product\//);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/deals\?/);
+
+  await page.goto("/deals?category=vision");
+  await expect(page.getByText("No deals match these filters.")).toBeVisible();
+  await expect(page.locator(".deals-card")).toHaveCount(0);
+
+  expect(contentfulRequests).toEqual([]);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("trailing slash deals route preserves query and hash", async ({ page }) => {
+  await page.goto("/deals/?tab=all#deals");
+  await expect(page).toHaveURL(/\/deals\?tab=all#deals/);
+  await waitForDeals(page);
+});
+
+for (const viewport of viewports) {
+  for (const colorScheme of ["light", "dark"]) {
+    test.describe(`deals ${viewport.name} ${colorScheme}`, () => {
+      test.use({
+        viewport: { width: viewport.width, height: viewport.height },
+        colorScheme,
+      });
+
+      test("layout, overflow, WCAG AA, and screenshots", async ({ page }) => {
+        const errors = collectPageErrors(page);
+        const contentfulRequests = [];
+        page.on("request", (request) => {
+          if (request.url().includes("cdn.contentful.com")) {
+            contentfulRequests.push(request.url());
+          }
+        });
+
+        await page.goto("/deals");
+        await waitForDeals(page);
+        await expectNoHorizontalOverflow(page);
+        await expectNoAxeViolations(page);
+        expect(contentfulRequests).toEqual([]);
+        expect(errors, errors.join("\n")).toEqual([]);
+
+        await page.screenshot({
+          path: `${ARTIFACTS}/deals-${viewport.name}-${colorScheme}.png`,
+          fullPage: false,
+        });
+      });
+    });
+  }
+}

@@ -1,7 +1,7 @@
 import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
-import { BUYERS_GUIDE_PATH, COMPARE_PATH, EXPLORE_PATH } from "./catalogView";
+import { BUYERS_GUIDE_PATH, COMPARE_PATH, DEALS_PATH, EXPLORE_PATH } from "./catalogView";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
@@ -11,6 +11,7 @@ const CATALOG_LINKS = [
   { text: "Timeline", url: "/" },
   { text: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
   { text: "Explore", url: EXPLORE_PATH },
+  { text: "Deals", url: DEALS_PATH },
   { text: "Compare", url: COMPARE_PATH },
 ];
 const DISCLAIMER =

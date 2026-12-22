@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "retailers": [
+    {
+      "retailerId": "apple-refurbished-us",
+      "displayName": "Apple Certified Refurbished",
+      "domain": "www.apple.com",
+      "region": "US",
+      "isAffiliateCapable": false,
+      "trustNote": "Sold by Apple. Each device is inspected, cleaned, and covered by Apple's one-year limited warranty."
+    },
+    {
+      "retailerId": "best-buy-us",
+      "displayName": "Best Buy",
+      "domain": "www.bestbuy.com",
+      "region": "US",
+      "isAffiliateCapable": true,
+      "trustNote": "A major US electronics retailer. Check the listing for condition, warranty, and return details."
+    },
+    {
+      "retailerId": "amazon-us",
+      "displayName": "Amazon",
+      "domain": "www.amazon.com",
+      "region": "US",
+      "isAffiliateCapable": true,
+      "trustNote": "Only consider listings sold by Amazon or another clearly named seller you trust."
+    },
+    {
+      "retailerId": "bhphoto-us",
+      "displayName": "B&H Photo",
+      "domain": "www.bhphotovideo.com",
+      "region": "US",
+      "isAffiliateCapable": true,
+      "trustNote": "A long-running US camera and electronics retailer with published return policies."
+    },
+    {
+      "retailerId": "adorama-us",
+      "displayName": "Adorama",
+      "domain": "www.adorama.com",
+      "region": "US",
+      "isAffiliateCapable": true,
+      "trustNote": "A US electronics retailer. Confirm the seller, condition, and warranty before you buy."
+    },
+    {
+      "retailerId": "walmart-us",
+      "displayName": "Walmart",
+      "domain": "www.walmart.com",
+      "region": "US",
+      "isAffiliateCapable": true,
+      "trustNote": "Only consider listings sold by Walmart or another clearly named seller you trust."
+    },
+    {
+      "retailerId": "target-us",
+      "displayName": "Target",
+      "domain": "www.target.com",
+      "region": "US",
+      "isAffiliateCapable": true,
+      "trustNote": "A major US retailer. Confirm the seller, condition, and return window before you buy."
+    }
+  ]
+}

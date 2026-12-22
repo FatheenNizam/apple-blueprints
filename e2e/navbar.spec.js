@@ -113,6 +113,7 @@ for (const viewport of viewports) {
           await expect(menu.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
           await expect(menu.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
           await expect(menu.getByRole("link", { name: "Explore" })).toBeVisible();
+          await expect(menu.getByRole("link", { name: "Deals" })).toBeVisible();
           await expect(menu.getByRole("link", { name: "Compare" })).toBeVisible();
           await expectNoAxeViolations(page);
 
@@ -144,6 +145,7 @@ for (const viewport of viewports) {
           await expect(links.getByRole("link", { name: "Timeline" })).toHaveAttribute("aria-current", "page");
           await expect(links.getByRole("link", { name: "Buyer's Guide" })).toBeVisible();
           await expect(links.getByRole("link", { name: "Explore" })).toBeVisible();
+          await expect(links.getByRole("link", { name: "Deals" })).toBeVisible();
           await expect(links.getByRole("link", { name: "Compare" })).toBeVisible();
           await links.getByRole("link", { name: "Explore" }).click();
           await expect(page).toHaveURL(/\/explore$/);
