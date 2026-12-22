@@ -4142,6 +4142,8 @@ td {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
   gap: 8px;
 }
 
@@ -4509,6 +4511,10 @@ td {
     align-items: stretch;
   }
 
+  .compare-toolbar {
+    width: 100%;
+  }
+
   .compare-board {
     gap: 28px;
   }
@@ -4549,8 +4555,22 @@ td {
   }
 }
 
+.catalog-skeleton.is-compare .catalog-skeleton-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .catalog-skeleton.is-compare .catalog-skeleton-card {
   min-height: 112px;
+}
+
+@media (max-width: $mobileBreakpoint) {
+  .catalog-skeleton.is-compare .catalog-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-skeleton.is-compare .catalog-skeleton-card:nth-child(3) {
+    display: none;
+  }
 }
 
 .deals-page {

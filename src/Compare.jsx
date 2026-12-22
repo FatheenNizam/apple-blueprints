@@ -14,12 +14,12 @@ import {
   getCompareDefaultSlotCount,
   getComparePickerGroups,
   getCompareShareUrl,
+  isComparePresetActive,
   parseCompareProductSlugs,
   readCompareIsMobileViewport,
   replaceCompareSlug,
   resolveComparePresets,
   resolveCompareProducts,
-  swapCompareSlugs,
 } from "./compareCatalog";
 import { getProductDetailPath } from "./catalogView";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
@@ -99,14 +99,6 @@ export function Compare({ products }) {
     setOpenPicker(null);
   };
 
-  const handleSwap = () => {
-    if (selectedSlugs.length < 2) {
-      return;
-    }
-
-    updateSlugs(swapCompareSlugs(selectedSlugs, 0, 1));
-  };
-
   const handleCopyLink = async () => {
     const shareUrl = getCompareShareUrl(selectedSlugs, window.location.origin);
     try {
@@ -138,11 +130,6 @@ export function Compare({ products }) {
           >
             {copyState === "copied" ? "Copied" : "Copy link"}
           </button>
-          {selectedSlugs.length >= 2 && (
-            <button type="button" className="compare-toolbar-button" onClick={handleSwap}>
-              Swap
-            </button>
-          )}
           <span className="visually-hidden" aria-live="polite">
             {copyState === "copied" ? "Comparison link copied" : ""}
             {copyState === "error" ? "Unable to copy comparison link" : ""}
@@ -153,7 +140,7 @@ export function Compare({ products }) {
       {presets.length > 0 && (
         <ul className="compare-presets" aria-label="Quick comparisons">
           {presets.map((preset) => {
-            const active = preset.slugs.every((slug, index) => selectedSlugs[index] === slug);
+            const active = isComparePresetActive(preset.slugs, selectedSlugs, slotCount);
             return (
               <li key={preset.id}>
                 <button

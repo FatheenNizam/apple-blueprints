@@ -121,7 +121,7 @@ test("compare HTML prerender writes page metadata without Contentful", async () 
   assert.match(html, /<title>Compare Apple Products \| Apple Blueprints<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/compare"/);
   assert.match(html, /property="og:type" content="website"/);
-  assert.match(html, /Compare Apple products side by side across price, status, and release timing\./);
+  assert.match(html, /Compare Apple products side by side across specs, deals, and Buyer's Guide timing\./);
 });
 
 test("deals HTML prerender writes page metadata without Contentful", async () => {
