@@ -213,19 +213,19 @@ test("production build emits robots.txt, sitemap.xml, favicon, and manifest", as
   expect(sitemap).toContain("https://appleblueprints.com/explore");
   expect(sitemap).toContain("https://appleblueprints.com/compare");
   expect(sitemap).toContain("https://appleblueprints.com/deals");
-  if (existsSync(resolve(dist, "explore/index.html"))) {
-    const exploreHtml = readFileSync(resolve(dist, "explore/index.html"), "utf8");
+  if (existsSync(resolve(dist, "explore.html"))) {
+    const exploreHtml = readFileSync(resolve(dist, "explore.html"), "utf8");
     expect(exploreHtml).toContain("Explore Apple Products | Apple Blueprints");
     expect(exploreHtml).toContain('rel="canonical" href="https://appleblueprints.com/explore"');
     expect(exploreHtml).toContain("CollectionPage");
   }
-  if (existsSync(resolve(dist, "compare/index.html"))) {
-    const compareHtml = readFileSync(resolve(dist, "compare/index.html"), "utf8");
+  if (existsSync(resolve(dist, "compare.html"))) {
+    const compareHtml = readFileSync(resolve(dist, "compare.html"), "utf8");
     expect(compareHtml).toContain("Compare Apple Products | Apple Blueprints");
     expect(compareHtml).toContain('rel="canonical" href="https://appleblueprints.com/compare"');
   }
-  if (existsSync(resolve(dist, "product/iphone-18-pro/index.html"))) {
-    const productHtml = readFileSync(resolve(dist, "product/iphone-18-pro/index.html"), "utf8");
+  if (existsSync(resolve(dist, "product/iphone-18-pro.html"))) {
+    const productHtml = readFileSync(resolve(dist, "product/iphone-18-pro.html"), "utf8");
     expect(productHtml).toContain("iPhone 18 Pro: Release Date, Price, and Features | Apple Blueprints");
     expect(productHtml).toContain('rel="canonical" href="https://appleblueprints.com/product/iphone-18-pro"');
   }

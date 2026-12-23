@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { writeCompareHtmlPage, writeDealsHtmlPage, writeExploreHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
+import { writeCompareHtmlPage, writeDealsHtmlPage, writeBuyersGuideHtmlPage, writeExploreHtmlPage, writeNotFoundHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
 
 const outDir = resolve(process.cwd(), "src/dist");
 const result = await writeProductHtmlPages({
@@ -15,6 +15,9 @@ if (result.pages.length === 0) {
 const timelinePage = await writeTimelineHtmlPage({ outDir });
 console.log(`Timeline HTML prerender wrote ${timelinePage.outFile}.`);
 
+const buyersGuidePage = await writeBuyersGuideHtmlPage({ outDir });
+console.log(`Buyer's Guide HTML prerender wrote ${buyersGuidePage.outFile}.`);
+
 const explorePage = await writeExploreHtmlPage({ outDir });
 console.log(`Explore HTML prerender wrote ${explorePage.outFile}.`);
 
@@ -26,3 +29,6 @@ console.log(`Deals HTML prerender wrote ${dealsPage.outFile}.`);
 
 const privacyPage = await writePrivacyHtmlPage({ outDir });
 console.log(`Privacy HTML prerender wrote ${privacyPage.outFile}.`);
+
+const notFoundPage = await writeNotFoundHtmlPage({ outDir });
+console.log(`Not-found HTML prerender wrote ${notFoundPage.outFile}.`);

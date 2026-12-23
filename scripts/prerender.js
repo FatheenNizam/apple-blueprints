@@ -192,7 +192,7 @@ export async function writeProductHtmlPages({ outDir, snapshot, snapshotPath = D
       productName: product.fields.productName,
     });
     const html = injectProductSeo(template, seo);
-    const outFile = join(outDir, "product", slug, "index.html");
+    const outFile = join(outDir, "product", `${slug}.html`);
     await mkdir(dirname(outFile), { recursive: true });
     await writeFile(outFile, html, "utf8");
     pages.push({ slug, outFile, title: seo.title });
@@ -201,56 +201,33 @@ export async function writeProductHtmlPages({ outDir, snapshot, snapshotPath = D
   return { outDir, pages };
 }
 
-export async function writeTimelineHtmlPage({ outDir } = {}) {
-  const indexPath = join(outDir, "index.html");
-  const template = await readFile(indexPath, "utf8");
-  const seo = getRouteSeo({ pathname: "/timeline" });
-  const html = injectProductSeo(template, seo);
-  const outFile = join(outDir, "timeline", "index.html");
-  await mkdir(dirname(outFile), { recursive: true });
-  await writeFile(outFile, html, "utf8");
-  return { outFile, title: seo.title, html };
-}
-
-export async function writeExploreHtmlPage({ outDir } = {}) {
-  const indexPath = join(outDir, "index.html");
-  const template = await readFile(indexPath, "utf8");
-  const seo = getRouteSeo({ pathname: "/explore" });
-  const html = injectProductSeo(template, seo);
-  const outFile = join(outDir, "explore", "index.html");
-  await mkdir(dirname(outFile), { recursive: true });
-  await writeFile(outFile, html, "utf8");
-  return { outFile, title: seo.title, html };
-}
-
-export async function writeCompareHtmlPage({ outDir } = {}) {
-  const indexPath = join(outDir, "index.html");
-  const template = await readFile(indexPath, "utf8");
-  const seo = getRouteSeo({ pathname: "/compare" });
-  const html = injectProductSeo(template, seo);
-  const outFile = join(outDir, "compare", "index.html");
-  await mkdir(dirname(outFile), { recursive: true });
-  await writeFile(outFile, html, "utf8");
-  return { outFile, title: seo.title, html };
-}
-
-export async function writeDealsHtmlPage({ outDir } = {}) {
-  const indexPath = join(outDir, "index.html");
-  const template = await readFile(indexPath, "utf8");
-  const seo = getRouteSeo({ pathname: "/deals" });
-  const html = injectProductSeo(template, seo);
-  const outFile = join(outDir, "deals", "index.html");
-  await mkdir(dirname(outFile), { recursive: true });
-  await writeFile(outFile, html, "utf8");
-  return { outFile, title: seo.title, html };
-}
-
-export async function writePrivacyHtmlPage({ outDir } = {}) {
+// Flat files (timeline.html, not timeline/index.html) so Netlify serves /timeline without adding a trailing slash.
+async function writeRouteHtmlPage(outDir, pathname) {
   const template = await readFile(join(outDir, "index.html"), "utf8");
-  const seo = getRouteSeo({ pathname: "/privacy" });
+  const seo = getRouteSeo({ pathname });
   const html = injectProductSeo(template, seo);
-  const outFile = join(outDir, "privacy", "index.html");
-  await mkdir(dirname(outFile), { recursive: true });
+  const outFile = join(outDir, `${pathname.slice(1)}.html`);
+  await writeFile(outFile, html, "utf8");
+  return { outFile, title: seo.title, html };
+}
+
+export const writeTimelineHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/timeline");
+export const writeBuyersGuideHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/buyers-guide");
+export const writeExploreHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/explore");
+export const writeCompareHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/compare");
+export const writeDealsHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/deals");
+export const writePrivacyHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/privacy");
+
+// Netlify serves 404.html with a real 404 status for unknown addresses. It still loads the app,
+// so a product published after the last build keeps working for visitors.
+export async function writeNotFoundHtmlPage({ outDir } = {}) {
+  const template = await readFile(join(outDir, "index.html"), "utf8");
+  const seo = getRouteSeo({ pathname: "/404" });
+  const html = removeTag(
+    removeTag(injectProductSeo(template, seo), /\s*<link rel="canonical" href="[^"]*"\s*\/?>/),
+    /\s*<meta property="og:url" content="[^"]*"\s*\/?>/,
+  );
+  const outFile = join(outDir, "404.html");
   await writeFile(outFile, html, "utf8");
   return { outFile, title: seo.title, html };
 }

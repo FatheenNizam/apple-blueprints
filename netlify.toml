@@ -21,9 +21,3 @@
   from = "/explore/product/magsafe-charger-25w-qi2"
   to = "/explore/product/magsafe-charger-25w"
   status = 301
-
-# Existing static files are served first. The SPA fallback only applies when no file matches.
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200

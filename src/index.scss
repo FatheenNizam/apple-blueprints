@@ -450,6 +450,11 @@ body::before {
   /* Dark wordmark x-height midpoint sits 11.75px above the 339px image center (3.47%). */
   transform: translateY(3.47%);
 
+  /* Smallest phones: shrink the wordmark so it clears the search button. */
+  @media (max-width: 339px) {
+    height: 28px;
+  }
+
   @media (min-width: ($mobileBreakpoint + 1px)) {
     max-width: 300px;
     height: 40px;

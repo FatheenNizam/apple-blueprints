@@ -103,7 +103,7 @@ test("product HTML prerender writes per-product files from the static snapshot",
   });
 
   assert.equal(result.pages.length, 1);
-  const html = await readFile(join(dir, "product/iphone-18-pro/index.html"), "utf8");
+  const html = await readFile(join(dir, "product/iphone-18-pro.html"), "utf8");
   assert.match(html, /iPhone 18 Pro: Release Date, Price, and Features/);
 });
 
@@ -111,7 +111,7 @@ test("explore HTML prerender writes collection metadata without Contentful", asy
   const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-explore-prerender-"));
   await writeFile(join(dir, "index.html"), template, "utf8");
   const result = await writeExploreHtmlPage({ outDir: dir });
-  const html = await readFile(join(dir, "explore/index.html"), "utf8");
+  const html = await readFile(join(dir, "explore.html"), "utf8");
   assert.equal(result.title, "Explore Apple Products | Apple Blueprints");
   assert.match(html, /<title>Explore Apple Products \| Apple Blueprints<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/explore"/);
@@ -127,7 +127,7 @@ test("compare HTML prerender writes page metadata without Contentful", async () 
   const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-compare-prerender-"));
   await writeFile(join(dir, "index.html"), template, "utf8");
   const result = await writeCompareHtmlPage({ outDir: dir });
-  const html = await readFile(join(dir, "compare/index.html"), "utf8");
+  const html = await readFile(join(dir, "compare.html"), "utf8");
   assert.equal(result.title, "Compare Apple Products | Apple Blueprints");
   assert.match(html, /<title>Compare Apple Products \| Apple Blueprints<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/compare"/);
@@ -141,7 +141,7 @@ test("deals HTML prerender writes page metadata without Contentful", async () =>
   const dir = await mkdtemp(join(tmpdir(), "apple-blueprints-deals-prerender-"));
   await writeFile(join(dir, "index.html"), template, "utf8");
   const result = await writeDealsHtmlPage({ outDir: dir });
-  const html = await readFile(join(dir, "deals/index.html"), "utf8");
+  const html = await readFile(join(dir, "deals.html"), "utf8");
   assert.equal(result.title, "Apple Deals | Apple Blueprints");
   assert.match(html, /<title>Apple Deals \| Apple Blueprints<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/appleblueprints.com\/deals"/);
