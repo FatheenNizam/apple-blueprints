@@ -51,7 +51,7 @@ export function Home({ products, groups, isLoading }) {
         </p>
         <div className="home-actions">
           <Link className="home-button" to={BUYERS_GUIDE_PATH}>
-            Open the Buyer's Guide
+            Buyer's Guide
           </Link>
           <Link className="home-button is-secondary" to={COMPARE_PATH}>
             Compare products
