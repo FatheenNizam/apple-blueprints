@@ -219,7 +219,7 @@ export function Navbar() {
   const shellRef = useRef(null);
   const menuButtonRef = useRef(null);
   const menuItems = getMenuItems(siteContentData?.fields.menuItems, DEFAULT_MENU_ITEMS);
-  const onHome = location.pathname === "/";
+  const onHome = location.pathname === BUYERS_GUIDE_PATH;
 
   useEffect(() => {
     setIsMenuOpen(false);
@@ -317,14 +317,14 @@ export function Navbar() {
 
   const handleBrandClick = (event) => {
     setIsMenuOpen(false);
-    if (location.pathname !== "/") {
+    if (location.pathname !== BUYERS_GUIDE_PATH) {
       return;
     }
 
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     if (location.hash !== "#top") {
-      navigate("/#top", { replace: true });
+      navigate(`${BUYERS_GUIDE_PATH}#top`, { replace: true });
     }
   };
 
@@ -335,7 +335,7 @@ export function Navbar() {
           <h1 className="navbar-brand">
             <Link
               id="site-title"
-              to="/#top"
+              to={`${BUYERS_GUIDE_PATH}#top`}
               aria-current={onHome ? "page" : undefined}
               title="Apple Blueprints home"
               onClick={handleBrandClick}
