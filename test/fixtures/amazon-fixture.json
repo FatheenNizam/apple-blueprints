@@ -1,0 +1,319 @@
+{
+ "note": "Made-up test data, not real Amazon prices.",
+ "search": {
+  "MacBook Air 13-inch (M5)": [
+   {
+    "asin": "B0EXAMPLE1",
+    "detailPageURL": "https://www.amazon.com/dp/B0EXAMPLE1?tag=blueprints00-20",
+    "itemInfo": {
+     "title": {
+      "displayValue": "Apple 2026 MacBook Air 13-inch Laptop with M5 chip (EXAMPLE DATA)"
+     },
+     "byLineInfo": {
+      "brand": {
+       "displayValue": "Apple"
+      }
+     },
+     "productInfo": {
+      "color": {
+       "displayValue": "Silver"
+      },
+      "size": {
+       "displayValue": "13-inch"
+      }
+     }
+    },
+    "offersV2": {
+     "listings": [
+      {
+       "isBuyBoxWinner": true,
+       "condition": {
+        "value": "New"
+       },
+       "availability": {
+        "type": "IN_STOCK"
+       },
+       "merchantInfo": {
+        "name": "Amazon.com"
+       },
+       "price": {
+        "money": {
+         "amount": 1099,
+         "currency": "USD"
+        },
+        "savingBasis": {
+         "money": {
+          "amount": 1299,
+          "currency": "USD"
+         },
+         "savingBasisType": "LIST_PRICE"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "AirPods Pro (3rd generation)": [
+   {
+    "asin": "B0EXAMPLE2",
+    "detailPageURL": "https://www.amazon.com/dp/B0EXAMPLE2?tag=blueprints00-20",
+    "itemInfo": {
+     "title": {
+      "displayValue": "Apple AirPods Pro 3 Wireless Earbuds (EXAMPLE DATA)"
+     },
+     "byLineInfo": {
+      "brand": {
+       "displayValue": "Apple"
+      }
+     },
+     "productInfo": {
+      "color": {
+       "displayValue": "White"
+      },
+      "size": {
+       "displayValue": "One size"
+      }
+     }
+    },
+    "offersV2": {
+     "listings": [
+      {
+       "isBuyBoxWinner": true,
+       "condition": {
+        "value": "New"
+       },
+       "availability": {
+        "type": "IN_STOCK"
+       },
+       "merchantInfo": {
+        "name": "Amazon.com"
+       },
+       "price": {
+        "money": {
+         "amount": 199,
+         "currency": "USD"
+        },
+        "savingBasis": {
+         "money": {
+          "amount": 249,
+          "currency": "USD"
+         },
+         "savingBasisType": "LIST_PRICE"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "iPad (A16)": [
+   {
+    "asin": "B0EXAMPLE3",
+    "detailPageURL": "https://www.amazon.com/dp/B0EXAMPLE3?tag=blueprints00-20",
+    "itemInfo": {
+     "title": {
+      "displayValue": "Apple iPad (A16) (EXAMPLE DATA)"
+     },
+     "byLineInfo": {
+      "brand": {
+       "displayValue": "Apple"
+      }
+     },
+     "productInfo": {
+      "color": {
+       "displayValue": "Blue"
+      },
+      "size": {
+       "displayValue": "11-inch"
+      }
+     }
+    },
+    "offersV2": {
+     "listings": [
+      {
+       "isBuyBoxWinner": true,
+       "condition": {
+        "value": "New"
+       },
+       "availability": {
+        "type": "IN_STOCK"
+       },
+       "merchantInfo": {
+        "name": "Amazon.com"
+       },
+       "price": {
+        "money": {
+         "amount": 439,
+         "currency": "USD"
+        },
+        "savingBasis": {
+         "money": {
+          "amount": 449,
+          "currency": "USD"
+         },
+         "savingBasisType": "LIST_PRICE"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "items": [
+  {
+   "asin": "B0EXAMPLE1",
+   "detailPageURL": "https://www.amazon.com/dp/B0EXAMPLE1?tag=blueprints00-20",
+   "itemInfo": {
+    "title": {
+     "displayValue": "Apple 2026 MacBook Air 13-inch Laptop with M5 chip (EXAMPLE DATA)"
+    },
+    "byLineInfo": {
+     "brand": {
+      "displayValue": "Apple"
+     }
+    },
+    "productInfo": {
+     "color": {
+      "displayValue": "Silver"
+     },
+     "size": {
+      "displayValue": "13-inch"
+     }
+    }
+   },
+   "offersV2": {
+    "listings": [
+     {
+      "isBuyBoxWinner": true,
+      "condition": {
+       "value": "New"
+      },
+      "availability": {
+       "type": "IN_STOCK"
+      },
+      "merchantInfo": {
+       "name": "Amazon.com"
+      },
+      "price": {
+       "money": {
+        "amount": 1099,
+        "currency": "USD"
+       },
+       "savingBasis": {
+        "money": {
+         "amount": 1299,
+         "currency": "USD"
+        },
+        "savingBasisType": "LIST_PRICE"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "asin": "B0EXAMPLE2",
+   "detailPageURL": "https://www.amazon.com/dp/B0EXAMPLE2?tag=blueprints00-20",
+   "itemInfo": {
+    "title": {
+     "displayValue": "Apple AirPods Pro 3 Wireless Earbuds (EXAMPLE DATA)"
+    },
+    "byLineInfo": {
+     "brand": {
+      "displayValue": "Apple"
+     }
+    },
+    "productInfo": {
+     "color": {
+      "displayValue": "White"
+     },
+     "size": {
+      "displayValue": "One size"
+     }
+    }
+   },
+   "offersV2": {
+    "listings": [
+     {
+      "isBuyBoxWinner": true,
+      "condition": {
+       "value": "New"
+      },
+      "availability": {
+       "type": "IN_STOCK"
+      },
+      "merchantInfo": {
+       "name": "Amazon.com"
+      },
+      "price": {
+       "money": {
+        "amount": 199,
+        "currency": "USD"
+       },
+       "savingBasis": {
+        "money": {
+         "amount": 249,
+         "currency": "USD"
+        },
+        "savingBasisType": "LIST_PRICE"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "asin": "B0EXAMPLE3",
+   "detailPageURL": "https://www.amazon.com/dp/B0EXAMPLE3?tag=blueprints00-20",
+   "itemInfo": {
+    "title": {
+     "displayValue": "Apple iPad (A16) (EXAMPLE DATA)"
+    },
+    "byLineInfo": {
+     "brand": {
+      "displayValue": "Apple"
+     }
+    },
+    "productInfo": {
+     "color": {
+      "displayValue": "Blue"
+     },
+     "size": {
+      "displayValue": "11-inch"
+     }
+    }
+   },
+   "offersV2": {
+    "listings": [
+     {
+      "isBuyBoxWinner": true,
+      "condition": {
+       "value": "New"
+      },
+      "availability": {
+       "type": "IN_STOCK"
+      },
+      "merchantInfo": {
+       "name": "Amazon.com"
+      },
+      "price": {
+       "money": {
+        "amount": 439,
+        "currency": "USD"
+       },
+       "savingBasis": {
+        "money": {
+         "amount": 449,
+         "currency": "USD"
+        },
+        "savingBasisType": "LIST_PRICE"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

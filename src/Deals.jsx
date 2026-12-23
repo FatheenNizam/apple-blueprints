@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { buildOutboundDealUrl } from "./affiliates";
-import { AMAZON_LABEL, getAmazonLink } from "./amazonLink";
+import { AMAZON_CONTENT_NOTICE, AMAZON_LABEL, AMAZON_PRICE_NOTICE, getAmazonLink, trackAmazonClick } from "./amazonLink";
+import amazonData from "./data/amazon.json";
 import { getProductDetailPath } from "./catalogView";
 import {
   DEAL_CONDITIONS,
@@ -314,6 +315,13 @@ export function Deals({ products }) {
           ))}
         </ul>
       )}
+
+      {visibleDeals.some((deal) => deal.retailerId === "amazon-us") && (
+        <div className="deals-amazon-notices">
+          <p>{AMAZON_PRICE_NOTICE}</p>
+          <p>{AMAZON_CONTENT_NOTICE}</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -335,7 +343,9 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
   const name = product?.fields?.productName || deal.configuration?.summary || deal.productSlug;
   const imageUrl = getProductImageUrl(product);
   const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
-  const amazon = getAmazonLink(product, affiliates);
+  const fromAmazon = deal.retailerId === "amazon-us";
+  // An Amazon deal card already links to Amazon.
+  const amazon = fromAmazon ? null : getAmazonLink(product, affiliates, amazonData.products);
   const productPath = `${getProductDetailPath(deal.productSlug, pathname)}${search}`;
   const verified = deal.verifiedAt ? new Date(deal.verifiedAt) : null;
   const retailerName = retailer?.displayName || "the store";
@@ -402,10 +412,22 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
               <ExternalLinkIcon />
               <span className="visually-hidden"> (opens in a new tab)</span>
             </a>
+            {fromAmazon && verified && (
+              <p className="deals-price-asof">
+                Amazon price as of{" "}
+                <time dateTime={deal.verifiedAt}>{format(verified, "MMM d, h:mm a O")}</time>
+              </p>
+            )}
             {/* Kept on every card so prices and buttons line up across a row. */}
             <div className="deals-amazon-slot">
               {amazon && (
-                <a className="deals-amazon-link" href={amazon.href} target="_blank" rel={amazon.rel}>
+                <a
+                  className="deals-amazon-link"
+                  href={amazon.href}
+                  target="_blank"
+                  rel={amazon.rel}
+                  onClick={() => trackAmazonClick(product, "deals")}
+                >
                   <span>{AMAZON_LABEL}</span>
                   <ExternalLinkIcon />
                   <span className="visually-hidden"> for {name} (opens in a new tab)</span>

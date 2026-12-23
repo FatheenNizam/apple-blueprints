@@ -20,8 +20,9 @@ import {
 import { getProductReleaseCycle } from "./releaseCycle";
 import { ProductAvailabilityPills, ProductPriceNotes, ProductStartingPrice } from "./ProductCommercial";
 import { formatProductDetailPrice } from "./productPricing";
-import { AMAZON_LABEL, AMAZON_STATEMENT, getAmazonLink } from "./amazonLink";
+import { AMAZON_LABEL, AMAZON_STATEMENT, getAmazonLink, trackAmazonClick } from "./amazonLink";
 import affiliates from "./data/affiliates.json";
+import amazonData from "./data/amazon.json";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
 import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
@@ -43,7 +44,7 @@ export function ProductProfile({ product, onDismiss }) {
   const heroDateLabel = formatProductHeroDateLabel(updatedProduct);
   const priceLabel = isRumored ? "" : formatProductDetailPrice(updatedProduct);
   const imageUrl = getProductImageUrl(updatedProduct);
-  const amazon = getAmazonLink(updatedProduct, affiliates);
+  const amazon = getAmazonLink(updatedProduct, affiliates, amazonData.products);
   const glanceRows = getAtAGlanceRows(updatedProduct, catalogProducts);
   const dateRows = getProductDateRows(updatedProduct);
   const relativeTime = updatedProduct?.sys?.updatedAt
@@ -204,7 +205,13 @@ export function ProductProfile({ product, onDismiss }) {
                   )}
                   {amazon && (
                     <div className="product-amazon">
-                      <a className="product-hero-action" href={amazon.href} target="_blank" rel={amazon.rel}>
+                      <a
+                        className="product-hero-action"
+                        href={amazon.href}
+                        target="_blank"
+                        rel={amazon.rel}
+                        onClick={() => trackAmazonClick(updatedProduct, "product")}
+                      >
                         <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                         <span>{AMAZON_LABEL}</span>
                         <span className="visually-hidden"> (opens in a new tab)</span>

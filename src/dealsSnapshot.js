@@ -1,3 +1,6 @@
+import { withAmazonDeals } from "./amazonFeed";
+import amazon from "./data/amazon.json";
+
 let snapshotPromise;
 
 export function resetDealsSnapshotMemo() {
@@ -29,7 +32,7 @@ async function loadDealsSnapshotUncached() {
 
 export async function loadDealsSnapshot() {
   if (!snapshotPromise) {
-    snapshotPromise = loadDealsSnapshotUncached();
+    snapshotPromise = loadDealsSnapshotUncached().then((snapshot) => withAmazonDeals(snapshot, amazon.feedUrl));
   }
 
   return snapshotPromise;
