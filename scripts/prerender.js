@@ -244,3 +244,13 @@ export async function writeDealsHtmlPage({ outDir } = {}) {
   await writeFile(outFile, html, "utf8");
   return { outFile, title: seo.title, html };
 }
+
+export async function writePrivacyHtmlPage({ outDir } = {}) {
+  const template = await readFile(join(outDir, "index.html"), "utf8");
+  const seo = getRouteSeo({ pathname: "/privacy" });
+  const html = injectProductSeo(template, seo);
+  const outFile = join(outDir, "privacy", "index.html");
+  await mkdir(dirname(outFile), { recursive: true });
+  await writeFile(outFile, html, "utf8");
+  return { outFile, title: seo.title, html };
+}

@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { buildOutboundDealUrl } from "./affiliates";
+import { AMAZON_LABEL, getAmazonCards, trackAmazonClick } from "./amazonLink";
+import amazonData from "./data/amazon.json";
 import { getProductDetailPath } from "./catalogView";
 import {
   DEAL_CONDITIONS,
@@ -73,6 +75,26 @@ export function Deals({ products }) {
     return sortDeals(filtered, tabFilters.sort, { productsBySlug, catalogProducts: catalog });
   }, [catalog, cycleIndex, filters, productsBySlug, snapshot]);
 
+  const amazonCards = snapshot
+    ? getAmazonCards({
+        productsBySlug,
+        affiliates: snapshot.affiliates,
+        curated: amazonData.products,
+        deals: snapshot.deals,
+        filters,
+      })
+    : [];
+  const amazonItems = amazonCards.map(({ product, link }) => (
+    <li key={`amazon-link:${product.fields.slug}`}>
+      <AmazonCard
+        product={product}
+        link={link}
+        retailer={retailerById.get("amazon-us")}
+        pathname={location.pathname}
+        search={location.search}
+      />
+    </li>
+  ));
   const chips = getActiveDealChips(filters, retailers).map((chip) => {
     if (chip.type !== "category") {
       return chip;
@@ -271,11 +293,13 @@ export function Deals({ products }) {
         </div>
       )}
 
-      <p className="deals-result-count" aria-live="polite">
-        {visibleDeals.length === 1 ? "1 verified deal" : `${visibleDeals.length} verified deals`}
-      </p>
+      {(visibleDeals.length > 0 || amazonCards.length === 0) && (
+        <p className="deals-result-count" aria-live="polite">
+          {visibleDeals.length === 1 ? "1 verified deal" : `${visibleDeals.length} verified deals`}
+        </p>
+      )}
 
-      {visibleDeals.length === 0 ? (
+      {visibleDeals.length === 0 && amazonCards.length === 0 ? (
         <div className="filter-empty-state deals-empty" role="status">
           <p className="filter-empty-state-title">No deals match these filters.</p>
           <p className="filter-empty-state-copy">Try another category, retailer, condition, or price range.</p>
@@ -297,7 +321,7 @@ export function Deals({ products }) {
             Show all deals
           </button>
         </div>
-      ) : (
+      ) : visibleDeals.length > 0 ? (
         <ul className="deals-grid">
           {visibleDeals.map((deal) => (
             <li key={deal.dealId}>
@@ -312,6 +336,14 @@ export function Deals({ products }) {
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {amazonCards.length > 0 && (
+        <section className="deals-amazon" aria-labelledby="deals-amazon-heading">
+          <h3 id="deals-amazon-heading">Also check on Amazon</h3>
+          <p>These are not verified deals. See the current price on Amazon.</p>
+          <ul className="deals-grid">{amazonItems}</ul>
+        </section>
       )}
     </div>
   );
@@ -334,6 +366,7 @@ export function DealCard({ deal, product, retailer, affiliates, pathname, search
   const name = product?.fields?.productName || deal.configuration?.summary || deal.productSlug;
   const imageUrl = getProductImageUrl(product);
   const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
+  const fromAmazon = deal.retailerId === "amazon-us";
   const productPath = `${getProductDetailPath(deal.productSlug, pathname)}${search}`;
   const verified = deal.verifiedAt ? new Date(deal.verifiedAt) : null;
   const retailerName = retailer?.displayName || "the store";
@@ -400,6 +433,15 @@ export function DealCard({ deal, product, retailer, affiliates, pathname, search
               <ExternalLinkIcon />
               <span className="visually-hidden"> (opens in a new tab)</span>
             </a>
+            {fromAmazon && verified && (
+              <p className="deals-price-asof">
+                Amazon price as of{" "}
+                <time dateTime={deal.verifiedAt}>{format(verified, "MMM d, h:mm a O")}</time>.{" "}
+                <a className="external-text-link" href="#disclaimers">
+                  Price terms
+                </a>
+              </p>
+            )}
             <div className="deals-card-footer">
               <div className="deals-card-links">
                 <Link className="deals-secondary-link" to={productPath}>
@@ -417,6 +459,71 @@ export function DealCard({ deal, product, retailer, affiliates, pathname, search
                   </time>
                 </p>
               )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function AmazonCard({ product, link, retailer, pathname, search }) {
+  const { slug, productName: name } = product.fields;
+  const imageUrl = getProductImageUrl(product);
+  const linkProps = {
+    href: link.href,
+    target: "_blank",
+    rel: link.rel,
+    onClick: () => trackAmazonClick(product, "deals"),
+  };
+
+  return (
+    <article className="deals-card">
+      <a className="deals-card-image" aria-label={`View ${name} on Amazon`} {...linkProps}>
+        {imageUrl ? (
+          <img
+            src={getExploreImageSrc(imageUrl)}
+            srcSet={getExploreImageSrcSet(imageUrl)}
+            alt=""
+            width="220"
+            height="150"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <span className="is-empty" aria-hidden="true" />
+        )}
+      </a>
+      <div className="deals-card-copy">
+        <h3 className="deals-card-name">{name.replace(/-/g, "\u2011")}</h3>
+        <div className="deals-card-bottom">
+          <div className="deals-card-price">
+            <p className="deals-current-price">
+              <span className="deals-price-unlisted">See price on Amazon</span>
+            </p>
+          </div>
+          <p className="deals-card-meta">
+            <span className="deals-retailer">
+              <RetailerIcon retailerId="amazon-us" />
+              <span>{retailer?.displayName || "Amazon"}</span>
+            </span>
+          </p>
+          <div className="deals-card-actions">
+            <a className="deals-cta" {...linkProps}>
+              <span>{AMAZON_LABEL}</span>
+              <ExternalLinkIcon />
+              <span className="visually-hidden"> for {name} (opens in a new tab)</span>
+            </a>
+            <div className="deals-card-footer">
+              <div className="deals-card-links">
+                <Link className="deals-secondary-link" to={`${getProductDetailPath(slug, pathname)}${search}`}>
+                  Product details
+                </Link>
+                <span className="deals-footer-separator" aria-hidden="true" />
+                <Link className="deals-secondary-link" to={`/compare?products=${slug}`}>
+                  Compare
+                </Link>
+              </div>
             </div>
           </div>
         </div>

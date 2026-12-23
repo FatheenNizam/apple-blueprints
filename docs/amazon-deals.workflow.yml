@@ -1,0 +1,60 @@
+name: Amazon deals
+
+# Hourly price refresh. New products are searched for when the last search is 6 hours old.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check everything but publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: amazon-deals
+  cancel-in-progress: false
+
+jobs:
+  amazon-deals:
+    # Scheduled runs stay off until the repository variable AMAZON_DEALS_ENABLED is "true".
+    if: github.event_name == 'workflow_dispatch' || vars.AMAZON_DEALS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    timeout-minutes: 15
+    env:
+      AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+      AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+      AMAZON_CREATORS_VERSION: ${{ vars.AMAZON_CREATORS_VERSION }}
+      CONTENTFUL_SPACE_ID: ${{ secrets.CONTENTFUL_SPACE_ID }}
+      CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dry run
+        if: inputs.dry_run == true
+        run: node scripts/amazon/update-deals.mjs --dry-run
+
+      - name: Build the feed
+        if: inputs.dry_run != true
+        run: node scripts/amazon/update-deals.mjs --out amazon-feed
+
+      # Runs after a failed build too, so stale prices get cleared.
+      - uses: actions/upload-pages-artifact@v3
+        id: upload
+        if: ${{ !cancelled() && hashFiles('amazon-feed/amazon-deals.json') != '' }}
+        with:
+          path: amazon-feed
+          retention-days: 1
+
+      - uses: actions/deploy-pages@v4
+        if: ${{ !cancelled() && steps.upload.outcome == 'success' }}

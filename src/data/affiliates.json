@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "disclosure": "Apple Blueprints does not currently earn a commission from these store links. If affiliate programs are approved later, we will label those links clearly. Deal order never uses commission.",
+  "disclosure": "As an Amazon Associate I earn from qualifying purchases.",
   "programs": [
     {
       "programId": "best-buy-us",
@@ -15,10 +15,10 @@
       "programId": "amazon-us",
       "retailerId": "amazon-us",
       "network": "amazon-associates",
-      "status": "not-applied",
+      "status": "approved",
       "regions": ["US"],
       "linkTemplate": null,
-      "partnerTag": null
+      "partnerTag": "blueprints00-20"
     },
     {
       "programId": "bhphoto-us",

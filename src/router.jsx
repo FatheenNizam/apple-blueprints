@@ -108,6 +108,10 @@ export const router = createBrowserRouter([
         element: <ProductPage />,
       },
       {
+        path: "/privacy",
+        element: null,
+      },
+      {
         path: "/news/",
         element: <NewsArticle />,
       },

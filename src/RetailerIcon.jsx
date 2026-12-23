@@ -30,28 +30,6 @@ function BestBuyMark({ className }) {
   );
 }
 
-function AmazonMark({ className }) {
-  return (
-    <IconShell className={className}>
-      <path
-        fill="currentColor"
-        d="M6.2 14.6c2.3 1.7 5.1 2.6 8 2.6 1.7 0 3.5-.3 5.1-1 .3-.1.5.2.3.4-1.8 1.6-4.3 2.5-6.9 2.5-3.3 0-6.4-1.2-8.7-3.3-.2-.2 0-.5.2-.4z"
-      />
-      <path
-        fill="currentColor"
-        d="M17.9 15.7c-.2-.3.1-.6.4-.5 1.3.4 2.3 1.2 2.5 1.5.2.3-.1.6-.4.5-.7-.2-1.7-.8-2.5-1.5z"
-      />
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        d="M7.2 11.2c.4-2.4 2.2-4 4.7-4 2.6 0 4.4 1.6 4.8 4"
-      />
-    </IconShell>
-  );
-}
-
 function BhPhotoMark({ className }) {
   return (
     <IconShell className={className}>
@@ -103,7 +81,6 @@ function FallbackMark({ className }) {
 const RETAILER_MARKS = {
   "apple-refurbished-us": AppleMark,
   "best-buy-us": BestBuyMark,
-  "amazon-us": AmazonMark,
   "bhphoto-us": BhPhotoMark,
   "adorama-us": AdoramaMark,
   "walmart-us": WalmartMark,
@@ -111,6 +88,8 @@ const RETAILER_MARKS = {
 };
 
 export function RetailerIcon({ retailerId, className = "retailer-icon" }) {
+  // No Amazon icon: Associates may not imitate Amazon's marks, so the name stands alone.
+  if (retailerId === "amazon-us") return null;
   const Mark = RETAILER_MARKS[retailerId] || FallbackMark;
   return <Mark className={className} />;
 }

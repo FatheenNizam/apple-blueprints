@@ -23,7 +23,7 @@ test("sitemap generation skips product URLs when the snapshot is missing", async
   const paths = await collectSitemapPaths({
     snapshotPath: join(tmpdir(), "apple-blueprints-missing-catalog-snapshot.json"),
   });
-  assert.deepEqual(paths, ["/", "/timeline", "/buyers-guide", "/explore", "/compare", "/deals"]);
+  assert.deepEqual(paths, ["/", "/timeline", "/buyers-guide", "/explore", "/compare", "/deals", "/privacy"]);
 });
 
 test("sitemap generation adds product routes from the static snapshot", async () => {
@@ -42,6 +42,7 @@ test("sitemap generation adds product routes from the static snapshot", async ()
     "/explore",
     "/compare",
     "/deals",
+    "/privacy",
     "/product/iphone-18-pro",
     "/product/mac-mini-m6-m5-pro",
   ]);
@@ -55,7 +56,7 @@ test("sitemap generation never throws when the snapshot cannot be read", async (
     snapshotPath: join(dir, "missing-catalog-data.json"),
   });
 
-  assert.deepEqual(result.paths, ["/", "/timeline", "/buyers-guide", "/explore", "/compare", "/deals"]);
+  assert.deepEqual(result.paths, ["/", "/timeline", "/buyers-guide", "/explore", "/compare", "/deals", "/privacy"]);
   const xml = await readFile(outFile, "utf8");
   assert.match(xml, /<urlset /);
 });

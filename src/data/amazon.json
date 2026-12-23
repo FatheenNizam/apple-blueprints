@@ -1,0 +1,9 @@
+{
+  "feedUrl": "",
+  "products": [
+    { "asin": "B0FQFB8FMG", "productSlug": "airpods-pro-3rd-generation" },
+    { "asin": "B0GJTFXNRX", "productSlug": "airtag-2nd-generation" },
+    { "asin": "B0GR19X8DC", "productSlug": "macbook-air-13-inch-m5" },
+    { "asin": "B0GR6F79MT", "productSlug": "macbook-neo" }
+  ]
+}

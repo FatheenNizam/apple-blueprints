@@ -1,7 +1,9 @@
 import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
+import { CONTACT_EMAIL } from "./contact";
 import { DEFAULT_MENU_ITEMS } from "./defaultMenu";
+import { AMAZON_CONTENT_NOTICE, AMAZON_PRICE_NOTICE, AMAZON_STATEMENT } from "./amazonLink";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getMenuItems } from "./menuItems";
 import { SiteContentContext } from "./SiteContentContext";
@@ -101,7 +103,8 @@ export function Footer({ lastUpdated }) {
                   <a
                     key={`${item.text}-${item.url}`}
                     className="footer-nav-link"
-                    href={item.url}
+                    // The CMS link may still carry the old inbox and an unfilled placeholder.
+                    href={item.url.replace("appleblueprints@gmail.com", CONTACT_EMAIL).replace(": [Product name]", "")}
                     {...(opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
                   >
@@ -115,8 +118,18 @@ export function Footer({ lastUpdated }) {
         </div>
       </div>
 
-      <div className="footer-legal">
+      <div className="footer-legal" id="disclaimers">
         <p className="footer-disclaimer">{DISCLAIMER}</p>
+        <p className="footer-disclaimer">
+          {AMAZON_STATEMENT} Other store links do not currently earn us a commission. Deal order never uses commission.
+        </p>
+        <p className="footer-disclaimer">{AMAZON_PRICE_NOTICE}</p>
+        <p className="footer-disclaimer">{AMAZON_CONTENT_NOTICE}</p>
+        <p className="footer-disclaimer">
+          <Link className="external-text-link" to="/privacy">
+            Privacy Policy
+          </Link>
+        </p>
         <p className="footer-credit">
           © {new Date().getFullYear()} Apple Blueprints. Created by{" "}
           <a
