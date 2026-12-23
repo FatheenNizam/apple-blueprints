@@ -104,8 +104,8 @@ export function Footer({ lastUpdated }) {
                   <a
                     key={`${item.text}-${item.url}`}
                     className="footer-nav-link"
-                    // The CMS link may still carry the old inbox.
-                    href={item.url.replace("appleblueprints@gmail.com", CONTACT_EMAIL)}
+                    // The CMS link may still carry the old inbox and an unfilled placeholder.
+                    href={item.url.replace("appleblueprints@gmail.com", CONTACT_EMAIL).replace(": [Product name]", "")}
                     {...(opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
                   >
