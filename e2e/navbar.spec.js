@@ -76,7 +76,7 @@ test("search on a product page returns to the catalog search field", async ({ pa
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/product/example");
   await page.locator("#navbar [aria-label='Search products']").evaluate((button) => button.click());
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/timeline$/);
   await expect(page.locator("#product-search-input")).toBeFocused();
   await expectNoHorizontalOverflow(page);
 });
@@ -90,7 +90,7 @@ for (const viewport of viewports) {
       });
 
       test("floating pill, search, menu, overflow, and WCAG AA", async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/timeline");
         const navbar = page.locator("#navbar");
         await expect(navbar).toBeVisible();
 
@@ -235,7 +235,7 @@ for (const width of [1024, 1280, 1440]) {
     test(`navbar fits at ${width}px ${colorScheme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme });
-      await page.goto("/");
+      await page.goto("/timeline");
       await expect(page.locator("#navbar")).toBeVisible();
       await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
       await expectNavOrder(page.locator(".navbar-links .navbar-link"));

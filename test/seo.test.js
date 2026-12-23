@@ -7,6 +7,7 @@ import {
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
   EXPLORE_DESCRIPTION,
+  TIMELINE_DESCRIPTION,
   NOT_FOUND_TITLE,
   getCanonicalUrl,
   getProductDocumentTitle,
@@ -52,10 +53,10 @@ test("known catalog and product paths are recognized", () => {
 });
 
 test("route SEO covers timeline, buyers guide, products, and 404", () => {
-  assert.deepEqual(getRouteSeo({ pathname: "/" }), {
-    title: "Apple Blueprints | Keeping track of Apple's upcoming products",
-    description: DEFAULT_DESCRIPTION,
-    canonicalUrl: "https://appleblueprints.com/",
+  assert.deepEqual(getRouteSeo({ pathname: "/timeline" }), {
+    title: "Apple Product Timeline | Apple Blueprints",
+    description: TIMELINE_DESCRIPTION,
+    canonicalUrl: "https://appleblueprints.com/timeline",
     robots: "index,follow",
     imageUrl: DEFAULT_OG_IMAGE,
     jsonLd: [],

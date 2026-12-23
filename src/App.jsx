@@ -36,6 +36,7 @@ import { BuyGuide } from "./BuyGuide";
 import { Compare } from "./Compare";
 import { Deals } from "./Deals";
 import { Explore } from "./Explore";
+import { Home } from "./Home";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 import { useScrollRestoration } from "./useScrollRestoration";
 
@@ -64,6 +65,13 @@ export function App() {
       .then((data) => setSiteContentData(data))
       .catch(() => setSiteContentData(null));
   }, []);
+
+  useEffect(() => {
+    // Old timeline links such as /#2024 now belong on /timeline.
+    if (location.pathname === "/" && /^#timeline-year-/.test(location.hash)) {
+      navigate(`/timeline${location.hash}`, { replace: true });
+    }
+  }, [location.pathname, location.hash, navigate]);
 
   useEffect(() => {
     const redirectPath = getLegacyBuyGuideRedirect(location.search) || getLegacyProductRedirect(location.pathname);
@@ -385,10 +393,12 @@ export function App() {
                   <NotFound />
                 ) : (
                   <>
-                    {catalogView !== "explore" && catalogView !== "compare" && catalogView !== "deals" && (
+                    {catalogView !== "home" && catalogView !== "explore" && catalogView !== "compare" && catalogView !== "deals" && (
                       <ProductFilters />
                     )}
-                    {isCatalogLoading ? (
+                    {catalogView === "home" ? (
+                      <Home products={catalogProducts} groups={buyGuideGroups} isLoading={isCatalogLoading} />
+                    ) : isCatalogLoading ? (
                       <CatalogSkeleton view={catalogView} />
                     ) : catalogView === "buy-guide" ? (
                       <BuyGuide groups={filteredBuyGuideGroups} categoryGroups={buyGuideGroups} />

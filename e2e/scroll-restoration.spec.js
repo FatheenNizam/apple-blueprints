@@ -54,7 +54,7 @@ for (const viewport of viewports) {
       await page.locator(".explore-quick-link", { hasText: "Timeline" }).scrollIntoViewIfNeeded();
       await scrollToBottom(page);
       await clickWithoutScrolling(page.locator(".explore-quick-link", { hasText: "Timeline" }));
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(/\/timeline$/);
       await waitForCatalog(page, "Timeline");
       await expectScrollTop(page);
 
@@ -70,7 +70,7 @@ for (const viewport of viewports) {
     });
 
     test("timeline navigations to Buyer's Guide and Explore land at the top", async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/timeline");
       await waitForCatalog(page, "Timeline");
       await scrollToBottom(page);
       await openNavLink(page, "Buyer's Guide", viewport.name);
@@ -78,7 +78,7 @@ for (const viewport of viewports) {
       await waitForCatalog(page, "Buyer's Guide");
       await expectScrollTop(page);
 
-      await page.goto("/");
+      await page.goto("/timeline");
       await waitForCatalog(page, "Timeline");
       await scrollToBottom(page);
       await openNavLink(page, "Explore", viewport.name);
@@ -103,7 +103,7 @@ for (const viewport of viewports) {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(await page.evaluate(() => window.scrollY)).toBe(exploreScroll);
 
-      await page.goto("/");
+      await page.goto("/timeline");
       await waitForCatalog(page, "Timeline");
       const timelineProduct = page.locator('a[href="/product/iphone-16"]');
       await timelineProduct.scrollIntoViewIfNeeded();
@@ -113,7 +113,7 @@ for (const viewport of viewports) {
       await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 16" })).toBeVisible();
       expect(await page.evaluate(() => window.scrollY)).toBe(timelineScroll);
       await page.keyboard.press("Escape");
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(/\/timeline$/);
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(await page.evaluate(() => window.scrollY)).toBe(timelineScroll);
       await expectNoAxeViolations(page);
@@ -135,13 +135,9 @@ for (const viewport of viewports) {
       await waitForCatalog(page, "Buyer's Guide");
       await scrollToBottom(page);
       await clickWithoutScrolling(page.locator("#site-title"));
-      await expect(page).toHaveURL(/\/buyers-guide#top$/);
-      await waitForCatalog(page, "Buyer's Guide");
-      await expect(page.locator("#top")).toBeVisible();
-      await expect
-        .poll(async () => page.locator("#top").evaluate((node) => Math.abs(node.getBoundingClientRect().top)))
-        .toBeLessThan(2);
-      await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThan(20);
+      await expect(page).toHaveURL(/:\d+\/$/);
+      await expect(page.getByRole("heading", { level: 1, name: "Buy it now, or wait?" })).toBeVisible();
+      await expectScrollTop(page);
 
       await page.goto("/explore");
       await waitForCatalog(page, "Explore");

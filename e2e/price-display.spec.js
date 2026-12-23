@@ -33,7 +33,7 @@ async function expectCleanVisiblePrices(page) {
 test("visible prices omit the USD suffix on catalog, deals, and product pages", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
 
-  await page.goto("/");
+  await page.goto("/timeline");
   await page.locator('a[href="/product/iphone-18-pro"]').waitFor();
   await expectCleanVisiblePrices(page);
 

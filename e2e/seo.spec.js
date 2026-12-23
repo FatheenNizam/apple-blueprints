@@ -25,13 +25,13 @@ async function readMeta(page, selector) {
 }
 
 test("timeline and buyers guide expose unique titles, descriptions, and canonicals", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveTitle("Apple Blueprints | Keeping track of Apple's upcoming products");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://appleblueprints.com/");
+  await page.goto("/timeline");
+  await expect(page).toHaveTitle("Apple Product Timeline | Apple Blueprints");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://appleblueprints.com/timeline");
   expect(await readMeta(page, 'meta[name="description"]')).toBe(
     "Track rumored, announced, and released Apple products by year.",
   );
-  expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/");
+  expect(await readMeta(page, 'meta[property="og:url"]')).toBe("https://appleblueprints.com/timeline");
   expect(await readMeta(page, 'meta[property="og:image"]')).toBe("https://appleblueprints.com/og-image.png");
   expect(await readMeta(page, 'meta[name="twitter:image"]')).toBe("https://appleblueprints.com/og-image.png");
   expect(await readMeta(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
@@ -145,7 +145,7 @@ test("catalog loading skeleton reserves space before product data arrives", asyn
     await route.continue();
   });
 
-  await page.goto("/");
+  await page.goto("/timeline");
   const skeleton = page.locator(".catalog-skeleton");
   await expect(skeleton).toBeVisible();
   const mainBox = await page.locator("#main-content").boundingBox();
@@ -170,12 +170,12 @@ for (const viewport of viewports) {
         await expect(page).toHaveTitle("Page not found | Apple Blueprints");
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,follow");
         await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-        await expect(page.getByRole("link", { name: "Back to Timeline" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
         await expect(page.locator("#navbar")).toBeVisible();
         await expect(page.locator("#footer")).toBeVisible();
         await expectNoHorizontalOverflow(page);
         await expectNoAxeViolations(page);
-        await page.getByRole("link", { name: "Back to Timeline" }).click();
+        await page.getByRole("link", { name: "Back to home" }).click();
         await expect(page).toHaveURL(/\/$/);
       });
     });
@@ -190,7 +190,7 @@ test("catalog pages never request the Contentful CDA", async ({ page }) => {
     }
   });
 
-  for (const path of ["/", "/buyers-guide/", "/explore/", "/compare/", "/deals/", "/product/iphone-17/"]) {
+  for (const path of ["/", "/timeline/", "/buyers-guide/", "/explore/", "/compare/", "/deals/", "/product/iphone-17/"]) {
     await page.goto(path);
     await page.locator("#navbar").waitFor();
     await page.locator("#footer").waitFor();

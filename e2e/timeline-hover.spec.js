@@ -50,7 +50,7 @@ for (const colorScheme of ["light", "dark"]) {
     test(`${viewport.name} ${colorScheme} timeline product hover pill wraps the label`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await page.goto("/");
+      await page.goto("/timeline");
       const item = page.locator('a[href="/product/iphone-17e"]');
       await item.waitFor();
       await item.scrollIntoViewIfNeeded();

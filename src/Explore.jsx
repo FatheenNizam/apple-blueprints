@@ -196,7 +196,7 @@ export function Explore({ products }) {
       <section className="explore-section" aria-labelledby="explore-links-heading">
         <h3 id="explore-links-heading">Quick links</h3>
         <div className="explore-quick-links">
-          <Link className="explore-quick-link" to="/">
+          <Link className="explore-quick-link" to="/timeline">
             <span className="explore-quick-link-title">Timeline</span>
             <span className="explore-quick-link-copy">See every product by year</span>
           </Link>
