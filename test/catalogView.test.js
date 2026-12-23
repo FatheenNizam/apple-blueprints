@@ -60,7 +60,7 @@ test("legacy buy or wait query params redirect to the dedicated Buyer's Guide ro
   assert.equal(getCatalogDocumentTitle("/explore"), "Explore Apple Products | Apple Blueprints");
   assert.equal(getCatalogDocumentTitle("/compare"), "Compare Apple Products | Apple Blueprints");
   assert.equal(getCatalogDocumentTitle("/deals"), "Apple Deals | Apple Blueprints");
-  assert.equal(getCatalogDocumentTitle("/"), "Apple Blueprints | Buy now or wait? A plain-English Apple guide");
+  assert.equal(getCatalogDocumentTitle("/"), "Apple Buying Guide: Buy Now or Wait? | Apple Blueprints");
 });
 
 test("archived MagSafe charger slug redirects to the published product route", () => {
