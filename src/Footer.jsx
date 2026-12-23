@@ -121,7 +121,9 @@ export function Footer({ lastUpdated }) {
 
       <div className="footer-legal" id="disclaimers">
         <p className="footer-disclaimer">{DISCLAIMER}</p>
-        <p className="footer-disclaimer">{AMAZON_STATEMENT}</p>
+        <p className="footer-disclaimer">
+          {AMAZON_STATEMENT} Other store links do not currently earn us a commission. Deal order never uses commission.
+        </p>
         <p className="footer-disclaimer">{AMAZON_PRICE_NOTICE}</p>
         <p className="footer-disclaimer">{AMAZON_CONTENT_NOTICE}</p>
         <p className="footer-disclaimer">
