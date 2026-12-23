@@ -79,7 +79,7 @@ test("index.html includes default SEO tags and drops legacy trackers", async () 
   assert.doesNotMatch(html, /adsbygoogle/);
   assert.doesNotMatch(html, /UA-136496029-2/);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/contentful/);
-  assert.match(html, /G-1XTTKB4HWR/);
+  assert.match(html, /G-QHG8MF9ZL7/);
 });
 
 test("public brand assets include the default social card, mark, and maskable icons", async () => {
