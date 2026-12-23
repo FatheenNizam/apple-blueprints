@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getAmazonCards } from "../src/amazonLink.js";
+import { createDefaultDealFilters } from "../src/dealsCatalog.js";
 import { freshAmazonDeals, withAmazonDeals } from "../src/amazonFeed.js";
 import { createClient } from "../scripts/amazon/creators-api.mjs";
 import { titleMatches, verifyDeal } from "../scripts/amazon/rules.mjs";
@@ -140,4 +142,20 @@ test("Contentful overrides are optional", async () => {
   assert.deepEqual(await contentfulEntries({}), []);
   const env = { CONTENTFUL_SPACE_ID: "s", CONTENTFUL_ACCESS_TOKEN: "t" };
   assert.deepEqual(await contentfulEntries(env, async () => ({ ok: false, status: 400 })), []);
+});
+
+test("Amazon gets its own unpriced cards, replaced by priced API deals", () => {
+  const productsBySlug = new Map([["macbook-neo", { fields: { slug: "macbook-neo", productName: "MacBook Neo", status: "released", availability: "current" } }]]);
+  const args = {
+    productsBySlug,
+    affiliates: { programs: [{ retailerId: "amazon-us", status: "approved", partnerTag: "blueprints00-20" }] },
+    curated: [{ asin: "B0GR6F79MT", productSlug: "macbook-neo" }],
+    filters: createDefaultDealFilters(),
+  };
+  const [card] = getAmazonCards(args);
+  assert.match(card.link.href, /amazon\.com\/dp\/B0GR6F79MT\?tag=blueprints00-20/);
+  assert.equal(getAmazonCards({ ...args, deals: [{ retailerId: "amazon-us", productSlug: "macbook-neo" }] }).length, 0);
+  for (const change of [{ retailer: "best-buy-us" }, { condition: "refurbished" }, { priceRange: "under-300" }, { tab: "best-discounts" }]) {
+    assert.equal(getAmazonCards({ ...args, filters: { ...args.filters, ...change } }).length, 0, JSON.stringify(change));
+  }
 });

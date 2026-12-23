@@ -36,7 +36,7 @@ function collectPageErrors(page) {
 
 async function waitForDeals(page) {
   await expect(page.getByRole("heading", { name: "Deals" })).toBeVisible();
-  await expect(page.locator(".deals-card").first()).toBeVisible();
+  await expect(page.locator(".deals-card:has(.deals-reference-price)").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -61,7 +61,7 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(page.getByRole("tab", { name: "Latest" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Best Discounts" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "All Deals" })).toBeVisible();
-  const firstCard = page.locator(".deals-card").first();
+  const firstCard = page.locator(".deals-card:has(.deals-reference-price)").first();
   await expect(firstCard.locator(".deals-current-amount")).toHaveText(/^\$[0-9,.]+$/);
   await expect(firstCard.locator(".deals-current-price")).not.toContainText("USD");
   await expect(firstCard.locator("del.deals-reference-price")).toBeVisible();
@@ -85,9 +85,9 @@ test("deals page lists verified offers, filters, and product modal links", async
   expect(originalToSavingsGap).toBeLessThanOrEqual(10.5);
   expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
   expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
-  await expect(page.locator(".deals-card").first().locator(".retailer-icon")).toBeVisible();
-  await expect(page.locator(".deals-card").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
-  await expect(page.locator(".deals-card").first().locator(".deals-condition-pill")).toHaveCount(0);
+  await expect(page.locator(".deals-card:has(.deals-reference-price)").first().locator(".retailer-icon")).toBeVisible();
+  await expect(page.locator(".deals-card:has(.deals-reference-price)").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
+  await expect(page.locator(".deals-card:has(.deals-reference-price)").first().locator(".deals-condition-pill")).toHaveCount(0);
   await expect(page.locator(".deals-card .product-availability-pills")).toHaveCount(0);
   await expect(page.locator(".deals-card .verdict-pill")).toHaveCount(0);
   await expect(page.locator(".deals-card .deals-guidance")).toHaveCount(0);
@@ -128,9 +128,9 @@ test("deals page lists verified offers, filters, and product modal links", async
   await page.getByRole("button", { name: "Filters" }).click();
   await page.getByRole("button", { name: "Mac", exact: true }).click();
   await expect(page).toHaveURL(/category=mac/);
-  await expect(page.locator(".deals-card").first()).toBeVisible();
+  await expect(page.locator(".deals-card:has(.deals-reference-price)").first()).toBeVisible();
 
-  await page.locator(".deals-card").first().getByRole("link", { name: "Product details" }).click();
+  await page.locator(".deals-card:has(.deals-reference-price)").first().getByRole("link", { name: "Product details" }).click();
   await expect(page).toHaveURL(/\/deals\/product\//);
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -152,7 +152,7 @@ test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => 
   expect(columns).toBe(4);
   await page.getByRole("tab", { name: "All Deals" }).click();
   await expect(page.locator(".deals-card").nth(columns)).toBeVisible();
-  const priceRows = await page.locator(".deals-card").evaluateAll((cards) =>
+  const priceRows = await page.locator(".deals-card:has(.deals-reference-price)").evaluateAll((cards) =>
     cards.map((card) => {
       const current = card.querySelector(".deals-current-price").getBoundingClientRect();
       const original = card.querySelector(".deals-reference-price").getBoundingClientRect();
@@ -223,7 +223,7 @@ for (const viewport of viewports) {
 
         await page.goto("/deals");
         await waitForDeals(page);
-        const card = page.locator(".deals-card").first();
+        const card = page.locator(".deals-card:has(.deals-reference-price)").first();
         await expect(card.locator("del.deals-reference-price")).toBeVisible();
         await expect(card.locator(".deals-card-price")).not.toContainText("USD");
         await expect(card.locator(".deals-card-price .deals-savings-badge")).toBeVisible();
