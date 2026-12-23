@@ -346,6 +346,9 @@ export function getBuyerGuideHeading(cycle, product) {
   if (cycle?.kind === "superseded") {
     return "Newer model out";
   }
+  if (cycle?.verdict === "discontinued") {
+    return "Discontinued";
+  }
   if (cycle?.verdict === "buy") {
     return "Good time to buy";
   }
@@ -392,7 +395,7 @@ export function buildBuyerGuideSummary(cycle, product) {
   const cycleLabel = formatFriendlyCycle(cycle?.typicalCycleDays);
   const sentences = [];
   if (age) {
-    sentences.push(cycleLabel ? `Came out ${age}, and this line ${cycleLabel}.` : `Came out ${age}.`);
+    sentences.push(cycleLabel && cycle?.verdict !== "discontinued" ? `Came out ${age}, and this line ${cycleLabel}.` : `Came out ${age}.`);
   }
   if (cycle?.summary?.text) {
     sentences.push(cycle.summary.text);

@@ -122,7 +122,9 @@ function BuyGuideRow({ cycle }) {
           {availabilityPills.length > 0 && (
             <ProductAvailabilityPills pills={availabilityPills} label={availabilityBadge.label} />
           )}
-          <span className={`verdict-pill verdict-${cycle.verdict}`}><VerdictIcon verdict={cycle.verdict} />{cycle.verdictLabel}</span>
+          {cycle.verdictLabel && (
+            <span className={`verdict-pill verdict-${cycle.verdict}`}><VerdictIcon verdict={cycle.verdict} />{cycle.verdictLabel}</span>
+          )}
         </div>
       </div>
       {cycle.timeline && <ReleaseTimeline timeline={cycle.timeline} verdict={cycle.verdict} compact />}

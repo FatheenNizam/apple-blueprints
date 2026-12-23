@@ -21,6 +21,26 @@ export const VERDICT_LABELS = {
   announced: "Announced",
 };
 
+// Lines Apple ended and continued under another name.
+const REPLACEMENT_LINES = { "iPhone SE": "iPhone e" };
+
+function isDiscontinuedProduct(product) {
+  return product?.fields?.status === "released" && getAvailability(product) === "discontinued";
+}
+
+function findReplacement(productLine, products) {
+  const replacementLine = REPLACEMENT_LINES[productLine];
+  if (!replacementLine) {
+    return null;
+  }
+
+  const released = (products ?? []).filter(
+    (product) => product.fields?.status === "released" && getEffectiveProductLine(product) === replacementLine,
+  );
+  const latest = clusterReleaseEvents(released).at(-1)?.primaryProduct;
+  return latest && !isDiscontinuedProduct(latest) ? summarizeProduct(latest) : null;
+}
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export function parseCatalogDate(value) {
@@ -420,7 +440,7 @@ export function buildReleaseTimeline({ kind, product, cycle, now = new Date() } 
   let nextDetail = successor ? joinNames(successor.products) : "";
   let nextDateLabel = nextMs == null ? "" : formatCatalogMonthShort(nextMs);
 
-  if (nextMs == null && cycle.typicalCycleDays) {
+  if (nextMs == null && cycle.typicalCycleDays && cycle.verdict !== "discontinued") {
     const estimatedMs = addUtcDays(startMs, cycle.typicalCycleDays);
     if (estimatedMs >= nowMs) {
       nextMs = estimatedMs;
@@ -777,7 +797,12 @@ export function buildSubLineCycle(productLine, products, now = new Date()) {
     upcomingEvents[0] ??
     null;
   const upcomingSuccessor = buildSuccessor(upcomingSuccessorEvent, nowMs);
-  const verdict = latestEvent
+  // A line with nothing on sale and nothing expected gets no buying advice.
+  const isDiscontinuedLine =
+    Boolean(latestEvent) && !upcomingSuccessor && latestEvent.products.every(isDiscontinuedProduct);
+  const verdict = isDiscontinuedLine
+    ? "discontinued"
+    : latestEvent
     ? getBuyWaitVerdict({ daysSinceRelease, typicalCycleDays, upcomingSuccessor })
     : upcomingSuccessor
       ? "upcoming"
@@ -802,6 +827,7 @@ export function buildSubLineCycle(productLine, products, now = new Date()) {
       !latestEvent && upcomingSuccessor
         ? (VERDICT_LABELS[upcomingSuccessor.status] ?? VERDICT_LABELS.upcoming)
         : (VERDICT_LABELS[verdict] ?? ""),
+    replacement: isDiscontinuedLine ? findReplacement(productLine, products) : null,
     timingLabel: formatTimingLine(daysSinceRelease, typicalCycleDays),
     successorLabel: formatSuccessorLabel(upcomingSuccessor),
     progress: cycleProgress(daysSinceRelease, typicalCycleDays),
@@ -855,6 +881,11 @@ export function formatBuyGuideFooter(cycle, now = new Date()) {
     const statusWord = successor.status === "announced" ? "Announced" : "Rumored";
     const dateLabel = successor.estimatedDate ? formatCatalogMonthShort(successor.estimatedDate) : "";
     return [statusWord, dateLabel].filter(Boolean).join(" · ");
+  }
+
+  if (cycle?.verdict === "discontinued") {
+    const replacedBy = cycle.replacement ? `replaced by ${cycle.replacement.name}` : "";
+    return [age, replacedBy].filter(Boolean).join(" · ");
   }
 
   if (successor) {
@@ -993,6 +1024,8 @@ export function getProductReleaseCycle(product, products, now = new Date()) {
   } else if (isSuperseded) {
     kind = "superseded";
     verdict = "superseded";
+  } else if (isDiscontinuedProduct(product) && !cycle.upcomingSuccessor) {
+    verdict = "discontinued";
   }
 
   const productCycle = {
@@ -1004,7 +1037,7 @@ export function getProductReleaseCycle(product, products, now = new Date()) {
         ? VERDICT_LABELS.superseded
         : kind === "upcoming"
           ? (VERDICT_LABELS[status] ?? VERDICT_LABELS.upcoming)
-          : VERDICT_LABELS[verdict],
+          : (VERDICT_LABELS[verdict] ?? ""),
     isLatestGeneration,
     isSuperseded,
     isUpcoming,
@@ -1085,6 +1118,17 @@ function buildCycleSummary({ kind, cycle, product, latestProduct, now = new Date
       text: `Not out yet. The current ${latestProduct.name} came out ${cameOut}.`,
       linkProduct: latestProduct,
       linkLabel: latestProduct.name,
+    };
+  }
+
+  if (cycle.verdict === "discontinued") {
+    const { replacement } = cycle;
+    return {
+      text: replacement
+        ? `Apple no longer sells this model. Look at the ${replacement.name} instead.`
+        : "Apple no longer sells this model.",
+      linkProduct: replacement,
+      linkLabel: replacement?.name ?? null,
     };
   }
 
