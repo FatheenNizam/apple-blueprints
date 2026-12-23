@@ -1205,7 +1205,7 @@ body::before {
   z-index: 40;
   position: sticky;
   top: 0;
-  padding: 8px 0;
+  padding: 6px 0;
 }
 
 .year-jump-sticky.is-stuck {
@@ -1226,15 +1226,13 @@ body::before {
   }
 }
 
-.year-jump-bar {
-  padding: 2px 0;
-}
-
 .year-jump-pills {
   display: flex;
   overflow-x: auto;
   overflow-y: hidden;
   gap: 8px;
+  // Room inside the scroll row, so pill borders aren't shaved off on iPhone
+  padding: 4px 0;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
