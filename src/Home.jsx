@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BUYERS_GUIDE_PATH, DEALS_PATH, EXPLORE_PATH, TIMELINE_PATH, getProductDetailPath } from "./catalogView";
 import { DealCard } from "./Deals";
+import { HeroChat } from "./HeroChat";
 import { NavItemIcon } from "./Navbar";
 import { createDefaultDealFilters, filterDeals, sortDeals } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
@@ -48,9 +49,11 @@ export function Home({ products, groups, isLoading }) {
     <div className="section home-page">
       <section className="home-hero" aria-labelledby="home-title">
         <p className="home-kicker">Release dates, rumors and deals</p>
-        <h1 id="home-title">Buy it now, or wait?</h1>
+        <HeroChat>
+          <h1 id="home-title">Buy it now, or wait?</h1>
+        </HeroChat>
         <p className="home-lead">
-          Kept up to date for you, so you know what to buy now and what to wait for.
+          Find out if now is a good time to buy your next Apple product.
         </p>
         <div className="home-actions">
           <Link className="home-button" to={BUYERS_GUIDE_PATH}>

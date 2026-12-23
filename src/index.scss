@@ -5119,6 +5119,110 @@ a:focus-visible .external-link-icon {
   font-weight: 600;
 }
 
+// Two text bubbles type themselves once where the heading is, then fade into it.
+// Both share one grid cell, so nothing below moves.
+.home-headline {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  h1 {
+    opacity: 0;
+  }
+
+  &.is-done {
+    h1 {
+      opacity: 1;
+      transition: opacity 0.3s ease 0.2s;
+    }
+
+    .home-chat {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.25s ease,
+        visibility 0s 0.25s;
+    }
+  }
+}
+
+.home-chat {
+  width: min(100%, 440px);
+}
+
+.home-chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-page .home-chat-bubble {
+  position: relative;
+  max-width: 85%;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: left;
+
+  &.is-sent {
+    align-self: flex-end;
+    border-bottom-right-radius: 6px;
+    background: #0066d6;
+    color: #fff;
+  }
+
+  &.is-reply {
+    align-self: flex-start;
+    border-color: var(--border);
+    border-bottom-left-radius: 6px;
+    background: var(--month-card-bg);
+    color: var(--text-primary);
+  }
+
+  &.is-waiting,
+  .home-chat-rest {
+    visibility: hidden;
+  }
+}
+
+.home-chat-dots {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: flex;
+  gap: 4px;
+  transform: translateY(-50%);
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    animation: home-chat-dot 0.6s ease-in-out infinite alternate;
+
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+}
+
+@keyframes home-chat-dot {
+  from {
+    opacity: 0.3;
+  }
+}
+
 .home-lead {
   max-width: 620px;
   color: var(--text-secondary);
