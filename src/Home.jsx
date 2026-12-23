@@ -53,7 +53,7 @@ export function Home({ products, groups, isLoading }) {
           <h1 id="home-title">Buy it now, or wait?</h1>
         </HeroChat>
         <p className="home-lead">
-          Kept up to date for you, so you know what to buy now and what to wait for.
+          Find out if now is a good time to buy your next Apple product.
         </p>
         <div className="home-actions">
           <Link className="home-button" to={BUYERS_GUIDE_PATH}>
