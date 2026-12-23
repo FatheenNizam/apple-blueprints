@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   COMPARE_HEADING,
@@ -23,6 +24,7 @@ import {
 import { getProductDetailPath } from "./catalogView";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
+import { VerdictIcon } from "./VerdictIcon";
 
 export function Compare({ products }) {
   const catalog = products ?? [];
@@ -300,11 +302,7 @@ function ComparePicker({ catalog, excludeSlugs, selectedSlug, onSelect, onClose 
 }
 
 function CompareChevron() {
-  return (
-    <svg className="compare-slot-trigger-chevron" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
-      <path d="M1.2 1.4 6 6.2 10.8 1.4" />
-    </svg>
-  );
+  return <ChevronDown className="compare-slot-trigger-chevron" aria-hidden="true" focusable="false" />;
 }
 
 function CompareHeaderCard({ product, model }) {
@@ -337,7 +335,7 @@ function CompareCell({ rowId, model }) {
     return (
       <div className="compare-guide-cell">
         {model.verdictLabel ? (
-          <span className={`verdict-pill verdict-${model.verdict}`}>{model.verdictLabel}</span>
+          <span className={`verdict-pill verdict-${model.verdict}`}><VerdictIcon verdict={model.verdict} />{model.verdictLabel}</span>
         ) : null}
         <p>{model.releaseDateLabel || COMPARE_EMPTY_VALUE}</p>
         {model.releaseAgeLabel ? <p className="compare-muted">{model.releaseAgeLabel}</p> : null}

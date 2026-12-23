@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
+import { Calendar, Columns2, LayoutGrid, Menu, Search, ShoppingBag, Tag, X as CloseGlyph } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   BUYERS_GUIDE_PATH,
@@ -90,126 +91,29 @@ function NavbarLink({ href, className, onClick, current, children }) {
 }
 
 function SearchIcon() {
-  return (
-    <svg className="navbar-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.25" />
-      <path d="M16 16.5 20 20.5" />
-    </svg>
-  );
+  return <Search className="navbar-icon" aria-hidden="true" />;
 }
 
 function MenuIcon() {
-  return (
-    <svg className="navbar-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 7.5h14M5 12h14M5 16.5h14" />
-    </svg>
-  );
+  return <Menu className="navbar-icon" aria-hidden="true" />;
 }
 
 function CloseIcon() {
-  return (
-    <svg className="navbar-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" />
-    </svg>
-  );
+  return <CloseGlyph className="navbar-icon" aria-hidden="true" />;
 }
 
+const NAV_ICONS = {
+  [TIMELINE_PATH]: Calendar,
+  [EXPLORE_PATH]: LayoutGrid,
+  [COMPARE_PATH]: Columns2,
+  [BUYERS_GUIDE_PATH]: ShoppingBag,
+  [DEALS_PATH]: Tag,
+};
+
 export function NavItemIcon({ url }) {
-  const key = String(url || "").split(/[?#]/)[0];
+  const Icon = NAV_ICONS[String(url || "").split(/[?#]/)[0]];
 
-  if (key === TIMELINE_PATH) {
-    return (
-      <svg
-        className="navbar-link-icon"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="3" y="4" width="18" height="17" rx="2.4" />
-        <path d="M8 2.7v3.1M16 2.7v3.1M3 9.1h18" />
-      </svg>
-    );
-  }
-
-  if (key === EXPLORE_PATH) {
-    return (
-      <svg
-        className="navbar-link-icon"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="7.5" cy="7.5" r="3.2" />
-        <circle cx="16.5" cy="7.5" r="3.2" />
-        <circle cx="7.5" cy="16.5" r="3.2" />
-        <circle cx="16.5" cy="16.5" r="3.2" />
-      </svg>
-    );
-  }
-
-  if (key === COMPARE_PATH) {
-    return (
-      <svg
-        className="navbar-link-icon"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="3" y="4" width="18" height="16" rx="2.4" />
-        <path d="M12 4v16" />
-      </svg>
-    );
-  }
-
-  if (key === BUYERS_GUIDE_PATH) {
-    return (
-      <svg
-        className="navbar-link-icon"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M4 8h16v10.2a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 18.2V8Z" />
-        <path d="M8.1 8V6.35a3.9 3.9 0 0 1 7.8 0V8" />
-      </svg>
-    );
-  }
-
-  if (key === DEALS_PATH) {
-    return (
-      <svg
-        className="navbar-link-icon"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M3.2 12.15 11.05 4.3A1.8 1.8 0 0 1 12.3 3.8H19.3A1.8 1.8 0 0 1 21.1 5.6v7a1.8 1.8 0 0 1-.53 1.27l-7.85 7.85a1.8 1.8 0 0 1-2.55 0L3.2 14.7a1.8 1.8 0 0 1 0-2.55Z" />
-        <circle cx="16.55" cy="8.15" r="1.2" />
-      </svg>
-    );
-  }
-
-  return null;
+  return Icon ? <Icon className="navbar-link-icon" strokeWidth={1.8} aria-hidden="true" /> : null;
 }
 
 export function Navbar() {

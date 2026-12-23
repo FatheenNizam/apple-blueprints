@@ -25,7 +25,7 @@ test("external link icon uses a heavier 24x24 stroke and larger shared size", as
   const styles = await readFile(join(root, "src/index.scss"), "utf8");
   const iconRule = styles.match(/\.external-link-icon \{[\s\S]*?\n\}/)?.[0] ?? "";
 
-  assert.match(icon, /viewBox="0 0 24 24"/);
+  assert.match(icon, /import \{ ExternalLink \} from "lucide-react"/);
   assert.match(icon, /aria-hidden="true"/);
   assert.match(iconRule, /width: 15px/);
   assert.match(iconRule, /height: 15px/);

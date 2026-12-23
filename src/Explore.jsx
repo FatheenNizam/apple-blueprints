@@ -27,6 +27,7 @@ import { formatProductStartingPrice } from "./productPricing";
 import { ProductAvailabilityPills } from "./ProductCommercial";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { buildReleaseCycleIndex, getProductReleaseCycle } from "./releaseCycle";
+import { VerdictIcon } from "./VerdictIcon";
 
 export function Explore({ products }) {
   const location = useLocation();
@@ -282,7 +283,7 @@ function ExploreProductCard({ product, cycleIndex, pathname, variant }) {
             label={availabilityPills.map((pill) => pill.label).join(" · ")}
           />
         )}
-        {cycle?.verdictLabel && <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>}
+        {cycle?.verdictLabel && <span className={`verdict-pill verdict-${cycle.verdict}`}><VerdictIcon verdict={cycle.verdict} />{cycle.verdictLabel}</span>}
         {statusLabel && (
           <span className={`product-status-label ${product.fields.status}-product`}>
             <span className="product-status-dot" />

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { buildOutboundDealUrl } from "./affiliates";
@@ -168,7 +169,7 @@ export function Deals({ products }) {
           aria-controls="deals-filter-panel"
           onClick={() => setFiltersOpen((open) => !open)}
         >
-          <i className="fa-solid fa-sliders" aria-hidden="true"></i>
+          <SlidersHorizontal aria-hidden="true" />
           <span className="filters-toggle-label">Filters</span>
           {chips.length > 0 && <span className="filters-toggle-badge">{chips.length}</span>}
         </button>
@@ -267,7 +268,7 @@ export function Deals({ products }) {
                 aria-label={`Remove ${chip.label} filter`}
               >
                 <span>{chip.label}</span>
-                <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+                <X aria-hidden="true" />
               </button>
             ))}
           </div>

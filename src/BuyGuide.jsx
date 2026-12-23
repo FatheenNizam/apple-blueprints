@@ -9,6 +9,7 @@ import { getProductDetailPath } from "./catalogView";
 import { CatalogContext } from "./CatalogContext";
 import { getBuyGuideCardPills, getProductStatusBadge } from "./productModal";
 import { ProductAvailabilityPills } from "./ProductCommercial";
+import { VerdictIcon } from "./VerdictIcon";
 
 export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
@@ -121,7 +122,7 @@ function BuyGuideRow({ cycle }) {
           {availabilityPills.length > 0 && (
             <ProductAvailabilityPills pills={availabilityPills} label={availabilityBadge.label} />
           )}
-          <span className={`verdict-pill verdict-${cycle.verdict}`}>{cycle.verdictLabel}</span>
+          <span className={`verdict-pill verdict-${cycle.verdict}`}><VerdictIcon verdict={cycle.verdict} />{cycle.verdictLabel}</span>
         </div>
       </div>
       {cycle.timeline && <ReleaseTimeline timeline={cycle.timeline} verdict={cycle.verdict} compact />}

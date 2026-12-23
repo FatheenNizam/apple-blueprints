@@ -1,4 +1,5 @@
 import React, { useContext, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { CONTACT_EMAIL } from "./contact";
@@ -28,11 +29,7 @@ function BrandLogo() {
 }
 
 function BackToTopIcon() {
-  return (
-    <svg className="footer-back-to-top-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 18.5V6.5M7 11l5-5 5 5" />
-    </svg>
-  );
+  return <ArrowUp className="footer-back-to-top-icon" aria-hidden="true" />;
 }
 
 export function Footer({ lastUpdated }) {

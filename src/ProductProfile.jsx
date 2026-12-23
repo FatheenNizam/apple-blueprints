@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL } from "./contact";
+import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Link2, Pencil, X } from "lucide-react";
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
@@ -118,7 +119,7 @@ export function ProductProfile({ product, onDismiss }) {
               aria-label="Previous product"
               disabled={!previousProductSlug}
             >
-              <i className="fa-solid fa-chevron-left" aria-hidden="true"></i>
+              <ChevronLeft aria-hidden="true" />
             </button>
           </div>
           <div id="next-button" className="button-container">
@@ -129,27 +130,33 @@ export function ProductProfile({ product, onDismiss }) {
               aria-label="Next product"
               disabled={!nextProductSlug}
             >
-              <i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              <ChevronRight aria-hidden="true" />
             </button>
           </div>
           <div className="product-card" role="dialog" aria-labelledby="product-title" aria-modal="true" tabIndex={-1}>
             <div className="product-card-chrome">
               <div className="mobile-nav-buttons-container mobile-nav">
                 <button
-                  className="fa-solid fa-chevron-left mobile-nav-button"
+                  className="mobile-nav-button"
                   onClick={goToPreviousProduct}
                   disabled={!previousProductSlug}
                   aria-label="Previous product"
-                />
+                >
+                  <ChevronLeft aria-hidden="true" />
+                </button>
                 <button
-                  className="fa-solid fa-chevron-right mobile-nav-button"
+                  className="mobile-nav-button"
                   onClick={goToNextProduct}
                   disabled={!nextProductSlug}
                   aria-label="Next product"
-                />
+                >
+                  <ChevronRight aria-hidden="true" />
+                </button>
               </div>
               {categoryLabel && <p className="product-card-family">{categoryLabel}</p>}
-              <button type="button" className="fa-solid fa-xmark close-button" onClick={onDismiss} aria-label="Close" />
+              <button type="button" className="close-button" onClick={onDismiss} aria-label="Close">
+                <X aria-hidden="true" />
+              </button>
             </div>
             <div className="product-card-content">
               <div className="product-hero">
@@ -213,7 +220,7 @@ export function ProductProfile({ product, onDismiss }) {
                         rel={amazon.rel}
                         onClick={() => trackAmazonClick(updatedProduct, "product")}
                       >
-                        <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                        <ExternalLink aria-hidden="true" />
                         <span>{AMAZON_LABEL}</span>
                         <span className="visually-hidden"> (opens in a new tab)</span>
                       </a>
@@ -222,14 +229,11 @@ export function ProductProfile({ product, onDismiss }) {
                   )}
                   <div className="product-hero-actions">
                     <button type="button" className="product-hero-action" onClick={handleCopyLink}>
-                      <i
-                        className={`fa-solid ${copyState === "copied" ? "fa-check" : "fa-link"}`}
-                        aria-hidden="true"
-                      ></i>
+                      {copyState === "copied" ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
                       <span>{copyState === "copied" ? "Copied" : "Copy link"}</span>
                     </button>
                     <Link className="product-hero-action" to={buildComparePath([updatedProduct.fields.slug])}>
-                      <i className="fa-solid fa-table-columns" aria-hidden="true"></i>
+                      <Columns2 aria-hidden="true" />
                       <span>Compare</span>
                     </Link>
                     <a
@@ -239,7 +243,7 @@ export function ProductProfile({ product, onDismiss }) {
                       className="product-hero-action"
                       id="suggest-button"
                     >
-                      <i className="fa-solid fa-pencil" aria-hidden="true"></i>
+                      <Pencil aria-hidden="true" />
                       <span>Suggest edit</span>
                     </a>
                     <span className="visually-hidden" aria-live="polite">

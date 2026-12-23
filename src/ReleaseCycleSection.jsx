@@ -1,4 +1,5 @@
 import React, { useContext, useMemo } from "react";
+import { VerdictIcon } from "./VerdictIcon";
 import { Link, useLocation } from "react-router-dom";
 import { getProductDetailPath } from "./catalogView";
 import { CatalogContext } from "./CatalogContext";
@@ -34,6 +35,7 @@ export function ReleaseCycleSection({ product }) {
         <div className="release-cycle-heading">
           <p className="release-cycle-eyebrow">{isOutlook ? "Release outlook" : "Buyer's Guide"}</p>
           <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
+            <VerdictIcon verdict={cycle.verdict} />
             {heading}
           </h3>
         </div>
