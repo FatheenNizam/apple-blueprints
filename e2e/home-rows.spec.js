@@ -54,6 +54,29 @@ test.describe("home product rows on desktop", () => {
     }
   });
 
+  test("cuts off the next card as a hint that the row scrolls", async ({ page }) => {
+    await open(page);
+    for (const width of [1280, 900, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const peek = await section(page, "home-good").locator(".home-row").evaluate((node) => {
+        const edge = node.getBoundingClientRect().right;
+        const card = [...node.children].map((item) => item.getBoundingClientRect()).find((box) => box.right > edge + 1);
+        return card ? edge - card.left : 0;
+      });
+      expect(peek).toBeGreaterThan(30);
+    }
+  });
+
+  test("opens the cut-off card on the first click", async ({ page }) => {
+    await open(page);
+    const card = section(page, "home-good").locator("a.home-tile").nth(4);
+    await card.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
+    await section(page, "home-good").locator(".home-row").evaluate((node) => node.scrollTo({ left: 0, behavior: "instant" }));
+    const box = await card.boundingBox();
+    await page.mouse.click(box.x + 20, box.y + box.height / 2);
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+
   test("works from the keyboard without losing focus or hiding the focused card", async ({ page }) => {
     await open(page);
     const root = section(page, "home-good");

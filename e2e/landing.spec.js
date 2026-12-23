@@ -49,3 +49,19 @@ test("the navbar and footer logos open the landing page", async ({ page }) => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   }
 });
+
+test("the label explanations open in place and stay accessible", async ({ page }) => {
+  await page.goto("/");
+  const summary = page.getByText("What do the labels mean?");
+  await expect(page.getByText("It came out recently. Buy with confidence.")).toBeHidden();
+  // Scroll there first, so the page is not still gliding when the position is measured.
+  await summary.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  await summary.focus();
+  const scroll = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("It came out recently. Buy with confidence.")).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+  await expect(page).toHaveURL(/:\d+\/$/);
+  const results = await new AxeBuilder({ page }).include(".home-labels").analyze();
+  expect(results.violations).toEqual([]);
+});

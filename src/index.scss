@@ -5065,8 +5065,8 @@ a:focus-visible .external-link-icon {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 56px;
-  padding-top: 40px;
+  gap: 40px;
+  padding-top: 36px;
   padding-bottom: var(--vertical-padding);
 
   ul {
@@ -5095,8 +5095,7 @@ a:focus-visible .external-link-icon {
   }
 
   @media (max-width: $mobileBreakpoint) {
-    gap: 40px;
-    padding-top: 24px;
+    gap: 32px;
   }
 }
 
@@ -5104,7 +5103,7 @@ a:focus-visible .external-link-icon {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   text-align: center;
 
   h1 {
@@ -5216,10 +5215,19 @@ a:focus-visible .external-link-icon {
     ul {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: var(--text-sm);
     }
 
     a {
       width: auto;
+      gap: 4px;
+      min-height: 60px;
+      padding: 6px 4px;
     }
   }
 }
@@ -5331,9 +5339,18 @@ a:focus-visible .external-link-icon {
     scroll-snap-align: start;
   }
 
+  // Scroll hint: when there are more cards, the next one is cut off at the edge.
+  &:has(> li:nth-child(5)) > li {
+    flex-basis: calc((100% - 4 * var(--row-gap)) / 4.3);
+  }
+
   @media (max-width: $tabletBreakpoint) {
     > li {
       flex-basis: calc((100% - 2 * var(--row-gap)) / 3);
+    }
+
+    &:has(> li:nth-child(4)) > li {
+      flex-basis: calc((100% - 3 * var(--row-gap)) / 3.3);
     }
   }
 
@@ -5341,8 +5358,9 @@ a:focus-visible .external-link-icon {
   @media (max-width: $mobileBreakpoint) {
     --row-gap: 10px;
 
-    > li {
-      flex-basis: max(44%, 150px);
+    > li,
+    &:has(> li:nth-child(n)) > li {
+      flex-basis: max(42%, 150px);
     }
   }
 }
@@ -5397,6 +5415,27 @@ a:focus-visible .external-link-icon {
 .home-tile-price {
   color: var(--text-secondary);
   font-size: var(--text-xs);
+}
+
+.home-labels {
+  summary {
+    width: fit-content;
+    min-height: 32px;
+    color: var(--link);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 32px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] summary {
+    margin-bottom: 8px;
+  }
 }
 
 .home-advice {
