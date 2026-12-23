@@ -4635,6 +4635,19 @@ td {
   padding-left: 0;
 }
 
+.deals-amazon {
+  margin-top: 16px;
+
+  > h3,
+  > p {
+    margin: 0 0 8px;
+  }
+
+  > .deals-grid {
+    margin-top: 16px;
+  }
+}
+
 .deals-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

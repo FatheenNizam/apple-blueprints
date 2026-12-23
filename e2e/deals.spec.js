@@ -148,10 +148,10 @@ test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => 
   await page.setViewportSize({ width: 1280, height: 1100 });
   await page.goto("/deals");
   await waitForDeals(page);
-  const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+  const columns = await page.locator(".deals-grid").first().evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
   expect(columns).toBe(4);
   await page.getByRole("tab", { name: "All Deals" }).click();
-  await expect(page.locator(".deals-card").nth(columns)).toBeVisible();
+  await expect(page.locator(".deals-grid").first().locator(".deals-card").nth(columns)).toBeVisible();
   const priceRows = await page.locator(".deals-card:has(.deals-reference-price)").evaluateAll((cards) =>
     cards.map((card) => {
       const current = card.querySelector(".deals-current-price").getBoundingClientRect();
@@ -173,7 +173,7 @@ test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => 
   expect(priceRows.every((row) => row.sameLine)).toBe(true);
   expect(priceRows.every((row) => row.currentToOriginalGap >= 5.5 && row.currentToOriginalGap <= 6.5)).toBe(true);
   expect(priceRows.every((row) => row.originalToSavingsGap >= 9.5 && row.originalToSavingsGap <= 10.5)).toBe(true);
-  const rowAlignment = await page.locator(".deals-card").evaluateAll((cards, columnCount) => {
+  const rowAlignment = await page.locator(".deals-grid").first().locator(".deals-card").evaluateAll((cards, columnCount) => {
     const rows = [];
     for (let index = 0; index < cards.length; index += columnCount) {
       const row = cards.slice(index, index + columnCount);
@@ -241,11 +241,11 @@ for (const viewport of viewports) {
         expect(savingsBox.x - (originalPriceBox.x + originalPriceBox.width)).toBeLessThanOrEqual(10.5);
         expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
         expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
-        const columns = await page.locator(".deals-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+        const columns = await page.locator(".deals-grid").first().evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
         expect(columns).toBe(viewport.columns);
         await page.getByRole("tab", { name: "All Deals" }).click();
-        await expect(page.locator(".deals-card").nth(columns)).toBeVisible();
-        const rowAlignment = await page.locator(".deals-card").evaluateAll((cards, columnCount) => {
+        await expect(page.locator(".deals-grid").first().locator(".deals-card").nth(columns)).toBeVisible();
+        const rowAlignment = await page.locator(".deals-grid").first().locator(".deals-card").evaluateAll((cards, columnCount) => {
           const rows = [];
           for (let index = 0; index < cards.length; index += columnCount) {
             const row = cards.slice(index, index + columnCount);
@@ -277,7 +277,7 @@ for (const viewport of viewports) {
           path: `${ARTIFACTS}/deals-${viewport.name}-${colorScheme}.png`,
           fullPage: false,
         });
-        await page.locator(".deals-grid").screenshot({
+        await page.locator(".deals-grid").first().screenshot({
           path: `${ARTIFACTS}/deals-grid-${viewport.name}-${colorScheme}.png`,
         });
       });

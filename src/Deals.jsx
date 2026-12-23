@@ -95,9 +95,6 @@ export function Deals({ products }) {
       />
     </li>
   ));
-  // Lead with Amazon by default; a price or savings sort puts unpriced cards last.
-  const amazonFirst = filters.sort === "relevance";
-
   const chips = getActiveDealChips(filters, retailers).map((chip) => {
     if (chip.type !== "category") {
       return chip;
@@ -296,9 +293,11 @@ export function Deals({ products }) {
         </div>
       )}
 
-      <p className="deals-result-count" aria-live="polite">
-        {visibleDeals.length === 1 ? "1 verified deal" : `${visibleDeals.length} verified deals`}
-      </p>
+      {(visibleDeals.length > 0 || amazonCards.length === 0) && (
+        <p className="deals-result-count" aria-live="polite">
+          {visibleDeals.length === 1 ? "1 verified deal" : `${visibleDeals.length} verified deals`}
+        </p>
+      )}
 
       {visibleDeals.length === 0 && amazonCards.length === 0 ? (
         <div className="filter-empty-state deals-empty" role="status">
@@ -322,9 +321,8 @@ export function Deals({ products }) {
             Show all deals
           </button>
         </div>
-      ) : (
+      ) : visibleDeals.length > 0 ? (
         <ul className="deals-grid">
-          {amazonFirst && amazonItems}
           {visibleDeals.map((deal) => (
             <li key={deal.dealId}>
               <DealCard
@@ -337,8 +335,15 @@ export function Deals({ products }) {
               />
             </li>
           ))}
-          {!amazonFirst && amazonItems}
         </ul>
+      ) : null}
+
+      {amazonCards.length > 0 && (
+        <section className="deals-amazon" aria-labelledby="deals-amazon-heading">
+          <h3 id="deals-amazon-heading">Also check on Amazon</h3>
+          <p>These are not verified deals. See the current price on Amazon.</p>
+          <ul className="deals-grid">{amazonItems}</ul>
+        </section>
       )}
     </div>
   );
