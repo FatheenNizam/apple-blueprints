@@ -173,8 +173,7 @@ test("Buyer's Guide cards hide Available and Latest model and Explore cards leav
   await expect(iphone17.getByText("Latest model", { exact: true })).toHaveCount(0);
 
   const iphoneSe = page.locator('.buy-guide-row[href="/buyers-guide/product/iphone-se-3rd-generation"]');
-  await expect(iphoneSe.locator(".product-availability-badge")).toHaveCount(1);
-  await expect(iphoneSe.locator(".product-availability-badge")).toContainText("Discontinued");
+  await expect(iphoneSe).toHaveCount(0);
 
   await iphone17.click();
   const dialog = page.getByRole("dialog");

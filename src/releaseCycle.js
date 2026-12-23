@@ -1194,6 +1194,8 @@ export function getBuyGuideGroups(products, now = new Date()) {
       subLines: group.subLines
         .map((productLine) => index.get(productLine))
         .filter((cycle) => cycle?.latestProduct || cycle?.upcomingSuccessor)
+        // The guide is for deciding what to buy, so leave out what Apple no longer sells.
+        .filter((cycle) => cycle.verdict !== "discontinued")
         .sort(compareSubLines),
     }))
     .filter((group) => group.subLines.length > 0);

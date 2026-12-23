@@ -159,6 +159,7 @@ function FilterPanel() {
     applyPreset,
     resetPanelFilters,
     closeFilters,
+    catalogView,
   } = filters;
 
   const activePresetId = getActivePresetId({ statuses, productLines, years });
@@ -242,25 +243,27 @@ function FilterPanel() {
               </div>
             </section>
 
-            <section className="filter-section" aria-labelledby="filter-availability-label">
-              <h3 id="filter-availability-label">Availability</h3>
-              <div className="filter-pills" role="group" aria-labelledby="filter-availability-label">
-                {AVAILABILITY_OPTIONS.map((option) => {
-                  const isSelected = (availabilities ?? []).includes(option.id);
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={`filter-pill availability-${option.id} ${isSelected ? "is-selected" : ""}`}
-                      aria-pressed={isSelected}
-                      onClick={() => toggleAvailability(option.id)}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
+            {catalogView !== "buy-guide" && (
+              <section className="filter-section" aria-labelledby="filter-availability-label">
+                <h3 id="filter-availability-label">Availability</h3>
+                <div className="filter-pills" role="group" aria-labelledby="filter-availability-label">
+                  {AVAILABILITY_OPTIONS.map((option) => {
+                    const isSelected = (availabilities ?? []).includes(option.id);
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        className={`filter-pill availability-${option.id} ${isSelected ? "is-selected" : ""}`}
+                        aria-pressed={isSelected}
+                        onClick={() => toggleAvailability(option.id)}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             <section className="filter-section" aria-labelledby="filter-line-label">
               <h3 id="filter-line-label">Product line</h3>

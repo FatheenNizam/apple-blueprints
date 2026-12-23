@@ -633,5 +633,7 @@ test("discontinued lines get no buying advice and point to their replacement", (
     assert.ok(!result.timeline.nodes.some((node) => node.id === "next"));
   }
   assert.match(line.footerLabel, /replaced by iPhone 17e$/);
+  const guideLines = getBuyGuideGroups(products, NOW).flatMap((group) => group.subLines.map((item) => item.productLine));
+  assert.deepEqual(guideLines, ["iPhone e"]);
   assert.equal(cycle.summary.text, "Apple no longer sells this model. Look at the iPhone 17e instead.");
 });
