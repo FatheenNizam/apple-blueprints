@@ -13,13 +13,13 @@
  *
  * Rollback:  node scripts/apple-news-bot.mjs --rollback path/to/backup.json
  *
- * No new dependencies: Node 20+ fetch, plus cheerio (already in package.json).
+ * No new dependencies: Node 20+ fetch, plus htmlparser2 (in package.json).
  */
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import * as cheerio from "cheerio";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { productLinePriority } from "../src/productLinePriority.js";
 
 // ---------------------------------------------------------------------------
@@ -270,26 +270,23 @@ export function saveState(dir, state) {
 // 1. Feeds
 // ---------------------------------------------------------------------------
 export function parseFeed(xml, feed) {
-  const $ = cheerio.load(xml, { xmlMode: true });
+  const doc = parseDocument(xml, { xmlMode: true });
   const items = [];
-  $("item, entry").each((_, el) => {
-    const $el = $(el);
-    const title = $el.children("title").first().text().trim();
-    let link = $el.children("link").first().attr("href") || $el.children("link").first().text().trim();
-    if (!link) link = $el.children("guid").first().text().trim();
-    const date =
-      $el.children("pubDate").first().text() ||
-      $el.children("published").first().text() ||
-      $el.children("updated").first().text() ||
-      $el.children("dc\\:date").first().text();
-    const rawHtml =
-      $el.children("content\\:encoded").first().text() ||
-      $el.children("content").first().text() ||
-      $el.children("description").first().text() ||
-      $el.children("summary").first().text();
-    const text = cheerio.load(`<div>${rawHtml}</div>`).text().replace(/\s+/g, " ").trim();
+  const entries = DomUtils.findAll((el) => el.name === "item" || el.name === "entry", doc.children);
+  for (const el of entries) {
+    const child = (name) => el.children.find((node) => node.name === name);
+    const childText = (name) => {
+      const node = child(name);
+      return node ? DomUtils.textContent(node) : "";
+    };
+    const title = childText("title").trim();
+    let link = child("link")?.attribs?.href || childText("link").trim();
+    if (!link) link = childText("guid").trim();
+    const date = childText("pubDate") || childText("published") || childText("updated") || childText("dc:date");
+    const rawHtml = childText("content:encoded") || childText("content") || childText("description") || childText("summary");
+    const text = DomUtils.textContent(parseDocument(`<div>${rawHtml}</div>`)).replace(/\s+/g, " ").trim();
     if (title && link) items.push({ title, url: cleanUrl(link), date: date ? new Date(date).toISOString() : null, text, outlet: feed.name, tier: feed.tier, host: feed.host });
-  });
+  }
   return items;
 }
 
@@ -2283,32 +2280,43 @@ function appleSourceTitle(sourceEntries, L) {
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Apple Newsroom";
 }
 
+const flatText = (el) => DomUtils.textContent(el).replace(/\s+/g, " ").trim();
+const findElements = (doc, test) => DomUtils.findAll(test, doc.children);
+const hasClass = (el, name) => (el.attribs?.class || "").split(/\s+/).includes(name);
+function isInside(el, test) {
+  for (let node = el.parent; node; node = node.parent) if (node.attribs && test(node)) return true;
+  return false;
+}
+
 export function parseArchivePage(html) {
-  const $ = cheerio.load(html);
+  const doc = parseDocument(html);
   const items = [];
   const seen = new Set();
-  $('a[href*="/newsroom/"]').each((_, el) => {
-    const href = $(el).attr("href") || "";
+  for (const el of findElements(doc, (node) => node.name === "a" && (node.attribs.href || "").includes("/newsroom/"))) {
+    const href = el.attribs.href;
     const m = href.match(/\/newsroom\/(\d{4})\/(\d{2})\/[^/?#]+\/?$/);
-    if (!m) return;
+    if (!m) continue;
     const url = new URL(href, "https://www.apple.com").toString();
-    if (seen.has(url)) return;
-    const text = $(el).text().replace(/\s+/g, " ").trim();
+    if (seen.has(url)) continue;
+    const text = flatText(el);
     const dm = text.match(/(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})/);
-    if (!dm) return;
+    if (!dm) continue;
     const cat = (text.match(/^(PRESS RELEASE|UPDATE|FEATURE|QUICK READ|IN PICTURES|SPOTLIGHT)/i) || [])[1] || "";
     const title = text.replace(/^(PRESS RELEASE|UPDATE|FEATURE|QUICK READ|IN PICTURES|SPOTLIGHT)\s*/i, "").replace(dm[0], "").trim();
     const date = new Date(`${dm[1]} ${dm[2]}, ${dm[3]} 00:00:00 UTC`).toISOString().slice(0, 10);
     seen.add(url);
     items.push({ url, title, date, category: cat.toUpperCase() });
-  });
+  }
   return items;
 }
 
 export function parseReleasePage(html) {
-  const $ = cheerio.load(html);
-  let paras = $(".pagebody-copy, .pagebody p, article p").map((_, el) => $(el).text().replace(/\s+/g, " ").trim()).get();
-  if (!paras.length) paras = $("p").map((_, el) => $(el).text().replace(/\s+/g, " ").trim()).get();
+  const doc = parseDocument(html);
+  const isBody = (el) =>
+    hasClass(el, "pagebody-copy") ||
+    (el.name === "p" && isInside(el, (parent) => parent.name === "article" || hasClass(parent, "pagebody")));
+  let paras = findElements(doc, isBody).map(flatText);
+  if (!paras.length) paras = findElements(doc, (el) => el.name === "p").map(flatText);
   paras = [...new Set(paras.filter((x) => x.length > 40))].map((x) => x.replace(/([a-z)%”"’])\.(\d{1,2})(?=\s|$)/g, "$1."));
   // Opening (for extraction) + every availability paragraph, which Apple puts at the end
   const head = [];
