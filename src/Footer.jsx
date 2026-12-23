@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { BUYERS_GUIDE_PATH } from "./catalogView";
 import { DEFAULT_MENU_ITEMS } from "./defaultMenu";
+import { AMAZON_STATEMENT } from "./amazonLink";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getMenuItems } from "./menuItems";
 import { SiteContentContext } from "./SiteContentContext";
@@ -118,6 +119,7 @@ export function Footer({ lastUpdated }) {
 
       <div className="footer-legal">
         <p className="footer-disclaimer">{DISCLAIMER}</p>
+        <p className="footer-disclaimer">{AMAZON_STATEMENT}</p>
         <p className="footer-credit">
           © {new Date().getFullYear()} Apple Blueprints. Created by{" "}
           <a

@@ -20,6 +20,8 @@ import {
 import { getProductReleaseCycle } from "./releaseCycle";
 import { ProductAvailabilityPills, ProductPriceNotes, ProductStartingPrice } from "./ProductCommercial";
 import { formatProductDetailPrice } from "./productPricing";
+import { AMAZON_LABEL, AMAZON_STATEMENT, getAmazonLink } from "./amazonLink";
+import affiliates from "./data/affiliates.json";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
 import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
@@ -41,6 +43,7 @@ export function ProductProfile({ product, onDismiss }) {
   const heroDateLabel = formatProductHeroDateLabel(updatedProduct);
   const priceLabel = isRumored ? "" : formatProductDetailPrice(updatedProduct);
   const imageUrl = getProductImageUrl(updatedProduct);
+  const amazon = getAmazonLink(updatedProduct, affiliates);
   const glanceRows = getAtAGlanceRows(updatedProduct, catalogProducts);
   const dateRows = getProductDateRows(updatedProduct);
   const relativeTime = updatedProduct?.sys?.updatedAt
@@ -198,6 +201,16 @@ export function ProductProfile({ product, onDismiss }) {
                       This product is rumored. Details can change, and Apple has not confirmed it.
                       {heroDate ? ` Expected window: ${heroDate}.` : ""}
                     </p>
+                  )}
+                  {amazon && (
+                    <div className="product-amazon">
+                      <a className="product-hero-action" href={amazon.href} target="_blank" rel={amazon.rel}>
+                        <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                        <span>{AMAZON_LABEL}</span>
+                        <span className="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                      <p className="product-amazon-note">{AMAZON_STATEMENT}</p>
+                    </div>
                   )}
                   <div className="product-hero-actions">
                     <button type="button" className="product-hero-action" onClick={handleCopyLink}>

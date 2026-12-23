@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { buildOutboundDealUrl } from "./affiliates";
+import { AMAZON_LABEL, getAmazonLink } from "./amazonLink";
 import { getProductDetailPath } from "./catalogView";
 import {
   DEAL_CONDITIONS,
@@ -334,6 +335,7 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
   const name = product?.fields?.productName || deal.configuration?.summary || deal.productSlug;
   const imageUrl = getProductImageUrl(product);
   const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
+  const amazon = getAmazonLink(product, affiliates);
   const productPath = `${getProductDetailPath(deal.productSlug, pathname)}${search}`;
   const verified = deal.verifiedAt ? new Date(deal.verifiedAt) : null;
   const retailerName = retailer?.displayName || "the store";
@@ -400,6 +402,16 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
               <ExternalLinkIcon />
               <span className="visually-hidden"> (opens in a new tab)</span>
             </a>
+            {/* Kept on every card so prices and buttons line up across a row. */}
+            <div className="deals-amazon-slot">
+              {amazon && (
+                <a className="deals-amazon-link" href={amazon.href} target="_blank" rel={amazon.rel}>
+                  <span>{AMAZON_LABEL}</span>
+                  <ExternalLinkIcon />
+                  <span className="visually-hidden"> for {name} (opens in a new tab)</span>
+                </a>
+              )}
+            </div>
             <div className="deals-card-footer">
               <div className="deals-card-links">
                 <Link className="deals-secondary-link" to={productPath}>
