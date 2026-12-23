@@ -18,6 +18,7 @@ import { ProductFiltersContext } from "./ProductFiltersContext";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
+import { PageLocationContext } from "./PageLocationContext";
 
 const DESKTOP_NAV_QUERY = "(min-width: 1024px)";
 const MENU_ID = "navbar-menu";
@@ -214,7 +215,8 @@ export function NavItemIcon({ url }) {
 export function Navbar() {
   const siteContentData = useContext(SiteContentContext);
   const filters = useContext(ProductFiltersContext);
-  const location = useLocation();
+  const currentLocation = useLocation();
+  const location = useContext(PageLocationContext) ?? currentLocation;
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const shellRef = useRef(null);

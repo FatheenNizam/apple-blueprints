@@ -1,9 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
 import { applyScrollRestoration, getScrollRestorationAction } from "./scrollRestoration";
 
-export function useScrollRestoration() {
-  const location = useLocation();
+export function useScrollRestoration(location) {
   const previousLocationRef = useRef(null);
 
   useLayoutEffect(() => {

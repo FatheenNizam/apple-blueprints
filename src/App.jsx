@@ -40,6 +40,7 @@ import { Explore } from "./Explore";
 import { Home } from "./Home";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 import { useScrollRestoration } from "./useScrollRestoration";
+import { PageLocationContext } from "./PageLocationContext";
 
 export function App() {
   const [productsData, setProductsData] = useState(null);
@@ -48,10 +49,18 @@ export function App() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const catalogView = getCatalogViewFromPath(location.pathname);
+  const productSlug = getProductSlugFromPath(location.pathname);
+  // Remember the last page that was not a product, so the pop-up can sit on top of it and close back to it.
+  const openedFromRef = useRef(null);
+  if (!productSlug) {
+    openedFromRef.current = location;
+  }
+  const openedFrom = productSlug ? openedFromRef.current : null;
+  const pageLocation = openedFrom ?? location;
+  const catalogView = getCatalogViewFromPath(pageLocation.pathname);
   const isCatalogLoading = productsData === null;
   const searchInputRef = useRef(null);
-  useScrollRestoration();
+  useScrollRestoration(pageLocation);
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
     () => (productsData ? transformProductsData(productsData) : {}),
@@ -82,7 +91,6 @@ export function App() {
   }, [location.pathname, location.search, navigate]);
 
   const catalogProducts = productsData?.items ?? [];
-  const productSlug = getProductSlugFromPath(location.pathname);
   const activeProduct = catalogProducts.find((item) => item.fields.slug === productSlug);
   const activeProductName = activeProduct?.fields.productName;
   const isUnknownProduct = Boolean(productSlug) && !isCatalogLoading && !activeProduct;
@@ -378,6 +386,7 @@ export function App() {
   );
 
   return (
+    <PageLocationContext.Provider value={openedFrom}>
     <ProductsDataContext.Provider value={productsByYear}>
       <CatalogContext.Provider value={catalogProducts}>
         <SiteContentContext.Provider value={siteContentData}>
@@ -392,7 +401,7 @@ export function App() {
               <main id="main-content" tabIndex={-1}>
                 {isNotFound ? (
                   <NotFound />
-                ) : location.pathname.replace(/\/$/, "") === "/privacy" ? (
+                ) : pageLocation.pathname.replace(/\/$/, "") === "/privacy" ? (
                   <Privacy />
                 ) : (
                   <>
@@ -448,5 +457,6 @@ export function App() {
         </SiteContentContext.Provider>
       </CatalogContext.Provider>
     </ProductsDataContext.Provider>
+    </PageLocationContext.Provider>
   );
 }
