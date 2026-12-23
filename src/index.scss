@@ -5151,7 +5151,7 @@ a:focus-visible .external-link-icon {
   text-decoration: none;
 
   &.is-secondary {
-    border-color: transparent;
+    border-color: var(--link);
     background: color-mix(in srgb, var(--apple-system-blue) 10%, var(--month-card-bg));
     color: var(--link);
   }
