@@ -24,8 +24,8 @@ export function ProductItem({ product }) {
       to={"/product/" + updatedProduct.fields.slug}
       className={`${status}-product product-item`}
       aria-label={`${updatedProduct.fields.productName}, ${statusLabel}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onPointerEnter={(event) => setIsHovered(event.pointerType === "mouse")}
+      onPointerLeave={() => setIsHovered(false)}
     >
       <span
         className={`material-symbols-outlined product-item-icon ${
