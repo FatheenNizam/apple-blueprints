@@ -41,7 +41,11 @@ test("the navbar and footer logos open the landing page", async ({ page }) => {
   for (const logo of ["#site-title", ".footer-brand-link"]) {
     await page.goto("/explore");
     await page.locator(logo).click();
-    await expect(page).toHaveURL(/\/#top$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "Buy it now, or wait?" })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await page.locator(logo).click();
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   }
 });

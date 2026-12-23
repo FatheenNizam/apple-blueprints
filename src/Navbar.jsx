@@ -324,8 +324,8 @@ export function Navbar() {
 
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    if (location.hash !== "#top") {
-      navigate("/#top", { replace: true });
+    if (location.hash) {
+      navigate("/", { replace: true });
     }
   };
 
@@ -336,7 +336,7 @@ export function Navbar() {
           <h1 className="navbar-brand">
             <Link
               id="site-title"
-              to="/#top"
+              to="/"
               aria-current={onHome ? "page" : undefined}
               title="Apple Blueprints home"
               onClick={handleBrandClick}

@@ -135,13 +135,9 @@ for (const viewport of viewports) {
       await waitForCatalog(page, "Buyer's Guide");
       await scrollToBottom(page);
       await clickWithoutScrolling(page.locator("#site-title"));
-      await expect(page).toHaveURL(/\/#top$/);
+      await expect(page).toHaveURL(/:\d+\/$/);
       await expect(page.getByRole("heading", { level: 1, name: "Buy it now, or wait?" })).toBeVisible();
-      await expect(page.locator("#top")).toBeVisible();
-      await expect
-        .poll(async () => page.locator("#top").evaluate((node) => Math.abs(node.getBoundingClientRect().top)))
-        .toBeLessThan(2);
-      await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThan(20);
+      await expectScrollTop(page);
 
       await page.goto("/explore");
       await waitForCatalog(page, "Explore");

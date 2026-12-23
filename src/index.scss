@@ -423,11 +423,16 @@ body::before {
   border-radius: var(--border-radius-navbar);
   color: inherit;
   text-decoration: none;
+  cursor: pointer;
 
   picture {
     display: flex;
     align-items: center;
     max-width: 100%;
+  }
+
+  img {
+    cursor: pointer;
   }
 
   &:hover {
@@ -3088,6 +3093,7 @@ td {
 }
 
 .footer-brand-link {
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   max-width: 100%;

@@ -62,7 +62,7 @@ export function Footer({ lastUpdated }) {
         <div className="footer-brand">
           <Link
             className="footer-brand-link"
-            to="/#top"
+            to="/"
             aria-label="Apple Blueprints home"
             title="Apple Blueprints home"
             onClick={handleBrandClick}
