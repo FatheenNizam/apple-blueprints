@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BUYERS_GUIDE_PATH, DEALS_PATH, EXPLORE_PATH, TIMELINE_PATH, getProductDetailPath } from "./catalogView";
 import { DealCard } from "./Deals";
@@ -13,6 +14,7 @@ import { buildReleaseCycleIndex, VERDICT_LABELS } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
 
 const PICK_LIMIT = 4;
+const ROW_LIMIT = 10;
 
 const ADVICE = [
   { verdict: "buy", text: "It came out recently. Buy with confidence." },
@@ -22,7 +24,7 @@ const ADVICE = [
 ];
 
 // Takes one product per category first, so a single category cannot fill the whole row.
-export function pickByVerdict(groups, verdict, limit = PICK_LIMIT) {
+export function pickByVerdict(groups, verdict, limit = ROW_LIMIT) {
   const perGroup = (groups ?? []).filter((group) => group.id !== "accessories").map((group) =>
     group.subLines.filter((cycle) => cycle.verdict === verdict && cycle.latestProduct),
   );
@@ -40,7 +42,7 @@ export function pickByVerdict(groups, verdict, limit = PICK_LIMIT) {
 export function Home({ products, groups, isLoading }) {
   const good = useMemo(() => pickByVerdict(groups, "buy"), [groups]);
   const wait = useMemo(() => pickByVerdict(groups, "wait"), [groups]);
-  const comingSoon = useMemo(() => getComingSoonExploreProducts(products).slice(0, PICK_LIMIT), [products]);
+  const comingSoon = useMemo(() => getComingSoonExploreProducts(products).slice(0, ROW_LIMIT), [products]);
 
   return (
     <div className="section home-page">
@@ -101,23 +103,25 @@ export function Home({ products, groups, isLoading }) {
       <HomeDeals products={products} />
 
       {comingSoon.length > 0 && (
-        <section className="home-section" aria-labelledby="home-soon">
-          <SectionHeading id="home-soon" title="Coming next" to={EXPLORE_PATH} linkLabel="Explore all products" />
-          <p className="home-intro">Rumored means unconfirmed. Plans and dates can change.</p>
-          <ul className="home-grid">
-            {comingSoon.map((product) => (
-              <li key={product.sys.id}>
-                <ProductTile
-                  to={getProductDetailPath(product.fields.slug, EXPLORE_PATH)}
-                  imageUrl={getProductImageUrl(product)}
-                  name={product.fields.productName}
-                  verdict="upcoming"
-                  label={VERDICT_LABELS[product.fields.status]}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ProductRow
+          id="home-soon"
+          title="Coming next"
+          to={EXPLORE_PATH}
+          linkLabel="Explore all products"
+          intro="Rumored means unconfirmed. Plans and dates can change."
+        >
+          {comingSoon.map((product) => (
+            <li key={product.sys.id}>
+              <ProductTile
+                to={getProductDetailPath(product.fields.slug, EXPLORE_PATH)}
+                imageUrl={getProductImageUrl(product)}
+                name={product.fields.productName}
+                verdict="upcoming"
+                label={VERDICT_LABELS[product.fields.status]}
+              />
+            </li>
+          ))}
+        </ProductRow>
       )}
 
       <section className="home-section" aria-labelledby="home-advice">
@@ -140,14 +144,17 @@ export function Home({ products, groups, isLoading }) {
   );
 }
 
-function SectionHeading({ id, title, to, linkLabel }) {
+function SectionHeading({ id, title, to, linkLabel, children }) {
   return (
     <div className="home-section-heading">
       <h2 id={id}>{title}</h2>
       {to && (
-        <Link className="home-section-link" to={to}>
-          {linkLabel}
-        </Link>
+        <div className="home-section-actions">
+          <Link className="home-section-link" to={to}>
+            {linkLabel}
+          </Link>
+          {children}
+        </div>
       )}
     </div>
   );
@@ -159,26 +166,85 @@ function PickSection({ id, title, intro, cycles, products }) {
   }
 
   return (
+    <ProductRow id={id} title={title} to={BUYERS_GUIDE_PATH} linkLabel="See the full guide" intro={intro}>
+      {cycles.map((cycle) => {
+        const { slug, name, priceLabel } = cycle.latestProduct;
+        const product = products.find((item) => item.fields.slug === slug);
+        return (
+          <li key={slug}>
+            <ProductTile
+              to={getProductDetailPath(slug, BUYERS_GUIDE_PATH)}
+              imageUrl={getProductImageUrl(product)}
+              name={name}
+              price={priceLabel}
+              verdict={cycle.verdict}
+              label={cycle.verdictLabel}
+            />
+          </li>
+        );
+      })}
+    </ProductRow>
+  );
+}
+
+// A side-scrolling list: swipe, trackpad, Tab or the arrow buttons. It never moves by itself.
+function ProductRow({ id, title, to, linkLabel, intro, children }) {
+  const listRef = useRef(null);
+  const [edges, setEdges] = useState({ scrollable: false, atStart: true, atEnd: true });
+  const count = React.Children.count(children);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const update = () => {
+      const max = list.scrollWidth - list.clientWidth;
+      const next = { scrollable: max > 1, atStart: list.scrollLeft <= 1, atEnd: list.scrollLeft >= max - 1 };
+      setEdges((current) => (Object.keys(next).every((key) => current[key] === next[key]) ? current : next));
+    };
+    update();
+    list.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    return () => {
+      list.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [count]);
+
+  const move = (direction) => {
+    const list = listRef.current;
+    const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollBy({ left: direction * (list.clientWidth - gap), behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
+  const listId = `${id}-list`;
+  // aria-disabled rather than disabled, so keyboard focus stays on the button at either end.
+  const arrow = (direction, label, Icon, isOff) => (
+    <button
+      type="button"
+      className="home-scroll-button"
+      aria-label={`${label} products: ${title}`}
+      aria-controls={listId}
+      aria-disabled={isOff}
+      onClick={() => !isOff && move(direction)}
+    >
+      <Icon size={20} aria-hidden="true" />
+    </button>
+  );
+
+  return (
     <section className="home-section" aria-labelledby={id}>
-      <SectionHeading id={id} title={title} to={BUYERS_GUIDE_PATH} linkLabel="See the full guide" />
+      <SectionHeading id={id} title={title} to={to} linkLabel={linkLabel}>
+        {edges.scrollable && (
+          <div className="home-scroll-buttons">
+            {arrow(-1, "Previous", ChevronLeft, edges.atStart)}
+            {arrow(1, "Next", ChevronRight, edges.atEnd)}
+          </div>
+        )}
+      </SectionHeading>
       <p className="home-intro">{intro}</p>
-      <ul className="home-grid">
-        {cycles.map((cycle) => {
-          const { slug, name, priceLabel } = cycle.latestProduct;
-          const product = products.find((item) => item.fields.slug === slug);
-          return (
-            <li key={cycle.productLine}>
-              <ProductTile
-                to={getProductDetailPath(slug, BUYERS_GUIDE_PATH)}
-                imageUrl={getProductImageUrl(product)}
-                name={name}
-                price={priceLabel}
-                verdict={cycle.verdict}
-                label={cycle.verdictLabel}
-              />
-            </li>
-          );
-        })}
+      <ul id={listId} ref={listRef} className="home-row">
+        {children}
       </ul>
     </section>
   );

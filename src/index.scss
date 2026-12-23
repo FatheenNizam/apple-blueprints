@@ -5260,18 +5260,96 @@ a:focus-visible .external-link-icon {
   line-height: 1.5;
 }
 
-.home-page .home-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.home-section-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
 
-  @media (max-width: $tabletBreakpoint) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  // Phones: the link sits on the left and the arrows on the right.
+  @media (max-width: $mobileBreakpoint) {
+    flex-basis: 100%;
+  }
+}
+
+.home-scroll-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.home-scroll-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--control-border);
+  border-radius: 50%;
+  background: var(--month-card-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:not([aria-disabled="true"]):hover {
+      border-color: var(--link);
+      color: var(--link);
+    }
   }
 
-  @media (max-width: $mobileBreakpoint) {
-    gap: 10px;
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
   }
+
+  &[aria-disabled="true"] {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+// The padding and matching negative margin leave room for focus rings and card shadows.
+.home-page .home-row {
+  --row-gap: 16px;
+  display: flex;
+  gap: var(--row-gap);
+  margin: -6px;
+  padding: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 6px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > li {
+    flex: 0 0 calc((100% - 3 * var(--row-gap)) / 4);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  @media (max-width: $tabletBreakpoint) {
+    > li {
+      flex-basis: calc((100% - 2 * var(--row-gap)) / 3);
+    }
+  }
+
+  // Phones: part of the next card stays in view, to show there is more to swipe to.
+  @media (max-width: $mobileBreakpoint) {
+    --row-gap: 10px;
+
+    > li {
+      flex-basis: max(44%, 150px);
+    }
+  }
+}
+
+.home-tile:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 .home-tile {
