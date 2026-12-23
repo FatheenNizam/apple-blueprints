@@ -50,7 +50,7 @@ export function Home({ products, groups, isLoading }) {
         <p className="home-kicker">Release dates, rumors and deals</p>
         <h1 id="home-title">Buy it now, or wait?</h1>
         <p className="home-lead">
-          See what's good to buy today and what's worth waiting for, without the jargon.
+          Kept up to date for you, so you know what to buy now and what to wait for.
         </p>
         <div className="home-actions">
           <Link className="home-button" to={BUYERS_GUIDE_PATH}>
@@ -89,6 +89,7 @@ export function Home({ products, groups, isLoading }) {
         id="home-good"
         title="Good to buy today"
         intro="Recently released, so you won't be buying just before a replacement."
+        help={<LabelHelp />}
         cycles={good}
         products={products}
       />
@@ -124,23 +125,29 @@ export function Home({ products, groups, isLoading }) {
         </ProductRow>
       )}
 
-      <section className="home-section" aria-labelledby="home-advice">
-        <SectionHeading id="home-advice" title="What our advice means" />
-        <dl className="home-advice">
-          {ADVICE.map(({ verdict, text }) => (
-            <div key={verdict}>
-              <dt>
-                <span className={`verdict-pill verdict-${verdict}`}><VerdictIcon verdict={verdict} />{VERDICT_LABELS[verdict]}</span>
-              </dt>
-              <dd>{text}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="home-intro">
-          Want the full history? See every product by year on the <Link to={TIMELINE_PATH}>Timeline</Link>.
-        </p>
-      </section>
+      <p className="home-intro">
+        Want the full history? See every product by year on the <Link to={TIMELINE_PATH}>Timeline</Link>.
+      </p>
     </div>
+  );
+}
+
+// Opens in place, so nobody loses their spot on the page to look up a label.
+function LabelHelp() {
+  return (
+    <details className="home-labels">
+      <summary>What do the labels mean?</summary>
+      <dl className="home-advice">
+        {ADVICE.map(({ verdict, text }) => (
+          <div key={verdict}>
+            <dt>
+              <span className={`verdict-pill verdict-${verdict}`}><VerdictIcon verdict={verdict} />{VERDICT_LABELS[verdict]}</span>
+            </dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 
@@ -160,13 +167,13 @@ function SectionHeading({ id, title, to, linkLabel, children }) {
   );
 }
 
-function PickSection({ id, title, intro, cycles, products }) {
+function PickSection({ id, title, intro, help, cycles, products }) {
   if (cycles.length === 0) {
     return null;
   }
 
   return (
-    <ProductRow id={id} title={title} to={BUYERS_GUIDE_PATH} linkLabel="See the full guide" intro={intro}>
+    <ProductRow id={id} title={title} to={BUYERS_GUIDE_PATH} linkLabel="See the full guide" intro={intro} help={help}>
       {cycles.map((cycle) => {
         const { slug, name, priceLabel } = cycle.latestProduct;
         const product = products.find((item) => item.fields.slug === slug);
@@ -188,7 +195,7 @@ function PickSection({ id, title, intro, cycles, products }) {
 }
 
 // A side-scrolling list: swipe, trackpad, Tab or the arrow buttons. It never moves by itself.
-function ProductRow({ id, title, to, linkLabel, intro, children }) {
+function ProductRow({ id, title, to, linkLabel, intro, help, children }) {
   const listRef = useRef(null);
   const [edges, setEdges] = useState({ scrollable: false, atStart: true, atEnd: true });
   const count = React.Children.count(children);
@@ -246,6 +253,7 @@ function ProductRow({ id, title, to, linkLabel, intro, children }) {
       <ul id={listId} ref={listRef} className="home-row">
         {children}
       </ul>
+      {help}
     </section>
   );
 }
