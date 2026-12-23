@@ -5,7 +5,9 @@ export function getMenuItems(menuItems, fallback) {
     .map((item) => {
       const { title, url, showInMenu } = item?.fields ?? {};
       const name = String(title ?? "").trim();
-      const href = String(url ?? "").trim();
+      const raw = String(url ?? "").trim();
+      // The timeline used to live at "/", which is now the landing page. An entry called "Home" still points there.
+      const href = raw === "/" && name.toLowerCase() !== "home" ? "/timeline" : raw;
       return name && href ? { title: name, url: href, hidden: showInMenu === false } : null;
     })
     .filter(Boolean);

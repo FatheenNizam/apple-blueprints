@@ -36,6 +36,14 @@ export const router = createBrowserRouter([
         element: <ProductPage />,
       },
       {
+        path: "/timeline",
+        element: null,
+      },
+      {
+        path: "/timeline/",
+        element: <TrailingSlashRedirect to="/timeline" />,
+      },
+      {
         path: "/buyers-guide",
         element: null,
       },

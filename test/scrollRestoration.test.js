@@ -17,7 +17,7 @@ test("base page routes strip product modal segments", () => {
   assert.equal(getBasePageRoute("/explore/"), "/explore");
   assert.equal(getBasePageRoute("/buyers-guide"), "/buyers-guide");
   assert.equal(getBasePageRoute("/buyers-guide/"), "/buyers-guide");
-  assert.equal(getBasePageRoute("/product/iphone-18-pro"), "/");
+  assert.equal(getBasePageRoute("/product/iphone-18-pro"), "/timeline");
   assert.equal(getBasePageRoute("/explore/product/iphone-18-pro"), "/explore");
   assert.equal(getBasePageRoute("/compare"), "/compare");
   assert.equal(getBasePageRoute("/compare/product/iphone-17"), "/compare");
@@ -65,12 +65,12 @@ test("product modal open, close, and sibling switches preserve scroll on the sam
     getScrollRestorationAction({ pathname: "/explore/product/iphone-18-pro" }, { pathname: "/explore" }),
     SCROLL_PRESERVE,
   );
-  assert.equal(getScrollRestorationAction({ pathname: "/" }, { pathname: "/product/iphone-18-pro" }), SCROLL_PRESERVE);
+  assert.equal(getScrollRestorationAction({ pathname: "/timeline" }, { pathname: "/product/iphone-18-pro" }), SCROLL_PRESERVE);
   assert.equal(
     getScrollRestorationAction({ pathname: "/product/iphone-18-pro" }, { pathname: "/product/iphone-18" }),
     SCROLL_PRESERVE,
   );
-  assert.equal(getScrollRestorationAction({ pathname: "/product/iphone-18-pro" }, { pathname: "/" }), SCROLL_PRESERVE);
+  assert.equal(getScrollRestorationAction({ pathname: "/product/iphone-18-pro" }, { pathname: "/timeline" }), SCROLL_PRESERVE);
   assert.equal(
     getScrollRestorationAction({ pathname: "/buyers-guide" }, { pathname: "/buyers-guide/product/iphone-18-pro" }),
     SCROLL_PRESERVE,

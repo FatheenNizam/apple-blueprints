@@ -1,5 +1,7 @@
 import {
   BUYERS_GUIDE_DOCUMENT_TITLE,
+  TIMELINE_DOCUMENT_TITLE,
+  TIMELINE_PATH,
   BUYERS_GUIDE_PATH,
   COMPARE_DOCUMENT_TITLE,
   COMPARE_PATH,
@@ -24,10 +26,11 @@ export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 export const DEFAULT_OG_IMAGE_WIDTH = "1200";
 export const DEFAULT_OG_IMAGE_HEIGHT = "630";
 export const DEFAULT_OG_IMAGE_ALT = SITE_NAME;
-export const DEFAULT_DESCRIPTION = "Track rumored, announced, and released Apple products by year.";
+export const DEFAULT_DESCRIPTION = "Find out whether to buy an Apple product now or wait, see verified deals and what is coming next.";
 export const BUYERS_GUIDE_DESCRIPTION = "See what's good to buy today and what's worth waiting for.";
 export const EXPLORE_DESCRIPTION = "Browse Apple products by category, budget, or what's coming next.";
 export const COMPARE_DESCRIPTION = "Compare Apple products side by side across specs, deals, and Buyer's Guide timing.";
+export const TIMELINE_DESCRIPTION = "Track rumored, announced, and released Apple products by year.";
 export const DEALS_DESCRIPTION =
   "See verified Apple deals with current prices, original prices, and plain-language buying guidance.";
 export const NOT_FOUND_TITLE = "Page not found | Apple Blueprints";
@@ -45,6 +48,7 @@ export function isKnownAppPath(pathname = "/") {
   const path = normalizePathname(pathname);
   if (
     path === "/" ||
+    path === TIMELINE_PATH ||
     path === BUYERS_GUIDE_PATH ||
     path === EXPLORE_PATH ||
     path === COMPARE_PATH ||
@@ -181,7 +185,7 @@ export function getBreadcrumbJsonLd(product, { canonicalUrl } = {}) {
       "@type": "ListItem",
       position: 1,
       name: "Timeline",
-      item: `${SITE_ORIGIN}/`,
+      item: `${SITE_ORIGIN}${TIMELINE_PATH}`,
     },
   ];
 
@@ -190,7 +194,7 @@ export function getBreadcrumbJsonLd(product, { canonicalUrl } = {}) {
       "@type": "ListItem",
       position: 2,
       name: category,
-      item: `${SITE_ORIGIN}/`,
+      item: `${SITE_ORIGIN}${TIMELINE_PATH}`,
     });
   }
 
@@ -306,6 +310,18 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       robots: "index,follow",
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [getDealsJsonLd()],
+      ogType: "website",
+    };
+  }
+
+  if (path === TIMELINE_PATH) {
+    return {
+      title: TIMELINE_DOCUMENT_TITLE,
+      description: TIMELINE_DESCRIPTION,
+      canonicalUrl: `${SITE_ORIGIN}${TIMELINE_PATH}`,
+      robots: "index,follow",
+      imageUrl: DEFAULT_OG_IMAGE,
+      jsonLd: [],
       ogType: "website",
     };
   }

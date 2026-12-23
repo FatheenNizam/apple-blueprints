@@ -1,13 +1,16 @@
+export const HOME_VIEW = "home";
 export const TIMELINE_VIEW = "timeline";
 export const BUY_GUIDE_VIEW = "buy-guide";
 export const EXPLORE_VIEW = "explore";
 export const COMPARE_VIEW = "compare";
 export const DEALS_VIEW = "deals";
+export const TIMELINE_PATH = "/timeline";
 export const BUYERS_GUIDE_PATH = "/buyers-guide";
 export const EXPLORE_PATH = "/explore";
 export const COMPARE_PATH = "/compare";
 export const DEALS_PATH = "/deals";
-export const DEFAULT_DOCUMENT_TITLE = "Apple Blueprints | Keeping track of Apple's upcoming products";
+export const DEFAULT_DOCUMENT_TITLE = "Apple Blueprints | Buy now or wait? A plain-English Apple guide";
+export const TIMELINE_DOCUMENT_TITLE = "Apple Product Timeline | Apple Blueprints";
 export const BUYERS_GUIDE_DOCUMENT_TITLE = "Buyer's Guide | Apple Blueprints";
 export const EXPLORE_DOCUMENT_TITLE = "Explore Apple Products | Apple Blueprints";
 export const COMPARE_DOCUMENT_TITLE = "Compare Apple Products | Apple Blueprints";
@@ -62,7 +65,7 @@ export function getCatalogViewFromPath(pathname = "/") {
     return DEALS_VIEW;
   }
 
-  return TIMELINE_VIEW;
+  return normalizePathname(pathname) === "/" ? HOME_VIEW : TIMELINE_VIEW;
 }
 
 export function getCatalogHomePath(pathname = "/") {
@@ -82,7 +85,7 @@ export function getCatalogHomePath(pathname = "/") {
     return DEALS_PATH;
   }
 
-  return "/";
+  return TIMELINE_PATH;
 }
 
 export function getProductDetailPath(slug, pathname = "/") {
@@ -126,7 +129,7 @@ export function getCatalogDocumentTitle(pathname = "/") {
     return DEALS_DOCUMENT_TITLE;
   }
 
-  return DEFAULT_DOCUMENT_TITLE;
+  return normalizePathname(pathname) === TIMELINE_PATH ? TIMELINE_DOCUMENT_TITLE : DEFAULT_DOCUMENT_TITLE;
 }
 
 export function getLegacyBuyGuideRedirect(search = "") {

@@ -193,7 +193,7 @@ test("Buyer's Guide cards hide Available and Latest model while other pages keep
 test("every published product keeps badge and Buyer's Guide verdict aligned", async ({ page }) => {
   test.setTimeout(300000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/timeline");
   await page.locator('a[href^="/product/"]').first().waitFor();
   const slugs = await page
     .locator('a[href^="/product/"]')

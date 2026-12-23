@@ -116,7 +116,7 @@ for (const viewport of viewports) {
       });
 
       test("layout, links, overflow, and WCAG AA on Timeline and Buyer's Guide", async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/timeline");
         await page.locator("#navbar").waitFor();
         const footer = await scrollFooterIntoView(page);
         await expectFooterContent(page, footer, colorScheme);
@@ -147,7 +147,7 @@ for (const viewport of viewports) {
 test("back to top returns to the start of the page", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/timeline");
   await page.locator("#navbar").waitFor();
   await scrollFooterIntoView(page);
   await page.getByRole("button", { name: "Back to top" }).click();

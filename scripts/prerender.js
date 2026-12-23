@@ -201,6 +201,17 @@ export async function writeProductHtmlPages({ outDir, snapshot, snapshotPath = D
   return { outDir, pages };
 }
 
+export async function writeTimelineHtmlPage({ outDir } = {}) {
+  const indexPath = join(outDir, "index.html");
+  const template = await readFile(indexPath, "utf8");
+  const seo = getRouteSeo({ pathname: "/timeline" });
+  const html = injectProductSeo(template, seo);
+  const outFile = join(outDir, "timeline", "index.html");
+  await mkdir(dirname(outFile), { recursive: true });
+  await writeFile(outFile, html, "utf8");
+  return { outFile, title: seo.title, html };
+}
+
 export async function writeExploreHtmlPage({ outDir } = {}) {
   const indexPath = join(outDir, "index.html");
   const template = await readFile(indexPath, "utf8");

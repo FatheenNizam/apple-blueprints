@@ -6,6 +6,7 @@ import {
   DEALS_PATH,
   EXPLORE_PATH,
   getCatalogHomePath,
+  TIMELINE_PATH,
   isBuyersGuidePath,
   isComparePath,
   isDealsPath,
@@ -44,9 +45,9 @@ function isNavItemCurrent(url, pathname) {
       .split("?")[0]
       .split("#")[0] || "/";
 
-  if (path === "/") {
+  if (path === TIMELINE_PATH) {
     const currentPath = String(pathname || "/");
-    return currentPath === "/" || currentPath.startsWith("/product/");
+    return currentPath === TIMELINE_PATH || currentPath.startsWith("/product/");
   }
 
   if (path === BUYERS_GUIDE_PATH) {
@@ -115,7 +116,7 @@ function CloseIcon() {
 function NavItemIcon({ url }) {
   const key = String(url || "").split(/[?#]/)[0];
 
-  if (key === "/") {
+  if (key === TIMELINE_PATH) {
     return (
       <svg
         className="navbar-link-icon"
@@ -219,7 +220,7 @@ export function Navbar() {
   const shellRef = useRef(null);
   const menuButtonRef = useRef(null);
   const menuItems = getMenuItems(siteContentData?.fields.menuItems, DEFAULT_MENU_ITEMS);
-  const onHome = location.pathname === BUYERS_GUIDE_PATH;
+  const onHome = location.pathname === "/";
 
   useEffect(() => {
     setIsMenuOpen(false);
@@ -297,7 +298,7 @@ export function Navbar() {
     const canFocusInPlace = !onProductPage && isElementVisible(input);
 
     if (!canFocusInPlace) {
-      const homePath = onProductPage ? getCatalogHomePath(location.pathname) : "/";
+      const homePath = onProductPage ? getCatalogHomePath(location.pathname) : TIMELINE_PATH;
       const destination =
         isExplorePath(homePath) ||
         isExplorePath(location.pathname) ||
@@ -305,7 +306,7 @@ export function Navbar() {
         isComparePath(location.pathname) ||
         isDealsPath(homePath) ||
         isDealsPath(location.pathname)
-          ? "/"
+          ? TIMELINE_PATH
           : homePath;
       if (location.pathname !== destination) {
         navigate(destination);
@@ -317,14 +318,14 @@ export function Navbar() {
 
   const handleBrandClick = (event) => {
     setIsMenuOpen(false);
-    if (location.pathname !== BUYERS_GUIDE_PATH) {
+    if (location.pathname !== "/") {
       return;
     }
 
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    if (location.hash !== "#top") {
-      navigate(`${BUYERS_GUIDE_PATH}#top`, { replace: true });
+    if (location.hash) {
+      navigate("/", { replace: true });
     }
   };
 
@@ -335,7 +336,7 @@ export function Navbar() {
           <h1 className="navbar-brand">
             <Link
               id="site-title"
-              to={`${BUYERS_GUIDE_PATH}#top`}
+              to="/"
               aria-current={onHome ? "page" : undefined}
               title="Apple Blueprints home"
               onClick={handleBrandClick}
