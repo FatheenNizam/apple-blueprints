@@ -5152,8 +5152,8 @@ a:focus-visible .external-link-icon {
 
   &.is-secondary {
     --deals-red: #b42318;
-    border-color: var(--deals-red);
-    background: color-mix(in srgb, var(--deals-red) 8%, var(--month-card-bg));
+    border-color: color-mix(in srgb, var(--deals-red) 35%, var(--month-card-bg));
+    background: color-mix(in srgb, var(--deals-red) 4%, var(--month-card-bg));
     color: var(--deals-red);
 
     @media (prefers-color-scheme: dark) {
