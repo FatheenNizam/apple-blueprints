@@ -1,4 +1,14 @@
 /product/magsafe-charger-25w-qi2  /product/magsafe-charger-25w  301
 /buyers-guide/product/magsafe-charger-25w-qi2  /buyers-guide/product/magsafe-charger-25w  301
 /explore/product/magsafe-charger-25w-qi2  /explore/product/magsafe-charger-25w  301
-/*  /index.html  200
+/compare/product/magsafe-charger-25w-qi2  /compare/product/magsafe-charger-25w  301
+/deals/product/magsafe-charger-25w-qi2  /deals/product/magsafe-charger-25w  301
+
+# Product pages opened from another section serve the same prerendered product page.
+/buyers-guide/product/:product  /product/:product.html  200
+/explore/product/:product  /product/:product.html  200
+/compare/product/:product  /product/:product.html  200
+/deals/product/:product  /product/:product.html  200
+/news  /index.html  200
+
+# No catch-all: unknown addresses get 404.html with a real 404 status.

@@ -24,14 +24,14 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   assert.match(sitemap, /https:\/\/appleblueprints.com\/explore/);
   assert.match(sitemap, /https:\/\/appleblueprints.com\/compare/);
   assert.match(sitemap, /https:\/\/appleblueprints.com\/deals/);
-  const exploreHtml = await readFile(join(dist, "explore/index.html"), "utf8");
+  const exploreHtml = await readFile(join(dist, "explore.html"), "utf8");
   assert.match(exploreHtml, /Explore Apple Products \| Apple Blueprints/);
   assert.match(exploreHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/explore"/);
   assert.match(exploreHtml, /"CollectionPage"/);
-  const compareHtml = await readFile(join(dist, "compare/index.html"), "utf8");
+  const compareHtml = await readFile(join(dist, "compare.html"), "utf8");
   assert.match(compareHtml, /Compare Apple Products \| Apple Blueprints/);
   assert.match(compareHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/compare"/);
-  const dealsHtml = await readFile(join(dist, "deals/index.html"), "utf8");
+  const dealsHtml = await readFile(join(dist, "deals.html"), "utf8");
   assert.match(dealsHtml, /Apple Deals \| Apple Blueprints/);
   assert.match(dealsHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/deals"/);
   const dealsSnapshot = await readFile(join(dist, "deals-data.json"), "utf8");
@@ -62,6 +62,12 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   assert.equal(existsSync(join(dist, "_redirects")), true);
   const redirects = await readFile(join(dist, "_redirects"), "utf8");
   assert.match(redirects, /\/product\/magsafe-charger-25w-qi2\s+\/product\/magsafe-charger-25w\s+301/);
+  assert.doesNotMatch(redirects, /^\/\*/m);
+  const buyersGuideHtml = await readFile(join(dist, "buyers-guide.html"), "utf8");
+  assert.match(buyersGuideHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/buyers-guide"/);
+  const notFoundHtml = await readFile(join(dist, "404.html"), "utf8");
+  assert.match(notFoundHtml, /name="robots" content="noindex,follow"/);
+  assert.doesNotMatch(notFoundHtml, /rel="canonical"/);
   assert.doesNotMatch(html, /pagead2\.googlesyndication\.com/);
   assert.doesNotMatch(html, /UA-136496029-2/);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/contentful/);
@@ -82,7 +88,7 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
   }
   assert.match(html, /name="mobile-web-app-capable"/);
 
-  const prerendered = join(dist, "product/iphone-18-pro/index.html");
+  const prerendered = join(dist, "product/iphone-18-pro.html");
   if (existsSync(prerendered)) {
     const productHtml = await readFile(prerendered, "utf8");
     assert.match(productHtml, /iPhone 18 Pro: Release Date, Price, and Features \| Apple Blueprints/);

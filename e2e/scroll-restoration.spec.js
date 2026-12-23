@@ -15,6 +15,12 @@ async function waitForCatalog(page, heading) {
   await expect(page.getByRole("heading", { name: heading })).toBeVisible();
 }
 
+async function scrollNearTop(locator) {
+  await locator.evaluate((node) =>
+    window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 140, behavior: "instant" }),
+  );
+}
+
 async function scrollToBottom(page) {
   await page.evaluate(() => {
     const root = document.scrollingElement || document.documentElement;
@@ -92,7 +98,8 @@ for (const viewport of viewports) {
       await page.goto("/explore");
       await waitForCatalog(page, "Explore");
       const exploreProduct = page.locator('#explore-available a[href="/explore/product/iphone-18-pro"]');
-      await exploreProduct.scrollIntoViewIfNeeded();
+      // Tall screens show the card without scrolling, so scroll it up to just under the header.
+      await scrollNearTop(exploreProduct);
       const exploreScroll = await page.evaluate(() => window.scrollY);
       expect(exploreScroll).toBeGreaterThan(0);
       await exploreProduct.click();
@@ -106,7 +113,7 @@ for (const viewport of viewports) {
       await page.goto("/timeline");
       await waitForCatalog(page, "Timeline");
       const timelineProduct = page.locator('a[href="/product/iphone-16"]');
-      await timelineProduct.scrollIntoViewIfNeeded();
+      await scrollNearTop(timelineProduct);
       const timelineScroll = await page.evaluate(() => window.scrollY);
       expect(timelineScroll).toBeGreaterThan(0);
       await timelineProduct.click();

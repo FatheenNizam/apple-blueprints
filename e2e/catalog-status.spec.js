@@ -159,7 +159,7 @@ for (const colorScheme of ["light", "dark"]) {
   }
 }
 
-test("Buyer's Guide cards hide Available and Latest model while other pages keep them", async ({ page }) => {
+test("Buyer's Guide cards hide Available and Latest model and Explore cards leave them off too", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/buyers-guide");
   await page.getByRole("heading", { name: "Buyer's Guide" }).waitFor();
@@ -183,11 +183,12 @@ test("Buyer's Guide cards hide Available and Latest model while other pages keep
   await expect(dialog.locator(".product-availability-badge").nth(0)).toContainText("Available");
   await expect(dialog.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
 
+  // Explore groups current models already, so its cards leave these two pills off.
   await page.goto("/explore");
   const exploreIphone = page.locator('#explore-available a[href="/explore/product/iphone-17"]');
-  await expect(exploreIphone.locator(".product-availability-badge")).toHaveCount(2);
-  await expect(exploreIphone.locator(".product-availability-badge").nth(0)).toContainText("Available");
-  await expect(exploreIphone.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
+  await expect(exploreIphone).toBeVisible();
+  await expect(exploreIphone.locator(".verdict-pill")).toBeVisible();
+  await expect(exploreIphone.locator(".product-availability-badge")).toHaveCount(0);
 });
 
 test("every published product keeps badge and Buyer's Guide verdict aligned", async ({ page }) => {

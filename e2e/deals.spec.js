@@ -151,6 +151,7 @@ test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => 
   const columns = await page.locator(".deals-grid").first().evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
   expect(columns).toBe(4);
   await page.getByRole("tab", { name: "All Deals" }).click();
+  await expect(page.getByRole("tab", { name: "All Deals" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".deals-grid").first().locator(".deals-card").nth(columns)).toBeVisible();
   const priceRows = await page.locator(".deals-card:has(.deals-reference-price)").evaluateAll((cards) =>
     cards.map((card) => {

@@ -6,11 +6,13 @@ import { CatalogContext } from "./CatalogContext";
 import { Modal } from "./Modal";
 import { ProductProfile } from "./ProductProfile";
 import { getCatalogHomePath } from "./catalogView";
+import { PageLocationContext } from "./PageLocationContext";
 
 export function ProductPage() {
   const productsData = useContext(ProductsDataContext);
   const catalogProducts = useContext(CatalogContext);
   const location = useLocation();
+  const openedFrom = useContext(PageLocationContext);
 
   const isCatalogLoaded = Array.isArray(productsData);
   const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products));
@@ -34,8 +36,9 @@ export function ProductPage() {
   }, []);
 
   const closeModal = useCallback(() => {
-    router.navigate(`${getCatalogHomePath(location.pathname)}${location.search}`);
-  }, [location.pathname, location.search]);
+    // A product link opened directly has no earlier page, so it closes to its own section.
+    router.navigate(openedFrom ?? `${getCatalogHomePath(location.pathname)}${location.search}`);
+  }, [openedFrom, location.pathname, location.search]);
 
   if (isCatalogLoaded && !product) {
     return null;
