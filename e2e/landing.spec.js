@@ -36,3 +36,12 @@ test("landing page links lead to the right places", async ({ page }) => {
   await page.goto("/#timeline-year-2025");
   await expect(page).toHaveURL(/\/timeline#timeline-year-2025$/);
 });
+
+test("the navbar and footer logos open the landing page", async ({ page }) => {
+  for (const logo of ["#site-title", ".footer-brand-link"]) {
+    await page.goto("/explore");
+    await page.locator(logo).click();
+    await expect(page).toHaveURL(/\/#top$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Buy it now, or wait?" })).toBeVisible();
+  }
+});
