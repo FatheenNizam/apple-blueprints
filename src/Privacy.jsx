@@ -1,6 +1,6 @@
 import React from "react";
 
-const CONTACT = "appleblueprints@gmail.com";
+import { CONTACT_EMAIL as CONTACT } from "./contact";
 
 function External({ href, children }) {
   return (

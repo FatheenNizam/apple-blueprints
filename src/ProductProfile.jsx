@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "./contact";
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
@@ -232,7 +233,7 @@ export function ProductProfile({ product, onDismiss }) {
                       <span>Compare</span>
                     </Link>
                     <a
-                      href={`mailto:appleblueprints@gmail.com?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
+                      href={`mailto:${CONTACT_EMAIL}?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="product-hero-action"

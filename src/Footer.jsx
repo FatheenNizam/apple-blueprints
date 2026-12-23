@@ -2,6 +2,7 @@ import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { BUYERS_GUIDE_PATH } from "./catalogView";
+import { CONTACT_EMAIL } from "./contact";
 import { DEFAULT_MENU_ITEMS } from "./defaultMenu";
 import { AMAZON_CONTENT_NOTICE, AMAZON_PRICE_NOTICE, AMAZON_STATEMENT } from "./amazonLink";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
@@ -103,7 +104,8 @@ export function Footer({ lastUpdated }) {
                   <a
                     key={`${item.text}-${item.url}`}
                     className="footer-nav-link"
-                    href={item.url}
+                    // The CMS link may still carry the old inbox.
+                    href={item.url.replace("appleblueprints@gmail.com", CONTACT_EMAIL)}
                     {...(opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
                   >
