@@ -615,3 +615,23 @@ test("superseded timelines point at the immediate successor and keep ordered per
   assert.ok(percents.every((percent, index) => index === 0 || percent >= percents[index - 1]));
   assert.equal(cycle.latestProduct.name, "iPhone 17");
 });
+
+test("discontinued lines get no buying advice and point to their replacement", () => {
+  const se = createProduct({ name: "iPhone SE (3rd generation)", productLine: "iPhone SE", releasedDate: "2022-03-18" });
+  const current = createProduct({ name: "iPhone 17e", productLine: "iPhone e", releasedDate: "2026-03-11" });
+  se.fields.availability = "discontinued";
+  current.fields.availability = "current";
+
+  const products = [se, current];
+  const line = buildReleaseCycleIndex(products, NOW).get("iPhone SE");
+  const cycle = getProductReleaseCycle(se, products, NOW);
+
+  for (const result of [line, cycle]) {
+    assert.equal(result.verdict, "discontinued");
+    assert.equal(result.verdictLabel, "");
+    assert.equal(result.replacement.name, "iPhone 17e");
+    assert.ok(!result.timeline.nodes.some((node) => node.id === "next"));
+  }
+  assert.match(line.footerLabel, /replaced by iPhone 17e$/);
+  assert.equal(cycle.summary.text, "Apple no longer sells this model. Look at the iPhone 17e instead.");
+});
