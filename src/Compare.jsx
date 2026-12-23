@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   COMPARE_HEADING,
@@ -301,11 +302,7 @@ function ComparePicker({ catalog, excludeSlugs, selectedSlug, onSelect, onClose 
 }
 
 function CompareChevron() {
-  return (
-    <svg className="compare-slot-trigger-chevron" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
-      <path d="M1.2 1.4 6 6.2 10.8 1.4" />
-    </svg>
-  );
+  return <ChevronDown className="compare-slot-trigger-chevron" aria-hidden="true" focusable="false" />;
 }
 
 function CompareHeaderCard({ product, model }) {

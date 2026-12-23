@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useRef } from "react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import FocusTrap from "focus-trap-react";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import {
@@ -47,7 +48,7 @@ export function SearchFilterToolbar() {
         <label className="visually-hidden" htmlFor="product-search-input">
           Search products
         </label>
-        <i className="fa-solid fa-magnifying-glass product-search-icon" aria-hidden="true"></i>
+        <Search className="product-search-icon" aria-hidden="true" />
         <input
           ref={searchInputRef}
           id="product-search-input"
@@ -73,7 +74,7 @@ export function SearchFilterToolbar() {
             }}
             aria-label="Clear search"
           >
-            <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+            <X aria-hidden="true" />
           </button>
         ) : (
           <kbd className="product-search-shortcut" aria-hidden="true">
@@ -89,7 +90,7 @@ export function SearchFilterToolbar() {
         aria-controls="filter-panel"
         onClick={openFilters}
       >
-        <i className="fa-solid fa-sliders" aria-hidden="true"></i>
+        <SlidersHorizontal aria-hidden="true" />
         <span className="filters-toggle-label">Filters</span>
         {activeFilterCount > 0 && <span className="filters-toggle-badge">{activeFilterCount}</span>}
       </button>
@@ -123,7 +124,7 @@ export function ActiveFilterStrip() {
             aria-label={`Remove ${chip.label} filter`}
           >
             <span>{chip.label}</span>
-            <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+            <X aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -198,7 +199,7 @@ function FilterPanel() {
           <div className="filter-panel-header">
             <h2 id="filter-panel-title">Filters</h2>
             <button type="button" className="filter-panel-close" onClick={closeFilters} aria-label="Close filters">
-              <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+              <X aria-hidden="true" />
             </button>
           </div>
 

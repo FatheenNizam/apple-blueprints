@@ -66,20 +66,20 @@ test("main product line icons reuse the timeline Material Symbols", () => {
   });
 
   assert.equal(productIcons.AirPods, "headphones");
-  assert.equal(productIcons["Apple Vision Pro"], "head_mounted_device");
-  assert.equal(productIcons.iPhone, "mobile_3");
-  assert.equal(productIcons["MacBook Air"], "laptop_mac");
+  assert.equal(productIcons["Apple Vision Pro"], "goggles");
+  assert.equal(productIcons.iPhone, "smartphone");
+  assert.equal(productIcons["MacBook Air"], "laptop");
   assert.equal(productIcons.iPad, "tablet");
   assert.equal(productIcons["Apple Watch Series"], "watch");
   assert.equal(productIcons.HomePod, "speaker");
-  assert.equal(productIcons["Studio Display"], "desktop_windows");
-  assert.equal(productIcons.AirTag, "nest_tag");
+  assert.equal(productIcons["Studio Display"], "display");
+  assert.equal(productIcons.AirTag, "tag-locator");
 });
 
 test("iPhone Duo is treated as its own iPhone sub-line", () => {
   assert.equal(getEffectiveProductLine({ fields: { productName: "iPhone Duo", productLine: "iPhone" } }), "iPhone Duo");
   assert.equal(getProductLineGroup("iPhone Duo")?.id, "iphone");
-  assert.equal(productIcons["iPhone Duo"], "mobile_3");
+  assert.equal(productIcons["iPhone Duo"], "smartphone");
 });
 
 test("distinct hardware categories map to their own sub-lines", () => {
@@ -109,7 +109,7 @@ test("distinct hardware categories map to their own sub-lines", () => {
   );
   assert.equal(getProductLineGroup("Apple Glasses")?.id, "vision");
   assert.equal(getProductLineGroup("Apple HomeView")?.id, "home");
-  assert.equal(productIcons["Apple Glasses"], "eyeglasses");
+  assert.equal(productIcons["Apple Glasses"], "glasses");
 });
 
 test("every catalog product line maps to a main product line", () => {

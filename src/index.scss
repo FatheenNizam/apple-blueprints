@@ -1,29 +1,20 @@
 $mobileBreakpoint: 767px;
 $tabletBreakpoint: 1023px;
 
-.material-symbols-rounded {
-  font-variation-settings:
-    "FILL" 1,
-    "wght" 200,
-    "GRAD" 200,
-    "opsz" 24;
+// Lucide icons follow the text size unless a rule below sets their own.
+:where(svg.lucide) {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
 }
 
-.material-symbols-rounded-no-fill {
-  font-variation-settings:
-    "FILL" 0,
-    "wght" 200,
-    "GRAD" 200,
-    "opsz" 24;
-}
-
-.material-symbols-outlined {
+:where(.product-line-icon, .product-item-icon) {
   font-size: 24px;
-  font-variation-settings:
-    "FILL" 0,
-    "wght" 400,
-    "GRAD" 0,
-    "opsz" 24;
+}
+
+.feature-icon {
+  width: 18px;
+  height: 18px;
 }
 
 :root {
@@ -840,7 +831,7 @@ body::before {
     white-space: nowrap;
   }
 
-  i {
+  svg {
     font-size: 10px;
   }
 }
@@ -1068,18 +1059,13 @@ body::before {
   border-left: 1px solid var(--border);
 }
 
-.product-line-main .material-symbols-outlined.product-line-icon {
+.product-line-main .product-line-icon {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
   overflow: visible;
   font-size: 20px;
   line-height: 20px;
-  font-variation-settings:
-    "FILL" 0,
-    "wght" 400,
-    "GRAD" 0,
-    "opsz" 20;
 }
 
 .filter-pill {
@@ -1599,6 +1585,10 @@ body::before {
 }
 
 .product-nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   position: fixed;
   top: 50%;
   width: 64px;
@@ -1864,7 +1854,7 @@ body::before {
   cursor: pointer;
 }
 
-.product-hero-action i {
+.product-hero-action svg {
   flex: 0 0 auto;
   width: 12px;
   height: 12px;
@@ -1921,6 +1911,10 @@ body::before {
 }
 
 .close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   flex-shrink: 0;
   align-self: end;
   width: 36px;
@@ -1956,6 +1950,11 @@ body::before {
 }
 
 .mobile-nav-button {
+  font-size: var(--text-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   width: 36px;
   height: 36px;
   border: 1px solid var(--border);
@@ -2616,7 +2615,7 @@ body::before {
   }
 }
 
-.buy-guide-category .material-symbols-outlined.product-line-icon {
+.buy-guide-category .product-line-icon {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
@@ -2642,7 +2641,7 @@ body::before {
   letter-spacing: var(--heading-category-tracking);
 }
 
-.buy-guide-group-title .material-symbols-outlined.product-line-icon {
+.buy-guide-group-title .product-line-icon {
   flex-shrink: 0;
   width: var(--heading-category-icon-size);
   height: var(--heading-category-icon-size);
@@ -2937,16 +2936,14 @@ body::before {
 }
 
 .product-sources-chevron {
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  border-right: 2px solid var(--text-secondary);
-  border-bottom: 2px solid var(--text-secondary);
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
   transition: transform var(--transition-time) ease;
 }
 
 .product-sources-chevron.is-open {
-  transform: rotate(-135deg);
+  transform: rotate(180deg);
 }
 
 .product-source-publisher {
@@ -3851,7 +3848,7 @@ td {
   }
 }
 
-.explore-category-tile .material-symbols-outlined.product-line-icon {
+.explore-category-tile .product-line-icon {
   flex-shrink: 0;
   width: 28px;
   max-width: 28px;
@@ -3904,7 +3901,7 @@ td {
   }
 }
 
-.explore-group-title .material-symbols-outlined.product-line-icon {
+.explore-group-title .product-line-icon {
   flex-shrink: 0;
   width: var(--heading-category-icon-size);
   max-width: var(--heading-category-icon-size);
@@ -4067,7 +4064,7 @@ td {
   }
 }
 
-.explore-pill .material-symbols-outlined.product-line-icon {
+.explore-pill .product-line-icon {
   flex-shrink: 0;
   width: 18px;
   max-width: 18px;
@@ -5086,13 +5083,6 @@ a:focus-visible .external-link-icon {
   h2 {
     font-family: var(--font-heading);
     color: var(--text-primary);
-  }
-
-  // Keeps the icon's text name from widening the page while the icon font loads.
-  .product-line-icon {
-    width: 24px;
-    overflow: hidden;
-    white-space: nowrap;
   }
 
   .verdict-pill {

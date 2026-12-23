@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
-import { productIcons, noFillProductLines } from "./productIcons";
+import { ProductLineIcon } from "./ProductLineIcon";
 import { getEffectiveProductLine } from "./productLineHierarchy";
 import { statusLabels } from "./statusLabels";
 import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
@@ -27,14 +27,7 @@ export function ProductItem({ product }) {
       onPointerEnter={(event) => setIsHovered(event.pointerType === "mouse")}
       onPointerLeave={() => setIsHovered(false)}
     >
-      <span
-        className={`material-symbols-outlined product-item-icon ${
-          noFillProductLines.has(productLine) ? "material-symbols-rounded-no-fill" : ""
-        }`}
-        aria-hidden="true"
-      >
-        {productIcons[productLine]}
-      </span>
+      <ProductLineIcon productLine={productLine} className="product-item-icon" />
       <span
         className={`product-item-text ${isHovered ? "hovered-text" : ""}`}
         {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "productName" })}

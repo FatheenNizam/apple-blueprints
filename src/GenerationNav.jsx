@@ -1,4 +1,5 @@
 import React, { useContext, useMemo } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { CatalogContext } from "./CatalogContext";
 import { getGenerationNeighbors } from "./generationLineage";
@@ -19,13 +20,13 @@ function GenerationStep({ product, direction }) {
     >
       {!isNext && (
         <span className="generation-nav-arrow" aria-hidden="true">
-          ←
+          <ArrowLeft />
         </span>
       )}
       <span>{isNext ? "Next model" : "Previous model"}</span>
       {isNext && (
         <span className="generation-nav-arrow" aria-hidden="true">
-          →
+          <ArrowRight />
         </span>
       )}
     </Link>

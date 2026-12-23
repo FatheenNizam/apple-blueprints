@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { formatSourcesCountLabel, getModalSourceEntries } from "./productModal";
 
@@ -23,7 +24,7 @@ export function SourcesSection({ product }) {
           <span id="product-sources-heading">Sources</span>
           <span className="product-sources-count">{formatSourcesCountLabel(entries, product?.fields?.status)}</span>
         </span>
-        <span className={`product-sources-chevron ${expanded ? "is-open" : ""}`} aria-hidden="true" />
+        <ChevronDown className={`product-sources-chevron ${expanded ? "is-open" : ""}`} aria-hidden="true" />
       </button>
       {expanded && (
         <ul id="product-sources-list" className="product-sources" role="list">
