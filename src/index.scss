@@ -5151,14 +5151,9 @@ a:focus-visible .external-link-icon {
   text-decoration: none;
 
   &.is-secondary {
-    --deals-red: #b42318;
-    border-color: color-mix(in srgb, var(--deals-red) 35%, var(--month-card-bg));
-    background: color-mix(in srgb, var(--deals-red) 4%, var(--month-card-bg));
-    color: var(--deals-red);
-
-    @media (prefers-color-scheme: dark) {
-      --deals-red: #ff6961;
-    }
+    border-color: color-mix(in srgb, var(--apple-system-blue) 35%, var(--month-card-bg));
+    background: color-mix(in srgb, var(--apple-system-blue) 5%, var(--month-card-bg));
+    color: var(--link);
   }
 
   .navbar-link-icon {
