@@ -5334,9 +5334,18 @@ a:focus-visible .external-link-icon {
     scroll-snap-align: start;
   }
 
+  // Scroll hint: when there are more cards, the next one is cut off at the edge.
+  &:has(> li:nth-child(5)) > li {
+    flex-basis: calc((100% - 4 * var(--row-gap)) / 4.3);
+  }
+
   @media (max-width: $tabletBreakpoint) {
     > li {
       flex-basis: calc((100% - 2 * var(--row-gap)) / 3);
+    }
+
+    &:has(> li:nth-child(4)) > li {
+      flex-basis: calc((100% - 3 * var(--row-gap)) / 3.3);
     }
   }
 
@@ -5344,8 +5353,9 @@ a:focus-visible .external-link-icon {
   @media (max-width: $mobileBreakpoint) {
     --row-gap: 10px;
 
-    > li {
-      flex-basis: max(44%, 150px);
+    > li,
+    &:has(> li:nth-child(n)) > li {
+      flex-basis: max(42%, 150px);
     }
   }
 }

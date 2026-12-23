@@ -221,7 +221,22 @@ function ProductRow({ id, title, to, linkLabel, intro, help, children }) {
     const list = listRef.current;
     const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    list.scrollBy({ left: direction * (list.clientWidth - gap), behavior: reduceMotion ? "auto" : "smooth" });
+    // Move by whole cards only, so the cut-off card is never skipped.
+    const card = list.firstElementChild.getBoundingClientRect().width + gap;
+    const step = Math.max(1, Math.floor((list.clientWidth + gap) / card)) * card;
+    list.scrollBy({ left: direction * step, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
+  // Tabbing onto a cut-off card brings it fully into view. Clicks are left alone,
+  // so the card does not move out from under the pointer.
+  const showFocused = ({ target }) => {
+    if (!target.matches(":focus-visible")) return;
+    const box = listRef.current.getBoundingClientRect();
+    const card = target.closest("li");
+    const rect = card.getBoundingClientRect();
+    if (rect.left < box.left || rect.right > box.right) {
+      card.scrollIntoView({ block: "nearest", inline: "start" });
+    }
   };
 
   const listId = `${id}-list`;
@@ -250,7 +265,7 @@ function ProductRow({ id, title, to, linkLabel, intro, help, children }) {
         )}
       </SectionHeading>
       <p className="home-intro">{intro}</p>
-      <ul id={listId} ref={listRef} className="home-row">
+      <ul id={listId} ref={listRef} className="home-row" onFocus={showFocused}>
         {children}
       </ul>
       {help}
