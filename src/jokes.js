@@ -5,7 +5,7 @@ export const JOKES = [
   ["Your dad bought me the latest iPhone 🥰", "Mom. It's the latest until Friday."],
   ["Treated myself to a new iPhone today", "Return it! A newer one is days away."],
   ["New MacBook day!! 💻", "Nooo. A faster one is coming next month."],
-  ["Just ordered an iPad for school 📚", "Today?? The week before the event??"],
+  ["Just ordered an iPad for school 📚", "Today?? A new iPad is almost here!"],
   ["Look at my new Apple Watch ⌚", "Cute. The new one comes out Friday."],
   ["Finally got new AirPods 🎧", "Return them! New ones are almost out."],
   ["I got a HomePod for the kitchen!", "Now?! A new one is about to drop."],
