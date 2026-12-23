@@ -44,11 +44,10 @@ export function Home({ products, groups, isLoading }) {
   return (
     <div className="section home-page">
       <section className="home-hero" aria-labelledby="home-title">
-        <p className="home-kicker">Apple buying advice in plain English</p>
+        <p className="home-kicker">Release dates, rumors and deals</p>
         <h1 id="home-title">Buy it now, or wait?</h1>
         <p className="home-lead">
-          We track when Apple products came out, what is rumored next and where the verified deals are, so you can choose
-          without the jargon.
+          See what's good to buy today and what's worth waiting for, without the jargon.
         </p>
         <div className="home-actions">
           <Link className="home-button" to={BUYERS_GUIDE_PATH}>
