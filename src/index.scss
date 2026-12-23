@@ -5129,6 +5129,7 @@ a:focus-visible .external-link-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 48px;
   padding: 0 20px;
   white-space: nowrap;
@@ -5144,6 +5145,13 @@ a:focus-visible .external-link-icon {
     border-color: var(--control-border);
     background: transparent;
     color: var(--text-primary);
+  }
+
+  .navbar-link-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    opacity: 1;
   }
 
   &:hover {

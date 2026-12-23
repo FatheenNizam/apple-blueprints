@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import { BUYERS_GUIDE_PATH, DEALS_PATH, EXPLORE_PATH, TIMELINE_PATH, getProductDetailPath } from "./catalogView";
 import { DealCard } from "./Deals";
+import { NavItemIcon } from "./Navbar";
 import { createDefaultDealFilters, filterDeals, sortDeals } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
 import { getComingSoonExploreProducts, getExploreImageSrc, getProductCategoryId } from "./exploreCatalog";
@@ -51,9 +52,11 @@ export function Home({ products, groups, isLoading }) {
         </p>
         <div className="home-actions">
           <Link className="home-button" to={BUYERS_GUIDE_PATH}>
+            <NavItemIcon url={BUYERS_GUIDE_PATH} />
             Buyer's Guide
           </Link>
           <Link className="home-button is-secondary" to={DEALS_PATH}>
+            <NavItemIcon url={DEALS_PATH} />
             Find deals
           </Link>
         </div>
