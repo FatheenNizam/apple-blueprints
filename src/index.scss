@@ -5066,7 +5066,7 @@ a:focus-visible .external-link-icon {
   flex-direction: column;
   min-width: 0;
   gap: 40px;
-  padding-top: 56px;
+  padding-top: 36px;
   padding-bottom: var(--vertical-padding);
 
   ul {
@@ -5096,7 +5096,6 @@ a:focus-visible .external-link-icon {
 
   @media (max-width: $mobileBreakpoint) {
     gap: 32px;
-    padding-top: 32px;
   }
 }
 
