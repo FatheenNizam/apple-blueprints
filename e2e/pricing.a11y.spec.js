@@ -258,7 +258,7 @@ for (const colorScheme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-      await page.goto("/");
+      await page.goto("/timeline");
       await waitForCatalog(page);
       await assertNoPageOverflow(page);
       await assertNoAxeViolations(page);
@@ -313,7 +313,7 @@ for (const colorScheme of ["light", "dark"]) {
         .getByRole("button", { name: "Available" });
       await assertBadgeFits(availablePill);
       await availablePill.click();
-      await expect(page).toHaveURL("/");
+      await expect(page).toHaveURL("/timeline");
       await page.getByRole("button", { name: /Show \d+ products/ }).click();
       await expect(page.locator('a[href="/product/iphone-18"]')).toHaveCount(0);
       await expect(page.locator('a[href="/product/mac-mini-m6-m5-pro"]')).toBeVisible();
@@ -466,7 +466,7 @@ for (const width of [375, 430]) {
     }
 
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/timeline");
     await page.locator('a[href="/product/mac-mini-m6-m5-pro"]').waitFor();
     await page.getByRole("button", { name: /^Filters/ }).click();
     const availabilityPills = page.getByRole("group", { name: "Availability" }).getByRole("button");

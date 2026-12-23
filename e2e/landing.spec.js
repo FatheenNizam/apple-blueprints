@@ -1,0 +1,38 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+for (const [name, width, height] of [
+  ["desktop", 1440, 900],
+  ["mobile", 375, 812],
+]) {
+  for (const colorScheme of ["light", "dark"]) {
+    test.describe(`landing page ${name} ${colorScheme}`, () => {
+      test.use({ viewport: { width, height }, colorScheme });
+
+      test("shows advice and deals, fits the screen and passes accessibility checks", async ({ page }) => {
+        const errors = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        await page.goto("/");
+        await expect(page.getByRole("heading", { level: 1, name: "Buy it now, or wait?" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Verified deals" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Coming next" })).toBeVisible();
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+        const results = await new AxeBuilder({ page }).analyze();
+        expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes[0].target}`)).toEqual([]);
+        expect(errors).toEqual([]);
+      });
+    });
+  }
+}
+
+test("landing page links lead to the right places", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Open the Buyer's Guide" }).click();
+  await expect(page).toHaveURL(/\/buyers-guide$/);
+  await page.goto("/");
+  await page.locator(".home-categories a").first().click();
+  await expect(page).toHaveURL(/\/buyers-guide#/);
+  await page.goto("/#timeline-year-2025");
+  await expect(page).toHaveURL(/\/timeline#timeline-year-2025$/);
+});

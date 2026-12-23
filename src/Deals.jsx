@@ -330,7 +330,7 @@ function FilterPill({ selected, onClick, label }) {
   );
 }
 
-function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
+export function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
   const name = product?.fields?.productName || deal.configuration?.summary || deal.productSlug;
   const imageUrl = getProductImageUrl(product);
   const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });

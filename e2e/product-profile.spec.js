@@ -21,7 +21,7 @@ test.beforeAll(() => {
 });
 
 test("released product modal keeps catalog context, facts, related products, and close behavior", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/timeline");
   const productLink = page.locator('a[href="/product/iphone-18-pro"]');
   await productLink.waitFor();
   await productLink.scrollIntoViewIfNeeded();
@@ -57,7 +57,7 @@ test("released product modal keeps catalog context, facts, related products, and
   await expect(page).toHaveURL(new RegExp(`/product/`));
 
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/timeline$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(timelineScroll);
 

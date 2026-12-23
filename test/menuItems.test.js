@@ -22,3 +22,11 @@ test("leaves out items with Show in menu switched off, even if all are off", () 
   assert.deepEqual(getMenuItems([entry("Home", "/"), hidden], fallback), [{ title: "Home", url: "/" }]);
   assert.deepEqual(getMenuItems([hidden], fallback), []);
 });
+
+test("a Timeline entry still pointing at the root goes to /timeline, a Home entry stays", () => {
+  const entry = (title, url) => ({ fields: { title, url } });
+  assert.deepEqual(getMenuItems([entry("Home", "/"), entry("Timeline", "/")], []), [
+    { title: "Home", url: "/" },
+    { title: "Timeline", url: "/timeline" },
+  ]);
+});

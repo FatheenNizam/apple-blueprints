@@ -54,7 +54,7 @@ for (const viewport of viewports) {
       await page.locator(".explore-quick-link", { hasText: "Timeline" }).scrollIntoViewIfNeeded();
       await scrollToBottom(page);
       await clickWithoutScrolling(page.locator(".explore-quick-link", { hasText: "Timeline" }));
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(/\/timeline$/);
       await waitForCatalog(page, "Timeline");
       await expectScrollTop(page);
 
@@ -70,7 +70,7 @@ for (const viewport of viewports) {
     });
 
     test("timeline navigations to Buyer's Guide and Explore land at the top", async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/timeline");
       await waitForCatalog(page, "Timeline");
       await scrollToBottom(page);
       await openNavLink(page, "Buyer's Guide", viewport.name);
@@ -78,7 +78,7 @@ for (const viewport of viewports) {
       await waitForCatalog(page, "Buyer's Guide");
       await expectScrollTop(page);
 
-      await page.goto("/");
+      await page.goto("/timeline");
       await waitForCatalog(page, "Timeline");
       await scrollToBottom(page);
       await openNavLink(page, "Explore", viewport.name);
@@ -103,7 +103,7 @@ for (const viewport of viewports) {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(await page.evaluate(() => window.scrollY)).toBe(exploreScroll);
 
-      await page.goto("/");
+      await page.goto("/timeline");
       await waitForCatalog(page, "Timeline");
       const timelineProduct = page.locator('a[href="/product/iphone-16"]');
       await timelineProduct.scrollIntoViewIfNeeded();
@@ -113,7 +113,7 @@ for (const viewport of viewports) {
       await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 16" })).toBeVisible();
       expect(await page.evaluate(() => window.scrollY)).toBe(timelineScroll);
       await page.keyboard.press("Escape");
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(/\/timeline$/);
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(await page.evaluate(() => window.scrollY)).toBe(timelineScroll);
       await expectNoAxeViolations(page);

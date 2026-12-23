@@ -6,6 +6,7 @@ import {
   DEALS_PATH,
   EXPLORE_PATH,
   getCatalogHomePath,
+  TIMELINE_PATH,
   isBuyersGuidePath,
   isComparePath,
   isDealsPath,
@@ -44,9 +45,9 @@ function isNavItemCurrent(url, pathname) {
       .split("?")[0]
       .split("#")[0] || "/";
 
-  if (path === "/") {
+  if (path === TIMELINE_PATH) {
     const currentPath = String(pathname || "/");
-    return currentPath === "/" || currentPath.startsWith("/product/");
+    return currentPath === TIMELINE_PATH || currentPath.startsWith("/product/");
   }
 
   if (path === BUYERS_GUIDE_PATH) {
@@ -115,7 +116,7 @@ function CloseIcon() {
 function NavItemIcon({ url }) {
   const key = String(url || "").split(/[?#]/)[0];
 
-  if (key === "/") {
+  if (key === TIMELINE_PATH) {
     return (
       <svg
         className="navbar-link-icon"
@@ -297,7 +298,7 @@ export function Navbar() {
     const canFocusInPlace = !onProductPage && isElementVisible(input);
 
     if (!canFocusInPlace) {
-      const homePath = onProductPage ? getCatalogHomePath(location.pathname) : "/";
+      const homePath = onProductPage ? getCatalogHomePath(location.pathname) : TIMELINE_PATH;
       const destination =
         isExplorePath(homePath) ||
         isExplorePath(location.pathname) ||
@@ -305,7 +306,7 @@ export function Navbar() {
         isComparePath(location.pathname) ||
         isDealsPath(homePath) ||
         isDealsPath(location.pathname)
-          ? "/"
+          ? TIMELINE_PATH
           : homePath;
       if (location.pathname !== destination) {
         navigate(destination);

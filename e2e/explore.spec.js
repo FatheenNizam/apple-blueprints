@@ -218,7 +218,7 @@ test("explore stays uncrowded at tablet width", async ({ page }) => {
 test("explore quick links open Timeline and Buyer's Guide", async ({ page }) => {
   await waitForExplore(page);
   await page.locator(".explore-quick-link", { hasText: "See every product by year" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/timeline$/);
   await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
 
   await page.goto("/explore");

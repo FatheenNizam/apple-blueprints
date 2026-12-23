@@ -11,7 +11,7 @@ export function NotFound() {
         <p>This page could not be found. The link may be outdated, or the address may have a typo.</p>
         <div className="not-found-actions">
           <Link className="not-found-link" to="/">
-            Back to Timeline
+            Back to home
           </Link>
           <Link className="not-found-link is-secondary" to={BUYERS_GUIDE_PATH}>
             Open Buyer's Guide

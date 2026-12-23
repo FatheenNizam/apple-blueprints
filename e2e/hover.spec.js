@@ -56,7 +56,7 @@ for (const colorScheme of ["light", "dark"]) {
 
     await expectNoAxeViolations(page);
 
-    await page.goto("/");
+    await page.goto("/timeline");
     const item = page.locator('a[href="/product/iphone-17e"]');
     await item.waitFor();
     await item.hover();

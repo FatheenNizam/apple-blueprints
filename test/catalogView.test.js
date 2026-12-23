@@ -35,7 +35,8 @@ test("Buyer's Guide paths include the dedicated route and trailing slash", () =>
   assert.equal(getCatalogViewFromPath("/explore"), "explore");
   assert.equal(getCatalogViewFromPath("/compare"), "compare");
   assert.equal(getCatalogViewFromPath("/deals"), "deals");
-  assert.equal(getCatalogViewFromPath("/"), "timeline");
+  assert.equal(getCatalogViewFromPath("/"), "home");
+  assert.equal(getCatalogViewFromPath("/timeline"), "timeline");
 });
 
 test("product and close paths stay on the current catalog view", () => {
@@ -48,7 +49,7 @@ test("product and close paths stay on the current catalog view", () => {
   assert.equal(getCatalogHomePath("/explore/product/iphone-17e"), "/explore");
   assert.equal(getCatalogHomePath("/compare/product/iphone-17e"), "/compare");
   assert.equal(getCatalogHomePath("/deals/product/iphone-17e"), "/deals");
-  assert.equal(getCatalogHomePath("/product/iphone-17e"), "/");
+  assert.equal(getCatalogHomePath("/product/iphone-17e"), "/timeline");
 });
 
 test("legacy buy or wait query params redirect to the dedicated Buyer's Guide route", () => {
@@ -59,7 +60,7 @@ test("legacy buy or wait query params redirect to the dedicated Buyer's Guide ro
   assert.equal(getCatalogDocumentTitle("/explore"), "Explore Apple Products | Apple Blueprints");
   assert.equal(getCatalogDocumentTitle("/compare"), "Compare Apple Products | Apple Blueprints");
   assert.equal(getCatalogDocumentTitle("/deals"), "Apple Deals | Apple Blueprints");
-  assert.equal(getCatalogDocumentTitle("/"), "Apple Blueprints | Keeping track of Apple's upcoming products");
+  assert.equal(getCatalogDocumentTitle("/"), "Apple Blueprints | Buy now or wait? A plain-English Apple guide");
 });
 
 test("archived MagSafe charger slug redirects to the published product route", () => {
