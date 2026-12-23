@@ -113,7 +113,7 @@ function CloseIcon() {
   );
 }
 
-function NavItemIcon({ url }) {
+export function NavItemIcon({ url }) {
   const key = String(url || "").split(/[?#]/)[0];
 
   if (key === TIMELINE_PATH) {

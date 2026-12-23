@@ -28,7 +28,7 @@ for (const [name, width, height] of [
 
 test("landing page links lead to the right places", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open the Buyer's Guide" }).click();
+  await page.locator(".home-actions").getByRole("link", { name: "Buyer's Guide" }).click();
   await expect(page).toHaveURL(/\/buyers-guide$/);
   await page.goto("/");
   await page.locator(".home-categories a").first().click();
