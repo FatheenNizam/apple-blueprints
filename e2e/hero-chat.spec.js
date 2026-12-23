@@ -15,7 +15,14 @@ for (const [width, height] of [
 
       test("types a joke, then fades into the heading without moving the page", async ({ page }) => {
         for (let index = 0; index < JOKES.length; index += 1) {
-          await page.addInitScript((value) => (Math.random = () => value), (index + 0.5) / JOKES.length);
+          // Fresh storage each time, so the stubbed random number picks the joke we expect.
+          await page.addInitScript(
+            (value) => {
+              window.localStorage.clear();
+              Math.random = () => value;
+            },
+            (index + 0.5) / JOKES.length,
+          );
           await page.goto("/");
           const heading = page.locator("#home-title");
           const before = await heading.boundingBox();
@@ -47,4 +54,23 @@ test("coming back to the homepage does not type it again", async ({ page }) => {
   await page.goBack();
   await expect(page.locator(".home-headline")).toHaveClass(/is-done/);
   await expect(page.locator(".home-chat")).toBeHidden({ timeout: 100 });
+});
+
+test("refreshing shows every joke once before any repeats", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const shown = [];
+  for (let visit = 0; visit <= JOKES.length; visit += 1) {
+    if (visit > 0) await page.reload();
+    shown.push((await typedText(page))[0]);
+  }
+  const round = shown.slice(0, JOKES.length);
+  expect([...round].sort()).toEqual(JOKES.map(([text]) => text).sort());
+  expect(shown.at(-1)).not.toBe(round.at(-1));
+});
+
+test("visiting another page first does not use up a joke", async ({ page }) => {
+  await page.goto("/explore");
+  await expect(page.locator(".footer-brand-link")).toBeVisible();
+  expect(await page.evaluate(() => window.localStorage.getItem("apple-blueprints-seen-jokes"))).toBeNull();
 });

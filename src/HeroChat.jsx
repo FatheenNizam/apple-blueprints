@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { JOKES } from "./jokes";
+import { nextJoke } from "./jokes";
 
 const CHARACTER_MS = 22;
 const REPLY_PAUSE_MS = 500;
 const READ_MS = 1200;
 
 // Picked once per page load, so coming back to the homepage does not move the page around.
-const joke = JOKES[Math.floor(Math.random() * JOKES.length)];
+// Chosen when the homepage first shows, so visits to other pages do not use one up.
+let joke;
 let hasPlayed = false;
 
 // The joke plays where the heading is, then fades into the heading (the children).
 export function HeroChat({ children }) {
+  joke ??= nextJoke();
   const [first, reply] = joke.map((text) => Array.from(text)); // keeps emoji whole
   const total = first.length + reply.length;
   const [skip] = useState(() => hasPlayed || window.matchMedia("(prefers-reduced-motion: reduce)").matches);
