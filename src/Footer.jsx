@@ -1,6 +1,7 @@
 import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
+import { BUYERS_GUIDE_PATH } from "./catalogView";
 import { DEFAULT_MENU_ITEMS } from "./defaultMenu";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getMenuItems } from "./menuItems";
@@ -48,7 +49,7 @@ export function Footer({ lastUpdated }) {
     .filter(Boolean);
 
   const handleBrandClick = (event) => {
-    if (location.pathname !== "/") {
+    if (location.pathname !== BUYERS_GUIDE_PATH) {
       return;
     }
 
@@ -62,7 +63,7 @@ export function Footer({ lastUpdated }) {
         <div className="footer-brand">
           <Link
             className="footer-brand-link"
-            to="/#top"
+            to={`${BUYERS_GUIDE_PATH}#top`}
             aria-label="Apple Blueprints home"
             title="Apple Blueprints home"
             onClick={handleBrandClick}
