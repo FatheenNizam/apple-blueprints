@@ -49,7 +49,8 @@ export function isKnownAppPath(pathname = "/") {
     path === EXPLORE_PATH ||
     path === COMPARE_PATH ||
     path === DEALS_PATH ||
-    path === "/news"
+    path === "/news" ||
+    path === "/privacy"
   ) {
     return true;
   }
@@ -246,6 +247,18 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       imageUrl,
       jsonLd,
       ogType: "product",
+    };
+  }
+
+  if (path === "/privacy") {
+    return {
+      title: "Privacy Policy | Apple Blueprints",
+      description: "What Apple Blueprints collects when you visit, and how cookies and affiliate links work.",
+      canonicalUrl: `${SITE_ORIGIN}/privacy`,
+      robots: "index,follow",
+      imageUrl: DEFAULT_OG_IMAGE,
+      jsonLd: [],
+      ogType: "website",
     };
   }
 

@@ -4996,8 +4996,7 @@ a:focus-visible .external-link-icon {
   font-size: var(--text-xs);
 }
 
-.deals-price-asof,
-.deals-amazon-notices p {
+.deals-price-asof {
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--text-xs);
@@ -5007,16 +5006,21 @@ a:focus-visible .external-link-icon {
   text-align: center;
 }
 
-.deals-amazon-notices {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 24px;
-}
-
 .deals-price-unlisted {
   display: inline-block;
   line-height: 23px;
   font-size: 1rem;
   font-weight: 600;
+}
+
+.privacy-page {
+  padding-top: 28px;
+  padding-bottom: var(--vertical-padding);
+  max-width: 720px;
+  margin-inline: auto;
+  line-height: 1.6;
+}
+
+.privacy-page h3 {
+  margin: 28px 0 8px;
 }

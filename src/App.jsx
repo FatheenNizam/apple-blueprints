@@ -4,6 +4,7 @@ import { getCatalogViewFromPath, getLegacyBuyGuideRedirect, getLegacyProductRedi
 import { applyRouteSeo, getProductSlugFromPath, getRouteSeo, isKnownAppPath } from "./seo";
 import { CatalogSkeleton } from "./CatalogSkeleton";
 import { NotFound } from "./NotFound";
+import { Privacy } from "./Privacy";
 import { YearCard } from "./YearCard";
 import { YearJumpBar } from "./YearJumpBar";
 import { getVisibleTimelineYears } from "./timelineYearJump";
@@ -383,6 +384,8 @@ export function App() {
               <main id="main-content" tabIndex={-1}>
                 {isNotFound ? (
                   <NotFound />
+                ) : location.pathname.replace(/\/$/, "") === "/privacy" ? (
+                  <Privacy />
                 ) : (
                   <>
                     {catalogView !== "explore" && catalogView !== "compare" && catalogView !== "deals" && (

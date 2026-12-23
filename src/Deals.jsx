@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { buildOutboundDealUrl } from "./affiliates";
-import { AMAZON_CONTENT_NOTICE, AMAZON_LABEL, AMAZON_PRICE_NOTICE, getAmazonCards, trackAmazonClick } from "./amazonLink";
+import { AMAZON_LABEL, getAmazonCards, trackAmazonClick } from "./amazonLink";
 import amazonData from "./data/amazon.json";
 import { getProductDetailPath } from "./catalogView";
 import {
@@ -340,13 +340,6 @@ export function Deals({ products }) {
           {!amazonFirst && amazonItems}
         </ul>
       )}
-
-      {visibleDeals.some((deal) => deal.retailerId === "amazon-us") && (
-        <div className="deals-amazon-notices">
-          <p>{AMAZON_PRICE_NOTICE}</p>
-          <p>{AMAZON_CONTENT_NOTICE}</p>
-        </div>
-      )}
     </div>
   );
 }
@@ -438,7 +431,10 @@ function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
             {fromAmazon && verified && (
               <p className="deals-price-asof">
                 Amazon price as of{" "}
-                <time dateTime={deal.verifiedAt}>{format(verified, "MMM d, h:mm a O")}</time>
+                <time dateTime={deal.verifiedAt}>{format(verified, "MMM d, h:mm a O")}</time>.{" "}
+                <a className="external-text-link" href="#disclaimers">
+                  Price terms
+                </a>
               </p>
             )}
             <div className="deals-card-footer">
