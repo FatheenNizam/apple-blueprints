@@ -1,20 +1,14 @@
 import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
-import { BUYERS_GUIDE_PATH, COMPARE_PATH, DEALS_PATH, EXPLORE_PATH } from "./catalogView";
+import { DEFAULT_MENU_ITEMS } from "./defaultMenu";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
+import { getMenuItems } from "./menuItems";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
 
 const TAGLINE = "Tracking rumored, announced, and released Apple hardware.";
-const CATALOG_LINKS = [
-  { text: "Timeline", url: "/" },
-  { text: "Explore", url: EXPLORE_PATH },
-  { text: "Compare", url: COMPARE_PATH },
-  { text: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
-  { text: "Deals", url: DEALS_PATH },
-];
 const DISCLAIMER =
   "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.";
 
@@ -42,6 +36,7 @@ function BackToTopIcon() {
 export function Footer({ lastUpdated }) {
   const siteContentData = useContext(SiteContentContext);
   const location = useLocation();
+  const menuItems = getMenuItems(siteContentData?.fields.menuItems, DEFAULT_MENU_ITEMS);
   const footerItems = (siteContentData?.fields.footerItems ?? [])
     .map((item) => {
       const { fields: { text, url } = {} } = item || {};
@@ -83,11 +78,17 @@ export function Footer({ lastUpdated }) {
         <div className="footer-link-groups">
           <nav className="footer-nav footer-catalog-nav" aria-label="Catalog">
             <p className="footer-nav-heading">Pages</p>
-            {CATALOG_LINKS.map((item) => (
-              <Link key={item.url} className="footer-nav-link" to={item.url}>
-                {item.text}
-              </Link>
-            ))}
+            {menuItems.map((item) =>
+              item.url.startsWith("/") && !item.url.startsWith("//") ? (
+                <Link key={`${item.title}-${item.url}`} className="footer-nav-link" to={item.url}>
+                  {item.title}
+                </Link>
+              ) : (
+                <a key={`${item.title}-${item.url}`} className="footer-nav-link" href={item.url}>
+                  {item.title}
+                </a>
+              ),
+            )}
           </nav>
           {footerItems.length > 0 && (
             <nav className="footer-nav footer-connect-nav" aria-label="Footer links">

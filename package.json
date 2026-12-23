@@ -1,7 +1,7 @@
 {
   "scripts": {
     "serve": "vite",
-    "build": "node scripts/build-deals-snapshot.mjs && node scripts/validate-deals.mjs && vite build && node scripts/prerender-build.js",
+    "build": "node scripts/build-catalog-snapshot.mjs && node scripts/build-deals-snapshot.mjs && node scripts/validate-deals.mjs && vite build && node scripts/prerender-build.js",
     "test": "node scripts/validate-deals.mjs && node --test test/*.test.js",
     "test:e2e": "playwright test"
   },
