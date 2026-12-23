@@ -10,6 +10,7 @@ import { getComingSoonExploreProducts, getExploreImageSrc, getProductCategoryId 
 import { getProductImageUrl } from "./productFacts";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { buildReleaseCycleIndex, VERDICT_LABELS } from "./releaseCycle";
+import { VerdictIcon } from "./VerdictIcon";
 
 const PICK_LIMIT = 4;
 
@@ -125,7 +126,7 @@ export function Home({ products, groups, isLoading }) {
           {ADVICE.map(({ verdict, text }) => (
             <div key={verdict}>
               <dt>
-                <span className={`verdict-pill verdict-${verdict}`}>{VERDICT_LABELS[verdict]}</span>
+                <span className={`verdict-pill verdict-${verdict}`}><VerdictIcon verdict={verdict} />{VERDICT_LABELS[verdict]}</span>
               </dt>
               <dd>{text}</dd>
             </div>
@@ -191,7 +192,7 @@ function ProductTile({ to, imageUrl, name, price, verdict, label }) {
       </span>
       <span className="home-tile-name">{name.replace(/-/g, "\u2011")}</span>
       {price && <span className="home-tile-price">{price}</span>}
-      <span className={`verdict-pill verdict-${verdict}`}>{label}</span>
+      <span className={`verdict-pill verdict-${verdict}`}><VerdictIcon verdict={verdict} />{label}</span>
     </Link>
   );
 }

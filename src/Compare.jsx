@@ -23,6 +23,7 @@ import {
 import { getProductDetailPath } from "./catalogView";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
+import { VerdictIcon } from "./VerdictIcon";
 
 export function Compare({ products }) {
   const catalog = products ?? [];
@@ -337,7 +338,7 @@ function CompareCell({ rowId, model }) {
     return (
       <div className="compare-guide-cell">
         {model.verdictLabel ? (
-          <span className={`verdict-pill verdict-${model.verdict}`}>{model.verdictLabel}</span>
+          <span className={`verdict-pill verdict-${model.verdict}`}><VerdictIcon verdict={model.verdict} />{model.verdictLabel}</span>
         ) : null}
         <p>{model.releaseDateLabel || COMPARE_EMPTY_VALUE}</p>
         {model.releaseAgeLabel ? <p className="compare-muted">{model.releaseAgeLabel}</p> : null}
