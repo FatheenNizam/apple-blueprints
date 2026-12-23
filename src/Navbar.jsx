@@ -11,6 +11,8 @@ import {
   isDealsPath,
   isExplorePath,
 } from "./catalogView";
+import { DEFAULT_MENU_ITEMS } from "./defaultMenu";
+import { getMenuItems } from "./menuItems";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
@@ -19,38 +21,6 @@ import logoLight from "./resources/images/logo-light.png";
 const DESKTOP_NAV_QUERY = "(min-width: 1024px)";
 const MENU_ID = "navbar-menu";
 const SEARCH_INPUT_ID = "product-search-input";
-
-const FALLBACK_MENU_ITEMS = [
-  { title: "Timeline", url: "/" },
-  { title: "Explore", url: EXPLORE_PATH },
-  { title: "Compare", url: COMPARE_PATH },
-  { title: "Buyer's Guide", url: BUYERS_GUIDE_PATH },
-  { title: "Deals", url: DEALS_PATH },
-];
-
-const NAV_ITEM_ORDER = FALLBACK_MENU_ITEMS.map((item) => item.title.toLowerCase());
-
-function normalizeMenuItems(menuItems) {
-  const fromContent = (menuItems ?? [])
-    .map((item) => {
-      const { fields: { title, url } = {} } = item || {};
-      if (!title) {
-        return null;
-      }
-      return { title: String(title), url: url || "#" };
-    })
-    .filter(Boolean);
-
-  const seen = new Set(fromContent.map((item) => item.title.trim().toLowerCase()));
-  const extras = FALLBACK_MENU_ITEMS.filter((item) => !seen.has(item.title.toLowerCase()));
-  return [...fromContent, ...extras].sort((left, right) => {
-    const leftRank = NAV_ITEM_ORDER.indexOf(left.title.trim().toLowerCase());
-    const rightRank = NAV_ITEM_ORDER.indexOf(right.title.trim().toLowerCase());
-    const leftOrder = leftRank === -1 ? NAV_ITEM_ORDER.length : leftRank;
-    const rightOrder = rightRank === -1 ? NAV_ITEM_ORDER.length : rightRank;
-    return leftOrder - rightOrder;
-  });
-}
 
 function isElementVisible(element) {
   if (!element?.getBoundingClientRect) {
@@ -142,12 +112,10 @@ function CloseIcon() {
   );
 }
 
-function NavItemIcon({ title }) {
-  const key = String(title || "")
-    .trim()
-    .toLowerCase();
+function NavItemIcon({ url }) {
+  const key = String(url || "").split(/[?#]/)[0];
 
-  if (key === "timeline") {
+  if (key === "/") {
     return (
       <svg
         className="navbar-link-icon"
@@ -165,7 +133,7 @@ function NavItemIcon({ title }) {
     );
   }
 
-  if (key === "explore") {
+  if (key === EXPLORE_PATH) {
     return (
       <svg
         className="navbar-link-icon"
@@ -185,7 +153,7 @@ function NavItemIcon({ title }) {
     );
   }
 
-  if (key === "compare") {
+  if (key === COMPARE_PATH) {
     return (
       <svg
         className="navbar-link-icon"
@@ -203,7 +171,7 @@ function NavItemIcon({ title }) {
     );
   }
 
-  if (key === "buyer's guide") {
+  if (key === BUYERS_GUIDE_PATH) {
     return (
       <svg
         className="navbar-link-icon"
@@ -221,7 +189,7 @@ function NavItemIcon({ title }) {
     );
   }
 
-  if (key === "deals") {
+  if (key === DEALS_PATH) {
     return (
       <svg
         className="navbar-link-icon"
@@ -250,7 +218,7 @@ export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const shellRef = useRef(null);
   const menuButtonRef = useRef(null);
-  const menuItems = normalizeMenuItems(siteContentData?.fields.menuItems);
+  const menuItems = getMenuItems(siteContentData?.fields.menuItems, DEFAULT_MENU_ITEMS);
   const onHome = location.pathname === "/";
 
   useEffect(() => {
@@ -397,7 +365,7 @@ export function Navbar() {
                   current={current}
                   onClick={closeMenu}
                 >
-                  <NavItemIcon title={item.title} />
+                  <NavItemIcon url={item.url} />
                   <span>{item.title}</span>
                 </NavbarLink>
               );
@@ -433,7 +401,7 @@ export function Navbar() {
                   current={current}
                   onClick={closeMenu}
                 >
-                  <NavItemIcon title={item.title} />
+                  <NavItemIcon url={item.url} />
                   <span>{item.title}</span>
                 </NavbarLink>
               );
