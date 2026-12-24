@@ -105,6 +105,7 @@ export function ProductProfile({ product, onDismiss }) {
       focusTrapOptions={{
         escapeDeactivates: false,
         allowOutsideClick: true,
+        preventScroll: true,
         fallbackFocus: ".product-card-container",
       }}
     >

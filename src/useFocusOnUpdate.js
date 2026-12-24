@@ -12,7 +12,7 @@ export function useFocusOnUpdate() {
 
       const focusTimeout = setTimeout(() => {
         if (element.focus) {
-          element.focus();
+          element.focus({ preventScroll: true });
         }
       }, 0);
 
