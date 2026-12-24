@@ -5900,7 +5900,7 @@ a:focus-visible .external-link-icon {
   box-sizing: border-box;
   position: relative;
   display: grid;
-  width: 96px;
+  width: min(100%, 222px);
   grid-template-columns: repeat(3, 1fr);
   margin-bottom: 4px;
   padding: var(--segment-inset);
@@ -5944,18 +5944,11 @@ a:focus-visible .external-link-icon {
     align-items: center;
     justify-content: center;
     height: 26px;
+    gap: 5px;
+    font-size: var(--text-xs);
     border-radius: calc(var(--border-radius-navbar) - var(--segment-inset));
     color: var(--text-secondary);
     transition: color var(--transition-time) ease;
-  }
-
-  .theme-switch-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   @media (hover: hover) and (pointer: fine) {
