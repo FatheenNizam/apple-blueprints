@@ -1,5 +1,6 @@
 [build]
-  command = "npm run build"
+  # A failing test stops the deploy, so the last good version stays live.
+  command = "npm test && npm run build"
   publish = "src/dist"
 
 # No frame blocking: Contentful live preview shows the site in a frame.
