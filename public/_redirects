@@ -1,3 +1,7 @@
+# Send the old Netlify address to the real domain (deploy previews are unaffected).
+https://appleblueprints.netlify.app/*  https://appleblueprints.com/:splat  301!
+http://appleblueprints.netlify.app/*  https://appleblueprints.com/:splat  301!
+
 /product/magsafe-charger-25w-qi2  /product/magsafe-charger-25w  301
 /buyers-guide/product/magsafe-charger-25w-qi2  /buyers-guide/product/magsafe-charger-25w  301
 /explore/product/magsafe-charger-25w-qi2  /explore/product/magsafe-charger-25w  301
