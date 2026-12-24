@@ -230,7 +230,26 @@ async function writeSnapshotFiles(snapshot, generatedPath, publicPath) {
   await writeFile(publicPath, json, "utf8");
 }
 
-async function preserveExistingSnapshot({ generatedPath, publicPath, reason }) {
+// If the live site holds a newer catalog than the repository, keep that one, so a build made
+// while Contentful is unavailable never takes the site back to older content.
+async function restoreNewerLiveSnapshot({ generatedPath, publicPath, liveUrl, fetchImpl }) {
+  if (!liveUrl) return;
+  try {
+    const response = await fetchImpl(liveUrl);
+    if (!response.ok) return;
+    const live = JSON.parse(await response.text());
+    const current = await readSnapshotFile(generatedPath);
+    if (isUsableSnapshot(live) && !(Date.parse(current?.generatedAt) >= Date.parse(live.generatedAt))) {
+      await writeSnapshotFiles(live, generatedPath, publicPath);
+      console.warn(`Catalog snapshot fallback: using the live site's copy from ${live.generatedAt}.`);
+    }
+  } catch (error) {
+    console.warn(`Catalog snapshot fallback: the live copy could not be read (${error.message}).`);
+  }
+}
+
+async function preserveExistingSnapshot({ generatedPath, publicPath, reason, liveUrl, fetchImpl }) {
+  await restoreNewerLiveSnapshot({ generatedPath, publicPath, liveUrl, fetchImpl });
   const generated = await readSnapshotFile(generatedPath);
   const published = await readSnapshotFile(publicPath);
   const snapshot = isUsableSnapshot(generated)
@@ -268,12 +287,13 @@ export async function buildCatalogSnapshot({
   generatedPath = GENERATED_SNAPSHOT_PATH,
   publicPath = PUBLIC_SNAPSHOT_PATH,
   now = () => new Date(),
+  liveUrl = null,
 } = {}) {
+  const fallback = { generatedPath, publicPath, liveUrl, fetchImpl };
   const config = getContentfulConfig(env);
   if (!config) {
     return preserveExistingSnapshot({
-      generatedPath,
-      publicPath,
+      ...fallback,
       reason: "Contentful environment variables are missing",
     });
   }
@@ -282,8 +302,7 @@ export async function buildCatalogSnapshot({
     const { products, calls } = await fetchProductsFromContentful(config, fetchImpl);
     if (!products.items.length) {
       return preserveExistingSnapshot({
-        generatedPath,
-        publicPath,
+        ...fallback,
         reason: "Contentful returned 0 products",
       });
     }
@@ -304,7 +323,7 @@ export async function buildCatalogSnapshot({
     const reason = error?.quotaBlocked
       ? `Contentful API quota or access was blocked (${status})`
       : `Contentful API request failed (${status})`;
-    return preserveExistingSnapshot({ generatedPath, publicPath, reason });
+    return preserveExistingSnapshot({ ...fallback, reason });
   }
 }
 
@@ -332,7 +351,10 @@ const isDirectRun = process.argv[1] && resolve(process.argv[1]) === fileURLToPat
 
 if (isDirectRun) {
   await loadDotEnv(process.env);
-  const result = await buildCatalogSnapshot({ env: process.env });
+  const result = await buildCatalogSnapshot({
+    env: process.env,
+    liveUrl: "https://appleblueprints.com/catalog-data.json",
+  });
   if (result.fallback) {
     console.warn("Continuing build with the fallback catalog snapshot.");
   }
