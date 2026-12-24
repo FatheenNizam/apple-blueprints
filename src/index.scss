@@ -5052,12 +5052,13 @@ a:focus-visible .external-link-icon {
 .product-profile-meta {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: baseline;
   gap: 4px 16px;
   font-size: var(--text-xs);
 
   a {
+    margin-left: auto;
     color: var(--link);
   }
 
