@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { ExternalLinkIcon } from "./ExternalLinkIcon";
+import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import { formatSourcesCountLabel, getModalSourceEntries } from "./productModal";
 
 export function SourcesSection({ product }) {
@@ -32,28 +32,12 @@ export function SourcesSection({ product }) {
             <li key={`${entry.publisher}-${entry.url}`}>
               <span className="product-source-publisher">{entry.publisher}</span>
               <a href={entry.url} target="_blank" rel="noopener noreferrer" className="source-link">
-                <SourceTitle title={entry.title} />
+                <TextWithExternalIcon text={entry.title} textClassName="source-link-text" />
               </a>
             </li>
           ))}
         </ul>
       )}
     </section>
-  );
-}
-
-// The last word and the icon stay together, so the icon never wraps or floats on its own.
-function SourceTitle({ title }) {
-  const words = String(title ?? "").trim().split(/\s+/);
-  const last = words.pop();
-
-  return (
-    <>
-      {words.length > 0 && <span className="source-link-text">{words.join(" ")} </span>}
-      <span className="source-link-tail">
-        <span className="source-link-text">{last}</span>
-        <ExternalLinkIcon className="external-link-icon source-link-icon" />
-      </span>
-    </>
   );
 }

@@ -22,7 +22,7 @@ import {
   resolveCompareProducts,
 } from "./compareCatalog";
 import { getProductDetailPath } from "./catalogView";
-import { ExternalLinkIcon } from "./ExternalLinkIcon";
+import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
 import { VerdictIcon } from "./VerdictIcon";
 import { imageVariant } from "./imageUrl";
@@ -387,8 +387,7 @@ function CompareCell({ rowId, model }) {
         {model.sources.map((source) => (
           <li key={`${source.publisher}-${source.url}`}>
             <a href={source.url} target="_blank" rel="noopener noreferrer" className="external-text-link">
-              <span>{source.publisher === "Image source" ? "Image source" : source.title}</span>
-              <ExternalLinkIcon />
+              <TextWithExternalIcon text={source.publisher === "Image source" ? "Image source" : source.title} />
               <span className="visually-hidden"> (opens in a new tab)</span>
             </a>
           </li>

@@ -5,7 +5,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { CONTACT_EMAIL } from "./contact";
 import { DEFAULT_MENU_ITEMS } from "./defaultMenu";
 import { AMAZON_CONTENT_NOTICE, AMAZON_PRICE_NOTICE, AMAZON_STATEMENT } from "./amazonLink";
-import { ExternalLinkIcon } from "./ExternalLinkIcon";
+import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import { getMenuItems } from "./menuItems";
 import { SiteContentContext } from "./SiteContentContext";
 import { darkSourceMedia, useTheme } from "./theme";
@@ -109,8 +109,7 @@ export function Footer({ lastUpdated }) {
                     {...(opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     {...(opensNewTab ? { "aria-label": `${item.text} (opens in a new tab)` } : {})}
                   >
-                    {item.text}
-                    {opensNewTab && !isSuggestEdit ? <ExternalLinkIcon /> : null}
+                    {opensNewTab && !isSuggestEdit ? <TextWithExternalIcon text={item.text} /> : item.text}
                   </a>
                 );
               })}
@@ -140,8 +139,7 @@ export function Footer({ lastUpdated }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Fatheen Nizam
-            <ExternalLinkIcon />
+            <TextWithExternalIcon text="Fatheen Nizam" />
             <span className="visually-hidden"> (opens in a new tab)</span>
           </a>
           .

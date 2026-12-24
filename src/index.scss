@@ -3069,10 +3069,10 @@ body::before {
   }
 }
 
-.source-link-tail {
+.link-tail {
   white-space: nowrap;
 
-  .source-link-icon {
+  svg {
     margin-left: 6px;
     vertical-align: -2px;
   }
@@ -4568,10 +4568,8 @@ td {
 }
 
 .compare-source-list .external-text-link {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   min-height: 24px;
-  gap: 6px;
 }
 
 @media (hover: hover) and (pointer: fine) {

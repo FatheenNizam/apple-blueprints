@@ -28,7 +28,7 @@ test("deal cards no longer render availability or Buyer's Guide badges", async (
   assert.doesNotMatch(source, /Was \{formatDealPrice/);
   assert.match(source, /deals-card-price/);
   assert.match(source, /deals-card-footer/);
-  assert.match(source, /View deal at \{retailerShortName\}/);
+  assert.match(source, /View deal at \$\{retailerShortName\}/);
   assert.match(source, /formatCompactVerifiedAge/);
   assert.match(source, /formatDealConfiguration/);
   assert.doesNotMatch(source, /Last verified/);
