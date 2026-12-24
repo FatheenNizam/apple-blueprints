@@ -120,23 +120,24 @@ $tabletBreakpoint: 1023px;
   --heading-section-line-height: 1.15;
   --heading-section-tracking: -0.02em;
   --heading-section-weight: 600;
-  --heading-year-size: 36px;
-  --heading-year-line-height: 1.1;
-  --heading-year-tracking: -0.025em;
-  --heading-year-weight: 700;
-  --heading-category-size: 30px;
-  --heading-category-line-height: 1.15;
-  --heading-category-tracking: -0.02em;
-  --heading-category-weight: 700;
+  // One size per heading level: page title, section, subsection, card title.
+  --heading-year-size: var(--heading-page-size);
+  --heading-year-line-height: var(--heading-page-line-height);
+  --heading-year-tracking: var(--heading-page-tracking);
+  --heading-year-weight: var(--heading-page-weight);
+  --heading-category-size: var(--heading-section-size);
+  --heading-category-line-height: var(--heading-section-line-height);
+  --heading-category-tracking: var(--heading-section-tracking);
+  --heading-category-weight: var(--heading-section-weight);
   --heading-category-icon-size: 28px;
   --heading-subsection-size: 22px;
   --heading-subsection-line-height: 1.2;
   --heading-subsection-tracking: -0.02em;
   --heading-subsection-weight: 600;
-  --heading-modal-size: 36px;
-  --heading-modal-line-height: 1.12;
-  --heading-modal-tracking: -0.025em;
-  --heading-modal-weight: 700;
+  --heading-modal-size: var(--heading-section-size);
+  --heading-modal-line-height: var(--heading-section-line-height);
+  --heading-modal-tracking: var(--heading-section-tracking);
+  --heading-modal-weight: var(--heading-section-weight);
   --heading-card-size: 18px;
   --heading-card-line-height: 1.3;
   --heading-card-tracking: -0.015em;
@@ -157,11 +158,8 @@ $tabletBreakpoint: 1023px;
     --heading-page-size: 32px;
     --heading-page-tracking: -0.025em;
     --heading-section-size: 24px;
-    --heading-year-size: 30px;
-    --heading-category-size: 24px;
     --heading-category-icon-size: 24px;
     --heading-subsection-size: 20px;
-    --heading-modal-size: 30px;
     --heading-card-size: 17px;
   }
 }
@@ -2027,10 +2025,10 @@ body::before {
 
 .release-cycle-verdict {
   margin: 0;
-  font-weight: var(--heading-section-weight);
-  font-size: var(--heading-section-size);
-  line-height: var(--heading-section-line-height);
-  letter-spacing: var(--heading-section-tracking);
+  font-weight: var(--heading-subsection-weight);
+  font-size: var(--heading-subsection-size);
+  line-height: var(--heading-subsection-line-height);
+  letter-spacing: var(--heading-subsection-tracking);
 }
 
 .release-cycle-verdict.verdict-buy {
@@ -2068,11 +2066,6 @@ body::before {
 @media (max-width: $mobileBreakpoint) {
   .release-cycle-header {
     gap: 6px 10px;
-  }
-
-  .release-cycle-verdict {
-    font-size: var(--heading-subsection-size);
-    line-height: var(--heading-subsection-line-height);
   }
 
   .release-cycle-metric .release-cycle-eyebrow {
@@ -4715,9 +4708,13 @@ td {
 .deals-amazon {
   margin-top: 16px;
 
-  > h3,
+  > h2,
   > p {
     margin: 0 0 8px;
+  }
+
+  > h2 {
+    font-size: var(--heading-section-size);
   }
 
   > .deals-grid {
@@ -5150,8 +5147,17 @@ a:focus-visible .external-link-icon {
   line-height: 1.6;
 }
 
+.privacy-page h2 {
+  font-weight: var(--heading-page-weight);
+  font-size: var(--heading-page-size);
+  line-height: var(--heading-page-line-height);
+  letter-spacing: var(--heading-page-tracking);
+}
+
 .privacy-page h3 {
   margin: 28px 0 8px;
+  font-size: var(--heading-subsection-size);
+  line-height: var(--heading-subsection-line-height);
 }
 
 /* Landing page */
@@ -5711,7 +5717,6 @@ a:focus-visible .external-link-icon {
 
   h2 {
     margin: 0;
-    font-size: 1.25rem;
   }
 
   .home-section-actions {
@@ -5785,7 +5790,7 @@ a:focus-visible .external-link-icon {
 
     h3 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: var(--heading-subsection-size);
     }
   }
 
@@ -5825,5 +5830,36 @@ a:focus-visible .external-link-icon {
   .deals-options-meta {
     color: var(--text-secondary);
     font-size: var(--text-xs);
+  }
+}
+
+// One hover for every clickable card: the Explore page's lift, tint and shadow.
+.home-tile,
+.home-categories a,
+.deals-card,
+.related-product-card {
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    box-shadow var(--transition-time) ease,
+    transform var(--transition-time) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-tile:hover,
+  .home-categories a:hover,
+  .deals-card:hover,
+  .related-product-card:hover {
+    @include subtle-surface-hover;
+    text-decoration: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tile:hover,
+  .home-categories a:hover,
+  .deals-card:hover,
+  .related-product-card:hover {
+    transform: none;
   }
 }
