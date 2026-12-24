@@ -30,9 +30,30 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-async function verifyAppleProductPage(deal, fetchImpl) {
+// Data protection: a sync that loses this much of the previous list is treated as broken.
+const MIN_KEPT_RATIO = 0.6;
+const GUARD_FROM = 20;
+
+// Retries network errors, rate limits and server errors so a brief outage heals itself.
+export async function fetchWithRetry(url, fetchImpl, { attempts = 3, delayMs = 2000 } = {}) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const page = await fetchText(url, fetchImpl);
+      if (page.ok || (page.status < 500 && page.status !== 429) || attempt >= attempts) {
+        return page;
+      }
+    } catch (error) {
+      if (attempt >= attempts) {
+        throw error;
+      }
+    }
+    await new Promise((done) => setTimeout(done, delayMs * attempt));
+  }
+}
+
+async function verifyAppleProductPage(deal, fetchImpl, retry) {
   try {
-    const page = await fetchText(deal.directUrl, fetchImpl);
+    const page = await fetchWithRetry(deal.directUrl, fetchImpl, retry);
     if (!page.ok) {
       return null;
     }
@@ -64,14 +85,17 @@ export async function syncAppleRefurbishedDeals({
   fetchImpl = fetch,
   now = new Date(),
   verifyProductPages = true,
+  retry,
+  failedCategories = [],
 } = {}) {
   const slugs = catalogSlugSet(catalogProducts);
   const verifiedAt = now.toISOString();
   const tiles = [];
 
   for (const category of APPLE_REFURBISHED_CATEGORIES) {
-    const page = await fetchText(category.url, fetchImpl);
+    const page = await fetchWithRetry(category.url, fetchImpl, retry);
     if (!page.ok) {
+      failedCategories.push(`${category.id} (HTTP ${page.status})`);
       console.warn(`Apple refurbished ${category.id} returned HTTP ${page.status}; skipping that category.`);
       continue;
     }
@@ -94,7 +118,7 @@ export async function syncAppleRefurbishedDeals({
   if (!verifyProductPages) {
     verified.push(...candidates);
   } else {
-    const checked = await mapPool(candidates, 4, (deal) => verifyAppleProductPage(deal, fetchImpl));
+    const checked = await mapPool(candidates, 4, (deal) => verifyAppleProductPage(deal, fetchImpl, retry));
     for (const deal of checked) {
       if (deal?.status === "active") {
         verified.push(deal);
@@ -192,12 +216,29 @@ export async function syncBestBuyDeals({
   return deals;
 }
 
+// Throwing here writes nothing, so the last known good deals stay live and the job shows as failed.
+export function assertSafeToReplace(previousDeals, nextAppleDeals, failedCategories = [], env = {}) {
+  if (env.DEALS_ALLOW_LARGE_DROP === "true") {
+    return;
+  }
+  if (failedCategories.length) {
+    throw new Error(`Kept the previous deals: could not read ${failedCategories.join(", ")}.`);
+  }
+  const before = (previousDeals ?? []).filter(
+    (deal) => deal.status === "active" && String(deal.retailerId).startsWith("apple"),
+  ).length;
+  if (before >= GUARD_FROM && nextAppleDeals.length < before * MIN_KEPT_RATIO) {
+    throw new Error(`Kept the previous deals: Apple deals fell from ${before} to ${nextAppleDeals.length}.`);
+  }
+}
+
 export async function syncDeals({
   fetchImpl = fetch,
   now = new Date(),
   env = process.env,
   verifyProductPages = true,
   writeFiles = true,
+  retry,
 } = {}) {
   const snapshot = await readJson(CATALOG_SNAPSHOT_PATH);
   const catalogProducts = catalogProductsFromSnapshot(snapshot);
@@ -205,12 +246,16 @@ export async function syncDeals({
   const previousHistory = await readJson(PRICE_HISTORY_PATH).catch(() => ({ schemaVersion: 1, series: {} }));
   const verifiedAt = now.toISOString();
 
+  const failedCategories = [];
   const appleDeals = await syncAppleRefurbishedDeals({
     catalogProducts,
     fetchImpl,
     now,
     verifyProductPages,
+    retry,
+    failedCategories,
   });
+  assertSafeToReplace(previousDealsFile.deals, appleDeals, failedCategories, env);
   const bestBuyDeals = await syncBestBuyDeals({
     catalogProducts,
     apiKey: env.BESTBUY_API_KEY,
