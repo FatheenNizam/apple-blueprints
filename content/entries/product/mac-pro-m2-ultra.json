@@ -1,0 +1,37 @@
+{
+  "id": "7HeqdOb6aSMA20nWEePLEx",
+  "version": 33,
+  "publishedVersion": 32,
+  "createdAt": "2024-07-15T22:30:58.130Z",
+  "updatedAt": "2026-12-21T18:58:52.683Z",
+  "fields": {
+    "productLine": "Mac Pro",
+    "productName": "Mac Pro (M2 Ultra)",
+    "spec": [
+      "M2 Ultra"
+    ],
+    "status": "released",
+    "announcedDate": "2023-06-06T00:00-04:00",
+    "releasedDate": "2023-06-13T00:00-04:00",
+    "description": "The new Mac Pro with M2 Ultra, delivers improved performance and PCIe expansion versatility, making it up to 3x faster than its Intel-based predecessor and featuring up to 192GB of unified memory.",
+    "features": [
+      "M2 Ultra Chip for enhanced performance",
+      "Up to 3x faster performance compared to the previous-generation Intel-based model",
+      "Up to 192GB unified memory"
+    ],
+    "images": [
+      "1sGghegGydIsXSHUtiXQvI"
+    ],
+    "sources": [
+      "2isC5f754yO97Yen4cQwha"
+    ],
+    "slug": "mac-pro-m2-ultra",
+    "startingPrice": 6999,
+    "availability": "discontinued",
+    "launchPriceUsd": 6999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/06/apple-unveils-new-mac-studio-and-brings-apple-silicon-to-mac-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

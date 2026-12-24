@@ -1,0 +1,38 @@
+{
+  "id": "1rjLw50M55sQZ8IMavsQ9H",
+  "version": 23,
+  "publishedVersion": 22,
+  "createdAt": "2026-05-12T22:21:45.305Z",
+  "updatedAt": "2026-12-21T18:58:04.787Z",
+  "fields": {
+    "productLine": "Apple TV 4K",
+    "productName": "Siri Remote (3rd generation)",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2022-10-18T00:00-04:00",
+    "releasedDate": "2022-11-04T00:00-04:00",
+    "description": "The Siri Remote (3rd generation) refined Apple TV navigation with a lighter design, USB-C charging, and improved Siri integration while keeping the aluminum clickpad of the previous generation.",
+    "features": [
+      "USB-C charging",
+      "Lighter overall design",
+      "Improved Siri responsiveness",
+      "Enhanced clickpad precision",
+      "Better energy efficiency",
+      "More sustainable materials and packaging"
+    ],
+    "images": [
+      "1XM2QJWhyIxazOmNceVETa"
+    ],
+    "sources": [
+      "7tgJ206DJvYgAD1Y5BAzZb"
+    ],
+    "slug": "siri-remote-3rd-generation",
+    "startingPrice": 59,
+    "availability": "discontinued",
+    "launchPriceUsd": 59,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/10/apple-introduces-the-powerful-next-generation-apple-tv-4k/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

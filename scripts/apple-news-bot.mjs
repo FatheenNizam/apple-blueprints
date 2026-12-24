@@ -4,10 +4,11 @@
  * ---------------------------------------------------------------------------
  * Reads credible Apple news feeds, asks Gemini (free tier) to spot changes to
  * tracked products, verifies every claim in plain code, then updates the
- * Contentful "product" entries the site already renders.
+ * product files in content/ that the site is built from.
+ * (Internally it still uses Contentful's API shape, answered from those files by bot-content.mjs.)
  *
  * Modes (BOT_MODE):
- *   dry-run  (default) read everything, write nothing to Contentful
+ *   dry-run  (default) read everything, write nothing
  *   draft    save changes to Contentful without publishing (site unchanged)
  *   publish  save and publish updates to existing entries (site updates live)
  *
@@ -550,6 +551,16 @@ async function acquireSlot(estTokens, state) {
   return slot;
 }
 // Reads Google's 429 details: which quota (per minute / per day) and how long to wait.
+// A brief outage fixes itself by the next run, so it only fails the run when it keeps happening.
+const OUTAGE_RUNS = 3;
+export const isOutage = (e) => [500, 502, 503, 504].includes(e.status) || e.name === "TimeoutError" || e.message === "fetch failed";
+
+function geminiFailed(e, state) {
+  if (isOutage(e) && (state.geminiOutages = (state.geminiOutages || 0) + 1) < OUTAGE_RUNS)
+    warn(`Gemini is temporarily unavailable; the articles stay queued for the next run. ${e.message}`);
+  else error(`Gemini analysis failed: ${e.message}`);
+}
+
 function quotaDetails(e) {
   const details = e.body?.error?.details || [];
   const ids = details.flatMap((d) => d.violations || []).map((v) => v.quotaId || v.quotaMetric || "").join(" ");
@@ -1338,7 +1349,7 @@ export async function run() {
         models = await pickModels(CONFIG.geminiKey);
         report.gemini.candidates = models;
       } catch (e) {
-        error(e.message);
+        geminiFailed(e, state);
       }
       for (const batch of models.length ? batches : []) {
         const articlesById = {};
@@ -1350,6 +1361,7 @@ export async function run() {
         try {
           const { model, changes, diag } = await callGemini(buildPrompt(promptProducts, promptArticles, schema.productLines), models, state);
           report.gemini.model = model;
+          state.geminiOutages = 0;
           report.gemini.calls = (report.gemini.calls || 0) + 1;
           P.calls.push({ ...diag, articles: batch.length, proposals: changes.length });
           P.proposals += changes.length;
@@ -1374,7 +1386,7 @@ export async function run() {
         } catch (e) {
           if (e.diag) P.calls.push({ ...e.diag, articles: batch.length, error: e.message });
           if (e.quota) warn(e.message);
-          else error(`Gemini analysis failed: ${e.message}`);
+          else geminiFailed(e, state);
           // Unprocessed articles go back to the front of the queue for the next run
           const done = new Set(report.articles.map((a) => a.url));
           state.queue = [...take.filter((a) => !done.has(a.url)).map(({ key, title, url, date, text, outlet, tier, host, score, queuedAt }) => ({ key, title, url, date, text: text.slice(0, 900), outlet, tier, host, score, queuedAt })), ...state.queue];
@@ -2026,7 +2038,7 @@ export function createReplica(snapshot, spaceId, prodEnv, envId) {
   const J = (body, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   const fail = (status, message, details) => J({ sys: { type: "Error", id: status === 422 ? "ValidationFailed" : "Error" }, message, details: details ? { errors: details.map((d) => ({ name: "validation", details: d })) } : undefined }, status);
   const validate = makeValidator({ contentTypes: cts, locales: snapshot.locales, lookup: (id) => store.get(id), all: () => store.values() });
-  return function handle(url, opts) {
+  function handle(url, opts) {
     const u = new URL(url);
     if (u.hostname !== "api.contentful.com") return null;
     const m = opts.method || "GET";
@@ -2048,7 +2060,7 @@ export function createReplica(snapshot, spaceId, prodEnv, envId) {
       const fields = JSON.parse(opts.body).fields;
       const errs = validate(ctId, fields, false);
       if (errs.length) return fail(422, "Validation error", errs);
-      const id = `replica${++n}`;
+      const id = `replica${++n}-${crypto.randomUUID().slice(0, 8)}`;
       const e = { sys: { id, type: "Entry", version: 1, contentType: { sys: { type: "Link", linkType: "ContentType", id: ctId } } }, fields };
       store.set(id, e);
       return J(e, 201);
@@ -2095,7 +2107,9 @@ export function createReplica(snapshot, spaceId, prodEnv, envId) {
       if (x[2] === "archived" && m === "DELETE") { delete e.sys.archivedVersion; e.sys.version++; return J(e); }
     }
     return fail(400, `Replica does not implement ${m} ${p}`);
-  };
+  }
+  handle.entries = store;
+  return handle;
 }
 
 // Delete an entry from the sandbox (unarchive / unpublish first as Contentful requires)
@@ -2872,12 +2886,15 @@ export async function enrichDrafts() {
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
   const i = process.argv.indexOf("--rollback");
-  const job = process.argv.includes("--e2e") ? e2eTest() : process.argv.includes("--audit") ? auditMissing() : process.argv.includes("--enrich") ? enrichDrafts() : i > -1 ? rollback(process.argv[i + 1]) : run();
-  job
-    .then(() => process.exit(errors.length ? 1 : 0))
-    .catch((e) => {
-      error(e.stack || e.message);
-      process.exit(1);
+  const { openContentForBot } = await import("./bot-content.mjs");
+  const content = openContentForBot(CONFIG, createReplica);
+  const job = () => (process.argv.includes("--e2e") ? e2eTest() : process.argv.includes("--audit") ? auditMissing() : process.argv.includes("--enrich") ? enrichDrafts() : i > -1 ? rollback(process.argv[i + 1]) : run());
+  job()
+    .catch((e) => error(e.stack || e.message))
+    .finally(() => {
+      const { written } = content.save(); // nothing is written in dry-run or e2e
+      info(`Content files changed: ${written}`);
+      process.exit(errors.length ? 1 : 0);
     });
 }
 

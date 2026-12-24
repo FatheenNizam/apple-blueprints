@@ -1,0 +1,35 @@
+{
+  "id": "33NUqLMcd1OkdnLcJBNdQu",
+  "version": 77,
+  "publishedVersion": 76,
+  "createdAt": "2024-07-19T05:18:20.775Z",
+  "updatedAt": "2026-12-21T18:58:06.621Z",
+  "fields": {
+    "productLine": "Apple Vision Pro",
+    "productName": "Apple Vision Pro",
+    "status": "released",
+    "announcedDate": "2023-06-05T00:00-04:00",
+    "releasedDate": "2024-02-02T00:00-04:00",
+    "description": "Apple Vision Pro, a spatial computer that blends digital content with the physical world, features a 3D user interface controlled by eyes, hands, and voice, and a display with 23 million pixels.",
+    "features": [
+      "Introduces a fully three-dimensional user interface controlled by eyes, hands, and voice",
+      "Features visionOS, the world's first spatial operating system",
+      "Packs 23 million pixels across two ultra-high-resolution displays",
+      "Utilizes custom Apple silicon in a unique dual-chip design"
+    ],
+    "images": [
+      "111EDddtl9YpBGBpI3D4zA"
+    ],
+    "sources": [
+      "5CYageWs1Fed7vJWDLUXtC"
+    ],
+    "slug": "apple-vision-pro",
+    "startingPrice": 3499,
+    "availability": "discontinued",
+    "launchPriceUsd": 3499,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/06/introducing-apple-vision-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

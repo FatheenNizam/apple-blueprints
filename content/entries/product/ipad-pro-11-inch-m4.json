@@ -1,0 +1,39 @@
+{
+  "id": "01EhjDjASID1T1K4OZ2Edg",
+  "version": 36,
+  "publishedVersion": 35,
+  "createdAt": "2024-07-26T01:18:22.607Z",
+  "updatedAt": "2026-12-21T19:01:02.087Z",
+  "fields": {
+    "productLine": "iPad Pro",
+    "productName": "iPad Pro 11-inch (M4)",
+    "spec": [
+      "M4"
+    ],
+    "status": "released",
+    "announcedDate": "2024-05-07T00:00-04:00",
+    "releasedDate": "2024-05-15T00:00-04:00",
+    "description": "The new iPad Pro has a thin and light design, an advanced Ultra Retina XDR display, and the M4 chip for top-notch performance, plus new accessories like Apple Pencil Pro and a thinner Magic Keyboard.",
+    "features": [
+      "Ultra Retina XDR display with OLED",
+      "M4 chip",
+      "New display engine for enhanced precision, color, and brightness",
+      "New CPU, GPU, and Neural Engine",
+      "Supports Apple Pencil Pro"
+    ],
+    "images": [
+      "1DFjiU3EtKhV0Meh1VMnVc"
+    ],
+    "sources": [
+      "4vICjNA1PnjmD1quXHK0V0"
+    ],
+    "slug": "ipad-pro-11-inch-m4",
+    "startingPrice": 999,
+    "availability": "discontinued",
+    "launchPriceUsd": 999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/05/apple-unveils-stunning-new-ipad-pro-with-m4-chip-and-apple-pencil-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

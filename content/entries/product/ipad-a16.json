@@ -1,0 +1,40 @@
+{
+  "id": "54KhoVg61KBy86wC1AqkTa",
+  "version": 28,
+  "publishedVersion": 27,
+  "createdAt": "2026-05-10T16:54:21.529Z",
+  "updatedAt": "2026-12-21T19:00:39.355Z",
+  "fields": {
+    "productLine": "iPad",
+    "productName": "iPad (A16)",
+    "generation": 11,
+    "status": "released",
+    "announcedDate": "2025-03-04T00:00-04:00",
+    "releasedDate": "2025-03-12T00:00-04:00",
+    "description": "The 11th-generation iPad features the A16 chip, increased base storage, and improved performance while maintaining Apple’s modern all-screen iPad design.",
+    "features": [
+      "A16 chip",
+      "128GB base storage",
+      "Improved CPU and graphics performance",
+      "Enhanced machine learning performance",
+      "Updated Bluetooth 5.3 support",
+      "Improved overall battery efficiency"
+    ],
+    "images": [
+      "20OVDj1FUTF3OOATq8pusQ"
+    ],
+    "sources": [
+      "7izSx0ogZtCrbRxJJj8Wlf"
+    ],
+    "slug": "ipad-a16",
+    "startingPrice": 449,
+    "availability": "current",
+    "launchPriceUsd": 349,
+    "currentPriceUsd": 449,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-ipad/ipad",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

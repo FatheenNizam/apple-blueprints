@@ -1,0 +1,35 @@
+{
+  "id": "6gS5bk4pIPoJTNV7BkNjD8",
+  "version": 38,
+  "publishedVersion": 37,
+  "createdAt": "2024-07-15T01:53:49.699Z",
+  "updatedAt": "2026-12-21T18:58:11.817Z",
+  "fields": {
+    "productLine": "Apple Watch SE",
+    "productName": "Apple Watch SE (2nd generation)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2022-09-07T00:00-04:00",
+    "releasedDate": "2022-09-16T00:00-04:00",
+    "description": "The new Apple Watch SE offers features like Activity tracking, heart rate notifications, Emergency SOS, Crash Detection, and a redesigned back case at a more affordable price of $249 USD.",
+    "features": [
+      "S8 dual-core processor for better performance",
+      "Redesigned back case to make watch lightweight",
+      "Crash detection to detect car crash and automatically call emergency services"
+    ],
+    "images": [
+      "1byWuVF4nUhCH6XP8P2cFM"
+    ],
+    "sources": [
+      "1JrK5IVtOcawqd0QjqZjNt"
+    ],
+    "slug": "apple-watch-se-2nd-generation",
+    "startingPrice": 249,
+    "availability": "discontinued",
+    "launchPriceUsd": 249,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/09/apple-reveals-apple-watch-series-8-and-the-new-apple-watch-se/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

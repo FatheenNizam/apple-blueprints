@@ -1,0 +1,40 @@
+{
+  "id": "2JbVBlrJ9u1xtAjPwulm4i",
+  "version": 30,
+  "publishedVersion": 29,
+  "createdAt": "2026-05-10T21:58:10.254Z",
+  "updatedAt": "2026-12-21T18:57:42.809Z",
+  "fields": {
+    "productLine": "AirPods Max",
+    "productName": "AirPods Max 2",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2026-03-16T00:00-04:00",
+    "releasedDate": "2026-04-01T00:00-04:00",
+    "description": "The AirPods Max 2 introduce Apple’s H2 chip, improved Active Noise Cancellation, lossless USB-C audio, and enhanced Apple Intelligence features in Apple’s premium over-ear headphone lineup.  ",
+    "features": [
+      "H2 chip",
+      "Up to 1.5x improved Active Noise Cancellation",
+      "Adaptive Audio",
+      "Conversation Awareness",
+      "Live Translation support",
+      "Lossless 24-bit/48kHz audio over USB-C"
+    ],
+    "images": [
+      "2pWeVQd1iIDKFfLOnbH856"
+    ],
+    "sources": [
+      "MOJ3sMh2Ec059dlooiqGY"
+    ],
+    "slug": "airpods-max-2",
+    "startingPrice": 549,
+    "availability": "current",
+    "launchPriceUsd": 549,
+    "currentPriceUsd": 549,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-airpods/airpods-max-2",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/03/apple-introduces-airpods-max-2-powered-by-h2/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

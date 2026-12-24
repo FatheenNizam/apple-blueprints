@@ -1,0 +1,43 @@
+{
+  "id": "5oiRR7Qalft9qBU1F1DkpB",
+  "version": 26,
+  "publishedVersion": 25,
+  "createdAt": "2026-05-10T18:04:21.213Z",
+  "updatedAt": "2026-12-21T19:01:11.480Z",
+  "fields": {
+    "productLine": "iPad Pro",
+    "productName": "iPad Pro 13-inch (M5)",
+    "spec": [
+      "M5"
+    ],
+    "generation": 8,
+    "status": "released",
+    "announcedDate": "2025-10-15T00:00-04:00",
+    "releasedDate": "2025-10-22T00:00-04:00",
+    "description": "The 13-inch iPad Pro with M5 delivers major AI performance improvements, faster wireless connectivity, enhanced graphics performance, and improved OLED efficiency in Apple’s largest premium tablet.",
+    "features": [
+      "M5 chip",
+      "Up to 3.5x faster AI performance compared to M4",
+      "Wi-Fi 7 support",
+      "Apple-designed N1 wireless chip",
+      "C1X modem on cellular models",
+      "12GB RAM now standard on base models"
+    ],
+    "images": [
+      "4BkbjwNkkz3opugUuMiza3"
+    ],
+    "sources": [
+      "12G2F0z7f0JMInQ0v3zUN4"
+    ],
+    "slug": "ipad-pro-13-inch-m5",
+    "startingPrice": 1499,
+    "availability": "current",
+    "launchPriceUsd": 1299,
+    "currentPriceUsd": 1499,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-ipad/ipad-pro",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/10/apple-introduces-the-powerful-new-ipad-pro-with-the-m5-chip/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

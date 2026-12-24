@@ -1,0 +1,38 @@
+{
+  "id": "6XGale2gzPs8YZmpOMyqjZ",
+  "version": 25,
+  "publishedVersion": 24,
+  "createdAt": "2026-05-10T17:02:57.717Z",
+  "updatedAt": "2026-12-21T19:00:43.181Z",
+  "fields": {
+    "productLine": "iPad Air",
+    "productName": "iPad Air 11-inch (M3)",
+    "generation": 7,
+    "status": "released",
+    "announcedDate": "2025-03-04T00:00-04:00",
+    "releasedDate": "2025-03-12T00:00-04:00",
+    "description": "The 11-inch iPad Air with M3 delivers faster performance, improved graphics capabilities, and enhanced Apple Intelligence support while maintaining its lightweight and portable design.",
+    "features": [
+      "M3 chip",
+      "Hardware-accelerated ray tracing",
+      "Improved graphics performance",
+      "Enhanced Apple Intelligence performance",
+      "Faster media engine",
+      "Updated Magic Keyboard support"
+    ],
+    "images": [
+      "2L1MLWotoGqYkChR2rB4IM"
+    ],
+    "sources": [
+      "4hVMmMlXZRbNF5GiAUVtpq"
+    ],
+    "slug": "ipad-air-11-inch-m3",
+    "startingPrice": 599,
+    "availability": "discontinued",
+    "launchPriceUsd": 599,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

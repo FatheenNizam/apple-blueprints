@@ -1,0 +1,37 @@
+{
+  "id": "45IkQ7S2ozUVIS3GlmZAMn",
+  "version": 30,
+  "publishedVersion": 29,
+  "createdAt": "2024-07-19T03:21:19.255Z",
+  "updatedAt": "2026-12-21T18:58:30.442Z",
+  "fields": {
+    "productLine": "Apple Watch Ultra",
+    "productName": "Apple Watch Ultra 2",
+    "status": "released",
+    "announcedDate": "2023-09-12T00:00-04:00",
+    "releasedDate": "2023-09-22T00:00-04:00",
+    "description": "Apple Watch Ultra 2 offers upgrades like the new S9 chip, a bright display, a double-tap gesture, expanded altitude range, and improved water features, while keeping the same battery life as before.",
+    "features": [
+      "New S9 chip",
+      "New double tap gesture",
+      "Brighter display",
+      "Expanded altitude range",
+      "On-device Siri",
+      "New watch face, Modular Ultra"
+    ],
+    "images": [
+      "5oR5UCioMK8TCA02eZrM8r"
+    ],
+    "sources": [
+      "5jcBR0ZPqtAvaPy6D8ei50"
+    ],
+    "slug": "apple-watch-ultra-2",
+    "startingPrice": 799,
+    "availability": "discontinued",
+    "launchPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/09/apple-unveils-apple-watch-ultra-2/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

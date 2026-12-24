@@ -1,0 +1,37 @@
+{
+  "id": "2VeYv2IurKq5k6OhgAHGcv",
+  "version": 38,
+  "publishedVersion": 37,
+  "createdAt": "2024-07-19T02:10:38.477Z",
+  "updatedAt": "2026-12-21T19:01:54.736Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 15 Pro",
+    "status": "released",
+    "announcedDate": "2023-09-12T00:00-04:00",
+    "releasedDate": "2023-09-22T00:00-04:00",
+    "description": "iPhone 15 Pro features a lightweight titanium design, customizable Action button, camera upgrades including a new 48MP Main camera, the A17 Pro chip, faster USB-C, and satellite Roadside Assistance.",
+    "features": [
+      "Aerospace-grade titanium design that is lighter and more durable",
+      "Customizable Action button for personalized shortcuts and functions",
+      "48MP Main camera system now includes a new 24MP default resolution",
+      "Next-generation portraits come with enhanced Focus and Depth Control",
+      "The USB‑C port with USB 3 speeds allows for up to 20x faster data transfer and supports new video formats",
+      "Roadside Assistance via satellite"
+    ],
+    "images": [
+      "7yIwW7Bxp3ccHJ202kK6JI"
+    ],
+    "sources": [
+      "3HX6GvUnzYgc3XI9x69alR"
+    ],
+    "slug": "iphone-15-pro",
+    "startingPrice": 999,
+    "availability": "discontinued",
+    "launchPriceUsd": 999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

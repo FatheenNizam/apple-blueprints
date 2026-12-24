@@ -1,0 +1,34 @@
+{
+  "id": "ZIsZWy18Z0D5gAYgdpfRW",
+  "version": 38,
+  "publishedVersion": 37,
+  "createdAt": "2024-07-15T03:28:23.919Z",
+  "updatedAt": "2026-12-21T18:57:59.245Z",
+  "fields": {
+    "productLine": "Apple TV 4K",
+    "productName": "Apple TV 4K (3rd generation)",
+    "generation": 3,
+    "status": "released",
+    "announcedDate": "2022-10-18T00:00-04:00",
+    "releasedDate": "2022-11-04T00:00-04:00",
+    "description": "The third-generation Apple TV 4K with A15 Bionic delivers faster performance and cinematic HDR10+ and Dolby Vision, plus tvOS and the Siri Remote for content discovery and smart home control.",
+    "features": [
+      "A15 Bionic chip for faster performance and smoother gameplay",
+      "Enhanced cinematic quality with HDR10+ and Dolby Vision support"
+    ],
+    "images": [
+      "2K5bPRqrHTUCNtIwTvJMsO"
+    ],
+    "sources": [
+      "7tgJ206DJvYgAD1Y5BAzZb"
+    ],
+    "slug": "apple-tv-4k-3rd-generation",
+    "startingPrice": 129,
+    "availability": "discontinued",
+    "launchPriceUsd": 129,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/10/apple-introduces-the-powerful-next-generation-apple-tv-4k/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

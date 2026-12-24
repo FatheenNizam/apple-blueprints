@@ -1,0 +1,39 @@
+{
+  "id": "1SRKaoXKfVYEESAyoP5WC4",
+  "version": 37,
+  "publishedVersion": 36,
+  "createdAt": "2024-07-15T03:21:57.563Z",
+  "updatedAt": "2026-12-21T19:01:07.614Z",
+  "fields": {
+    "productLine": "iPad Pro",
+    "productName": "iPad Pro 12.9-inch (M2)",
+    "spec": [
+      "M2"
+    ],
+    "generation": 6,
+    "status": "released",
+    "announcedDate": "2022-10-18T00:00-04:00",
+    "releasedDate": "2022-10-26T00:00-04:00",
+    "description": "The sixth-generation iPad Pro 12.9-inch with M2 features enhanced performance, improved Apple Pencil interaction, display and camera upgrades, Thunderbolt, and iPadOS 16 Stage Manager support.",
+    "features": [
+      "M2 chip for faster performance",
+      "Upgraded Apple Pencil for better precision",
+      "Features Thunderbolt for high-speed data transfer",
+      "Compatible with Stage Manager, full external display support, desktop-class apps, and Reference Mode"
+    ],
+    "images": [
+      "DCZ7HQxIdUzvth9kWJ73l"
+    ],
+    "sources": [
+      "2TCZ2fxSLYkRAD1nSyatMu"
+    ],
+    "slug": "ipad-pro-12-9-inch-m2",
+    "startingPrice": 1099,
+    "availability": "discontinued",
+    "launchPriceUsd": 1099,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/10/apple-introduces-next-generation-ipad-pro-supercharged-by-the-m2-chip/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

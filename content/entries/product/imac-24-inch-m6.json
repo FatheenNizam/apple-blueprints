@@ -1,0 +1,39 @@
+{
+  "id": "5z4fI8z02qCZDNt1uoFWRV",
+  "version": 15,
+  "publishedVersion": 14,
+  "createdAt": "2026-12-20T08:08:40.783Z",
+  "updatedAt": "2026-12-21T19:00:28.441Z",
+  "fields": {
+    "productLine": "iMac",
+    "productName": "iMac 24-inch (M6)",
+    "status": "released",
+    "announcedDate": "2026-10-27T00:00-04:00",
+    "releasedDate": "2026-11-06T00:00-04:00",
+    "description": "The 24-inch iMac with M6 brings up to 5x faster on-device AI performance than M4, a faster CPU and GPU with Neural Accelerators, and Siri AI support to Apple's colorful all-in-one desktop.",
+    "features": [
+      "M6 chip with up to 12-core CPU and 12-core GPU",
+      "Neural Accelerators integrated into each GPU core",
+      "Dual 16-core Neural Engine for up to 5x faster on-device AI than M4",
+      "Up to 2x faster graphics than M4",
+      "24-inch 4.5K Retina display",
+      "Available in seven vibrant colors"
+    ],
+    "images": [
+      "2nuiAAO819hyI73TLL5sPz"
+    ],
+    "sources": [
+      "341qkWSp0zBJBUegI3IvA9"
+    ],
+    "slug": "imac-24-inch-m6",
+    "startingPrice": 1499,
+    "availability": "current",
+    "launchPriceUsd": 1499,
+    "currentPriceUsd": 1499,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/imac",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/10/apple-unveils-new-imac-with-m6/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

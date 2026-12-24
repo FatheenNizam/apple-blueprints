@@ -1,0 +1,37 @@
+{
+  "id": "4Bfle5IFEtstNoQthA8wK0",
+  "version": 40,
+  "publishedVersion": 39,
+  "createdAt": "2024-06-30T21:48:25.679Z",
+  "updatedAt": "2026-12-21T18:57:50.340Z",
+  "fields": {
+    "productLine": "AirTag",
+    "productName": "AirTag",
+    "status": "released",
+    "announcedDate": "2021-04-20T00:00-04:00",
+    "releasedDate": "2021-04-30T00:00-04:00",
+    "description": "AirTags are small tracking tiles that use Bluetooth and Apple's Find My network which can be used to find lost items.",
+    "features": [
+      "Stainless steel back",
+      "Water and dust-resistant",
+      "Removable back cover",
+      "Precision Finding using U1 chip",
+      "Uses Find My network",
+      "$29 USD each, $99 USD for pack of 4"
+    ],
+    "images": [
+      "7KfFiJl6wVKzXtbV4ZrfjL"
+    ],
+    "sources": [
+      "6rlAEsZt5BIcmZ4VVP8cbg"
+    ],
+    "slug": "airtag",
+    "startingPrice": 29,
+    "availability": "discontinued",
+    "launchPriceUsd": 29,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/04/apple-introduces-airtag/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

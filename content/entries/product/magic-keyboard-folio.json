@@ -1,0 +1,40 @@
+{
+  "id": "27uos9QqS7lMPu7hQ1McXb",
+  "version": 22,
+  "publishedVersion": 21,
+  "createdAt": "2026-05-12T22:23:24.483Z",
+  "updatedAt": "2026-12-21T19:00:11.729Z",
+  "fields": {
+    "productLine": "Magic Keyboard",
+    "productName": "Magic Keyboard Folio",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2022-10-18T00:00-04:00",
+    "releasedDate": "2022-10-26T00:00-04:00",
+    "description": "The Magic Keyboard Folio introduces a versatile two-piece keyboard and stand design for iPad, with a detachable keyboard, adjustable kickstand, and trackpad support for the 10th-generation iPad.",
+    "features": [
+      "Two-piece detachable design",
+      "Built-in trackpad support",
+      "14-key function row",
+      "Adjustable kickstand",
+      "Magnetic attachment system",
+      "Designed specifically for iPad (10th generation)"
+    ],
+    "images": [
+      "1ZDMlkJBZhSBHHeLkvJpp5"
+    ],
+    "sources": [
+      "6YXRhA6TpDcdeAVVEdipeo"
+    ],
+    "slug": "magic-keyboard-folio",
+    "startingPrice": 249,
+    "availability": "current",
+    "launchPriceUsd": 249,
+    "currentPriceUsd": 249,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/product/mqdp3ll/a/magic-keyboard-folio-for-ipad-a16-us-english",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/10/apple-unveils-completely-redesigned-ipad-in-four-vibrant-colors/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

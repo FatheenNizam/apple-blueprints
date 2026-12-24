@@ -1,0 +1,39 @@
+{
+  "id": "4If0cUQh4qb5bZZtPqbYX9",
+  "version": 23,
+  "publishedVersion": 22,
+  "createdAt": "2026-05-13T02:01:13.447Z",
+  "updatedAt": "2026-12-21T19:02:15.477Z",
+  "fields": {
+    "productLine": "iPhone e",
+    "productName": "iPhone 17e",
+    "status": "released",
+    "announcedDate": "2026-03-02T00:00-04:00",
+    "releasedDate": "2026-03-11T00:00-04:00",
+    "description": "The iPhone 17e delivers Apple’s latest-generation A19 chip, MagSafe support, double the base storage, and improved durability in Apple’s most affordable iPhone lineup.",
+    "features": [
+      "A19 chip",
+      "MagSafe support",
+      "256GB starting storage",
+      "Ceramic Shield 2",
+      "48MP Fusion camera",
+      "C1X modem"
+    ],
+    "images": [
+      "UkE3e2ErGsW0QfzSfqTaR"
+    ],
+    "sources": [
+      "6iDQYBT36kmQKTdzsI1mMa"
+    ],
+    "slug": "iphone-17e",
+    "startingPrice": 699,
+    "availability": "current",
+    "launchPriceUsd": 599,
+    "currentPriceUsd": 699,
+    "priceCurrency": "USD",
+    "priceBasis": "unlocked-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-iphone/iphone-17e",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/03/apple-introduces-iphone-17e/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

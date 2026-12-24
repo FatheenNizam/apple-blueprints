@@ -1,0 +1,37 @@
+{
+  "id": "4IzJbw5ttf0ehY7CxjMMgy",
+  "version": 42,
+  "publishedVersion": 41,
+  "createdAt": "2024-06-30T20:18:25.408Z",
+  "updatedAt": "2026-12-21T18:58:21.018Z",
+  "fields": {
+    "productLine": "Apple Watch Series",
+    "productName": "Apple Watch Series 6",
+    "status": "released",
+    "announcedDate": "2020-09-15T00:00-04:00",
+    "releasedDate": "2020-09-18T00:00-04:00",
+    "description": "This update brings a new blood oxygen sensors, altimeter, and new colors to Apple Watch.",
+    "features": [
+      "Blood oxygen sensor",
+      "S6 chip",
+      "U1 chip",
+      "2.5x brighter always-on display",
+      "Always-on altimeter",
+      "New colors: Blue and PRODUCT(RED)"
+    ],
+    "images": [
+      "6xZzsZ6BWiEo57yYlXbcyv"
+    ],
+    "sources": [
+      "7pU0XSDtLjE5mYSNH8e0qt"
+    ],
+    "slug": "apple-watch-series-6",
+    "startingPrice": 399,
+    "availability": "discontinued",
+    "launchPriceUsd": 399,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/09/apple-watch-series-6-delivers-breakthrough-wellness-and-fitness-capabilities/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

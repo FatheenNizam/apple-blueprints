@@ -1,0 +1,37 @@
+{
+  "id": "1G9xBSwFV1zGXBhC37jBqD",
+  "version": 27,
+  "publishedVersion": 26,
+  "createdAt": "2026-05-10T17:38:25.465Z",
+  "updatedAt": "2026-12-21T19:02:04.290Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 17 Pro Max",
+    "status": "released",
+    "announcedDate": "2025-09-09T00:00-04:00",
+    "releasedDate": "2025-09-19T00:00-04:00",
+    "description": "The iPhone 17 Pro Max introduces Apple’s most advanced iPhone experience yet, featuring the A19 Pro chip, an upgraded camera system, improved cooling, and enhanced Apple Intelligence capabilities.",
+    "features": [
+      "A19 Pro chip",
+      "48MP telephoto camera",
+      "24MP front camera",
+      "Vapor chamber cooling system",
+      "Improved battery life",
+      "New Deep Blue and Cosmic Orange finishes"
+    ],
+    "images": [
+      "7LkFD6MzOII4GDMba9CxTP"
+    ],
+    "sources": [
+      "36IKwUVYv0x5pyyhptCYON"
+    ],
+    "slug": "iphone-17-pro-max",
+    "startingPrice": 1199,
+    "availability": "discontinued",
+    "launchPriceUsd": 1199,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

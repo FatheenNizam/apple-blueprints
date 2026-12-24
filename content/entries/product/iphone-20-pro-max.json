@@ -1,0 +1,29 @@
+{
+  "id": "2tiL26Q7JQ2oEgkXsHg1Qw",
+  "version": 5,
+  "publishedVersion": 4,
+  "createdAt": "2026-12-20T09:10:24.508Z",
+  "updatedAt": "2026-12-20T09:29:47.544Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 20 Pro Max",
+    "status": "rumored",
+    "rumoredDate": "2026-12-13T00:00-04:00",
+    "releasedDate": "2027-09-15T00:00-04:00",
+    "description": "The 20th-anniversary iPhone 20 Pro Max is rumored for fall 2027 with the A21 Pro chip, a curved all-edge glass design, and nearly invisible screen bezels.",
+    "features": [
+      "20th-anniversary flagship iPhone redesign",
+      "A21 Pro chip",
+      "Curved glass wrapping around all four edges and corners",
+      "Nearly invisible display bezels",
+      "Expected fall 2027 launch window"
+    ],
+    "images": [
+      "cRMGflvFw2TySAPgzruGo"
+    ],
+    "sources": [
+      "7bQXSZStfpSANQpNmLus54"
+    ],
+    "slug": "iphone-20-pro-max"
+  }
+}

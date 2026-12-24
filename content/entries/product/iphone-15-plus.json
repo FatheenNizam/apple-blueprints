@@ -1,0 +1,38 @@
+{
+  "id": "1K1rvKEhWxI8YXQUh45x0v",
+  "version": 24,
+  "publishedVersion": 23,
+  "createdAt": "2026-05-12T22:29:38.165Z",
+  "updatedAt": "2026-12-21T19:01:32.355Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 15 Plus",
+    "status": "released",
+    "announcedDate": "2023-09-12T00:00-04:00",
+    "releasedDate": "2023-09-22T00:00-04:00",
+    "description": "The iPhone 15 Plus introduces the Dynamic Island to Apple’s standard large-screen iPhone lineup, along with USB-C, a 48MP main camera, and improved efficiency powered by the A16 Bionic chip.",
+    "features": [
+      "Dynamic Island on a non-Pro iPhone",
+      "USB-C port",
+      "48MP main camera",
+      "2× optical-quality Telephoto option",
+      "A16 Bionic chip",
+      "Roadside Assistance via satellite"
+    ],
+    "images": [
+      "69JiXP6WUTZ7fflZJsvqjy"
+    ],
+    "sources": [
+      "3umMAgYvlxTMZt3Lb02suM"
+    ],
+    "slug": "iphone-15-plus",
+    "startingPrice": 929,
+    "availability": "discontinued",
+    "launchPriceUsd": 929,
+    "carrierActivatedPriceUsd": 899,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

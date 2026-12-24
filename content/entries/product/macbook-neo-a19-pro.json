@@ -1,0 +1,30 @@
+{
+  "id": "1hamtaw1DWm3txcWICN4uk",
+  "version": 5,
+  "publishedVersion": 4,
+  "createdAt": "2026-12-20T09:10:06.598Z",
+  "updatedAt": "2026-12-20T09:29:36.728Z",
+  "fields": {
+    "productLine": "MacBook Neo",
+    "productName": "MacBook Neo (A19 Pro)",
+    "generation": 2,
+    "status": "rumored",
+    "rumoredDate": "2026-12-07T00:00-04:00",
+    "releasedDate": "2027-03-15T00:00-04:00",
+    "description": "The second-generation MacBook Neo is rumored to arrive in early 2027 with the A19 Pro chip, 12GB of RAM, and refreshed color options.",
+    "features": [
+      "A19 Pro chip",
+      "12GB of RAM",
+      "New color options",
+      "Expected February or March 2027 launch window"
+    ],
+    "images": [
+      "64eVTR6nzfoUJHuvvvpHm1"
+    ],
+    "sources": [
+      "3QcE5fvU0UcPbXcvAHnagd",
+      "3UBbAA6NllVHhpILdV1qwo"
+    ],
+    "slug": "macbook-neo-a19-pro"
+  }
+}

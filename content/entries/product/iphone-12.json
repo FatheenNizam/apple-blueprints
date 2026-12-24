@@ -1,0 +1,37 @@
+{
+  "id": "3bdfGN8ky9BysE4DsbkLXn",
+  "version": 44,
+  "publishedVersion": 43,
+  "createdAt": "2024-06-30T20:54:21.777Z",
+  "updatedAt": "2026-12-21T19:01:19.077Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 12",
+    "status": "released",
+    "announcedDate": "2020-10-13T00:00-04:00",
+    "releasedDate": "2020-10-23T00:00-04:00",
+    "description": "The iPhone 12 features a 6.1-inch Super Retina XDR display, a new flat-edge design in fresh colors, 5G, the A14 Bionic chip, an improved dual-lens camera, MagSafe support, and starts at $799.",
+    "features": [
+      "6.1-inch Super Retina XDR display",
+      "New flat-edge design",
+      "5G support",
+      "A14 Bionic chip",
+      "Upgraded dual-lens rear camera system",
+      "Support for MagSafe accessories"
+    ],
+    "images": [
+      "3VRFZYrqoAK3JISekIjcll"
+    ],
+    "sources": [
+      "4q8J8oxmP3y5EueO5lCUSL"
+    ],
+    "slug": "iphone-12",
+    "startingPrice": 799,
+    "availability": "discontinued",
+    "launchPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

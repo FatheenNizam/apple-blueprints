@@ -1,0 +1,40 @@
+{
+  "id": "5QsWpFjLK3YXNyZE6gddd9",
+  "version": 28,
+  "publishedVersion": 27,
+  "createdAt": "2026-05-10T00:12:43.387Z",
+  "updatedAt": "2026-12-21T18:59:48.630Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 14-inch (M4 Pro)",
+    "spec": [
+      "M4 Pro"
+    ],
+    "status": "released",
+    "announcedDate": "2024-10-30T00:00-04:00",
+    "releasedDate": "2024-11-08T00:00-04:00",
+    "description": "The 14-inch MacBook Pro with M4 Pro delivers faster professional performance, enhanced graphics, Thunderbolt 5 connectivity, and Apple Intelligence support in a compact pro laptop design.",
+    "features": [
+      "M4 Pro chip",
+      "Up to 14-core CPU and 20-core GPU",
+      "Thunderbolt 5 support",
+      "Apple Intelligence support",
+      "24GB unified memory now starts standard",
+      "12MP Center Stage camera"
+    ],
+    "images": [
+      "3FkZcWz1fWMcUo8RmV9sYk"
+    ],
+    "sources": [
+      "FY88F60Ik38Ty58CoelKQ"
+    ],
+    "slug": "macbook-pro-14-inch-m4-pro",
+    "startingPrice": 1999,
+    "availability": "discontinued",
+    "launchPriceUsd": 1999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/10/new-macbook-pro-features-m4-family-of-chips-and-apple-intelligence/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

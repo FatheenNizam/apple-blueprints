@@ -1,0 +1,41 @@
+{
+  "id": "28VUSGVdfSUnXS1z39qRqP",
+  "version": 30,
+  "publishedVersion": 29,
+  "createdAt": "2026-05-10T17:10:26.889Z",
+  "updatedAt": "2026-12-21T18:59:00.155Z",
+  "fields": {
+    "productLine": "Mac Studio",
+    "productName": "Mac Studio (M4 Max)",
+    "spec": [
+      "M4 Max"
+    ],
+    "generation": 3,
+    "status": "released",
+    "announcedDate": "2025-03-05T00:00-04:00",
+    "releasedDate": "2025-03-12T00:00-04:00",
+    "description": "The Mac Studio with M4 Max delivers extreme professional performance, Thunderbolt 5 connectivity, and enhanced AI capabilities in Apple’s compact high-end desktop design.  ",
+    "features": [
+      "M4 Max chip",
+      "Thunderbolt 5 support",
+      "Up to 16-core CPU and 40-core GPU",
+      "Apple Intelligence support",
+      "Up to 128GB unified memory",
+      "Improved AI and machine learning performance"
+    ],
+    "images": [
+      "1WxTZpnzMwrkc2MgEHH1QB"
+    ],
+    "sources": [
+      "2r4pgZrs7rE9j0ktxVXLm3"
+    ],
+    "slug": "mac-studio-m4-max",
+    "startingPrice": 1999,
+    "availability": "discontinued",
+    "launchPriceUsd": 1999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/03/apple-unveils-new-mac-studio-the-most-powerful-mac-ever/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

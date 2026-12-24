@@ -1,0 +1,38 @@
+{
+  "id": "1Kgbnd8KyW0Szavn0aYy2P",
+  "version": 23,
+  "publishedVersion": 22,
+  "createdAt": "2026-05-12T22:18:20.814Z",
+  "updatedAt": "2026-12-21T19:01:28.379Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 14 Plus",
+    "status": "released",
+    "announcedDate": "2022-09-07T00:00-04:00",
+    "releasedDate": "2022-10-07T00:00-04:00",
+    "description": "The iPhone 14 Plus introduces a large 6.7-inch display to Apple’s standard iPhone lineup, offering longer battery life, improved cameras, and enhanced safety features without requiring a Pro model.",
+    "features": [
+      "6.7-inch display on a non-Pro iPhone",
+      "Best battery life on a standard iPhone at launch",
+      "Action mode for stabilized video",
+      "Photonic Engine image processing",
+      "Crash Detection",
+      "Emergency SOS via satellite"
+    ],
+    "images": [
+      "69v8uigOCJZJL4cB0TXkVW"
+    ],
+    "sources": [
+      "7BRF5niAHjDturqtuxcwgH"
+    ],
+    "slug": "iphone-14-plus",
+    "startingPrice": 929,
+    "availability": "discontinued",
+    "launchPriceUsd": 929,
+    "carrierActivatedPriceUsd": 899,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/09/apple-introduces-iphone-14-and-iphone-14-plus/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

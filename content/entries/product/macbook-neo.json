@@ -1,0 +1,40 @@
+{
+  "id": "oqM9L6lsrEvHLr9KA3aNm",
+  "version": 27,
+  "publishedVersion": 26,
+  "createdAt": "2026-05-10T21:54:30.137Z",
+  "updatedAt": "2026-12-21T18:59:33.504Z",
+  "fields": {
+    "productLine": "MacBook Neo",
+    "productName": "MacBook Neo",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2026-03-04T00:00-04:00",
+    "releasedDate": "2026-03-11T00:00-04:00",
+    "description": "The MacBook Neo is Apple’s new ultra-affordable MacBook for students, first-time Mac users, and everyday computing, with the A18 Pro chip, a lightweight colorful design, and all-day battery life.",
+    "features": [
+      "A18 Pro chip",
+      "Apple’s most affordable MacBook",
+      "13-inch Liquid Retina display",
+      "New colorful aluminum design",
+      "Up to 16 hours of battery life",
+      "Apple Intelligence support"
+    ],
+    "images": [
+      "7qX8xVQIZ3JCVwYOKRwGNr"
+    ],
+    "sources": [
+      "63fkLiWel0vq6oagG24paE"
+    ],
+    "slug": "macbook-neo",
+    "startingPrice": 699,
+    "availability": "current",
+    "launchPriceUsd": 599,
+    "currentPriceUsd": 699,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/macbook-neo",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/03/say-hello-to-macbook-neo/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

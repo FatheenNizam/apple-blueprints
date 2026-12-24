@@ -1,0 +1,35 @@
+{
+  "id": "4ZuO4kv1ztoyJnRdN2PFxA",
+  "version": 39,
+  "publishedVersion": 38,
+  "createdAt": "2024-06-30T21:53:39.294Z",
+  "updatedAt": "2026-12-21T18:57:57.606Z",
+  "fields": {
+    "productLine": "Apple TV 4K",
+    "productName": "Apple TV 4K (2nd generation)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2021-04-20T00:00-04:00",
+    "releasedDate": "2021-05-21T00:00-04:00",
+    "description": "The new Apple TV 4K includes an all-new Siri Remote, high frame rate HDR support, and new color balance technology.",
+    "features": [
+      "Siri Remote with clickpad",
+      "High frame rate HDR support",
+      "Color balance feature"
+    ],
+    "images": [
+      "3zJzMbF6Z6QkkYxz3TvQS"
+    ],
+    "sources": [
+      "4I5YUcCGX80FYSImXM26vQ"
+    ],
+    "slug": "apple-tv-4k",
+    "startingPrice": 179,
+    "availability": "discontinued",
+    "launchPriceUsd": 179,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/04/apple-unveils-the-next-generation-of-apple-tv-4k/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

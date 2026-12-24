@@ -1,0 +1,38 @@
+{
+  "id": "3gdKHSYQo3BNQjYnwZL5G5",
+  "version": 38,
+  "publishedVersion": 37,
+  "createdAt": "2024-06-30T21:44:40.262Z",
+  "updatedAt": "2026-12-21T19:00:58.488Z",
+  "fields": {
+    "productLine": "iPad Pro",
+    "productName": "iPad Pro 11-inch (M1)",
+    "spec": [
+      "M1"
+    ],
+    "status": "released",
+    "announcedDate": "2021-04-20T00:00-04:00",
+    "releasedDate": "2021-05-21T00:00-04:00",
+    "description": "The new iPad Pro features the M1 chip, 5G support, and a Liquid Retina XDR display.",
+    "features": [
+      "Liquid Retina XDR display",
+      "M1 chip",
+      "5G support",
+      "Upgraded 12MP camera"
+    ],
+    "images": [
+      "5ezBhzntLx3jNotTJkMdZ"
+    ],
+    "sources": [
+      "46NTRaoqgRQanwoz3NY1Mv"
+    ],
+    "slug": "ipad-pro-11-inch-m1",
+    "startingPrice": 799,
+    "availability": "discontinued",
+    "launchPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/04/apple-unveils-new-ipad-pro-with-m1-chip-and-stunning-liquid-retina-xdr-display/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "2czKGAxvhSkstGMBalf0fj",
+  "version": 17,
+  "publishedVersion": 16,
+  "createdAt": "2026-12-20T08:08:44.719Z",
+  "updatedAt": "2026-12-21T18:59:02.194Z",
+  "fields": {
+    "productLine": "Mac Studio",
+    "productName": "Mac Studio (M5 Max / M5 Ultra)",
+    "status": "released",
+    "announcedDate": "2026-08-25T00:00-04:00",
+    "releasedDate": "2026-09-22T00:00-04:00",
+    "description": "The Mac Studio with M5 Max and the all-new M5 Ultra delivers up to 4.3x faster AI performance, faster storage and graphics, and higher memory bandwidth in Apple's compact pro desktop design.",
+    "features": [
+      "M5 Max and all-new M5 Ultra chip options",
+      "Up to 4.3x faster AI performance",
+      "Up to 2x faster SSD storage",
+      "Up to 1.8x faster graphics performance",
+      "Up to 1.3x faster CPU speed",
+      "Neural Accelerators built into each GPU core"
+    ],
+    "images": [
+      "5rxEY2K0e1Z30A3qqOV0hN"
+    ],
+    "sources": [
+      "53VQ28dWDw1WBhGC4kugXm"
+    ],
+    "slug": "mac-studio-m5-max-m5-ultra",
+    "startingPrice": 2499,
+    "availability": "current",
+    "launchPriceUsd": 2499,
+    "currentPriceUsd": 2499,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/mac-studio",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/08/apple-introduces-new-mac-studio-with-m5-max-and-m5-ultra/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

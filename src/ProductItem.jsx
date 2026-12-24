@@ -3,14 +3,12 @@ import { Link } from "react-router-dom";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { getEffectiveProductLine } from "./productLineHierarchy";
 import { statusLabels } from "./statusLabels";
-import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
-import { ContentfulLivePreview } from "@contentful/live-preview";
 import { CatalogContext } from "./CatalogContext";
 import { getProductStatusBadge } from "./productModal";
 import { getProductReleaseCycle } from "./releaseCycle";
 
 export function ProductItem({ product }) {
-  const updatedProduct = useContentfulLiveUpdates(product);
+  const updatedProduct = product;
   const catalogProducts = useContext(CatalogContext);
   const productLine = getEffectiveProductLine(updatedProduct);
   const status = updatedProduct.fields.status;
@@ -30,7 +28,6 @@ export function ProductItem({ product }) {
       <ProductLineIcon productLine={productLine} className="product-item-icon" />
       <span
         className={`product-item-text ${isHovered ? "hovered-text" : ""}`}
-        {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "productName" })}
       >
         {updatedProduct.fields.productName}
       </span>

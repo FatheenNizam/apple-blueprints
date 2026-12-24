@@ -26,6 +26,8 @@ jobs:
 
       - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
+      - run: node scripts/build-catalog-snapshot.mjs
+
       - name: Run dry-run price check
         id: check
         continue-on-error: true

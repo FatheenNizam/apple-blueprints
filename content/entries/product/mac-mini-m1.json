@@ -1,0 +1,40 @@
+{
+  "id": "47o0rK6phXGLpOqq4yyg5t",
+  "version": 47,
+  "publishedVersion": 46,
+  "createdAt": "2024-06-30T21:28:49.642Z",
+  "updatedAt": "2026-12-21T18:59:05.789Z",
+  "fields": {
+    "productLine": "Mac mini",
+    "productName": "Mac mini (M1)",
+    "spec": [
+      "M1"
+    ],
+    "status": "released",
+    "announcedDate": "2020-11-10T00:00-04:00",
+    "releasedDate": "2020-11-17T00:00-04:00",
+    "description": "This update brings Apple's new M1 chip and performance upgrades to Mac mini.",
+    "features": [
+      "Apple-designed M1 chip with 8‑core CPU",
+      "Faster performance",
+      "Compile code in Xcode up to three times faster",
+      "Render complex timeline in Final Cut Pro up to six times faster",
+      "Advanced thermal design to sustain performance",
+      "Supports up to two displays"
+    ],
+    "images": [
+      "qDubLuETHcvMrgcPY844w"
+    ],
+    "sources": [
+      "4oxTfe6F3W6kP9cFvZmcUP"
+    ],
+    "slug": "mac-mini-m1",
+    "startingPrice": 699,
+    "availability": "discontinued",
+    "launchPriceUsd": 699,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/11/introducing-the-next-generation-of-mac/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

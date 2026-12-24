@@ -1,0 +1,35 @@
+{
+  "id": "5ZTgWoEcplWfpGUaxiKrNO",
+  "version": 47,
+  "publishedVersion": 46,
+  "createdAt": "2024-06-30T18:30:19.829Z",
+  "updatedAt": "2026-12-21T19:00:15.422Z",
+  "fields": {
+    "productLine": "Magic Keyboard for iPad Pro",
+    "productName": "Magic Keyboard for iPad Pro",
+    "status": "released",
+    "announcedDate": "2020-03-18T00:00-04:00",
+    "releasedDate": "2020-04-15T00:00-04:00",
+    "description": "The new Magic Keyboard is a folio-style case that features a backlit keyboard and trackpad.",
+    "features": [
+      "Floating design",
+      "130° viewing angle",
+      "Scissor mechanism",
+      "Backlit keyboard"
+    ],
+    "images": [
+      "7EsMFhvJ2UVLnAGCv5oOZl"
+    ],
+    "sources": [
+      "2ZM3MauKb1bY0gE087M8uH"
+    ],
+    "slug": "magic-keyboard-for-ipad-pro",
+    "startingPrice": 299,
+    "availability": "discontinued",
+    "launchPriceUsd": 299,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/04/new-magic-keyboard-for-ipad-pro-now-available-to-order-begins-arriving-next-week/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

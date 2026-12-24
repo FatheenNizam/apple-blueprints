@@ -1,0 +1,35 @@
+{
+  "id": "4GaHS0vxK1h9UeyoiaqBAa",
+  "version": 41,
+  "publishedVersion": 40,
+  "createdAt": "2024-07-01T00:32:03.661Z",
+  "updatedAt": "2026-12-21T19:02:11.725Z",
+  "fields": {
+    "productLine": "iPhone SE",
+    "productName": "iPhone SE (3rd generation)",
+    "generation": 3,
+    "status": "released",
+    "announcedDate": "2022-03-08T00:00-04:00",
+    "releasedDate": "2022-03-18T00:00-04:00",
+    "description": "The new iPhone SE features updated internals and 5G connectivity.",
+    "features": [
+      "A15 Bionic chip",
+      "4GB RAM",
+      "5G connectivity"
+    ],
+    "images": [
+      "7roQJbHvVBtPFwfBvMAUJ1"
+    ],
+    "sources": [
+      "4MfJSPKjTZUqCGhev5S9Rf"
+    ],
+    "slug": "iphone-se-3rd-generation",
+    "startingPrice": 429,
+    "availability": "discontinued",
+    "launchPriceUsd": 429,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/03/apple-announces-the-new-iphone-se-a-powerful-smartphone-in-an-iconic-design/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "NGqMZCsJ4P0EjVWKN5g93",
+  "version": 38,
+  "publishedVersion": 37,
+  "createdAt": "2024-08-04T20:11:37.343Z",
+  "updatedAt": "2026-12-21T19:01:58.432Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 16 Pro",
+    "status": "released",
+    "announcedDate": "2024-09-09T00:00-04:00",
+    "releasedDate": "2024-09-20T00:00-04:00",
+    "description": "The iPhone 16 Pro features a larger display, the A18 Pro chip, upgraded cameras, and new Apple Intelligence capabilities in a more compact Pro size.",
+    "features": [
+      "6.3-inch display",
+      "A18 Pro chip",
+      "Apple Intelligence support",
+      "New Camera Control button",
+      "4K 120fps video recording",
+      "Titanium design"
+    ],
+    "images": [
+      "3bKp0TL2LfURa8aCixPdvL"
+    ],
+    "sources": [
+      "3EEaBWOP4W75MJE6D1vYOU"
+    ],
+    "slug": "iphone-16-pro",
+    "startingPrice": 999,
+    "availability": "discontinued",
+    "launchPriceUsd": 999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

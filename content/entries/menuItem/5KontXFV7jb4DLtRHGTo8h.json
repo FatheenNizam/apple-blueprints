@@ -1,0 +1,12 @@
+{
+  "id": "5KontXFV7jb4DLtRHGTo8h",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-23T01:46:20.878Z",
+  "updatedAt": "2026-12-23T01:46:35.185Z",
+  "fields": {
+    "title": "Explore",
+    "url": "/explore",
+    "showInMenu": true
+  }
+}

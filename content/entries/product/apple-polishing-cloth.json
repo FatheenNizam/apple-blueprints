@@ -1,0 +1,40 @@
+{
+  "id": "4ZiAdYGwrZFYXvkG5Y17bJ",
+  "version": 24,
+  "publishedVersion": 23,
+  "createdAt": "2026-05-12T22:11:21.308Z",
+  "updatedAt": "2026-12-21T18:57:32.539Z",
+  "fields": {
+    "productLine": "Accessory",
+    "productName": "Apple Polishing Cloth",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2021-10-18T00:00-04:00",
+    "releasedDate": "2021-10-18T00:00-04:00",
+    "description": "The Apple Polishing Cloth is a premium microfiber cleaning cloth designed to safely clean Apple displays, including nano-texture glass, while maintaining display quality and reducing scratches.",
+    "features": [
+      "Designed specifically for Apple displays",
+      "Safe for nano-texture glass",
+      "Soft non-abrasive microfiber material",
+      "Embossed Apple logo",
+      "Compatible with iPhone, iPad, Mac, Apple Watch, and Pro Display XDR",
+      "Standalone replacement for Pro Display XDR cleaning cloth"
+    ],
+    "images": [
+      "7kZrDQuTdEgwz8CBEuYCTw"
+    ],
+    "sources": [
+      "7He1Q23NwVbs8MShxtjbWo"
+    ],
+    "slug": "apple-polishing-cloth",
+    "startingPrice": 9,
+    "availability": "current",
+    "launchPriceUsd": 19,
+    "currentPriceUsd": 9,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/product/mlh74am/a/polishing-cloth",
+    "launchPriceSourceUrl": "https://www.macrumors.com/2021/10/18/apple-releases-polishing-cloth/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

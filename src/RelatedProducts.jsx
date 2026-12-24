@@ -7,6 +7,7 @@ import { formatProductStartingPrice } from "./productPricing";
 import { getProductImageUrl } from "./productFacts";
 import { getProductStatusBadge, getProductStatusLabel } from "./productModal";
 import { getProductReleaseCycle } from "./releaseCycle";
+import { imageVariant } from "./imageUrl";
 
 export function RelatedProducts({ product }) {
   const catalogProducts = useContext(CatalogContext);
@@ -34,7 +35,7 @@ export function RelatedProducts({ product }) {
                 {imageUrl ? (
                   <img
                     className="related-product-image"
-                    src={`${imageUrl}?fm=webp&h=180`}
+                    src={imageVariant(imageUrl, { h: 180 })}
                     alt=""
                     width="120"
                     height="90"

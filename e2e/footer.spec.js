@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { MENU_ORDER } from "./menuOrder.js";
 
 const viewports = [
   { name: "mobile", width: 390, height: 844 },
@@ -27,7 +28,7 @@ async function scrollFooterIntoView(page) {
   return footer;
 }
 
-const CATALOG_LINK_ORDER = ["Timeline", "Explore", "Compare", "Buyer's Guide", "Deals"];
+const CATALOG_LINK_ORDER = MENU_ORDER;
 
 async function expectFooterContent(page, footer, colorScheme) {
   await expect(page.locator("footer#footer")).toHaveCount(1);

@@ -1,0 +1,36 @@
+{
+  "id": "365XTPiegSK6H8z2qnGzbU",
+  "version": 68,
+  "publishedVersion": 67,
+  "createdAt": "2024-06-30T18:14:30.827Z",
+  "updatedAt": "2026-12-21T19:00:56.400Z",
+  "fields": {
+    "productLine": "iPad Pro",
+    "productName": "iPad Pro 11-inch (2nd generation)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2020-03-18T00:00-04:00",
+    "releasedDate": "2020-03-24T00:00-04:00",
+    "description": "The 11-inch iPad Pro models were updated with a faster A12Z Bionic chip, a new 10MP Ultra Wide camera, a LiDAR depth scanner for improved augmented reality experiences.",
+    "features": [
+      "A12Z Bionic chip",
+      "12MP wide and 10MP ultra wide rear cameras",
+      "LiDAR Scanner",
+      "Trackpad support for iPadOS"
+    ],
+    "images": [
+      "2ljbSGEtlSy3y0np8uTXmt"
+    ],
+    "sources": [
+      "6hHVzfr6ODV2GdFTLwC5r2"
+    ],
+    "slug": "ipad-pro-11-inch-2nd-generation",
+    "startingPrice": 799,
+    "availability": "discontinued",
+    "launchPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/03/apple-unveils-new-ipad-pro-with-lidar-scanner-and-trackpad-support-in-ipados/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "4ohwpER2hhm6Avma8LB2Ma",
+  "version": 45,
+  "publishedVersion": 44,
+  "createdAt": "2024-07-15T03:00:25.275Z",
+  "updatedAt": "2026-12-21T19:01:00.283Z",
+  "fields": {
+    "productLine": "iPad Pro",
+    "productName": "iPad Pro 11-inch (M2)",
+    "spec": [
+      "M2"
+    ],
+    "generation": 4,
+    "status": "released",
+    "announcedDate": "2022-10-18T00:00-04:00",
+    "releasedDate": "2022-10-26T00:00-04:00",
+    "description": "The fourth-generation iPad Pro 11-inch with M2 features enhanced performance, improved Apple Pencil interaction, display and camera upgrades, Thunderbolt, and iPadOS 16 features like Stage Manager.",
+    "features": [
+      "M2 chip for faster performance",
+      "Upgraded Apple Pencil for better precision",
+      "Features Thunderbolt for high-speed data transfer",
+      "Compatible with Stage Manager, full external display support, desktop-class apps"
+    ],
+    "images": [
+      "2f4gkPkGaktgdsir4opHEB"
+    ],
+    "sources": [
+      "2TCZ2fxSLYkRAD1nSyatMu"
+    ],
+    "slug": "ipad-pro-11-inch-m2",
+    "startingPrice": 799,
+    "availability": "discontinued",
+    "launchPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/10/apple-introduces-next-generation-ipad-pro-supercharged-by-the-m2-chip/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

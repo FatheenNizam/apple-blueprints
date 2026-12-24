@@ -1,0 +1,39 @@
+{
+  "id": "6bz9Kj1K1kLTj5Sh4VykSQ",
+  "version": 25,
+  "publishedVersion": 24,
+  "createdAt": "2026-05-10T17:26:45.187Z",
+  "updatedAt": "2026-12-21T19:01:41.868Z",
+  "fields": {
+    "productLine": "iPhone Air",
+    "productName": "iPhone Air",
+    "status": "released",
+    "announcedDate": "2025-09-09T00:00-04:00",
+    "releasedDate": "2025-09-19T00:00-04:00",
+    "description": "The iPhone Air introduces Apple’s thinnest iPhone design ever, combining a lightweight titanium body, A19 Pro performance, and Apple Intelligence features in an ultra-thin form factor. ",
+    "features": [
+      "Ultra-thin 5.6mm design",
+      "Titanium chassis",
+      "A19 Pro chip",
+      "6.5-inch ProMotion display",
+      "48MP Fusion camera system",
+      "Apple-designed C1X modem"
+    ],
+    "images": [
+      "7Gxl3FKNZrUKV8imvedRjJ"
+    ],
+    "sources": [
+      "2rthoEuGHcrkVTQBYJdnwr"
+    ],
+    "slug": "iphone-air",
+    "startingPrice": 1099,
+    "availability": "current",
+    "launchPriceUsd": 999,
+    "currentPriceUsd": 1099,
+    "priceCurrency": "USD",
+    "priceBasis": "unlocked-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-iphone/iphone-air",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/09/introducing-iphone-air-a-powerful-new-iphone-with-a-breakthrough-design/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

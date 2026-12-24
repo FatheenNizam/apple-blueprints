@@ -25,6 +25,7 @@ import { getProductDetailPath } from "./catalogView";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
 import { VerdictIcon } from "./VerdictIcon";
+import { imageVariant } from "./imageUrl";
 
 export function Compare({ products }) {
   const catalog = products ?? [];
@@ -315,7 +316,7 @@ function CompareHeaderCard({ product, model }) {
       {imageUrl ? (
         <img
           className="compare-header-image"
-          src={`${imageUrl}?fm=webp&h=220`}
+          src={imageVariant(imageUrl, { h: 220 })}
           srcSet={getProductImageSrcSet(imageUrl)}
           alt=""
         />

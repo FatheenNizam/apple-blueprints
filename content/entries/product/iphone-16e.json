@@ -1,0 +1,37 @@
+{
+  "id": "6UgxuizNLE3oP9pRlZZNbF",
+  "version": 27,
+  "publishedVersion": 26,
+  "createdAt": "2026-05-10T16:42:53.650Z",
+  "updatedAt": "2026-12-21T19:02:13.616Z",
+  "fields": {
+    "productLine": "iPhone e",
+    "productName": "iPhone 16e",
+    "status": "released",
+    "announcedDate": "2025-02-19T00:00-04:00",
+    "releasedDate": "2025-02-28T00:00-04:00",
+    "description": "The iPhone 16e brings Apple Intelligence, the A18 chip, USB-C, and improved battery life to Apple’s most affordable modern iPhone lineup.",
+    "features": [
+      "A18 chip",
+      "Apple Intelligence support",
+      "Apple C1 cellular modem",
+      "USB-C port",
+      "48MP Fusion camera",
+      "Action button"
+    ],
+    "images": [
+      "28jOpT8kfN79RoxvP8d7Wg"
+    ],
+    "sources": [
+      "53nBsl28WYGeCLaeGW8vpp"
+    ],
+    "slug": "iphone-16e",
+    "startingPrice": 599,
+    "availability": "discontinued",
+    "launchPriceUsd": 599,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/02/apple-debuts-iphone-16e-a-powerful-new-member-of-the-iphone-16-family/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

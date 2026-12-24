@@ -1,0 +1,39 @@
+{
+  "id": "74KFnEaeYPXkInsUsHvLlB",
+  "version": 31,
+  "publishedVersion": 30,
+  "createdAt": "2024-07-26T04:07:55.231Z",
+  "updatedAt": "2026-12-21T18:57:53.995Z",
+  "fields": {
+    "productLine": "Apple Pencil",
+    "productName": "Apple Pencil Pro",
+    "status": "released",
+    "announcedDate": "2024-05-07T00:00-04:00",
+    "releasedDate": "2024-05-15T00:00-04:00",
+    "description": "The all-new Apple Pencil Pro adds a squeeze sensor, haptic feedback, a gyroscope for precise control, Apple Pencil hover to visualize tool orientation, and Find My support to help locate it.",
+    "features": [
+      "New squeeze sensor in barrel to bring up tool palette",
+      "Haptic engine",
+      "Gyroscope for increased precision",
+      "Ability to hover allowing users to visualize the exact orientation of tool",
+      "Compatible with Find My",
+      "New user interface when Pencil Pro is stored on side of iPad"
+    ],
+    "images": [
+      "3SZFswgV7a02Mc9JwZvDKg"
+    ],
+    "sources": [
+      "4vICjNA1PnjmD1quXHK0V0"
+    ],
+    "slug": "apple-pencil-pro",
+    "startingPrice": 129,
+    "availability": "current",
+    "launchPriceUsd": 129,
+    "currentPriceUsd": 129,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/ipad/accessories/apple-pencil",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/05/apple-unveils-stunning-new-ipad-pro-with-m4-chip-and-apple-pencil-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

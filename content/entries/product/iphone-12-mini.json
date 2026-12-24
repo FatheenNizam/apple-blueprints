@@ -1,0 +1,37 @@
+{
+  "id": "11SHx2bF448KFi5100IZuL",
+  "version": 43,
+  "publishedVersion": 42,
+  "createdAt": "2024-06-30T20:43:44.496Z",
+  "updatedAt": "2026-12-21T19:01:21.213Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 12 mini",
+    "status": "released",
+    "announcedDate": "2020-10-13T00:00-04:00",
+    "releasedDate": "2020-11-13T00:00-04:00",
+    "description": "The iPhone 12 mini, the first mini iPhone, has a 5.4-inch Super Retina XDR display, a new flat-edge design in fresh colors, 5G, the A14 Bionic chip, an improved dual-lens camera, and MagSafe support.",
+    "features": [
+      "5.4-inch Super Retina XDR display",
+      "New flat-edge design",
+      "5G support",
+      "A14 Bionic chip",
+      "Upgraded dual-lens rear camera system",
+      "Support for MagSafe accessories"
+    ],
+    "images": [
+      "7aRka1a218snNSDCClznpp"
+    ],
+    "sources": [
+      "4q8J8oxmP3y5EueO5lCUSL"
+    ],
+    "slug": "iphone-12-mini",
+    "startingPrice": 699,
+    "availability": "discontinued",
+    "launchPriceUsd": 699,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

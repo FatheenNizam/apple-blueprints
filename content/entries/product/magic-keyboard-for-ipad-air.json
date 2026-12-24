@@ -1,0 +1,39 @@
+{
+  "id": "6kYvArLiSIT0mG1NWLPVB9",
+  "version": 23,
+  "publishedVersion": 22,
+  "createdAt": "2026-05-10T17:17:41.466Z",
+  "updatedAt": "2026-12-21T19:00:13.580Z",
+  "fields": {
+    "productLine": "Magic Keyboard",
+    "productName": "Magic Keyboard for iPad Air",
+    "status": "released",
+    "announcedDate": "2025-03-04T00:00-04:00",
+    "releasedDate": "2025-03-12T00:00-04:00",
+    "description": "The redesigned Magic Keyboard for iPad Air brings a larger trackpad, a 14-key function row, and an improved typing experience while maintaining the floating cantilever design for iPad Air models.",
+    "features": [
+      "14-key function row",
+      "Larger built-in trackpad",
+      "Improved viewing angle support",
+      "Updated design inspired by the iPad Pro Magic Keyboard",
+      "Lower starting price compared to the previous generation",
+      "Compatibility with iPad Air (M3)"
+    ],
+    "images": [
+      "5enjGaJxMyhm8QJc1N6Yu9"
+    ],
+    "sources": [
+      "35g9so7YRgzZ9GYtuSF0Pv"
+    ],
+    "slug": "magic-keyboard-for-ipad-air",
+    "startingPrice": 269,
+    "availability": "current",
+    "launchPriceUsd": 269,
+    "currentPriceUsd": 269,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/product/mdfv4ll/a/magic-keyboard-for-ipad-air-11-inch-m4-us-english-white",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

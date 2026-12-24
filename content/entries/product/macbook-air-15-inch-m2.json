@@ -1,0 +1,37 @@
+{
+  "id": "72tMHfcNqlgvQ0LZC27C4G",
+  "version": 41,
+  "publishedVersion": 40,
+  "createdAt": "2024-07-15T21:39:11.668Z",
+  "updatedAt": "2026-12-21T18:59:22.836Z",
+  "fields": {
+    "productLine": "MacBook Air",
+    "productName": "MacBook Air 15-inch (M2)",
+    "status": "released",
+    "announcedDate": "2023-06-05T00:00-04:00",
+    "releasedDate": "2023-06-13T00:00-04:00",
+    "description": "The first-ever 15-inch MacBook Air features a 15.3-inch Liquid Retina display, M2 performance, up to 18 hours of battery life, a six-speaker sound system with Spatial Audio, and a fanless design.",
+    "features": [
+      "15.3-inch Liquid Retina display",
+      "M2 chip",
+      "New six-speaker sound system with immersive Spatial Audio",
+      "Up to 18 hours of battery life",
+      "MagSafe charging",
+      "Fanless design"
+    ],
+    "images": [
+      "6N8OISdqfrcEvAz6wJ4NAs"
+    ],
+    "sources": [
+      "3LKu48w8d9bNTb7PwUtYaR"
+    ],
+    "slug": "macbook-air-15-inch-m2",
+    "startingPrice": 1299,
+    "availability": "discontinued",
+    "launchPriceUsd": 1299,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/06/apple-introduces-the-15-inch-macbook-air/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

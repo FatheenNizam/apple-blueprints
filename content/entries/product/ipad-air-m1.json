@@ -1,0 +1,41 @@
+{
+  "id": "61Yiqm6N5upU7hwa4wMwip",
+  "version": 42,
+  "publishedVersion": 41,
+  "createdAt": "2024-07-01T00:19:35.036Z",
+  "updatedAt": "2026-12-21T19:00:54.533Z",
+  "fields": {
+    "productLine": "iPad Air",
+    "productName": "iPad Air (M1)",
+    "spec": [
+      "M1"
+    ],
+    "generation": 5,
+    "status": "released",
+    "announcedDate": "2022-03-08T00:00-04:00",
+    "releasedDate": "2022-03-18T00:00-04:00",
+    "description": "The new iPad Air features the new M1 chip, Touch ID, 5G connectivity, and more.",
+    "features": [
+      "10.9-inch display",
+      "True Tone",
+      "M1 chip",
+      "Touch ID",
+      "Apple Pencil 2 and Magic Keyboard support",
+      "5G model"
+    ],
+    "images": [
+      "5ZUB4kmIJh554D8SxmELzo"
+    ],
+    "sources": [
+      "ghuXYGufn9NGX6iItewjS"
+    ],
+    "slug": "ipad-air-m1",
+    "startingPrice": 599,
+    "availability": "discontinued",
+    "launchPriceUsd": 599,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/03/apple-introduces-the-most-powerful-and-versatile-ipad-air-ever/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

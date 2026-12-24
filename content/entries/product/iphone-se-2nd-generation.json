@@ -1,0 +1,38 @@
+{
+  "id": "4Idi1a4YK0cPVD1tGnSl2a",
+  "version": 53,
+  "publishedVersion": 52,
+  "createdAt": "2024-06-30T19:04:53.436Z",
+  "updatedAt": "2026-12-21T19:02:09.824Z",
+  "fields": {
+    "productLine": "iPhone SE",
+    "productName": "iPhone SE (2nd generation)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2020-04-15T00:00-04:00",
+    "releasedDate": "2020-04-24T00:00-04:00",
+    "description": "The original iPhone SE was discontinued in 2018. Apple revived the model in April 2020 with a new 4.7-inch model that looks like the iPhone 8 model with more powerful internals.",
+    "features": [
+      "4.7-inch display",
+      "iPhone 8 design",
+      "A13 Bionic chip",
+      "3GB RAM",
+      "Red, white, and black colors",
+      "$399 starting price"
+    ],
+    "images": [
+      "NW92KvawNTJaqij9nUMSj"
+    ],
+    "sources": [
+      "1iSLYw7bQCxoaxGD8N29fo"
+    ],
+    "slug": "iphone-se-2nd-generation",
+    "startingPrice": 399,
+    "availability": "discontinued",
+    "launchPriceUsd": 399,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/04/iphone-se-a-powerful-new-smartphone-in-a-popular-design/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

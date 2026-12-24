@@ -1,0 +1,41 @@
+{
+  "id": "5p6yaUP31jMFbQygdjPwNi",
+  "version": 15,
+  "publishedVersion": 14,
+  "createdAt": "2026-12-20T08:08:45.979Z",
+  "updatedAt": "2026-12-21T18:59:59.730Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 16-inch (M2 Pro / M2 Max)",
+    "spec": [
+      "M2 Pro",
+      "M2 Max"
+    ],
+    "status": "released",
+    "announcedDate": "2023-01-17T00:00-04:00",
+    "releasedDate": "2023-01-24T00:00-04:00",
+    "description": "The 16-inch MacBook Pro with M2 Pro and M2 Max delivers Apple's longest-ever Mac battery life at the time alongside pro silicon performance, Wi-Fi 6E, and 8K HDMI support.",
+    "features": [
+      "M2 Pro and M2 Max chip options",
+      "Up to 22 hours of battery life",
+      "Up to 96GB unified memory with M2 Max",
+      "Advanced HDMI supporting 8K displays up to 60Hz and 4K up to 240Hz",
+      "16-inch Liquid Retina XDR display",
+      "Three Thunderbolt 4 ports, SDXC card slot, and MagSafe 3"
+    ],
+    "images": [
+      "3YoSdXWJKiUojFI31jBYHG"
+    ],
+    "sources": [
+      "2Nor0sLQBV70xt4OQu7g8g"
+    ],
+    "slug": "macbook-pro-16-inch-m2-pro-m2-max",
+    "startingPrice": 2499,
+    "availability": "discontinued",
+    "launchPriceUsd": 2499,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/01/apple-unveils-macbook-pro-featuring-m2-pro-and-m2-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

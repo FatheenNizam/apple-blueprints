@@ -1,0 +1,40 @@
+{
+  "id": "5WkgAWmJeunQ5nnZ4X3Zkf",
+  "version": 63,
+  "publishedVersion": 62,
+  "createdAt": "2024-07-13T02:57:00.650Z",
+  "updatedAt": "2026-12-21T18:59:31.853Z",
+  "fields": {
+    "productLine": "MacBook Air",
+    "productName": "MacBook Air (M2)",
+    "spec": [
+      "M2"
+    ],
+    "status": "released",
+    "announcedDate": "2022-06-06T00:00-04:00",
+    "releasedDate": "2022-07-15T00:00-04:00",
+    "description": "The new MacBook Air with the M2 chip, features a larger display, improved camera, longer battery life, and is available in four colors.",
+    "features": [
+      "M2 chip for enhanced performance",
+      "New thin design",
+      "Larger 13.6-inch Liquid Retina display",
+      "Upgraded 1080p FaceTime HD camera",
+      "Four-speaker sound system",
+      "Up to 18 hours of battery life"
+    ],
+    "images": [
+      "2A3dwe5gto2rMdIGbDgNEN"
+    ],
+    "sources": [
+      "1kfzCRcCaMFsbbMHQlLxkA"
+    ],
+    "slug": "macbook-air-m2",
+    "startingPrice": 1199,
+    "availability": "discontinued",
+    "launchPriceUsd": 1199,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/07/all-new-macbook-air-with-m2-available-to-order-starting-friday-july-8/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

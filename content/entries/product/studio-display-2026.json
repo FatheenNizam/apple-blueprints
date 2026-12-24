@@ -1,0 +1,40 @@
+{
+  "id": "6dmP1PFZtPUsUmG4yhnoaC",
+  "version": 29,
+  "publishedVersion": 28,
+  "createdAt": "2026-05-10T21:41:39.411Z",
+  "updatedAt": "2026-12-21T19:00:21.314Z",
+  "fields": {
+    "productLine": "Studio Display",
+    "productName": "Studio Display (2026)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2026-03-03T00:00-04:00",
+    "releasedDate": "2026-03-11T00:00-04:00",
+    "description": "The updated Apple Studio Display brings improved connectivity, enhanced camera and audio systems, and Thunderbolt 5 support while maintaining Apple’s 27-inch 5K Retina display design for Mac users.  ",
+    "features": [
+      "Thunderbolt 5 support",
+      "12MP Center Stage camera with Desk View",
+      "Improved six-speaker audio system",
+      "30% deeper bass response",
+      "Up to 96W charging support",
+      "Nano-texture glass option"
+    ],
+    "images": [
+      "58LLRTghQuQ0HTuKPAoIi"
+    ],
+    "sources": [
+      "7xIG1rjgtKkBrKwhczz4XE"
+    ],
+    "slug": "studio-display-2026",
+    "startingPrice": 1599,
+    "availability": "current",
+    "launchPriceUsd": 1599,
+    "currentPriceUsd": 1599,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/studio-display",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/03/apple-unveils-new-studio-display-and-all-new-studio-display-xdr/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

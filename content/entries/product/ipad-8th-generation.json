@@ -1,0 +1,35 @@
+{
+  "id": "5UGktf7shZGIGm5WpwWlUt",
+  "version": 43,
+  "publishedVersion": 42,
+  "createdAt": "2024-06-30T20:29:25.410Z",
+  "updatedAt": "2026-12-21T19:00:35.646Z",
+  "fields": {
+    "productLine": "iPad",
+    "productName": "iPad (8th generation)",
+    "generation": 8,
+    "status": "released",
+    "announcedDate": "2020-09-15T00:00-04:00",
+    "releasedDate": "2020-09-18T00:00-04:00",
+    "description": "This update brings new internals to the existing iPad.",
+    "features": [
+      "10.2-inch display",
+      "A12 Bionic chip",
+      "Starting at $329"
+    ],
+    "images": [
+      "1KDPp3P22AaHGoeRoLaqWd"
+    ],
+    "sources": [
+      "5xRTFgXtvYotTYwazjclCa"
+    ],
+    "slug": "ipad-8th-generation",
+    "startingPrice": 329,
+    "availability": "discontinued",
+    "launchPriceUsd": 329,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/09/apple-introduces-eighth-generation-ipad-with-a-huge-jump-in-performance/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

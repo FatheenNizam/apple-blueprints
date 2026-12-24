@@ -1,0 +1,40 @@
+{
+  "id": "71ByF7FdGxzG2pvoQpbeKw",
+  "version": 30,
+  "publishedVersion": 29,
+  "createdAt": "2026-05-10T00:28:51.833Z",
+  "updatedAt": "2026-12-21T18:59:11.667Z",
+  "fields": {
+    "productLine": "Mac mini",
+    "productName": "Mac mini (M4 Pro)",
+    "spec": [
+      "M4 Pro"
+    ],
+    "status": "released",
+    "announcedDate": "2024-10-29T00:00-04:00",
+    "releasedDate": "2024-11-08T00:00-04:00",
+    "description": "The Mac mini with M4 Pro delivers more professional performance, enhanced graphics capabilities, Thunderbolt 5 connectivity, and Apple Intelligence support in Apple’s redesigned compact desktop.",
+    "features": [
+      "M4 Pro chip",
+      "Smaller redesigned enclosure",
+      "Thunderbolt 5 support",
+      "Apple Intelligence support",
+      "Front-facing USB-C ports",
+      "Up to 14-core CPU and 20-core GPU"
+    ],
+    "images": [
+      "6fiTsQEH3AeIxQNiQsBH3c"
+    ],
+    "sources": [
+      "2wsNjXSkxsV0FKoozkVzQc"
+    ],
+    "slug": "mac-mini-m4-pro",
+    "startingPrice": 1399,
+    "availability": "discontinued",
+    "launchPriceUsd": 1399,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/10/apples-new-mac-mini-is-more-mighty-more-mini-and-built-for-apple-intelligence/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

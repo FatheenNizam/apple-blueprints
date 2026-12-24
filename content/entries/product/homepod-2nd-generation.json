@@ -1,0 +1,38 @@
+{
+  "id": "59E23gDBcx6oGEsvuSe1wx",
+  "version": 41,
+  "publishedVersion": 40,
+  "createdAt": "2024-07-15T21:26:32.864Z",
+  "updatedAt": "2026-12-21T18:58:46.979Z",
+  "fields": {
+    "productLine": "HomePod",
+    "productName": "HomePod (2nd generation)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2023-01-18T00:00-04:00",
+    "releasedDate": "2023-02-03T00:00-04:00",
+    "description": "The second-generation HomePod offers new features such as Siri integration for managing tasks and smart home features and support for immersive Spatial Audio.",
+    "features": [
+      "Support for Spatial Audio tracks, enhancing the listening experience with a more immersive sound stage",
+      "Ability to create smart home automations using Siri",
+      "Notifies users when smoke or carbon monoxide alarms are detected",
+      "New sensors to check temperature and humidity in a room hands-free"
+    ],
+    "images": [
+      "7lJS3aKh5vyxJF6vqLtqdD"
+    ],
+    "sources": [
+      "3LHLNRPfWj2yyHjEVlS00F"
+    ],
+    "slug": "homepod-2nd-generation",
+    "startingPrice": 349,
+    "availability": "current",
+    "launchPriceUsd": 299,
+    "currentPriceUsd": 349,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-homepod/homepod",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/01/apple-introduces-the-new-homepod-with-breakthrough-sound-and-intelligence/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

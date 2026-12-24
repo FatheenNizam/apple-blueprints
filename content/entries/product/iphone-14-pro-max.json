@@ -1,0 +1,37 @@
+{
+  "id": "WQu8MgiLhR7sLItz5rudk",
+  "version": 33,
+  "publishedVersion": 32,
+  "createdAt": "2024-07-15T01:10:02.300Z",
+  "updatedAt": "2026-12-21T19:01:52.752Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 14 Pro Max",
+    "status": "released",
+    "announcedDate": "2022-09-07T00:00-04:00",
+    "releasedDate": "2022-09-16T00:00-04:00",
+    "description": "Apple announced iPhone 14 Pro Max, featuring the Dynamic Island, Always-On display, A16 Bionic chip, 48MP Main camera with Photonic Engine, Emergency SOS via satellite, and Crash Detection,",
+    "features": [
+      "Dynamic Island design for a new way to use iPhone",
+      "Always-On display",
+      "A16 Bionic chip",
+      "48MP Main camera with quad-pixel sensor",
+      "Emergency SOS via satellite",
+      "Crash Detection"
+    ],
+    "images": [
+      "3wZIRCMQoArEAnksmGdhcr"
+    ],
+    "sources": [
+      "6f6YFUG7NA1bcJ3GiSCmqE"
+    ],
+    "slug": "iphone-14-pro-max",
+    "startingPrice": 1099,
+    "availability": "discontinued",
+    "launchPriceUsd": 1099,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/09/apple-debuts-iphone-14-pro-and-iphone-14-pro-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

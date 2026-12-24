@@ -1,0 +1,42 @@
+# Editing the site's content
+
+Everything on the site comes from the files in `content/`. No other service is needed.
+
+| What | Where |
+|---|---|
+| Products | `content/entries/product/<page-address>.json` |
+| Menu, footer, site title | `content/entries/menuItem`, `footerButton`, `siteContent` |
+| News sources | `content/entries/source` |
+| Pictures | files in `content/media`, listed in `content/assets.json` |
+| Allowed fields and values | `content/model.json` |
+
+## Change something by hand (in the browser)
+1. On GitHub, open the file and click the pencil icon.
+2. Edit the text inside `"fields"`.
+3. Click **Commit changes**. The site rebuilds by itself.
+
+If the change breaks a rule (a missing name, a duplicate page address, a broken link), the build stops and the
+live site stays as it was. To undo a change, open the commit on GitHub and revert it.
+
+## When updates go live
+The news bot saves without rebuilding the site. The daily deals sync (12:20 UTC) then publishes everything saved
+since the last update, so there is at most one scheduled rebuild a day. Your own edits and code merges rebuild at
+once. To batch several edits of your own, end each commit message with `[skip netlify]`. To publish sooner, run
+"Daily deals sync" on the Actions tab.
+
+## Drafts and publishing
+- A file **with** `publishedVersion` is on the site. Without it, the entry is a draft.
+- To publish a new draft, add `"publishedVersion": 1,` and set `"version": 2`.
+- You do not need to change `version` or `savedAs` when editing a published entry.
+- `"pending"` holds saved changes to a published entry that are not live yet. To publish them, move them into
+  `"fields"` and delete `"pending"`.
+- Drafts never appear on the site. This repository is public, so drafts can be read on GitHub.
+
+## Menu
+Reorder, add or remove items in `content/entries/siteContent/` (`menuItems` lists entry ids in order).
+Rename an item or hide it (`showInMenu`) in its file under `menuItem`.
+
+## Adding a field or a new kind of product
+Add the field or allowed value in `content/model.json`, then use it in the entry files. A new product line also
+needs its place in `src/productLinePriority.js`. Brands other than Apple would need a `brand` field and changes to
+the page wording; the file layout itself does not need to change.

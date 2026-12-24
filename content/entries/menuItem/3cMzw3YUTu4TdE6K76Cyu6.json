@@ -1,0 +1,12 @@
+{
+  "id": "3cMzw3YUTu4TdE6K76Cyu6",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-23T01:46:21.381Z",
+  "updatedAt": "2026-12-23T01:46:35.197Z",
+  "fields": {
+    "title": "Compare",
+    "url": "/compare",
+    "showInMenu": true
+  }
+}

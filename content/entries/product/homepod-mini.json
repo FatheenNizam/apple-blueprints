@@ -1,0 +1,36 @@
+{
+  "id": "4ttX7VBkotdEliQRcLv7zm",
+  "version": 41,
+  "publishedVersion": 40,
+  "createdAt": "2024-06-30T21:13:46.347Z",
+  "updatedAt": "2026-12-21T18:58:48.949Z",
+  "fields": {
+    "productLine": "HomePod",
+    "productName": "HomePod mini",
+    "status": "released",
+    "announcedDate": "2020-10-13T00:00-04:00",
+    "releasedDate": "2020-11-16T00:00-04:00",
+    "description": "The HomePod mini is a low-end model of the original HomePod with a cheaper price.",
+    "features": [
+      "Spherical design",
+      "S5 chip",
+      "3.3-inches tall",
+      "U1 chip",
+      "New \"Intercom\" feature"
+    ],
+    "images": [
+      "7d5MVgLV6WimEfhOw2vUCn"
+    ],
+    "sources": [
+      "41nznvGheNubGwBrEVcXtX"
+    ],
+    "slug": "homepod-mini",
+    "startingPrice": 99,
+    "availability": "discontinued",
+    "launchPriceUsd": 99,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/10/apple-introduces-homepod-mini-a-powerful-smart-speaker-with-amazing-sound/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

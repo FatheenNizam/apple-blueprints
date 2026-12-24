@@ -1,0 +1,40 @@
+{
+  "id": "39GuIsY8WmOhYo7y0Cu38h",
+  "version": 17,
+  "publishedVersion": 16,
+  "createdAt": "2026-12-20T08:08:43.676Z",
+  "updatedAt": "2026-12-21T18:58:19.157Z",
+  "fields": {
+    "productLine": "Apple Watch Series",
+    "productName": "Apple Watch Series 12",
+    "generation": 12,
+    "status": "released",
+    "announcedDate": "2026-09-09T00:00-04:00",
+    "releasedDate": "2026-09-18T00:00-04:00",
+    "description": "Apple Watch Series 12 introduces Apple's all-new Health Sensing System and S11 chip, delivering higher-frequency heart rate and HRV sensing, a new readiness score, and Audio Intelligence features.",
+    "features": [
+      "All-new Health Sensing System",
+      "S11 chip",
+      "Higher-frequency heart rate and HRV measurements",
+      "New readiness score",
+      "Redesigned Health app with Longevity tab and Health Age feature",
+      "Audio Intelligence features"
+    ],
+    "images": [
+      "5pKFesgjE7CykaKvJb4jk8"
+    ],
+    "sources": [
+      "4IS4OT60L14IOuI75VeiFo"
+    ],
+    "slug": "apple-watch-series-12",
+    "startingPrice": 399,
+    "availability": "current",
+    "launchPriceUsd": 399,
+    "currentPriceUsd": 399,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-watch/apple-watch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

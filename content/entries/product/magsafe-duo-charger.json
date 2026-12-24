@@ -1,0 +1,38 @@
+{
+  "id": "o28xcBwZEfRW0ZxGbulBC",
+  "version": 23,
+  "publishedVersion": 22,
+  "createdAt": "2026-05-12T21:22:51.855Z",
+  "updatedAt": "2026-12-21T18:58:43.316Z",
+  "fields": {
+    "productLine": "Charging",
+    "productName": "MagSafe Duo Charger",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2020-10-13T00:00-04:00",
+    "releasedDate": "2020-12-04T00:00-04:00",
+    "description": "The MagSafe Duo Charger combined MagSafe iPhone charging and Apple Watch charging into a foldable dual-device charging accessory designed for travel and portable everyday use.",
+    "features": [
+      "Dual-device charging for iPhone and Apple Watch",
+      "Foldable travel-friendly design",
+      "MagSafe magnetic alignment system",
+      "Up to 14W wireless charging for iPhone",
+      "Adjustable Apple Watch charging puck",
+      "Qi wireless charging compatibility"
+    ],
+    "images": [
+      "xBtNVmIgnSIc8kHa26JYd"
+    ],
+    "sources": [
+      "4q8J8oxmP3y5EueO5lCUSL"
+    ],
+    "slug": "magsafe-duo-charger",
+    "startingPrice": 129,
+    "availability": "discontinued",
+    "launchPriceUsd": 129,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.macworld.com/article/234894/apple-s-magsafe-duo-charger-is-now-on-sale-for-129.html",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}
