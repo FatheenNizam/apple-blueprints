@@ -18,14 +18,19 @@ Everything on the site comes from the files in `content/`. No other service is n
 If the change breaks a rule (a missing name, a duplicate page address, a broken link), the build stops and the
 live site stays as it was. To undo a change, open the commit on GitHub and revert it.
 
+## When updates go live
+The news bot saves without rebuilding the site. The daily deals sync (12:20 UTC) then publishes everything saved
+since the last update, so there is at most one scheduled rebuild a day. Your own edits and code merges rebuild at
+once. To batch several edits of your own, end each commit message with `[skip netlify]`. To publish sooner, run
+"Daily deals sync" on the Actions tab.
+
 ## Drafts and publishing
 - A file **with** `publishedVersion` is on the site. Without it, the entry is a draft.
 - To publish a new draft, add `"publishedVersion": 1,` and set `"version": 2`.
 - You do not need to change `version` or `savedAs` when editing a published entry.
 - `"pending"` holds saved changes to a published entry that are not live yet. To publish them, move them into
   `"fields"` and delete `"pending"`.
-- Draft files are saved with `[skip netlify]`, so they do not cause a build. This repository is public, so
-  drafts can be read on GitHub.
+- Drafts never appear on the site. This repository is public, so drafts can be read on GitHub.
 
 ## Menu
 Reorder, add or remove items in `content/entries/siteContent/` (`menuItems` lists entry ids in order).

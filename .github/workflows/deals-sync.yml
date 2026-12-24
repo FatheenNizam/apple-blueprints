@@ -20,6 +20,8 @@ jobs:
       BESTBUY_API_KEY: ${{ secrets.BESTBUY_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to find the last published commit
 
       - uses: actions/setup-node@v4
         with:
@@ -29,22 +31,38 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Sync verified deals from Apple Refurbished and Best Buy
+        id: sync
         run: node scripts/sync-deals.mjs
 
       - name: Validate deal data
+        id: validate
         run: node scripts/validate-deals.mjs
 
       - name: Rebuild the static deals snapshot
+        id: snapshot
         run: node scripts/build-deals-snapshot.mjs
 
-      - name: Commit updated deal files when they change
+      # The one scheduled site update of the day: new deals plus any content saved since the last one.
+      - name: Publish deals and batched content
+        if: always()
+        env:
+          DEALS_OK: ${{ steps.sync.outcome == 'success' && steps.validate.outcome == 'success' && steps.snapshot.outcome == 'success' }}
         run: |
-          if git diff --quiet -- src/data/deals.json src/data/price-history.json src/generated/deals-data.json public/deals-data.json; then
-            echo "No deal data changes."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/deals.json src/data/price-history.json src/generated/deals-data.json public/deals-data.json
-          git commit -m "Sync verified Apple deals"
+          files="src/data/deals.json src/data/price-history.json src/generated/deals-data.json public/deals-data.json"
+          if [ "$DEALS_OK" = true ] && ! git diff --quiet -- $files; then
+            git add $files
+            git commit -m "Sync verified Apple deals"
+          else
+            git checkout -- .
+            published=$(git log -1 --format=%H --fixed-strings --invert-grep --grep="[skip netlify]")
+            if node scripts/content-changes-live.mjs "$published"; then
+              git commit --allow-empty -m "Publish batched content updates"
+            else
+              echo "Nothing new to publish."
+              exit 0
+            fi
+          fi
+          git pull --rebase
           git push
