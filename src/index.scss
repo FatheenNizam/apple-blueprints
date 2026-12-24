@@ -2101,38 +2101,35 @@ body::before {
   border-top: 1px solid var(--border);
 }
 
+// Sits flat inside the release card, divided by a line rather than boxed.
 .next-up {
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius);
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 
-  p,
   ul {
+    display: flex;
+    flex-wrap: wrap;
     margin: 0;
     padding: 0;
+    column-gap: 28px;
     list-style: none;
-  }
-
-  .next-up-label {
-    color: var(--text-secondary);
-    font-size: var(--text-xs);
   }
 
   a,
   .next-up-name {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 44px;
+    gap: 2px;
+    min-height: 36px;
     color: var(--link);
     font-weight: 600;
-    font-size: var(--text-sm);
+    font-size: var(--text-base);
     text-decoration: none;
   }
 
   a:hover span {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   svg {
@@ -2141,8 +2138,9 @@ body::before {
     height: 18px;
   }
 
-  li + li {
-    border-top: 1px solid var(--border);
+  + .release-cycle-summary {
+    padding-top: 0;
+    border-top: 0;
   }
 }
 

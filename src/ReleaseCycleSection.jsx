@@ -63,13 +63,12 @@ export function ReleaseCycleSection({ product }) {
 
 function NextUp({ upcoming }) {
   const location = useLocation();
-  const { products, statusLabel, dateLabel } = upcoming;
+  // The timeline just above already shows the rumored or announced date.
+  const { products } = upcoming;
 
   return (
     <div className="next-up">
-      <p className="next-up-label">
-        <strong>{products.length > 1 ? "Upcoming models" : "Upcoming model"}</strong> · {[statusLabel, dateLabel].filter(Boolean).join(" ")}
-      </p>
+      <p className="release-cycle-eyebrow">{products.length > 1 ? "Upcoming models" : "Upcoming model"}</p>
       <ul>
         {products.map((item) => (
           <li key={item.slug || item.name}>
