@@ -5904,9 +5904,9 @@ a:focus-visible .external-link-icon {
   grid-template-columns: repeat(3, 1fr);
   margin-bottom: 4px;
   padding: var(--segment-inset);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  background: transparent;
+  border: 1px solid var(--navbar-icon-border);
+  border-radius: var(--border-radius-navbar);
+  background: var(--navbar-icon-bg);
 
   // The highlight that slides to the chosen option.
   &::before {
@@ -5917,7 +5917,7 @@ a:focus-visible .external-link-icon {
     bottom: var(--segment-inset);
     left: var(--segment-inset);
     width: calc((100% - 2 * var(--segment-inset)) / 3);
-    border-radius: 9999px;
+    border-radius: calc(var(--border-radius-navbar) - var(--segment-inset));
     background: var(--control-selected-bg);
     transform: translateX(calc(var(--theme-index, 0) * 100%));
     transition: transform 0.25s ease;
@@ -5944,7 +5944,7 @@ a:focus-visible .external-link-icon {
     align-items: center;
     justify-content: center;
     height: 26px;
-    border-radius: 9999px;
+    border-radius: calc(var(--border-radius-navbar) - var(--segment-inset));
     color: var(--text-secondary);
     transition: color var(--transition-time) ease;
   }
