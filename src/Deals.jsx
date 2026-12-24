@@ -363,7 +363,7 @@ export function Deals({ products }) {
 
       {amazonCards.length > 0 && (
         <section className="deals-amazon" aria-labelledby="deals-amazon-heading">
-          <h3 id="deals-amazon-heading">Also check on Amazon</h3>
+          <h2 id="deals-amazon-heading">Also check on Amazon</h2>
           <p>These are not verified deals. See the current price on Amazon.</p>
           <ul className="deals-grid">{amazonItems}</ul>
         </section>
