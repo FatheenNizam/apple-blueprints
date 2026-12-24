@@ -68,7 +68,7 @@ function NextUp({ upcoming }) {
   return (
     <div className="next-up">
       <p className="next-up-label">
-        <strong>Next up</strong> · {[statusLabel, dateLabel].filter(Boolean).join(" ")}
+        <strong>{products.length > 1 ? "Upcoming models" : "Upcoming model"}</strong> · {[statusLabel, dateLabel].filter(Boolean).join(" ")}
       </p>
       <ul>
         {products.map((item) => (
