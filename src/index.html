@@ -18,6 +18,10 @@
       gtag("js", new Date());
       gtag("config", "G-QHG8MF9ZL7");
     </script>
+    <!-- Fetch the product list alongside the app instead of after it (see catalogSnapshot.js). -->
+    <script>
+      window.__catalogRequest = window.fetch && fetch("/catalog-data.json").catch(function () {});
+    </script>
     <title>Apple Buying Guide: Buy Now or Wait? | Apple Blueprints</title>
     <meta name="description" content="Apple Blueprints helps you decide when to buy Apple products, with release dates, rumors and deals." />
     <meta name="robots" content="index,follow" />

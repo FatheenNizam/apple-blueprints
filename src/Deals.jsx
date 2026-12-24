@@ -26,7 +26,7 @@ import {
   sortDeals,
 } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
-import { ExternalLinkIcon } from "./ExternalLinkIcon";
+import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import {
   getExploreCategoryGroups,
   getExploreImageSrc,
@@ -524,8 +524,7 @@ function DealOptions({ name, options, retailerById, affiliates }) {
                       rel={outbound.rel}
                       onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
                     >
-                      <span>View deal</span>
-                      <ExternalLinkIcon />
+                      <TextWithExternalIcon text="View deal" />
                       <span className="visually-hidden"> (opens in a new tab)</span>
                     </a>
                   </li>
@@ -623,8 +622,7 @@ export function DealCard({
               rel={outbound.rel}
               onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
             >
-              <span>View deal at {retailerShortName}</span>
-              <ExternalLinkIcon />
+              <TextWithExternalIcon text={`View deal at ${retailerShortName}`} />
               <span className="visually-hidden"> (opens in a new tab)</span>
             </a>
             {fromAmazon && verified && (
@@ -704,8 +702,7 @@ function AmazonCard({ product, link, retailer, pathname, search }) {
           </p>
           <div className="deals-card-actions">
             <a className="deals-cta" {...linkProps}>
-              <span>{AMAZON_LABEL}</span>
-              <ExternalLinkIcon />
+              <TextWithExternalIcon text={AMAZON_LABEL} />
               <span className="visually-hidden"> for {name} (opens in a new tab)</span>
             </a>
             <div className="deals-card-footer">

@@ -3069,10 +3069,10 @@ body::before {
   }
 }
 
-.source-link-tail {
+.link-tail {
   white-space: nowrap;
 
-  .source-link-icon {
+  svg {
     margin-left: 6px;
     vertical-align: -2px;
   }
@@ -3405,8 +3405,10 @@ td {
   outline-offset: 2px;
 }
 
+// Keeps the footer below the fold while products load, so the page does not jump.
 #main-content {
-  min-height: calc(100vh - var(--navbar-height) - 220px);
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
 #main-content:focus {
@@ -4568,10 +4570,8 @@ td {
 }
 
 .compare-source-list .external-text-link {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   min-height: 24px;
-  gap: 6px;
 }
 
 @media (hover: hover) and (pointer: fine) {

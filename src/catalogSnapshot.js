@@ -12,7 +12,10 @@ async function loadBundledSnapshot() {
 async function loadCatalogSnapshotUncached() {
   if (typeof fetch === "function") {
     try {
-      const response = await fetch("/catalog-data.json");
+      // Use the request index.html already started; a response can only be read once.
+      const early = globalThis.__catalogRequest;
+      globalThis.__catalogRequest = undefined;
+      const response = (await early) || (await fetch("/catalog-data.json"));
       if (response.ok) {
         const data = await response.json();
         if (data?.products?.items) {
