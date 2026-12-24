@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { buildOutboundDealUrl } from "./affiliates";
@@ -10,15 +10,15 @@ import {
   DEAL_CONDITIONS,
   DEAL_PRICE_RANGES,
   DEAL_SORTS,
-  DEAL_TABS,
   DEALS_HEADING,
   DEALS_INTRO,
-  applyDealTabSort,
   buildDealsPath,
   filterDeals,
   formatCompactVerifiedAge,
   formatDealConfiguration,
   formatDealPriceAmount,
+  getBestDiscounts,
+  groupDealsByProduct,
   getActiveDealChips,
   getRetailerShortName,
   parseDealSearchParams,
@@ -27,7 +27,13 @@ import {
 } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
-import { getExploreCategoryGroups, getExploreImageSrc, getExploreImageSrcSet } from "./exploreCatalog";
+import {
+  getExploreCategoryGroups,
+  getExploreImageSrc,
+  getExploreImageSrcSet,
+  getProductCategoryId,
+} from "./exploreCatalog";
+import { ProductRow } from "./Home";
 import { getProductImageUrl } from "./productFacts";
 import { RetailerIcon } from "./RetailerIcon";
 import { buildReleaseCycleIndex } from "./releaseCycle";
@@ -71,11 +77,20 @@ export function Deals({ products }) {
   }, []);
 
   const visibleDeals = useMemo(() => {
-    const tabFilters = applyDealTabSort(filters);
-    const filtered = filterDeals(snapshot?.deals ?? [], tabFilters, { productsBySlug, cycleIndex });
-    return sortDeals(filtered, tabFilters.sort, { productsBySlug, catalogProducts: catalog });
+    const filtered = filterDeals(snapshot?.deals ?? [], filters, { productsBySlug, cycleIndex });
+    return sortDeals(filtered, filters.sort, { productsBySlug, catalogProducts: catalog });
   }, [catalog, cycleIndex, filters, productsBySlug, snapshot]);
+  const groups = useMemo(() => groupDealsByProduct(visibleDeals, filters.sort), [visibleDeals, filters.sort]);
+  const bestDiscounts = filters.query ? [] : getBestDiscounts(groups);
 
+  // Only offer product tabs that have something in them.
+  const stockedCategories = useMemo(() => {
+    const slugs = [
+      ...(snapshot?.deals ?? []).filter((deal) => deal.status === "active" && deal.inStock).map((deal) => deal.productSlug),
+      ...amazonData.products.map((item) => item.productSlug),
+    ];
+    return new Set(slugs.map((slug) => productsBySlug.get(slug)).filter(Boolean).map(getProductCategoryId));
+  }, [productsBySlug, snapshot]);
   const amazonCards = snapshot
     ? getAmazonCards({
         productsBySlug,
@@ -96,19 +111,14 @@ export function Deals({ products }) {
       />
     </li>
   ));
-  const chips = getActiveDealChips(filters, retailers).map((chip) => {
-    if (chip.type !== "category") {
-      return chip;
-    }
-    const category = categories.find((group) => group.id === chip.label);
-    return { ...chip, label: category?.label || chip.label };
-  });
+  // The category is already shown by the product tabs.
+  const chips = getActiveDealChips(filters, retailers).filter((chip) => chip.type !== "category");
   const lastUpdated = snapshot?.generatedAt ? new Date(snapshot.generatedAt) : null;
   const disclosure = snapshot?.affiliates?.disclosure;
 
-  const updateFilters = (next) => {
+  const updateFilters = (next, { replace = false } = {}) => {
     const path = location.pathname.startsWith("/deals/product/") ? location.pathname : "/deals";
-    navigate(`${path}${buildDealsPath(next, "").replace(/^\?/, "?")}${location.hash}`, { replace: false });
+    navigate(`${path}${buildDealsPath(next, "").replace(/^\?/, "?")}${location.hash}`, { replace });
   };
 
   const setFilter = (key, value) => {
@@ -145,19 +155,24 @@ export function Deals({ products }) {
         {disclosure && <p className="deals-disclosure">{disclosure}</p>}
       </div>
 
-      <div className="deals-tabs" role="tablist" aria-label="Deal views">
-        {DEAL_TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={filters.tab === tab.id}
-            className={`explore-pill${filters.tab === tab.id ? " is-selected" : ""}`}
-            onClick={() => setFilter("tab", tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="deals-browse">
+        <div className="deals-tabs" role="group" aria-label="Product line">
+          <FilterPill selected={!filters.category} onClick={() => setFilter("category", "")} label="All" />
+          {categories
+            .filter((group) => stockedCategories.has(group.id) || filters.category === group.id)
+            .map((group) => (
+              <FilterPill
+                key={group.id}
+                selected={filters.category === group.id}
+                onClick={() => setFilter("category", group.id)}
+                label={group.label}
+              />
+            ))}
+        </div>
+        <DealSearch
+          value={filters.query}
+          onChange={(query) => updateFilters({ ...filters, query }, { replace: true })}
+        />
       </div>
 
       <div className="deals-toolbar">
@@ -187,20 +202,6 @@ export function Deals({ products }) {
 
       {filtersOpen && (
         <div id="deals-filter-panel" className="deals-filter-panel">
-          <fieldset>
-            <legend>Product category</legend>
-            <div className="explore-pill-row">
-              <FilterPill selected={!filters.category} onClick={() => setFilter("category", "")} label="All" />
-              {categories.map((group) => (
-                <FilterPill
-                  key={group.id}
-                  selected={filters.category === group.id}
-                  onClick={() => setFilter("category", group.id)}
-                  label={group.label}
-                />
-              ))}
-            </div>
-          </fieldset>
           <fieldset>
             <legend>Retailer</legend>
             <div className="explore-pill-row">
@@ -273,7 +274,7 @@ export function Deals({ products }) {
             ))}
           </div>
           <p className="active-filter-count">
-            {visibleDeals.length === 1 ? "1 deal" : `${visibleDeals.length} deals`}
+            {groups.length === 1 ? "1 model" : `${groups.length} models`}
           </p>
           <button
             type="button"
@@ -281,7 +282,6 @@ export function Deals({ products }) {
             onClick={() =>
               updateFilters({
                 ...filters,
-                category: "",
                 retailer: "",
                 condition: "",
                 priceRange: "any",
@@ -294,8 +294,27 @@ export function Deals({ products }) {
         </div>
       )}
 
+      {bestDiscounts.length >= 4 && (
+        <div className="deals-best">
+          <ProductRow id="deals-best-heading" title="Best discounts">
+            {bestDiscounts.map(({ productSlug, deal }) => (
+              <li key={deal.dealId}>
+                <BestDiscount
+                  deal={deal}
+                  product={productsBySlug.get(productSlug)}
+                  retailer={retailerById.get(deal.retailerId)}
+                  affiliates={snapshot.affiliates}
+                />
+              </li>
+            ))}
+          </ProductRow>
+        </div>
+      )}
+
       {(visibleDeals.length > 0 || amazonCards.length === 0) && (
         <p className="deals-result-count" aria-live="polite">
+          {groups.length === 1 ? "1 model" : `${groups.length} models`}
+          {" · "}
           {visibleDeals.length === 1 ? "1 verified deal" : `${visibleDeals.length} verified deals`}
         </p>
       )}
@@ -303,13 +322,13 @@ export function Deals({ products }) {
       {visibleDeals.length === 0 && amazonCards.length === 0 ? (
         <div className="filter-empty-state deals-empty" role="status">
           <p className="filter-empty-state-title">No deals match these filters.</p>
-          <p className="filter-empty-state-copy">Try another category, retailer, condition, or price range.</p>
+          <p className="filter-empty-state-copy">Try another product, search, retailer, condition, or price range.</p>
           <button
             type="button"
             className="footer-button filter-empty-state-button"
             onClick={() =>
               updateFilters({
-                tab: "all",
+                query: "",
                 category: "",
                 retailer: "",
                 condition: "",
@@ -324,12 +343,15 @@ export function Deals({ products }) {
         </div>
       ) : visibleDeals.length > 0 ? (
         <ul className="deals-grid">
-          {visibleDeals.map((deal) => (
-            <li key={deal.dealId}>
+          {groups.map(({ productSlug, lead, options, fromPrice }) => (
+            <li key={productSlug}>
               <DealCard
-                deal={deal}
-                product={productsBySlug.get(deal.productSlug)}
-                retailer={retailerById.get(deal.retailerId)}
+                deal={lead}
+                options={options}
+                fromPrice={fromPrice}
+                product={productsBySlug.get(productSlug)}
+                retailer={retailerById.get(lead.retailerId)}
+                retailerById={retailerById}
                 affiliates={snapshot.affiliates}
                 pathname={location.pathname}
                 search={location.search}
@@ -363,7 +385,171 @@ function FilterPill({ selected, onClick, label }) {
   );
 }
 
-export function DealCard({ deal, product, retailer, affiliates, pathname, search }) {
+function DealSearch({ value, onChange }) {
+  const [text, setText] = useState(value);
+  const sent = useRef(new Set());
+  const latest = useRef(value);
+
+  // Follow the address bar (back button, "Show all deals") without fighting the typist:
+  // an address that lags behind the keyboard is one we sent, so it is ignored.
+  useEffect(() => {
+    if (value === latest.current) {
+      sent.current.clear();
+    } else if (!sent.current.has(value)) {
+      latest.current = value;
+      setText(value);
+    }
+  }, [value]);
+
+  const update = (next) => {
+    latest.current = next;
+    sent.current.add(next);
+    setText(next);
+    onChange(next);
+  };
+
+  return (
+    <div className="product-search deals-search">
+      <Search className="product-search-icon" size={16} aria-hidden="true" />
+      <input
+        type="search"
+        className="product-search-input"
+        aria-label="Search deals by product name"
+        placeholder="Search deals"
+        value={text}
+        onChange={(event) => update(event.target.value)}
+      />
+      {text && (
+        <button type="button" className="product-search-clear" aria-label="Clear search" onClick={() => update("")}>
+          <X size={16} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function BestDiscount({ deal, product, retailer, affiliates }) {
+  const name = product?.fields?.productName || deal.productSlug;
+  const imageUrl = getProductImageUrl(product);
+  const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
+
+  return (
+    <a
+      className="home-tile"
+      href={outbound.href}
+      target="_blank"
+      rel={outbound.rel}
+      onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
+    >
+      <span className="home-tile-image">
+        {imageUrl && <img src={getExploreImageSrc(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
+      </span>
+      <span className="home-tile-name">{name.replace(/-/g, "\u2011")}</span>
+      <span className="home-tile-price">
+        {formatDealPriceAmount(deal.currentPrice, deal.currency)} at {getRetailerShortName(retailer)}
+      </span>
+      <span className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</span>
+      <span className="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+// Every colour and configuration of one model, cheapest first.
+function DealOptions({ name, options, retailerById, affiliates }) {
+  const [open, setOpen] = useState(false);
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current.showModal();
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button type="button" className="deals-options-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        See all {options.length} options
+      </button>
+      {open && (
+        <dialog
+          ref={dialogRef}
+          className="deals-options"
+          aria-label={`${name} options`}
+          onClose={() => setOpen(false)}
+          onClick={(event) => event.target === dialogRef.current && dialogRef.current.close()}
+        >
+          <div className="deals-options-panel">
+            <div className="deals-options-head">
+              <h3>{name}</h3>
+              <button type="button" className="close-button" aria-label="Close" onClick={() => dialogRef.current.close()}>
+                <X aria-hidden="true" />
+              </button>
+            </div>
+            <ul>
+              {options.map((deal) => {
+                const retailer = retailerById.get(deal.retailerId);
+                const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
+                const verified = deal.verifiedAt ? new Date(deal.verifiedAt) : null;
+                return (
+                  <li key={deal.dealId}>
+                    <div>
+                      <p>{formatDealConfiguration(deal.configuration?.summary, name) || name}</p>
+                      <p className="deals-options-meta">
+                        {retailer?.displayName}
+                        {" · "}
+                        {conditionLabel(deal.condition)}
+                        {verified ? ` · ${formatCompactVerifiedAge(verified)}` : ""}
+                      </p>
+                      <p>
+                        <strong>{formatDealPriceAmount(deal.currentPrice, deal.currency)}</strong>{" "}
+                        <del>{formatDealPriceAmount(deal.referencePrice, deal.currency)}</del>{" "}
+                        <span className="deals-savings-badge">
+                          Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}
+                        </span>
+                      </p>
+                      {deal.retailerId === "amazon-us" && verified && (
+                        <p className="deals-options-meta">
+                          Amazon price as of {format(verified, "MMM d, h:mm a O")}. Price and availability can change.
+                        </p>
+                      )}
+                    </div>
+                    <a
+                      className="deals-cta"
+                      href={outbound.href}
+                      target="_blank"
+                      rel={outbound.rel}
+                      onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
+                    >
+                      <span>View deal</span>
+                      <ExternalLinkIcon />
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </dialog>
+      )}
+    </>
+  );
+}
+
+export function DealCard({
+  deal,
+  options = [deal],
+  fromPrice = false,
+  product,
+  retailer,
+  retailerById,
+  affiliates,
+  pathname,
+  search,
+}) {
   const name = product?.fields?.productName || deal.configuration?.summary || deal.productSlug;
   const imageUrl = getProductImageUrl(product);
   const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
@@ -401,10 +587,17 @@ export function DealCard({ deal, product, retailer, affiliates, pathname, search
       </a>
       <div className="deals-card-copy">
         <h3 className="deals-card-name">{name.replace(/-/g, "\u2011")}</h3>
-        {configuration ? <p className="deals-card-config">{configuration}</p> : null}
+        {options.length > 1 ? (
+          <div className="deals-card-config">
+            <DealOptions name={name} options={options} retailerById={retailerById} affiliates={affiliates} />
+          </div>
+        ) : configuration ? (
+          <p className="deals-card-config">{configuration}</p>
+        ) : null}
         <div className="deals-card-bottom">
           <div className="deals-card-price">
             <p className="deals-current-price">
+              {fromPrice && <span className="deals-price-from">From</span>}
               <span className="deals-current-amount">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
             </p>
             <del className="deals-reference-price">

@@ -1,3 +1,4 @@
+import { getBestDiscounts, groupDealsByProduct, matchesDealQuery, parseDealSearchParams } from "../src/dealsCatalog.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -140,4 +141,27 @@ test("formatted deal configurations drop repeated product names, stray numbers, 
     assert.doesNotMatch(formatted, new RegExp(`(?:^|\\s)${core.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s|$)`, "i"), formatted);
     assert.doesNotMatch(formatted, /GPS\+Cellular/i, formatted);
   }
+});
+
+test("one card per model leads with the lowest price and keeps every option", () => {
+  const deals = [
+    { dealId: "a", productSlug: "mbp", currentPrice: 4249, savingsPercent: 15 },
+    { dealId: "b", productSlug: "air", currentPrice: 899, savingsPercent: 10 },
+    { dealId: "c", productSlug: "mbp", currentPrice: 1699, savingsPercent: 8 },
+  ];
+  const groups = groupDealsByProduct(deals, "relevance");
+  assert.deepEqual(groups.map((group) => group.productSlug), ["mbp", "air"]);
+  assert.equal(groups[0].lead.dealId, "c");
+  assert.equal(groups[0].fromPrice, true);
+  assert.equal(groups[0].options.length, 2);
+  assert.equal(groupDealsByProduct(deals, "savings-percent")[0].lead.dealId, "a");
+  assert.equal(getBestDiscounts(groups)[0].deal.dealId, "a");
+});
+
+test("search matches product names and old tab links keep their order", () => {
+  const product = { fields: { productName: "MacBook Pro 16-inch" } };
+  assert.equal(matchesDealQuery(product, {}, "macbook 16"), true);
+  assert.equal(matchesDealQuery(product, {}, "ipad"), false);
+  assert.equal(parseDealSearchParams("?tab=best-discounts").sort, "savings-percent");
+  assert.equal(parseDealSearchParams("?q=ipad").query, "ipad");
 });

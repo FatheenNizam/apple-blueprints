@@ -155,7 +155,7 @@ test("Amazon gets its own unpriced cards, replaced by priced API deals", () => {
   const [card] = getAmazonCards(args);
   assert.match(card.link.href, /amazon\.com\/dp\/B0GR6F79MT\?tag=blueprints00-20/);
   assert.equal(getAmazonCards({ ...args, deals: [{ retailerId: "amazon-us", productSlug: "macbook-neo" }] }).length, 0);
-  for (const change of [{ retailer: "best-buy-us" }, { condition: "refurbished" }, { priceRange: "under-300" }, { tab: "best-discounts" }]) {
+  for (const change of [{ retailer: "best-buy-us" }, { condition: "refurbished" }, { priceRange: "under-300" }, { query: "iphone" }]) {
     assert.equal(getAmazonCards({ ...args, filters: { ...args.filters, ...change } }).length, 0, JSON.stringify(change));
   }
 });
