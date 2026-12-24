@@ -2101,6 +2101,49 @@ body::before {
   border-top: 1px solid var(--border);
 }
 
+// Sits flat inside the release card, divided by a line rather than boxed.
+.next-up {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    column-gap: 28px;
+    list-style: none;
+  }
+
+  a,
+  .next-up-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 36px;
+    color: var(--link);
+    font-weight: 600;
+    font-size: var(--text-base);
+    text-decoration: none;
+  }
+
+  a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+  }
+
+  + .release-cycle-summary {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
 .release-cycle-progress {
   display: flex;
   flex-direction: column;
@@ -2994,10 +3037,17 @@ body::before {
   }
 }
 
+.source-link-tail {
+  white-space: nowrap;
+
+  .source-link-icon {
+    margin-left: 6px;
+    vertical-align: -2px;
+  }
+}
+
 .source-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  display: inline;
   color: var(--link);
   font-weight: 400;
   font-size: var(--text-sm);

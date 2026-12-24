@@ -1163,6 +1163,8 @@ function buildCycleSummary({ kind, cycle, product, latestProduct, now = new Date
     );
   }
 
+  const reasonText = sentences.join(" ");
+
   if (successor) {
     const timing = successor.friendlyDateLabel ? ` for ${successor.friendlyDateLabel}` : "";
     const statusWord = successor.status === "announced" ? "announced" : "rumored";
@@ -1174,6 +1176,14 @@ function buildCycleSummary({ kind, cycle, product, latestProduct, now = new Date
     text: sentences.join(" "),
     linkProduct: successor,
     linkLabel: successorName || null,
+    reasonText,
+    upcoming: successor
+      ? {
+          products: successor.products,
+          statusLabel: successor.status === "announced" ? "Announced" : "Rumored",
+          dateLabel: successor.friendlyDateLabel || "",
+        }
+      : null,
   };
 }
 
