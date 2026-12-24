@@ -253,8 +253,8 @@ export function Navbar() {
                   className="navbar-logo"
                   src={logoLight}
                   alt="Apple Blueprints"
-                  width="857"
-                  height="160"
+                  width="600"
+                  height="112"
                   decoding="async"
                 />
               </picture>

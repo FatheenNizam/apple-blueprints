@@ -23,7 +23,7 @@ function BrandLogo() {
   return (
     <picture>
       <source srcSet={logoDark} media="(prefers-color-scheme: dark)" />
-      <img className="footer-logo" src={logoLight} alt="Apple Blueprints" width="857" height="160" decoding="async" />
+      <img className="footer-logo" src={logoLight} alt="Apple Blueprints" width="600" height="112" decoding="async" />
     </picture>
   );
 }

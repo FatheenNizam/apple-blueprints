@@ -41,7 +41,8 @@ test("explore hub lists categories, current models, upcoming products, and budge
   await expect(page.getByRole("heading", { name: "Available now" })).toBeVisible();
   await expect(page.locator("#explore-available .explore-product-card").first()).toBeVisible();
   const firstImage = page.locator("#explore-available img.explore-product-image").first();
-  await expect(firstImage).toHaveAttribute("loading", "lazy");
+  // Marked lazy in the page, then started early once it is near the screen (eagerImages.js).
+  await expect(firstImage).toHaveAttribute("loading", "eager");
   await expect(firstImage).toHaveAttribute("decoding", "async");
   await expect(firstImage).toHaveAttribute("src", /-w\d+\.webp$/);
   await expect(firstImage).toHaveAttribute("srcset", /2x/);
