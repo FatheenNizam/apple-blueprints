@@ -121,10 +121,10 @@ $tabletBreakpoint: 1023px;
   --heading-section-tracking: -0.02em;
   --heading-section-weight: 600;
   // One size per heading level: page title, section, subsection, card title.
-  --heading-year-size: var(--heading-section-size);
-  --heading-year-line-height: var(--heading-section-line-height);
-  --heading-year-tracking: var(--heading-section-tracking);
-  --heading-year-weight: var(--heading-section-weight);
+  --heading-year-size: var(--heading-page-size);
+  --heading-year-line-height: var(--heading-page-line-height);
+  --heading-year-tracking: var(--heading-page-tracking);
+  --heading-year-weight: var(--heading-page-weight);
   --heading-category-size: var(--heading-section-size);
   --heading-category-line-height: var(--heading-section-line-height);
   --heading-category-tracking: var(--heading-section-tracking);
