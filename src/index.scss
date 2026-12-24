@@ -1460,7 +1460,6 @@ body::before {
 }
 
 #modal {
-  display: flex;
   display: none;
   z-index: 9999;
   position: fixed;
@@ -1471,7 +1470,8 @@ body::before {
   width: 100%;
   height: 100%;
   overflow: auto;
-  &:has(*) {
+  // Set by Modal.jsx. Not :has(*): Safari can miss the removal and leave this layer blocking clicks.
+  &.is-open {
     display: flex;
   }
 
