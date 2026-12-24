@@ -18,6 +18,8 @@ $tabletBreakpoint: 1023px;
 }
 
 :root {
+  /* Without this, Safari draws native controls (dropdowns, scrollbars) light in dark mode. */
+  color-scheme: light dark;
   --apple-system-blue: #0066d6;
   --apple-system-gray: #6b6b6b;
   --apple-system-green: #1f7a34;
