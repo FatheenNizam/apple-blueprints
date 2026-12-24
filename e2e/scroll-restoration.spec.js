@@ -156,3 +156,26 @@ for (const viewport of viewports) {
     });
   });
 }
+
+for (const [path, viewport] of [["/", { width: 390, height: 844 }], ["/explore", { width: 1440, height: 780 }]]) {
+  test(`closing a popup keeps the scroll position when the card is cut off on ${path}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(path);
+    await page.locator('a[href*="/product/"]').first().waitFor();
+    await page.waitForLoadState("networkidle");
+    // The lowest product link whose top is on screen but whose card runs past the bottom edge.
+    const point = await page.evaluate(() => {
+      const box = [...document.querySelectorAll('a[href*="/product/"]')]
+        .map((link) => link.getBoundingClientRect())
+        .filter((r) => r.width && r.top > 60 && r.top < innerHeight - 6 && r.left >= 0 && r.left < innerWidth - 20)
+        .at(-1);
+      return [box.left + Math.min(box.width / 2, 30), Math.min(box.top + box.height / 2, innerHeight - 4)];
+    });
+    await page.mouse.click(...point);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+}

@@ -238,7 +238,8 @@ function ProductRow({ id, title, to, linkLabel, intro, help, children }) {
     const card = target.closest("li");
     const rect = card.getBoundingClientRect();
     if (rect.left < box.left || rect.right > box.right) {
-      card.scrollIntoView({ block: "nearest", inline: "start" });
+      // Sideways only, so the page does not move when a popup hands focus back.
+      listRef.current.scrollBy({ left: rect.left - box.left - 6, behavior: "auto" });
     }
   };
 
