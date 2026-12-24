@@ -1,0 +1,40 @@
+{
+  "id": "1a0KWKzKNMDprRN4lD72cH",
+  "version": 27,
+  "publishedVersion": 26,
+  "createdAt": "2026-05-10T21:49:46.050Z",
+  "updatedAt": "2026-12-21T19:00:23.202Z",
+  "fields": {
+    "productLine": "Studio Display",
+    "productName": "Studio Display XDR",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2026-03-03T00:00-04:00",
+    "releasedDate": "2026-03-11T00:00-04:00",
+    "description": "The Studio Display XDR is Apple’s premium professional monitor with a 32-inch 7K Retina display, mini-LED backlighting, Thunderbolt 5, and extreme HDR performance for high-end creative workflows.",
+    "features": [
+      "32-inch 7K Retina display",
+      "Mini-LED backlighting system",
+      "Up to 2,000 nits peak HDR brightness",
+      "Thunderbolt 5 support",
+      "120Hz ProMotion support",
+      "12MP Center Stage camera with Desk View"
+    ],
+    "images": [
+      "16WPtIwfwqyp6p2r7hWkPE"
+    ],
+    "sources": [
+      "7xIG1rjgtKkBrKwhczz4XE"
+    ],
+    "slug": "studio-display-xdr",
+    "startingPrice": 2899,
+    "availability": "current",
+    "launchPriceUsd": 3299,
+    "currentPriceUsd": 2899,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/studio-display-xdr",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/03/apple-unveils-new-studio-display-and-all-new-studio-display-xdr/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

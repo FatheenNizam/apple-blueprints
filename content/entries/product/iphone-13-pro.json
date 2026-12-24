@@ -1,0 +1,35 @@
+{
+  "id": "5NAK7tKpOIOJfSLIRQ11bR",
+  "version": 44,
+  "publishedVersion": 43,
+  "createdAt": "2024-06-30T22:03:57.206Z",
+  "updatedAt": "2026-12-21T19:01:47.412Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 13 Pro",
+    "status": "released",
+    "announcedDate": "2021-09-14T00:00-04:00",
+    "releasedDate": "2021-09-24T00:00-04:00",
+    "description": "iPhone 13 Pro has a Super Retina XDR display with ProMotion, better low-light and macro cameras, Cinematic mode, the A15 Bionic chip, better battery life, 5G, and a tougher Ceramic Shield front.",
+    "features": [
+      "Smaller notch",
+      "Camera improvements",
+      "A15 Chip",
+      "Larger battery"
+    ],
+    "images": [
+      "4Wx4z4rYsowTzECjT3Mgwj"
+    ],
+    "sources": [
+      "5K34Ui2bkB6zF2pOCTOg95"
+    ],
+    "slug": "iphone-13-pro",
+    "startingPrice": 999,
+    "availability": "discontinued",
+    "launchPriceUsd": 999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

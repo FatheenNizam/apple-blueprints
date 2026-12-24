@@ -1,0 +1,40 @@
+{
+  "id": "4y18gOyjSy8zYYIdtuSslx",
+  "version": 56,
+  "publishedVersion": 55,
+  "createdAt": "2024-06-30T21:24:24.772Z",
+  "updatedAt": "2026-12-21T18:59:37.181Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 13-inch (M1)",
+    "spec": [
+      "M1"
+    ],
+    "status": "released",
+    "announcedDate": "2020-11-10T00:00-04:00",
+    "releasedDate": "2020-11-17T00:00-04:00",
+    "description": "This update brings Apple's new M1 chip and massive performance upgrades to MacBook Pro.",
+    "features": [
+      "Apple-designed M1 chip with 8‑core CPU and 8‑core GPU",
+      "Compile code in Xcode up to three times faster",
+      "13-inch Retina display with True Tone and P3 wide color gamut support",
+      "Higher quality mics",
+      "Two Thunderbolt ports with USB 4 support",
+      "Magic Keyboard"
+    ],
+    "images": [
+      "4MpHLdwbgnhEHDLPpwU4JA"
+    ],
+    "sources": [
+      "4oxTfe6F3W6kP9cFvZmcUP"
+    ],
+    "slug": "macbook-pro-13-inch-m1",
+    "startingPrice": 1299,
+    "availability": "discontinued",
+    "launchPriceUsd": 1299,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/11/introducing-the-next-generation-of-mac/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

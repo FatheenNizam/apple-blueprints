@@ -1,0 +1,38 @@
+{
+  "id": "3nEeIgh3WgaDEKI52bnFVW",
+  "version": 38,
+  "publishedVersion": 37,
+  "createdAt": "2024-06-30T22:24:01.358Z",
+  "updatedAt": "2026-12-21T19:01:13.349Z",
+  "fields": {
+    "productLine": "iPad mini",
+    "productName": "iPad mini (6th generation)",
+    "generation": 6,
+    "status": "released",
+    "announcedDate": "2021-09-14T00:00-04:00",
+    "releasedDate": "2021-09-24T00:00-04:00",
+    "description": "The new iPad mini brings a larger 8.3-inch display, A15 Bionic chip, Touch ID, and more.",
+    "features": [
+      "8.3-inch display",
+      "A15 Bionic chip",
+      "5G support on cellular models",
+      "Apple Pencil 2 support",
+      "Touch ID power button",
+      "USB-C port"
+    ],
+    "images": [
+      "6HWR6pHav64qrKRv6L7aME"
+    ],
+    "sources": [
+      "4yxHnT3VmsB2aeUdWepI1R"
+    ],
+    "slug": "ipad-mini",
+    "startingPrice": 499,
+    "availability": "discontinued",
+    "launchPriceUsd": 499,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/09/apple-unveils-new-ipad-mini-with-breakthrough-performance-in-stunning-new-design/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

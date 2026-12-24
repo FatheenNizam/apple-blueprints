@@ -1,0 +1,40 @@
+{
+  "id": "4pYM7Yrh04Osdf4p85vjYC",
+  "version": 10,
+  "publishedVersion": 9,
+  "createdAt": "2026-12-20T09:09:44.115Z",
+  "updatedAt": "2026-12-21T19:01:17.263Z",
+  "fields": {
+    "productLine": "iPad mini",
+    "productName": "iPad mini (A20 Pro)",
+    "generation": 8,
+    "status": "released",
+    "announcedDate": "2026-10-26T00:00-04:00",
+    "releasedDate": "2026-11-06T00:00-04:00",
+    "description": "The iPad mini with A20 Pro brings the biggest iPad mini redesign yet, with a larger 8.5-inch OLED display, water and dust resistance, Acoustic Display audio, and a landscape Center Stage camera.",
+    "features": [
+      "A20 Pro chip with GPU Neural Accelerators and Dual 16-core Neural Engine",
+      "Larger 8.5-inch OLED display with optional nano-texture glass",
+      "Thinner and lighter design with water and dust resistance",
+      "Innovative Acoustic Display audio system",
+      "12MP Center Stage front camera on the landscape edge",
+      "Faster wireless and cellular connectivity"
+    ],
+    "images": [
+      "SvZ0eJuyCvCs75ugFtfHP"
+    ],
+    "sources": [
+      "5MyhRXLuSGOGJsdRYbtqDs"
+    ],
+    "slug": "ipad-mini-a20-pro",
+    "startingPrice": 699,
+    "availability": "current",
+    "launchPriceUsd": 699,
+    "currentPriceUsd": 699,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-ipad/ipad-mini",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/10/apple-gives-ipad-mini-its-biggest-update-ever/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

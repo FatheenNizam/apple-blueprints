@@ -1,0 +1,41 @@
+{
+  "id": "2TRIv8JmKXA81UGHPUOK4E",
+  "version": 45,
+  "publishedVersion": 44,
+  "createdAt": "2024-06-30T23:05:24.494Z",
+  "updatedAt": "2026-12-21T18:59:40.970Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 14-inch (M1 Pro / M1 Max)",
+    "spec": [
+      "M1 Pro",
+      "M1 Max"
+    ],
+    "status": "released",
+    "announcedDate": "2021-10-18T00:00-04:00",
+    "releasedDate": "2021-10-26T00:00-04:00",
+    "description": "The new MacBook Pro features an all-new design bringing back some of the ports of the previous models, a larger display, and faster chips.",
+    "features": [
+      "New 14\" and 16\" mini-LED displays",
+      "More ports including MagSafe charging",
+      "No Touch Bar",
+      "M1 Pro or M1 Max chip",
+      "Camera notch",
+      "All-black keyboard"
+    ],
+    "images": [
+      "5g789EILOZ6KRmGQ4IsAk0"
+    ],
+    "sources": [
+      "4V5roTL1h7v9AzhWgGErWj"
+    ],
+    "slug": "macbook-pro-14-inch-m1-pro-m1-max",
+    "startingPrice": 1999,
+    "availability": "discontinued",
+    "launchPriceUsd": 1999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/10/apple-unveils-game-changing-macbook-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

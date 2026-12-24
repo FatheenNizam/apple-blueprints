@@ -1,0 +1,41 @@
+{
+  "id": "44KJQjPvHjCDliX5TY0Giu",
+  "version": 29,
+  "publishedVersion": 28,
+  "createdAt": "2026-05-12T22:26:58.799Z",
+  "updatedAt": "2026-12-21T18:59:07.872Z",
+  "fields": {
+    "productLine": "Mac mini",
+    "productName": "Mac mini (M2 / M2 Pro)",
+    "spec": [
+      "M2",
+      "M2 Pro"
+    ],
+    "status": "released",
+    "announcedDate": "2023-01-17T00:00-04:00",
+    "releasedDate": "2023-01-24T00:00-04:00",
+    "description": "The new Mac mini introduces the M2 and M2 Pro chips to Apple’s compact desktop lineup, with faster performance, improved connectivity, and pro-level capabilities in the same compact aluminum design.",
+    "features": [
+      "M2 and M2 Pro chip options",
+      "First Mac mini with M2 Pro",
+      "Improved CPU and GPU performance",
+      "Support for up to 32GB unified memory",
+      "Wi-Fi 6E support",
+      "Up to three external displays support on M2 Pro models"
+    ],
+    "images": [
+      "52iezP1cpeYAE3flwLjp1c"
+    ],
+    "sources": [
+      "X2y0wfV9sCee2rP8TXgWA"
+    ],
+    "slug": "mac-mini-m2-m2-pro",
+    "startingPrice": 599,
+    "availability": "discontinued",
+    "launchPriceUsd": 599,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/01/apple-introduces-new-mac-mini-with-m2-and-m2-pro-more-powerful-capable-and-versatile-than-ever/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

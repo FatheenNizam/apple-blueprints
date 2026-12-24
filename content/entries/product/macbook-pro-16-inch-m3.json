@@ -1,0 +1,37 @@
+{
+  "id": "2dnuCMMZ6TNHjjvzJbWBr2",
+  "version": 39,
+  "publishedVersion": 38,
+  "createdAt": "2024-07-19T03:54:55.491Z",
+  "updatedAt": "2026-12-21T19:00:01.935Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 16-inch (M3 Pro / M3 Max)",
+    "spec": [
+      "M3 Pro",
+      "M3 Max"
+    ],
+    "status": "released",
+    "announcedDate": "2023-10-30T00:00-04:00",
+    "releasedDate": "2023-11-07T00:00-04:00",
+    "description": "The new 16-inch MacBook Pro with M3 Max offers top-of-the-line performance with a powerful GPU, CPU, and up to 128GB of memory, ideal for demanding tasks like 3D rendering and machine learning.",
+    "features": [
+      "M3 Max chip with a powerful GPU and CPU, supporting up to 128GB of unified memory",
+      "New space black color option, a dark aluminum finish"
+    ],
+    "images": [
+      "1Q3CKk3Wwo7ibQI2L46ekG"
+    ],
+    "sources": [
+      "4MOgfiCyinJeiMPfPufYA1"
+    ],
+    "slug": "macbook-pro-16-inch-m3",
+    "startingPrice": 2499,
+    "availability": "discontinued",
+    "launchPriceUsd": 2499,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/10/apple-unveils-new-macbook-pro-featuring-m3-chips/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

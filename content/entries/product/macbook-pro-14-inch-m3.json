@@ -1,0 +1,38 @@
+{
+  "id": "7hltNMoGugb4k2TKbcOAkh",
+  "version": 40,
+  "publishedVersion": 39,
+  "createdAt": "2024-07-19T03:36:13.890Z",
+  "updatedAt": "2026-12-21T18:59:44.764Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 14-inch (M3 / M3 Pro / M3 Max)",
+    "spec": [
+      "M3",
+      "M3 Pro",
+      "M3 Max"
+    ],
+    "status": "released",
+    "announcedDate": "2023-10-30T00:00-04:00",
+    "releasedDate": "2023-11-07T00:00-04:00",
+    "description": "The new 14-inch MacBook Pro with the M3 chip offers impressive performance for everyday tasks and pro apps.",
+    "features": [
+      "M3 chip offering enhanced performance",
+      "M3 Pro and M3 Max models are now available in a new space black finish"
+    ],
+    "images": [
+      "3mjDHW9L8xrU7uLZ620bhd"
+    ],
+    "sources": [
+      "4MOgfiCyinJeiMPfPufYA1"
+    ],
+    "slug": "macbook-pro-14-inch-m3",
+    "startingPrice": 1599,
+    "availability": "discontinued",
+    "launchPriceUsd": 1599,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/10/apple-unveils-new-macbook-pro-featuring-m3-chips/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "4TY2vtTtMGLTCEL3FXxlMc",
+  "version": 43,
+  "publishedVersion": 42,
+  "createdAt": "2024-07-01T00:09:25.547Z",
+  "updatedAt": "2026-12-21T18:58:54.552Z",
+  "fields": {
+    "productLine": "Mac Studio",
+    "productName": "Mac Studio (M1 Max / M1 Ultra)",
+    "spec": [
+      "M1 Max",
+      "M1 Ultra"
+    ],
+    "status": "released",
+    "announcedDate": "2022-03-08T00:00-04:00",
+    "releasedDate": "2022-03-18T00:00-04:00",
+    "description": "The Mac Studio is an all-new desktop computer that equips the M1 Max or M1 Ultra chip, a variety of ports and a new thermal design.",
+    "features": [
+      "M1 Max or M1 Ultra chip",
+      "20-core CPU",
+      "Up to 64-core GPU",
+      "Up to 128GB Unified Memory",
+      "Up to 8TB SSD",
+      "Up to 6 Thunderbolt 4 ports"
+    ],
+    "images": [
+      "34gkwiRkyPNnTzZ3rl00po"
+    ],
+    "sources": [
+      "5lTI8l5FLJbNoYKIPd6EV9"
+    ],
+    "slug": "mac-studio",
+    "startingPrice": 1999,
+    "availability": "discontinued",
+    "launchPriceUsd": 1999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/03/apple-unveils-all-new-mac-studio-and-studio-display/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

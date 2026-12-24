@@ -1,0 +1,37 @@
+{
+  "id": "1MuVmejezx72svnScVmCyc",
+  "version": 35,
+  "publishedVersion": 34,
+  "createdAt": "2024-06-30T21:34:33.003Z",
+  "updatedAt": "2026-12-21T18:57:40.597Z",
+  "fields": {
+    "productLine": "AirPods Max",
+    "productName": "AirPods Max",
+    "status": "released",
+    "announcedDate": "2020-12-08T00:00-04:00",
+    "releasedDate": "2020-12-15T00:00-04:00",
+    "description": "AirPods Max is Apple's first over-ear noise-cancelling headphones.",
+    "features": [
+      "High-fidelity audio",
+      "Adaptive EQ",
+      "Active Noise Cancellation",
+      "Spatial audio",
+      "Comes in five colors: Space Gray, Silver, Sky Blue, Green, and Pink",
+      "Starting at $549 USD"
+    ],
+    "images": [
+      "5yG8k1uqfMIZOnVQiTU1Hs"
+    ],
+    "sources": [
+      "4XtgvoYyA46R6a9m5jqpT6"
+    ],
+    "slug": "airpods-max",
+    "startingPrice": 549,
+    "availability": "discontinued",
+    "launchPriceUsd": 549,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/12/apple-introduces-airpods-max-the-magic-of-airpods-in-a-stunning-over-ear-design/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

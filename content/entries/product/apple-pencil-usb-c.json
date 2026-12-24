@@ -1,0 +1,39 @@
+{
+  "id": "4JSC2K0hvswFfPUDSUcApm",
+  "version": 22,
+  "publishedVersion": 21,
+  "createdAt": "2026-05-12T22:32:09.664Z",
+  "updatedAt": "2026-12-21T18:57:55.764Z",
+  "fields": {
+    "productLine": "Apple Pencil",
+    "productName": "Apple Pencil (USB-C)",
+    "status": "released",
+    "announcedDate": "2023-10-17T00:00-04:00",
+    "releasedDate": "2023-11-01T00:00-04:00",
+    "description": "The Apple Pencil (USB-C) is a more affordable Apple Pencil option with USB-C charging and broad compatibility across USB-C iPad models, while maintaining pixel-perfect precision and low latency.",
+    "features": [
+      "USB-C charging and pairing",
+      "Lower-cost Apple Pencil option",
+      "Magnetic side attachment for storage",
+      "Broad compatibility with USB-C iPads",
+      "Tilt sensitivity support",
+      "Sliding cap with hidden USB-C port"
+    ],
+    "images": [
+      "6lCw9kmjdedMiZNDgPtkrQ"
+    ],
+    "sources": [
+      "51TUH82FvRRe51vu8hAEVJ"
+    ],
+    "slug": "apple-pencil-usb-c",
+    "startingPrice": 79,
+    "availability": "current",
+    "launchPriceUsd": 79,
+    "currentPriceUsd": 79,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/ipad/accessories/apple-pencil",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/10/apple-introduces-new-apple-pencil-bringing-more-value-and-choice-to-the-lineup/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

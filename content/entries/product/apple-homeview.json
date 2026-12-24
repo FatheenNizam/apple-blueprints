@@ -1,0 +1,40 @@
+{
+  "id": "1T6murgw834XpeVS8yrxMj",
+  "version": 10,
+  "publishedVersion": 9,
+  "createdAt": "2026-12-20T09:09:35.414Z",
+  "updatedAt": "2026-12-21T18:58:45.099Z",
+  "fields": {
+    "productLine": "HomePod",
+    "productName": "Apple HomeView",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2026-10-13T00:00-04:00",
+    "releasedDate": "2026-11-13T00:00-04:00",
+    "description": "The Apple HomeView is Apple's smart home display hub featuring a 7-inch Liquid Retina display, facial recognition for personalized household access, FaceTime calling, and Siri AI.",
+    "features": [
+      "7-inch square Liquid Retina display",
+      "12MP camera with facial recognition for personalized views",
+      "Siri AI with conversational voice control and onscreen awareness",
+      "Centralized Apple Home smart home management and automations",
+      "FaceTime video calling and room-filling speaker audio",
+      "Available in tabletop speaker base and wall-mounted configurations"
+    ],
+    "images": [
+      "3tEFF3hAXxIkt12uT8GrQK"
+    ],
+    "sources": [
+      "6cg5MUYwCbT3taoyEGl2sa"
+    ],
+    "slug": "apple-homeview",
+    "startingPrice": 299,
+    "availability": "current",
+    "launchPriceUsd": 299,
+    "currentPriceUsd": 299,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-home/apple-homeview",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/10/meet-apple-homeview-a-new-way-to-enjoy-entertainment-and-manage-the-home/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

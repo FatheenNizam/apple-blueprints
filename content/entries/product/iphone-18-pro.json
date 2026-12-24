@@ -1,0 +1,39 @@
+{
+  "id": "Fe1frmy9BAFZLa5N4FPQt",
+  "version": 15,
+  "publishedVersion": 14,
+  "createdAt": "2026-12-20T08:08:41.894Z",
+  "updatedAt": "2026-12-21T19:02:06.208Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 18 Pro",
+    "status": "released",
+    "announcedDate": "2026-09-09T00:00-04:00",
+    "releasedDate": "2026-09-18T00:00-04:00",
+    "description": "The iPhone 18 Pro introduces a 48MP Fusion Main camera with variable aperture, the A20 Pro chip with a next-generation vapor chamber, a smaller Dynamic Island, and Siri AI in iOS 27.",
+    "features": [
+      "A20 Pro chip",
+      "48MP Fusion Main camera with variable aperture",
+      "New Pro controls in the Camera app",
+      "Next-generation vapor chamber cooling for highest sustained performance",
+      "Improved battery life",
+      "iOS 27 with Apple Intelligence and Siri AI"
+    ],
+    "images": [
+      "Gvpuz5qmTot94tEI6yA9e"
+    ],
+    "sources": [
+      "6H409wildtfoRAcR31Q8Zl"
+    ],
+    "slug": "iphone-18-pro",
+    "startingPrice": 1199,
+    "availability": "current",
+    "launchPriceUsd": 1199,
+    "currentPriceUsd": 1199,
+    "priceCurrency": "USD",
+    "priceBasis": "unlocked-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

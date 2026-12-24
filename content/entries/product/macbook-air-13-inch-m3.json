@@ -1,0 +1,39 @@
+{
+  "id": "1OKsrOLimkgtcaU0gDiUc0",
+  "version": 66,
+  "publishedVersion": 65,
+  "createdAt": "2024-07-19T05:36:09.395Z",
+  "updatedAt": "2026-12-21T18:59:17.555Z",
+  "fields": {
+    "productLine": "MacBook Air",
+    "productName": "MacBook Air 13-inch (M3)",
+    "spec": [
+      "M3"
+    ],
+    "status": "released",
+    "announcedDate": "2024-03-04T00:00-04:00",
+    "releasedDate": "2024-03-08T00:00-04:00",
+    "description": "The new MacBook Air 13-inch with the M3 chip is much faster, has longer battery life, and supports up to two external displays and faster Wi-Fi, in a thin, durable design available in four colors.",
+    "features": [
+      "Includes M3 chip",
+      "Up to 60 percent faster than the previous M1 model",
+      "Support for up to two external displays",
+      "Wifi is 2x faster",
+      "Midnight color now has anodization seal to reduce fingerprints"
+    ],
+    "images": [
+      "67eR6VpIk4uG3gqTEDqQDv"
+    ],
+    "sources": [
+      "5mBB1ezedlheXpdXH0ksbF"
+    ],
+    "slug": "macbook-air-13-inch-m3",
+    "startingPrice": 1099,
+    "availability": "discontinued",
+    "launchPriceUsd": 1099,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/03/apple-unveils-the-new-13-and-15-inch-macbook-air-with-the-powerful-m3-chip/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

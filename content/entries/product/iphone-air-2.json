@@ -1,0 +1,32 @@
+{
+  "id": "6QK4eCKixHymciAn5RX1oL",
+  "version": 5,
+  "publishedVersion": 4,
+  "createdAt": "2026-12-20T09:09:57.731Z",
+  "updatedAt": "2026-12-20T09:29:31.319Z",
+  "fields": {
+    "productLine": "iPhone Air",
+    "productName": "iPhone Air 2",
+    "generation": 2,
+    "status": "rumored",
+    "rumoredDate": "2026-12-07T00:00-04:00",
+    "releasedDate": "2027-04-15T00:00-04:00",
+    "description": "The iPhone Air 2 is rumored to launch in the first half of 2027 with the A20 Pro chip, an added Ultra Wide camera, a smaller Dynamic Island, longer battery life, and Apple's C2 modem.",
+    "features": [
+      "A20 Pro chip",
+      "Added Ultra Wide rear camera",
+      "Smaller Dynamic Island",
+      "Apple C2 modem with mmWave 5G and faster upload speeds",
+      "Longer battery life",
+      "Expected first half of 2027 launch window"
+    ],
+    "images": [
+      "5wYzZ7atJuQBF3l2fpD8Wv"
+    ],
+    "sources": [
+      "3PLeSSIAwhTRiIvy2ea5qr",
+      "3UBbAA6NllVHhpILdV1qwo"
+    ],
+    "slug": "iphone-air-2"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "1QLbU4DY4faXVO7jGfLFMO",
+  "version": 25,
+  "publishedVersion": 24,
+  "createdAt": "2026-05-10T17:48:05.054Z",
+  "updatedAt": "2026-12-21T18:58:13.574Z",
+  "fields": {
+    "productLine": "Apple Watch SE",
+    "productName": "Apple Watch SE (3rd generation)",
+    "generation": 3,
+    "status": "released",
+    "announcedDate": "2025-09-09T00:00-04:00",
+    "releasedDate": "2025-09-19T00:00-04:00",
+    "description": "The Apple Watch SE (3rd generation) brings faster performance, an Always-On display, improved health tracking, and fast charging while maintaining Apple’s affordable smartwatch lineup.",
+    "features": [
+      "S10 chip",
+      "Always-On Retina display",
+      "Fast charging support",
+      "Wrist temperature sensing",
+      "Improved sleep tracking",
+      "New Midnight and Starlight finishes"
+    ],
+    "images": [
+      "2na7xDMWUrmFRkFAeZVYJN"
+    ],
+    "sources": [
+      "12uxPW6MDlgoZ1r1YYFryD"
+    ],
+    "slug": "apple-watch-se-3rd-generation",
+    "startingPrice": 249,
+    "availability": "current",
+    "launchPriceUsd": 249,
+    "currentPriceUsd": 249,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-watch/apple-watch-se",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/09/apple-introduces-apple-watch-se-3/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "3yfT2GX53sjJtV5M5nMF2h",
+  "version": 49,
+  "publishedVersion": 48,
+  "createdAt": "2024-06-30T22:30:02.203Z",
+  "updatedAt": "2026-12-21T19:00:37.497Z",
+  "fields": {
+    "productLine": "iPad",
+    "productName": "iPad (9th generation)",
+    "generation": 9,
+    "status": "released",
+    "announcedDate": "2021-09-14T00:00-04:00",
+    "releasedDate": "2021-09-24T00:00-04:00",
+    "description": "The new iPad includes an A13 Bionic chip, Apple Pencil support, Touch ID, ane more.",
+    "features": [
+      "A13 Bionic chip",
+      "Apple Pencil support",
+      "64 and 256GB capacities",
+      "12-megapixel Ultra Wide front camera with Center Stage",
+      "8-megapixel rear camera",
+      "Touch ID"
+    ],
+    "images": [
+      "4ouvp2mYqTRZ09XjyQLMZ3"
+    ],
+    "sources": [
+      "27YxyPTZ1umQMKsqNFKyIv"
+    ],
+    "slug": "ipad-9th-generation",
+    "startingPrice": 329,
+    "availability": "discontinued",
+    "launchPriceUsd": 329,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/09/apples-most-popular-ipad-delivers-even-more-performance-and-advanced-features/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

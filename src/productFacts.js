@@ -2,6 +2,7 @@ import { getEffectiveProductLine } from "./productLineHierarchy.js";
 import { getAvailability, getAvailabilityLabel, getProductPriceDisplay } from "./productPricing.js";
 import { getProductAvailabilityDisplayLabel } from "./productModal.js";
 import { getProductReleaseCycle } from "./releaseCycle.js";
+import { imageVariant } from "./imageUrl.js";
 
 export function formatCatalogDate(value) {
   if (!value) {
@@ -92,5 +93,5 @@ export function getProductImageSrcSet(url) {
     return "";
   }
 
-  return `${url}?fm=webp&h=360 1x, ${url}?fm=webp&h=720 2x, ${url}?fm=webp&h=1080 3x`;
+  return [360, 720, 1080].map((h, i) => `${imageVariant(url, { h })} ${i + 1}x`).join(", ");
 }

@@ -1,0 +1,40 @@
+{
+  "id": "7KOQdYbEVrp81gMGCTABub",
+  "version": 13,
+  "publishedVersion": 12,
+  "createdAt": "2026-12-20T08:08:41.402Z",
+  "updatedAt": "2026-12-21T18:58:50.778Z",
+  "fields": {
+    "productLine": "HomePod",
+    "productName": "HomePod mini 2",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2026-10-13T00:00-04:00",
+    "releasedDate": "2026-10-30T00:00-04:00",
+    "description": "The HomePod mini 2 refreshes Apple's compact smart speaker with new colors, enhanced room-filling audio, four-speaker surround sound support with Apple TV 4K, and upcoming Siri AI support.",
+    "features": [
+      "Siri AI support coming in a future software update",
+      "Five new color options",
+      "Four-speaker surround sound support with new Apple TV 4K",
+      "Room-filling audio with stereo pair and multiroom support",
+      "Color-matched woven power cord",
+      "Sound Recognition for home alerts"
+    ],
+    "images": [
+      "5JNmAwf3tHnrDt2BKYTzoy"
+    ],
+    "sources": [
+      "78cLFuYYyIQrpwjfPXyLxu"
+    ],
+    "slug": "homepod-mini-2",
+    "startingPrice": 149,
+    "availability": "current",
+    "launchPriceUsd": 149,
+    "currentPriceUsd": 149,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-homepod/homepod-mini",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/10/apple-announces-the-next-generation-of-homepod-mini/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

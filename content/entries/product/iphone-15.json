@@ -1,0 +1,38 @@
+{
+  "id": "3ut8vO75OHwPkvlAcu6BqV",
+  "version": 39,
+  "publishedVersion": 38,
+  "createdAt": "2024-07-19T01:59:43.405Z",
+  "updatedAt": "2026-12-21T19:01:30.501Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 15",
+    "status": "released",
+    "announcedDate": "2023-09-12T00:00-04:00",
+    "releasedDate": "2023-09-22T00:00-04:00",
+    "description": "iPhone 15 has color-infused back glass, a contoured edge, Dynamic Island, a 48MP camera with three optical zoom levels, improved portraits, Roadside Assistance via satellite, A16 Bionic, and USB-C.",
+    "features": [
+      "Color-infused back glass with a textured matte finish",
+      "Dynamic Island is now available on this model",
+      "48MP Main camera",
+      "2x Telephoto option provides three optical zoom levels",
+      "Roadside Assistance via satellite",
+      "USB-C connector"
+    ],
+    "images": [
+      "yb9sH6z1NEB5lzvvdtAiY"
+    ],
+    "sources": [
+      "3umMAgYvlxTMZt3Lb02suM"
+    ],
+    "slug": "iphone-15",
+    "startingPrice": 829,
+    "availability": "discontinued",
+    "launchPriceUsd": 829,
+    "carrierActivatedPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

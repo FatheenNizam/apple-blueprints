@@ -1,0 +1,37 @@
+{
+  "id": "5AUbziFUsrBv4P5AKIHReP",
+  "version": 28,
+  "publishedVersion": 27,
+  "createdAt": "2026-05-10T17:40:03.217Z",
+  "updatedAt": "2026-12-21T18:58:17.364Z",
+  "fields": {
+    "productLine": "Apple Watch Series",
+    "productName": "Apple Watch Series 11",
+    "status": "released",
+    "announcedDate": "2025-09-09T00:00-04:00",
+    "releasedDate": "2025-09-19T00:00-04:00",
+    "description": "The Apple Watch Series 11 introduces longer battery life, hypertension notifications, enhanced durability, and improved Apple Intelligence-powered fitness features in Apple’s thinnest standard watch.",
+    "features": [
+      "Up to 24 hours of battery life",
+      "Hypertension notifications",
+      "Sleep Score feature",
+      "2x more scratch-resistant display",
+      "5G connectivity support",
+      "S11 chip"
+    ],
+    "images": [
+      "3pGt1JESgauRJkC73SAccu"
+    ],
+    "sources": [
+      "vNquJw6gujzURUL5DGLRC"
+    ],
+    "slug": "apple-watch-series-11",
+    "startingPrice": 399,
+    "availability": "discontinued",
+    "launchPriceUsd": 399,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/09/apple-debuts-apple-watch-series-11-featuring-groundbreaking-health-insights/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

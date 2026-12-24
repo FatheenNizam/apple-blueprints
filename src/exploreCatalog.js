@@ -2,6 +2,7 @@ import { PRODUCT_LINE_GROUPS, getEffectiveProductLine, getProductLineGroup } fro
 import { getAvailability, getStartingPrice } from "./productPricing.js";
 import { productLinePriority } from "./productLinePriority.js";
 import { getProductDateValue, parseCatalogDate } from "./releaseCycle.js";
+import { imageVariant } from "./imageUrl.js";
 
 export const EXPLORE_HEADING = "Explore";
 export const EXPLORE_INTRO = "Browse Apple products by category, budget, or what's coming next.";
@@ -132,7 +133,7 @@ export function getExploreImageSrc(url, width = 360) {
     return "";
   }
 
-  return `${url}?w=${width}&fm=webp&q=80`;
+  return imageVariant(url, { w: width });
 }
 
 export function getExploreImageSrcSet(url) {

@@ -40,7 +40,7 @@ export function Privacy() {
 
       <h3>Services that run the site</h3>
       <p>
-        The site is hosted by Netlify, and uses Contentful for content and images, Google Fonts for
+        The site is hosted by Netlify, and Google Fonts for
         type. These services receive technical details, such as your IP address and browser type, when your
         browser loads files from them. Stores and other websites we link to have their own privacy policies.
       </p>

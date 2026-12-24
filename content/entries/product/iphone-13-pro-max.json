@@ -1,0 +1,35 @@
+{
+  "id": "4Wn8ufwLENzjy21yeD6dcK",
+  "version": 40,
+  "publishedVersion": 39,
+  "createdAt": "2024-06-30T22:12:34.096Z",
+  "updatedAt": "2026-12-21T19:01:49.154Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 13 Pro Max",
+    "status": "released",
+    "announcedDate": "2021-09-14T00:00-04:00",
+    "releasedDate": "2021-09-24T00:00-04:00",
+    "description": "iPhone 13 Pro Max has a Super Retina XDR display with ProMotion, better low-light and macro cameras, Cinematic mode, the A15 Bionic chip, better battery life, 5G, and a tougher Ceramic Shield front.",
+    "features": [
+      "Smaller notch",
+      "Camera improvements",
+      "A15 Chip",
+      "Larger battery"
+    ],
+    "images": [
+      "7rZQdGutO7yrSBYn2dHzhd"
+    ],
+    "sources": [
+      "5K34Ui2bkB6zF2pOCTOg95"
+    ],
+    "slug": "iphone-13-pro-max",
+    "startingPrice": 1099,
+    "availability": "discontinued",
+    "launchPriceUsd": 1099,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

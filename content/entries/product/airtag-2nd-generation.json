@@ -1,0 +1,40 @@
+{
+  "id": "7B5nlNdWalV8kngJWV9mVA",
+  "version": 30,
+  "publishedVersion": 29,
+  "createdAt": "2026-05-10T21:19:59.162Z",
+  "updatedAt": "2026-12-21T18:57:52.117Z",
+  "fields": {
+    "productLine": "AirTag",
+    "productName": "AirTag (2nd generation)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2026-01-26T00:00-04:00",
+    "releasedDate": "2026-01-26T00:00-04:00",
+    "description": "AirTag (2nd generation) introduces a longer-range Ultra Wideband chip, improved privacy protections, and enhanced speaker performance for more precise item tracking across Apple’s Find My network.",
+    "features": [
+      "Second-generation Ultra Wideband chip",
+      "Up to 3× longer Precision Finding range",
+      "Improved anti-stalking protections",
+      "Enhanced speaker volume",
+      "More accurate location tracking",
+      "Expanded Lost Mode features"
+    ],
+    "images": [
+      "Bz5nGatkc8N8NfHlQQ8EW"
+    ],
+    "sources": [
+      "UGVmsWbZIeYV6k4jOE5lU"
+    ],
+    "slug": "airtag-2nd-generation",
+    "startingPrice": 29,
+    "availability": "current",
+    "launchPriceUsd": 29,
+    "currentPriceUsd": 29,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-airtag/airtag",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/01/apple-introduces-new-airtag-with-expanded-range-and-improved-findability/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

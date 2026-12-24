@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { MENU_ORDER } from "./menuOrder.js";
 
-const NAV_ORDER = ["Timeline", "Explore", "Compare", "Buyer's Guide", "Deals"];
+const NAV_ORDER = MENU_ORDER;
 
 const viewports = [
   { name: "mobile", width: 390, height: 844 },

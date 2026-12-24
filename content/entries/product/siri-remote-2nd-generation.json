@@ -1,0 +1,38 @@
+{
+  "id": "3KSuasIJ633Ae8BXdO6Usp",
+  "version": 25,
+  "publishedVersion": 24,
+  "createdAt": "2026-05-12T21:58:11.734Z",
+  "updatedAt": "2026-12-21T18:58:02.925Z",
+  "fields": {
+    "productLine": "Apple TV 4K",
+    "productName": "Siri Remote (2nd generation)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2021-04-20T00:00-04:00",
+    "releasedDate": "2021-05-21T00:00-04:00",
+    "description": "The Siri Remote (2nd generation) introduced a redesigned aluminum body, clickpad controls, and improved navigation for Apple TV users.",
+    "features": [
+      "Redesigned aluminum enclosure",
+      "5-way clickpad control",
+      "Touch-enabled clickpad surface",
+      "Dedicated power button",
+      "Dedicated mute button",
+      "IR control for TV power and volume"
+    ],
+    "images": [
+      "1QFLvTjRClp0n7BPhMUrg3"
+    ],
+    "sources": [
+      "4I5YUcCGX80FYSImXM26vQ"
+    ],
+    "slug": "siri-remote-2nd-generation",
+    "startingPrice": 59,
+    "availability": "discontinued",
+    "launchPriceUsd": 59,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/04/apple-unveils-the-next-generation-of-apple-tv-4k/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

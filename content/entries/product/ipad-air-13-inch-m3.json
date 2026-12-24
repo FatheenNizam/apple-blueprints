@@ -1,0 +1,41 @@
+{
+  "id": "4pRJnzMr54qcTU830cNJLx",
+  "version": 24,
+  "publishedVersion": 23,
+  "createdAt": "2026-05-10T17:07:21.267Z",
+  "updatedAt": "2026-12-21T19:00:48.777Z",
+  "fields": {
+    "productLine": "iPad Air",
+    "productName": "iPad Air 13-inch (M3)",
+    "spec": [
+      "M3"
+    ],
+    "generation": 7,
+    "status": "released",
+    "announcedDate": "2025-03-04T00:00-04:00",
+    "releasedDate": "2025-03-12T00:00-04:00",
+    "description": "The 13-inch iPad Air with M3 delivers faster performance, improved graphics capabilities, and enhanced Apple Intelligence support in Apple’s larger lightweight tablet design.",
+    "features": [
+      "M3 chip",
+      "Hardware-accelerated ray tracing",
+      "Improved graphics performance",
+      "Enhanced Apple Intelligence performance",
+      "Faster media engine",
+      "Updated Magic Keyboard support"
+    ],
+    "images": [
+      "4krVSLxjXsu4n6IwyKGtA8"
+    ],
+    "sources": [
+      "4hVMmMlXZRbNF5GiAUVtpq"
+    ],
+    "slug": "ipad-air-13-inch-m3",
+    "startingPrice": 799,
+    "availability": "discontinued",
+    "launchPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

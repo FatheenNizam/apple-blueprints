@@ -1,0 +1,43 @@
+{
+  "id": "loVtEUNtV7D4aiKJmDnNV",
+  "version": 10,
+  "publishedVersion": 9,
+  "createdAt": "2026-12-20T09:09:53.408Z",
+  "updatedAt": "2026-12-21T19:00:09.807Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 16-inch (PROLED XDR)",
+    "spec": [
+      "M5 Pro",
+      "M5 Max"
+    ],
+    "status": "released",
+    "announcedDate": "2026-10-28T00:00-04:00",
+    "releasedDate": "2026-11-06T00:00-04:00",
+    "description": "The 16-inch MacBook Pro with PROLED XDR Display combines a tandem OLED touchscreen, Dynamic Island on Mac, M5 Pro and M5 Max chips, and up to 24 hours of battery life in a lighter 4-pound chassis.",
+    "features": [
+      "16-inch tandem OLED PROLED XDR display with up to 2,000 nits peak brightness",
+      "First Touch display experience on a Mac",
+      "Dynamic Island on Mac for Spotlight, Live Activities, and Siri AI",
+      "M5 Pro and M5 Max chip options",
+      "120Hz variable refresh rate with P3 and Adobe RGB color gamut",
+      "Thinner and lighter 4-pound design"
+    ],
+    "images": [
+      "5xkxOyBq8p73KBUj7EIp61"
+    ],
+    "sources": [
+      "UmylZ2zZZclab3DSLLcXQ"
+    ],
+    "slug": "macbook-pro-16-inch-proled-xdr",
+    "startingPrice": 3399,
+    "availability": "current",
+    "launchPriceUsd": 3399,
+    "currentPriceUsd": 3399,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/macbook-pro-proled-xdr",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

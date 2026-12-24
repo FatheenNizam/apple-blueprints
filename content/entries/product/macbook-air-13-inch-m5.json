@@ -1,0 +1,42 @@
+{
+  "id": "fSIVVAnnjll7zYZ0fpMAe",
+  "version": 27,
+  "publishedVersion": 26,
+  "createdAt": "2026-05-10T21:29:03.528Z",
+  "updatedAt": "2026-12-21T18:59:21.108Z",
+  "fields": {
+    "productLine": "MacBook Air",
+    "productName": "MacBook Air 13-inch (M5)",
+    "spec": [
+      "M5"
+    ],
+    "status": "released",
+    "announcedDate": "2026-03-03T00:00-04:00",
+    "releasedDate": "2026-03-11T00:00-04:00",
+    "description": "The 13-inch MacBook Air with M5 delivers faster AI performance, double the base storage, improved wireless connectivity, and enhanced efficiency while keeping Apple’s ultra-thin, fanless design.",
+    "features": [
+      "M5 chip",
+      "Double the starting storage",
+      "Wi-Fi 7 support",
+      "Bluetooth 6 support",
+      "N1 wireless networking chip",
+      "Faster AI and Apple Intelligence performance"
+    ],
+    "images": [
+      "2WQUSVEP4qYSoTUgtX4XEt"
+    ],
+    "sources": [
+      "4tlTh0kQ2SdZW6e20B4NaC"
+    ],
+    "slug": "macbook-air-13-inch-m5",
+    "startingPrice": 1299,
+    "availability": "current",
+    "launchPriceUsd": 1099,
+    "currentPriceUsd": 1299,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/macbook-air",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/03/apple-introduces-the-new-macbook-air-with-m5/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

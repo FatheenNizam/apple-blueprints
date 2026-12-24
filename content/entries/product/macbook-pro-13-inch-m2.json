@@ -1,0 +1,38 @@
+{
+  "id": "6QhMJ81Rj8iojcnezZzsic",
+  "version": 53,
+  "publishedVersion": 52,
+  "createdAt": "2024-07-12T00:32:49.955Z",
+  "updatedAt": "2026-12-21T18:59:39.162Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 13-inch (M2)",
+    "spec": [
+      "M2"
+    ],
+    "status": "released",
+    "announcedDate": "2022-06-06T00:00-04:00",
+    "releasedDate": "2022-06-24T00:00-04:00",
+    "description": "The MacBook Pro 13-inch now features the M2 chip, which provides enhanced performance, greater efficiency, and increased memory bandwidth compared to the previous generation.",
+    "features": [
+      "Up to 24GB of unified memory",
+      "ProRes acceleration",
+      "Up to 20 hours of battery life",
+      "Pricing starts at $1,299 USD"
+    ],
+    "images": [
+      "7m39xvBvbIQ5vlKweeOUnY"
+    ],
+    "sources": [
+      "P33HKLIGYxsalUqNFrpeH"
+    ],
+    "slug": "macbook-pro-13-inch-m2",
+    "startingPrice": 1299,
+    "availability": "discontinued",
+    "launchPriceUsd": 1299,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/06/13-inch-macbook-pro-with-m2-available-to-order-starting-friday-june-17/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

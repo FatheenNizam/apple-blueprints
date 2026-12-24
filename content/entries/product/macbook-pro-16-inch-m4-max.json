@@ -1,0 +1,40 @@
+{
+  "id": "259TncUSclTRDGfe6oEj37",
+  "version": 27,
+  "publishedVersion": 26,
+  "createdAt": "2026-05-10T00:22:26.922Z",
+  "updatedAt": "2026-12-21T19:00:03.914Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 16-inch (M4 Max)",
+    "spec": [
+      "M4 Max"
+    ],
+    "status": "released",
+    "announcedDate": "2024-10-30T00:00-04:00",
+    "releasedDate": "2024-11-08T00:00-04:00",
+    "description": "The 16-inch MacBook Pro with M4 Max delivers Apple’s highest-end laptop performance with extreme graphics power, expanded memory, Thunderbolt 5, and Apple Intelligence for demanding pro workflows.",
+    "features": [
+      "M4 Max chip",
+      "Up to 16-core CPU and 40-core GPU",
+      "Thunderbolt 5 support",
+      "Apple Intelligence support",
+      "Support for up to 128GB unified memory",
+      "Faster AI and machine learning performance"
+    ],
+    "images": [
+      "svuLCFZYUMmb0w8YAePEh"
+    ],
+    "sources": [
+      "FY88F60Ik38Ty58CoelKQ"
+    ],
+    "slug": "macbook-pro-16-inch-m4-max",
+    "startingPrice": 3499,
+    "availability": "discontinued",
+    "launchPriceUsd": 3499,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://arstechnica.com/apple/2024/10/apple-refreshes-macbook-pro-lineup-with-m4-chips-introduces-the-m4-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

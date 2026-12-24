@@ -2,8 +2,6 @@ import { CONTACT_EMAIL } from "./contact";
 import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Link2, Pencil, X } from "lucide-react";
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useContentfulLiveUpdates } from "@contentful/live-preview/react";
-import { ContentfulLivePreview } from "@contentful/live-preview";
 import { formatDistanceToNow } from "date-fns";
 import FocusTrap from "focus-trap-react";
 import { ProductsDataContext } from "./ProductsDataContext";
@@ -32,10 +30,11 @@ import { SourcesSection } from "./SourcesSection";
 import { RelatedProducts } from "./RelatedProducts";
 import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getAtAGlanceRows, getProductDateRows, getProductImageSrcSet, getProductImageUrl } from "./productFacts";
+import { imageVariant } from "./imageUrl";
 
 export function ProductProfile({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
-  const updatedProduct = useContentfulLiveUpdates(product);
+  const updatedProduct = product;
   const catalogProducts = useContext(CatalogContext);
   const productLine = getEffectiveProductLine(updatedProduct);
   const categoryLabel = getMainProductLineLabel(productLine);
@@ -165,7 +164,6 @@ export function ProductProfile({ product, onDismiss }) {
                     {statusPill?.field === "status" && (
                       <div
                         className={`product-status-label ${statusPill.tone}-product`}
-                        {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "status" })}
                       >
                         {statusPill.dot && <span className="product-status-dot" aria-hidden="true" />}
                         <span className="product-status-label-text">{statusPill.label}</span>
@@ -195,13 +193,11 @@ export function ProductProfile({ product, onDismiss }) {
                   <h2
                     className="product-name"
                     id="product-title"
-                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "productName" })}
                   >
                     {updatedProduct.fields.productName}
                   </h2>
                   <p
                     className="product-description"
-                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "description" })}
                   >
                     {updatedProduct.fields.description}
                   </p>
@@ -255,11 +251,10 @@ export function ProductProfile({ product, onDismiss }) {
                 {imageUrl && (
                   <div
                     className="product-hero-media"
-                    {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "images" })}
                   >
                     <img
                       className="product-image"
-                      src={`${imageUrl}?fm=webp&h=300`}
+                      src={imageVariant(imageUrl, { h: 300 })}
                       srcSet={getProductImageSrcSet(imageUrl)}
                       alt={`${updatedProduct.fields.productName} product image`}
                     />
@@ -270,7 +265,7 @@ export function ProductProfile({ product, onDismiss }) {
               <ReleaseCycleSection product={updatedProduct} />
 
               {updatedProduct.fields.features && (
-                <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "features" })}>
+                <div>
                   <WhatsNew features={updatedProduct.fields.features} status={updatedProduct.fields.status} />
                 </div>
               )}
@@ -307,7 +302,7 @@ export function ProductProfile({ product, onDismiss }) {
                 </section>
               )}
 
-              <div {...ContentfulLivePreview.getProps({ entryId: product.sys.id, fieldId: "sources" })}>
+              <div>
                 <SourcesSection product={updatedProduct} />
               </div>
 

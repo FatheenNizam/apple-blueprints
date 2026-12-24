@@ -1,0 +1,36 @@
+{
+  "id": "14BOzcdscZFsWnZfkjYfWm",
+  "version": 23,
+  "publishedVersion": 22,
+  "createdAt": "2026-05-13T01:41:43.876Z",
+  "updatedAt": "2026-12-21T18:57:44.762Z",
+  "fields": {
+    "productLine": "AirPods Max",
+    "productName": "AirPods Max (USB-C)",
+    "status": "released",
+    "announcedDate": "2024-09-09T00:00-04:00",
+    "releasedDate": "2024-09-20T00:00-04:00",
+    "description": "The updated AirPods Max introduces USB-C charging and new color options while maintaining Apple’s premium over-ear headphone design with Active Noise Cancellation and Spatial Audio.",
+    "features": [
+      "USB-C charging",
+      "New Midnight, Starlight, Blue, Purple, and Orange colors",
+      "Improved compatibility with USB-C ecosystem",
+      "Lossless audio support over USB-C cable",
+      "Lower latency audio support over USB-C cable"
+    ],
+    "images": [
+      "5AVO1GrWQJmFih4OvIB1LI"
+    ],
+    "sources": [
+      "1B1URnP94kGXjg6vINVzsO"
+    ],
+    "slug": "airpods-max-usb-c",
+    "startingPrice": 549,
+    "availability": "discontinued",
+    "launchPriceUsd": 549,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

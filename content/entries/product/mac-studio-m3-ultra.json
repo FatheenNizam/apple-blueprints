@@ -1,0 +1,41 @@
+{
+  "id": "2ChAQulAIA0mo2mCQXXJBf",
+  "version": 32,
+  "publishedVersion": 31,
+  "createdAt": "2026-05-10T17:14:08.577Z",
+  "updatedAt": "2026-12-21T18:58:58.165Z",
+  "fields": {
+    "productLine": "Mac Studio",
+    "productName": "Mac Studio (M3 Ultra)",
+    "spec": [
+      "M3 Ultra"
+    ],
+    "generation": 3,
+    "status": "released",
+    "announcedDate": "2025-03-05T00:00-04:00",
+    "releasedDate": "2025-03-12T00:00-04:00",
+    "description": "The Mac Studio with M3 Ultra delivers Apple’s most powerful desktop performance with extreme CPU and GPU capabilities, massive unified memory support, and Thunderbolt 5 for demanding pro workflows.",
+    "features": [
+      "M3 Ultra chip",
+      "Up to 32-core CPU and 80-core GPU",
+      "Thunderbolt 5 support",
+      "Support for up to 512GB unified memory",
+      "Apple Intelligence support",
+      "Faster AI and machine learning performance"
+    ],
+    "images": [
+      "3xy15iPl7PoMNzTFCPR9Ci"
+    ],
+    "sources": [
+      "2r4pgZrs7rE9j0ktxVXLm3"
+    ],
+    "slug": "mac-studio-m3-ultra",
+    "startingPrice": 3999,
+    "availability": "discontinued",
+    "launchPriceUsd": 3999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.macrumors.com/2025/03/05/maxed-out-m3-ultra-mac-studio-14099/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

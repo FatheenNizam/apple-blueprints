@@ -1,0 +1,40 @@
+{
+  "id": "7ebTA5gIQukIPBcV0y3UaZ",
+  "version": 26,
+  "publishedVersion": 25,
+  "createdAt": "2026-05-10T18:14:17.182Z",
+  "updatedAt": "2026-12-21T18:59:50.447Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 14-inch (M5)",
+    "spec": [
+      "M5"
+    ],
+    "status": "released",
+    "announcedDate": "2025-10-15T00:00-04:00",
+    "releasedDate": "2025-10-22T00:00-04:00",
+    "description": "The 14-inch MacBook Pro with M5 delivers faster AI performance, improved graphics capabilities, enhanced storage speeds, and longer battery life while keeping Apple’s compact professional design.",
+    "features": [
+      "M5 chip",
+      "Neural Accelerators in the GPU",
+      "Faster Apple Intelligence performance",
+      "Up to 2x faster SSD speeds",
+      "Wi-Fi 7 support",
+      "Improved graphics and ray tracing performance"
+    ],
+    "images": [
+      "7D7rRnvvDB6dWM88XYYmfq"
+    ],
+    "sources": [
+      "66ZfuQYHa2I8tzptSNcHz3"
+    ],
+    "slug": "macbook-pro-14-inch-m5",
+    "startingPrice": 1599,
+    "availability": "discontinued",
+    "launchPriceUsd": 1599,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/10/apple-unveils-new-14-inch-macbook-pro-powered-by-the-m5-chip/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

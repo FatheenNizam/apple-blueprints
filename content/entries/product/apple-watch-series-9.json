@@ -1,0 +1,36 @@
+{
+  "id": "7nhzHBwcjkpzq9wAoivwa0",
+  "version": 27,
+  "publishedVersion": 26,
+  "createdAt": "2024-07-19T02:38:47.385Z",
+  "updatedAt": "2026-12-21T18:58:26.970Z",
+  "fields": {
+    "productLine": "Apple Watch Series",
+    "productName": "Apple Watch Series 9",
+    "status": "released",
+    "announcedDate": "2023-09-12T00:00-04:00",
+    "releasedDate": "2023-09-22T00:00-04:00",
+    "description": "The new Apple Watch Series 9 features a more powerful S9 chip, a new double tap gesture, a brighter display, faster Siri with health data access, and Precision Finding for iPhone.",
+    "features": [
+      "New S9 chip for enhanced performance and capabilities",
+      "New double tap gesture offers a more intuitive interaction",
+      "Display is now brighter for better visibility",
+      "Siri is faster and can access and log health data",
+      "Precision Finding helps locate your iPhone more easily"
+    ],
+    "images": [
+      "4wEsw1LDkbUDRNSjkVUbeI"
+    ],
+    "sources": [
+      "1o858uZ3SeAJk1JHkzNSIx"
+    ],
+    "slug": "apple-watch-series-9",
+    "startingPrice": 399,
+    "availability": "discontinued",
+    "launchPriceUsd": 399,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/09/apple-introduces-the-advanced-new-apple-watch-series-9/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

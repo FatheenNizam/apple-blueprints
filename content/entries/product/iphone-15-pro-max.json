@@ -1,0 +1,35 @@
+{
+  "id": "6HpSJCdkaFik48Ap9Uhdbs",
+  "version": 31,
+  "publishedVersion": 30,
+  "createdAt": "2024-07-19T02:29:43.061Z",
+  "updatedAt": "2026-12-21T19:01:56.505Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 15 Pro Max",
+    "status": "released",
+    "announcedDate": "2023-09-12T00:00-04:00",
+    "releasedDate": "2023-09-22T00:00-04:00",
+    "description": "iPhone 15 Pro Max has a lightweight titanium design, customizable Action button, a 48MP Main camera with a new 5x Telephoto lens, A17 Pro, faster USB-C, and satellite-based Roadside Assistance.",
+    "features": [
+      "Everything included in iPhone 15 Pro",
+      "5x Telephoto Camera enhanced zoom capabilities ",
+      "USB-C with speeds up to 20x faster than USB 2",
+      "Roadside Assistance via satellite"
+    ],
+    "images": [
+      "17kVXKdYHRnJShQyfHuAg4"
+    ],
+    "sources": [
+      "3HX6GvUnzYgc3XI9x69alR"
+    ],
+    "slug": "iphone-15-pro-max",
+    "startingPrice": 1199,
+    "availability": "discontinued",
+    "launchPriceUsd": 1199,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

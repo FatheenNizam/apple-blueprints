@@ -43,8 +43,7 @@ test("explore hub lists categories, current models, upcoming products, and budge
   const firstImage = page.locator("#explore-available img.explore-product-image").first();
   await expect(firstImage).toHaveAttribute("loading", "lazy");
   await expect(firstImage).toHaveAttribute("decoding", "async");
-  await expect(firstImage).toHaveAttribute("src", /fm=webp/);
-  await expect(firstImage).toHaveAttribute("src", /w=\d+/);
+  await expect(firstImage).toHaveAttribute("src", /-w\d+\.webp$/);
   await expect(firstImage).toHaveAttribute("srcset", /2x/);
   await expect(
     page

@@ -1,0 +1,40 @@
+{
+  "id": "14xjVBp1FAHWJaa4rZjqPy",
+  "version": 24,
+  "publishedVersion": 23,
+  "createdAt": "2026-05-10T16:46:22.856Z",
+  "updatedAt": "2026-12-21T18:59:19.365Z",
+  "fields": {
+    "productLine": "MacBook Air",
+    "productName": "MacBook Air 13-inch (M4)",
+    "spec": [
+      "M4"
+    ],
+    "status": "released",
+    "announcedDate": "2025-03-05T00:00-04:00",
+    "releasedDate": "2025-03-12T00:00-04:00",
+    "description": "The 13-inch MacBook Air with M4 delivers faster performance, Apple Intelligence support, improved external display support, and a new Sky Blue finish while keeping Apple’s thin, fanless design.",
+    "features": [
+      "M4 chip",
+      "Apple Intelligence support",
+      "Sky Blue color option",
+      "12MP Center Stage camera",
+      "Support for two external displays with the built-in display enabled",
+      "16GB unified memory now starts standard"
+    ],
+    "images": [
+      "431hwtXHucHnHElZ949uN3"
+    ],
+    "sources": [
+      "2P2XV6vxwvlA0qNXsxUun8"
+    ],
+    "slug": "macbook-air-13-inch-m4",
+    "startingPrice": 999,
+    "availability": "discontinued",
+    "launchPriceUsd": 999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

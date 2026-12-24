@@ -1,0 +1,38 @@
+{
+  "id": "2uDY8bN2eZbpun3SIoaVwf",
+  "version": 25,
+  "publishedVersion": 24,
+  "createdAt": "2026-05-13T01:27:46.379Z",
+  "updatedAt": "2026-12-21T18:57:36.482Z",
+  "fields": {
+    "productLine": "AirPods",
+    "productName": "AirPods 4",
+    "generation": 4,
+    "status": "released",
+    "announcedDate": "2024-09-09T00:00-04:00",
+    "releasedDate": "2024-09-20T00:00-04:00",
+    "description": "The AirPods 4 introduced a redesigned open-ear fit, the H2 chip, improved audio quality, and the option for Active Noise Cancellation in Apple’s standard wireless earbuds lineup.",
+    "features": [
+      "H2 chip",
+      "Redesigned open-ear fit",
+      "Improved audio quality",
+      "Personalized Spatial Audio",
+      "USB-C charging case",
+      "Option for Active Noise Cancellation"
+    ],
+    "images": [
+      "sn8uCk4AV9mG5kWJd7eR4"
+    ],
+    "sources": [
+      "1B1URnP94kGXjg6vINVzsO"
+    ],
+    "slug": "airpods-4",
+    "startingPrice": 129,
+    "availability": "discontinued",
+    "launchPriceUsd": 129,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

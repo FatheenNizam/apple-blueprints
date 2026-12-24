@@ -1,0 +1,37 @@
+{
+  "id": "6XQzOLqSb0AsokxqC1it2c",
+  "version": 39,
+  "publishedVersion": 38,
+  "createdAt": "2024-06-30T21:56:42.888Z",
+  "updatedAt": "2026-12-21T19:01:24.853Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 13 mini",
+    "status": "released",
+    "announcedDate": "2021-09-14T00:00-04:00",
+    "releasedDate": "2021-09-24T00:00-04:00",
+    "description": "iPhone 13 mini features a similar design to the iPhone 12 mini with a slightly smaller notch with camera, chip, and battery improvements.",
+    "features": [
+      "5.4-inch display",
+      "Smaller notch",
+      "Camera improvements",
+      "A15 Chip",
+      "Larger battery"
+    ],
+    "images": [
+      "7cFFxsGM4CVh7UADKFMF6"
+    ],
+    "sources": [
+      "2eTbIEE8ZsO7a3U5U0V47S"
+    ],
+    "slug": "iphone-13-mini",
+    "startingPrice": 729,
+    "availability": "discontinued",
+    "launchPriceUsd": 729,
+    "carrierActivatedPriceUsd": 699,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/09/apple-introduces-iphone-13-and-iphone-13-mini/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

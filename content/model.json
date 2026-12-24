@@ -1,0 +1,587 @@
+{
+  "contentTypes": {
+    "menuItem": {
+      "sys": {
+        "id": "menuItem"
+      },
+      "name": "Menu Item",
+      "fields": [
+        {
+          "id": "title",
+          "name": "Title",
+          "type": "Symbol",
+          "localized": false,
+          "required": true,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "url",
+          "name": "URL",
+          "type": "Symbol",
+          "localized": false,
+          "required": true,
+          "validations": [
+            {
+              "regexp": {
+                "pattern": "^(/|https?://|mailto:)",
+                "flags": ""
+              },
+              "message": "Start with / for a page on this site (like /deals), or https:// for another site."
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "showInMenu",
+          "name": "Show in menu",
+          "type": "Boolean",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "defaultValue": {
+            "en-US": true
+          },
+          "disabled": false,
+          "omitted": false
+        }
+      ]
+    },
+    "product": {
+      "sys": {
+        "id": "product"
+      },
+      "name": "Product",
+      "fields": [
+        {
+          "id": "productLine",
+          "name": "Product Line",
+          "type": "Symbol",
+          "localized": false,
+          "required": true,
+          "validations": [
+            {
+              "in": [
+                "iPhone",
+                "iPhone Air",
+                "iPhone Pro",
+                "iPhone e",
+                "iPhone SE",
+                "iPad",
+                "iPad Air",
+                "iPad mini",
+                "iPad Pro",
+                "MacBook Air",
+                "MacBook Pro",
+                "MacBook Neo",
+                "MacBook",
+                "iMac",
+                "Mac mini",
+                "Mac Studio",
+                "Mac Pro",
+                "Apple Watch Series",
+                "Apple Watch SE",
+                "Apple Watch Ultra",
+                "Apple TV HD",
+                "Apple TV 4K",
+                "AirPods",
+                "AirPods Pro",
+                "AirPods Max",
+                "HomePod",
+                "Magic Keyboard",
+                "Magic Mouse",
+                "Magic Trackpad",
+                "Apple Pencil",
+                "Studio Display",
+                "AirTag",
+                "Accessory",
+                "Charging",
+                "Magic Keyboard for iPad Pro",
+                "Apple Vision Pro"
+              ]
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "productName",
+          "name": "Product Name",
+          "type": "Symbol",
+          "localized": false,
+          "required": true,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "spec",
+          "name": "Spec (M series only)",
+          "type": "Array",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false,
+          "items": {
+            "type": "Symbol",
+            "validations": [
+              {
+                "in": [
+                  "M1",
+                  "M1 Pro",
+                  "M1 Max",
+                  "M1 Ultra",
+                  "M2",
+                  "M2 Pro",
+                  "M2 Max",
+                  "M2 Ultra",
+                  "M3",
+                  "M3 Pro",
+                  "M3 Max",
+                  "M3 Ultra",
+                  "M4",
+                  "M4 Pro",
+                  "M4 Max",
+                  "M5",
+                  "M5 Pro",
+                  "M5 Max"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "generation",
+          "name": "Generation",
+          "type": "Integer",
+          "localized": false,
+          "required": false,
+          "validations": [
+            {
+              "range": {
+                "min": 1,
+                "max": 99
+              },
+              "message": "Really?"
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "status",
+          "name": "Status",
+          "type": "Symbol",
+          "localized": false,
+          "required": true,
+          "validations": [
+            {
+              "in": [
+                "rumored",
+                "announced",
+                "released"
+              ]
+            }
+          ],
+          "defaultValue": {
+            "en-US": "rumored"
+          },
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "rumoredDate",
+          "name": "Rumored date",
+          "type": "Date",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "announcedDate",
+          "name": "Announced Date",
+          "type": "Date",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "releasedDate",
+          "name": "Released date",
+          "type": "Date",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "description",
+          "name": "Description",
+          "type": "Text",
+          "localized": false,
+          "required": true,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "features",
+          "name": "Features",
+          "type": "Array",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false,
+          "items": {
+            "type": "Symbol",
+            "validations": []
+          }
+        },
+        {
+          "id": "images",
+          "name": "Images",
+          "type": "Array",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false,
+          "items": {
+            "type": "Link",
+            "validations": [],
+            "linkType": "Asset"
+          }
+        },
+        {
+          "id": "sources",
+          "name": "Sources",
+          "type": "Array",
+          "localized": false,
+          "required": true,
+          "validations": [],
+          "disabled": false,
+          "omitted": false,
+          "items": {
+            "type": "Link",
+            "validations": [
+              {
+                "linkContentType": [
+                  "source"
+                ]
+              }
+            ],
+            "linkType": "Entry"
+          }
+        },
+        {
+          "id": "slug",
+          "name": "Slug",
+          "type": "Symbol",
+          "localized": false,
+          "required": true,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "startingPrice",
+          "name": "Starting Price (USD)",
+          "type": "Integer",
+          "localized": false,
+          "required": false,
+          "validations": [
+            {
+              "range": {
+                "min": 1,
+                "max": 100000
+              }
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "availability",
+          "name": "Availability",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [
+            {
+              "in": [
+                "current",
+                "discontinued"
+              ]
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "launchPriceUsd",
+          "name": "Launch Price (USD)",
+          "type": "Integer",
+          "localized": false,
+          "required": false,
+          "validations": [
+            {
+              "range": {
+                "min": 1,
+                "max": 100000
+              }
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "currentPriceUsd",
+          "name": "Current Price (USD)",
+          "type": "Integer",
+          "localized": false,
+          "required": false,
+          "validations": [
+            {
+              "range": {
+                "min": 1,
+                "max": 100000
+              }
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "carrierActivatedPriceUsd",
+          "name": "Carrier-Activated Price (USD)",
+          "type": "Integer",
+          "localized": false,
+          "required": false,
+          "validations": [
+            {
+              "range": {
+                "min": 1,
+                "max": 100000
+              }
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "priceCurrency",
+          "name": "Price Currency",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [
+            {
+              "in": [
+                "USD"
+              ]
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "priceBasis",
+          "name": "Price Basis",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [
+            {
+              "in": [
+                "unlocked-standard",
+                "retail-standard",
+                "historical-launch"
+              ]
+            }
+          ],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "priceSourceUrl",
+          "name": "Current Price Source URL",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "launchPriceSourceUrl",
+          "name": "Launch Price Source URL",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "priceVerifiedAt",
+          "name": "Price Verified At",
+          "type": "Date",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        }
+      ]
+    },
+    "siteContent": {
+      "sys": {
+        "id": "siteContent"
+      },
+      "name": "Site Content",
+      "fields": [
+        {
+          "id": "siteContent",
+          "name": "Site Content",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "siteTitle",
+          "name": "Site title",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "footerText",
+          "name": "Footer text",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "menuItems",
+          "name": "Menu Items",
+          "type": "Array",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false,
+          "items": {
+            "type": "Link",
+            "validations": [],
+            "linkType": "Entry"
+          }
+        },
+        {
+          "id": "footerItems",
+          "name": "Footer Items",
+          "type": "Array",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false,
+          "items": {
+            "type": "Link",
+            "validations": [],
+            "linkType": "Entry"
+          }
+        }
+      ]
+    },
+    "footerButton": {
+      "sys": {
+        "id": "footerButton"
+      },
+      "name": "Footer Button",
+      "fields": [
+        {
+          "id": "text",
+          "name": "Text",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "icon",
+          "name": "Icon",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "url",
+          "name": "URL",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        }
+      ]
+    },
+    "source": {
+      "sys": {
+        "id": "source"
+      },
+      "name": "Source",
+      "fields": [
+        {
+          "id": "title",
+          "name": "title",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "url",
+          "name": "url",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        }
+      ]
+    }
+  },
+  "locales": [
+    {
+      "code": "en-US",
+      "default": true
+    }
+  ]
+}

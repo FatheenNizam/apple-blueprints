@@ -1,0 +1,33 @@
+{
+  "id": "44m1aIMcXBz8iDizDajhOS",
+  "version": 42,
+  "publishedVersion": 41,
+  "createdAt": "2024-06-30T19:14:55.346Z",
+  "updatedAt": "2026-12-21T18:59:35.264Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 13-inch",
+    "status": "released",
+    "announcedDate": "2020-05-05T00:00-04:00",
+    "releasedDate": "2020-05-08T00:00-04:00",
+    "description": "Apple updated the 13-inch MacBook Pro with Magic Keyboard, double the storage, and faster performance.",
+    "features": [
+      "Double the storage across all standard configurations",
+      "Up to 80 percent faster graphics performance"
+    ],
+    "images": [
+      "3DcUWaTyrnop2644wuy9hm"
+    ],
+    "sources": [
+      "3RLVZ8MSRDqbV9HjJhYHH1"
+    ],
+    "slug": "macbook-pro-13-inch",
+    "startingPrice": 1299,
+    "availability": "discontinued",
+    "launchPriceUsd": 1299,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/05/apple-updates-13-inch-macbook-pro-with-magic-keyboard-double-the-storage-and-faster-performance/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

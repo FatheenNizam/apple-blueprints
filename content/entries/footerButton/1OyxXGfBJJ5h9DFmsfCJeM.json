@@ -1,0 +1,12 @@
+{
+  "id": "1OyxXGfBJJ5h9DFmsfCJeM",
+  "version": 14,
+  "publishedVersion": 13,
+  "createdAt": "2024-08-01T04:09:27.033Z",
+  "updatedAt": "2024-08-01T05:20:00.671Z",
+  "fields": {
+    "text": "Suggest edit",
+    "icon": "fa-solid fa-wrench",
+    "url": "mailto:appleblueprints@gmail.com?subject=Edit request: [Product name]&body=What would you like to change?"
+  }
+}

@@ -3,7 +3,6 @@
   command = "npm test && npm run build"
   publish = "src/dist"
 
-# No frame blocking: Contentful live preview shows the site in a frame.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -15,6 +14,11 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
 
 [[redirects]]
   from = "/product/magsafe-charger-25w-qi2"

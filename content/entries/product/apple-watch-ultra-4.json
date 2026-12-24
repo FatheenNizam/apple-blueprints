@@ -1,0 +1,40 @@
+{
+  "id": "1ADLBnlhCz99HpdQ8nAl7D",
+  "version": 15,
+  "publishedVersion": 14,
+  "createdAt": "2026-12-20T08:08:44.207Z",
+  "updatedAt": "2026-12-21T18:58:34.127Z",
+  "fields": {
+    "productLine": "Apple Watch Ultra",
+    "productName": "Apple Watch Ultra 4",
+    "generation": 4,
+    "status": "released",
+    "announcedDate": "2026-09-09T00:00-04:00",
+    "releasedDate": "2026-09-18T00:00-04:00",
+    "description": "The Apple Watch Ultra 4 upgrades Apple's rugged sports and adventure watch with the new Health Sensing System, S11 chip, faster charging, and up to 45 hours of outdoor workout tracking battery life.",
+    "features": [
+      "All-new Health Sensing System",
+      "S11 chip",
+      "Up to 45 hours of outdoor workout battery life",
+      "Higher-frequency heart rate and HRV measurements",
+      "New readiness score for athletes",
+      "Most accurate on-device GPS in a sports watch"
+    ],
+    "images": [
+      "i8t4T4JevOVb4CxSyqODF"
+    ],
+    "sources": [
+      "1GYT52coJzq36FFLEy0bji"
+    ],
+    "slug": "apple-watch-ultra-4",
+    "startingPrice": 799,
+    "availability": "current",
+    "launchPriceUsd": 799,
+    "currentPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-watch/apple-watch-ultra",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/09/apple-unveils-apple-watch-ultra-4/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

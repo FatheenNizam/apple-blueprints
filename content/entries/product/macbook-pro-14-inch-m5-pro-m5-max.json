@@ -1,0 +1,43 @@
+{
+  "id": "3A1Rp4SPqOCfugSM5T7bgy",
+  "version": 34,
+  "publishedVersion": 33,
+  "createdAt": "2026-05-10T21:32:34.011Z",
+  "updatedAt": "2026-12-21T18:59:52.252Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 14-inch (M5 Pro / M5 Max)",
+    "spec": [
+      "M5 Pro",
+      "M5 Max"
+    ],
+    "status": "released",
+    "announcedDate": "2026-03-03T00:00-04:00",
+    "releasedDate": "2026-03-10T00:00-04:00",
+    "description": "The 14-inch MacBook Pro with M5 Pro and M5 Max delivers major gains in AI acceleration, graphics performance, wireless connectivity, and storage speeds in Apple’s compact professional design.",
+    "features": [
+      "M5 Pro and M5 Max chip options",
+      "Fusion Architecture for M5 Pro and M5 Max",
+      "Faster Apple Intelligence performance",
+      "Neural Accelerators integrated into the GPU",
+      "Wi-Fi 7 support",
+      "Up to 2x faster SSD speeds"
+    ],
+    "images": [
+      "74Ps0zsuK6Nwujn9EcaXQC"
+    ],
+    "sources": [
+      "4Z17KIqYrUQg87j0UMIbTM"
+    ],
+    "slug": "macbook-pro-14-inch-m5-pro-m5-max",
+    "startingPrice": 2499,
+    "availability": "current",
+    "launchPriceUsd": 2199,
+    "currentPriceUsd": 2499,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/macbook-pro",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/03/apple-introduces-macbook-pro-with-all-new-m5-pro-and-m5-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

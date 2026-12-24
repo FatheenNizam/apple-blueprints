@@ -1,0 +1,37 @@
+{
+  "id": "4CLSCRLn9JyjOtavuzKyL5",
+  "version": 65,
+  "publishedVersion": 64,
+  "createdAt": "2024-06-30T20:14:47.334Z",
+  "updatedAt": "2026-12-21T19:00:30.225Z",
+  "fields": {
+    "productLine": "iMac",
+    "productName": "iMac 27-inch",
+    "status": "released",
+    "announcedDate": "2020-08-04T00:00-04:00",
+    "releasedDate": "2020-08-10T00:00-04:00",
+    "description": "This update brings faster performance and higher quality camera, speakers, and mics to the iMac.",
+    "features": [
+      "Faster Intel processors up to 10 cores",
+      "Double the memory capacity",
+      "Next-generation AMD graphics",
+      "New SSDs with four times the storage capacity",
+      "New nano-texture glass option",
+      "T2 chip"
+    ],
+    "images": [
+      "2gSDMqywFu6ArhTQYyNN4h"
+    ],
+    "sources": [
+      "7kVUwZnVIDOd6TY8kX0nHj"
+    ],
+    "slug": "imac-27-inch",
+    "startingPrice": 1799,
+    "availability": "discontinued",
+    "launchPriceUsd": 1799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/08/27-inch-imac-gets-a-major-update/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

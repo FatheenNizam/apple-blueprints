@@ -1,0 +1,40 @@
+{
+  "id": "15wiCl3WxYc96PyWk3oB93",
+  "version": 33,
+  "publishedVersion": 32,
+  "createdAt": "2026-05-09T23:47:29.421Z",
+  "updatedAt": "2026-12-21T19:00:31.984Z",
+  "fields": {
+    "productLine": "iMac",
+    "productName": "iMac (M4)",
+    "spec": [
+      "M4"
+    ],
+    "status": "released",
+    "announcedDate": "2024-10-28T00:00-04:00",
+    "releasedDate": "2024-11-08T00:00-04:00",
+    "description": "The iMac with M4 brings faster performance, Apple Intelligence support, upgraded connectivity, and an improved webcam while keeping Apple’s ultra-thin all-in-one desktop design.",
+    "features": [
+      "M4 chip",
+      "Apple Intelligence support",
+      "16GB RAM now starts standard",
+      "12MP Center Stage camera",
+      "Nano-texture display option",
+      "New refreshed color options"
+    ],
+    "images": [
+      "4IrYwee6rzEAN42J4rOWYi"
+    ],
+    "sources": [
+      "770dnlB1iL15b9NyZ3H6SH"
+    ],
+    "slug": "imac-m4",
+    "startingPrice": 1299,
+    "availability": "discontinued",
+    "launchPriceUsd": 1299,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/10/apple-introduces-new-imac-supercharged-by-m4-and-apple-intelligence/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

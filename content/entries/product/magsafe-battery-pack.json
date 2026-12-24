@@ -1,0 +1,38 @@
+{
+  "id": "63HtDDJxut6zQMhWbMFwTv",
+  "version": 22,
+  "publishedVersion": 21,
+  "createdAt": "2026-05-12T22:04:00.585Z",
+  "updatedAt": "2026-12-21T18:58:37.785Z",
+  "fields": {
+    "productLine": "Charging",
+    "productName": "MagSafe Battery Pack",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2021-07-13T00:00-04:00",
+    "releasedDate": "2021-07-19T00:00-04:00",
+    "description": "The MagSafe Battery Pack is Apple’s magnetic wireless battery accessory for iPhone, designed to attach to MagSafe-compatible iPhones and provide portable charging with deep iOS integration.",
+    "features": [
+      "MagSafe magnetic attachment system",
+      "Integrated iOS battery status support",
+      "Reverse wireless charging support",
+      "Automatic charging optimization",
+      "Compact wireless battery design",
+      "7.5W portable wireless charging support"
+    ],
+    "images": [
+      "6NH4EI9hbwkOOnM92r6in0"
+    ],
+    "sources": [
+      "1JbG0k7DRZR55dIfb4DKdv"
+    ],
+    "slug": "magsafe-battery-pack",
+    "startingPrice": 99,
+    "availability": "discontinued",
+    "launchPriceUsd": 99,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://arstechnica.com/gadgets/2021/07/apples-magsafe-battery-pack-is-available-in-store-now-for-99/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

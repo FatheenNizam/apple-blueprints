@@ -1,0 +1,36 @@
+{
+  "id": "3m8zSwyFIzOnuT2EX7jY1R",
+  "version": 31,
+  "publishedVersion": 30,
+  "createdAt": "2024-07-15T01:42:14.758Z",
+  "updatedAt": "2026-12-21T18:58:25.050Z",
+  "fields": {
+    "productLine": "Apple Watch Series",
+    "productName": "Apple Watch Series 8",
+    "status": "released",
+    "announcedDate": "2022-09-07T00:00-04:00",
+    "releasedDate": "2022-09-16T00:00-04:00",
+    "description": "The Apple Watch Series 8 includes a large, Always-On Retina display and a crack-resistant front, plus new health features like temperature sensing, ovulation estimates, Crash Detection, and roaming.",
+    "features": [
+      "More durable crack-resistant front display",
+      "Temperature-sensing capabilities",
+      "Retrospective ovulation estimates",
+      "Crash Detection",
+      "International roaming"
+    ],
+    "images": [
+      "4DdWWFDQMeAAy3wRU7pCXS"
+    ],
+    "sources": [
+      "1JrK5IVtOcawqd0QjqZjNt"
+    ],
+    "slug": "apple-watch-series-8",
+    "startingPrice": 399,
+    "availability": "discontinued",
+    "launchPriceUsd": 399,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/09/apple-reveals-apple-watch-series-8-and-the-new-apple-watch-se/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

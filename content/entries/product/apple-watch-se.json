@@ -1,0 +1,36 @@
+{
+  "id": "7h6TV5e2ijdzKPCDfYCji3",
+  "version": 38,
+  "publishedVersion": 37,
+  "createdAt": "2024-06-30T20:25:17.903Z",
+  "updatedAt": "2026-12-21T18:58:10.074Z",
+  "fields": {
+    "productLine": "Apple Watch SE",
+    "productName": "Apple Watch SE (1st generation)",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2020-09-15T00:00-04:00",
+    "releasedDate": "2020-09-18T00:00-04:00",
+    "description": "This cheaper model features essential features of Apple Watch with a modern design and cheaper price.",
+    "features": [
+      "S5 chip",
+      "No ECG",
+      "No always-on display",
+      "Starting at $279"
+    ],
+    "images": [
+      "6Z2X59fjp47RsKPqwiGJsn"
+    ],
+    "sources": [
+      "1D9L3WJi3oPiqfMiK1PkpF"
+    ],
+    "slug": "apple-watch-se",
+    "startingPrice": 279,
+    "availability": "discontinued",
+    "launchPriceUsd": 279,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/09/apple-watch-se-the-ultimate-combination-of-design-function-and-value/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "5zRzxxAsPKPCIcuOA47Li0",
+  "version": 33,
+  "publishedVersion": 32,
+  "createdAt": "2024-07-13T06:24:19.215Z",
+  "updatedAt": "2026-12-21T19:01:26.633Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 14",
+    "status": "released",
+    "announcedDate": "2022-09-07T00:00-04:00",
+    "releasedDate": "2022-09-16T00:00-04:00",
+    "description": "The iPhone 14 introduces enhanced cameras, powered by the A15 Bionic chip, and new safety features like Crash Detection and Emergency SOS via satellite.",
+    "features": [
+      "New Main and front TrueDepth cameras",
+      "Photonic Engine for enhanced image processing",
+      "Crash Detection and Emergency SOS via satellite",
+      "A15 Bionic chip with a 5-core GPU",
+      "Improved battery life"
+    ],
+    "images": [
+      "oD3epKY0ZyiuZMwLShYpr"
+    ],
+    "sources": [
+      "7BRF5niAHjDturqtuxcwgH"
+    ],
+    "slug": "iphone-14",
+    "startingPrice": 829,
+    "availability": "discontinued",
+    "launchPriceUsd": 829,
+    "carrierActivatedPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/09/apple-introduces-iphone-14-and-iphone-14-plus/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

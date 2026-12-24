@@ -1,0 +1,37 @@
+{
+  "id": "67hi8M8yToBodDFMnkXPZa",
+  "version": 50,
+  "publishedVersion": 49,
+  "createdAt": "2024-06-30T20:57:59.187Z",
+  "updatedAt": "2026-12-21T19:01:43.797Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 12 Pro",
+    "status": "released",
+    "announcedDate": "2020-10-13T00:00-04:00",
+    "releasedDate": "2020-10-23T00:00-04:00",
+    "description": "The iPhone 12 Pro features a 6.1-inch Super Retina XDR display, a new flat-edge design in fresh colors, 5G, the A14 Bionic chip, upgraded cameras with LiDAR, MagSafe support, and starts at $999.",
+    "features": [
+      "6.1-inch Super Retina XDR display",
+      "New flat-edge design",
+      "5G support",
+      "A14 Bionic chip",
+      "Upgraded cameras + LiDAR scanner",
+      "Support for MagSafe accessories"
+    ],
+    "images": [
+      "4uVsbJ7bJqIEYDnlg1utLa"
+    ],
+    "sources": [
+      "2wBh3EHOdEBwXAJ6FyOmLZ"
+    ],
+    "slug": "iphone-12-pro",
+    "startingPrice": 999,
+    "availability": "discontinued",
+    "launchPriceUsd": 999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/10/apple-introduces-iphone-12-pro-and-iphone-12-pro-max-with-5g/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

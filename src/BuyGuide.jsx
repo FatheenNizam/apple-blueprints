@@ -10,6 +10,7 @@ import { CatalogContext } from "./CatalogContext";
 import { getBuyGuideCardPills, getProductStatusBadge } from "./productModal";
 import { ProductAvailabilityPills } from "./ProductCommercial";
 import { VerdictIcon } from "./VerdictIcon";
+import { imageVariant } from "./imageUrl";
 
 export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
@@ -140,7 +141,7 @@ function BuyGuideThumbnail({ src }) {
     return null;
   }
 
-  const thumbnailSrc = src.includes("?") ? src : `${src}?fm=webp&h=88`;
+  const thumbnailSrc = src.includes("?") ? src : imageVariant(src, { h: 88 });
 
   return (
     <img

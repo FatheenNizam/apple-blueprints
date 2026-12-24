@@ -1,0 +1,42 @@
+{
+  "id": "3JNFCIStqiJAFgjKIq555x",
+  "version": 47,
+  "publishedVersion": 46,
+  "createdAt": "2024-07-26T04:29:31.823Z",
+  "updatedAt": "2026-12-21T19:00:17.364Z",
+  "fields": {
+    "productLine": "Magic Keyboard for iPad Pro",
+    "productName": "Magic Keyboard for iPad Pro (M4)",
+    "spec": [
+      "M4"
+    ],
+    "status": "released",
+    "announcedDate": "2024-05-07T00:00-04:00",
+    "releasedDate": "2024-05-15T00:00-04:00",
+    "description": "The new Magic Keyboard for iPad Pro is thinner and lighter, with a floating design, function row, larger haptic trackpad, magnetic attachment, USB-C, and two colors, plus a multi-angle Smart Folio.",
+    "features": [
+      "Aluminum palm rest",
+      "Larger and more responsive trackpad with haptic feedback",
+      "Function row for quick access to screen brightness and volume controls",
+      "Attaches magnetically and uses Smart Connector for power and data, eliminating need for Bluetooth",
+      "USB-C connector for charging",
+      "Two new colors: black with space black palm rest, and white with silver palm rest"
+    ],
+    "images": [
+      "3T2XpY0LejfMinC4d4Ldyb"
+    ],
+    "sources": [
+      "4vICjNA1PnjmD1quXHK0V0"
+    ],
+    "slug": "magic-keyboard-for-ipad-pro-m4",
+    "startingPrice": 299,
+    "availability": "current",
+    "launchPriceUsd": 299,
+    "currentPriceUsd": 299,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/product/mwr03ll/a/magic-keyboard-for-ipad-pro-11-inch-m5-us-english-white",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/05/apple-unveils-stunning-new-ipad-pro-with-m4-chip-and-apple-pencil-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

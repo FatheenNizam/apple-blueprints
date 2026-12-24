@@ -1,0 +1,40 @@
+{
+  "id": "7B6b2MkPt85YSE0wxtiUHh",
+  "version": 15,
+  "publishedVersion": 14,
+  "createdAt": "2026-12-20T08:08:42.393Z",
+  "updatedAt": "2026-12-21T19:01:40.162Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone Duo",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2026-09-09T00:00-04:00",
+    "releasedDate": "2026-10-23T00:00-04:00",
+    "description": "The iPhone Duo is Apple's first foldable iPhone, featuring a 7.6-inch inner display with nano-texture finish, a 5.4-inch outer display, a precision hinge, and the A20 Pro chip.",
+    "features": [
+      "Apple's first foldable iPhone",
+      "7.6-inch inner display with anti-glare nano-texture finish",
+      "5.4-inch compact outer display with matching aspect ratio",
+      "Thinnest iPhone ever when unfolded",
+      "Precision hinge hardware design",
+      "A20 Pro chip with advanced thermal management"
+    ],
+    "images": [
+      "HCAJJAzqppSAr6JjZ1MK7"
+    ],
+    "sources": [
+      "70fsk08pePwdmWagQKOhfQ"
+    ],
+    "slug": "iphone-duo",
+    "startingPrice": 1999,
+    "availability": "current",
+    "launchPriceUsd": 1999,
+    "currentPriceUsd": 1999,
+    "priceCurrency": "USD",
+    "priceBasis": "unlocked-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-iphone/iphone-duo",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "4gGDIOfnPob9YfTtG9DfXT",
+  "version": 29,
+  "publishedVersion": 28,
+  "createdAt": "2026-05-12T21:16:39.049Z",
+  "updatedAt": "2026-12-21T18:58:39.612Z",
+  "fields": {
+    "productLine": "Charging",
+    "productName": "MagSafe Charger",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2020-10-13T00:00-04:00",
+    "releasedDate": "2020-10-23T00:00-04:00",
+    "description": "The MagSafe Charger introduced Apple’s magnetic wireless charging system for iPhone, enabling faster and more reliable wireless charging with automatic magnetic alignment for compatible devices.",
+    "features": [
+      "Introduction of MagSafe for iPhone",
+      "Magnetic alignment system",
+      "Up to 15W wireless charging",
+      "Qi wireless charging compatibility",
+      "Automatic snap-on attachment",
+      "USB-C integrated cable"
+    ],
+    "images": [
+      "6bypXaDe8wdfemcPR2DgZI"
+    ],
+    "sources": [
+      "4q8J8oxmP3y5EueO5lCUSL"
+    ],
+    "slug": "magsafe-charger",
+    "startingPrice": 39,
+    "availability": "discontinued",
+    "launchPriceUsd": 39,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.theverge.com/2020/10/13/21509659_apple-iphone-12-magsafe-charging-magnetic-charger-return",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

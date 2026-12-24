@@ -1,0 +1,39 @@
+{
+  "id": "nlptuBsqVG6bo4ENmYbnI",
+  "version": 19,
+  "publishedVersion": 18,
+  "createdAt": "2026-12-20T08:08:45.223Z",
+  "updatedAt": "2026-12-21T18:59:14.047Z",
+  "fields": {
+    "productLine": "Mac mini",
+    "productName": "Mac mini (M6 / M5 Pro)",
+    "status": "released",
+    "announcedDate": "2026-08-25T00:00-04:00",
+    "releasedDate": "2026-09-22T00:00-04:00",
+    "description": "The Mac mini with the all-new M6 and powerful M5 Pro chips delivers up to 4x faster AI performance, 2x faster storage and graphics, and higher memory bandwidth in Apple's ultra-compact desktop.",
+    "features": [
+      "All-new M6 and M5 Pro chip options",
+      "Up to 4x faster AI performance with M6",
+      "2x faster SSD storage and graphics performance",
+      "40 percent faster CPU performance",
+      "Neural Accelerators integrated into the GPU",
+      "Wi-Fi 7 and Bluetooth 6 support"
+    ],
+    "images": [
+      "6qZ63rNpRoAuVMdl7nNL5W"
+    ],
+    "sources": [
+      "5qNJotJBKOUoQTSSiZlkEr"
+    ],
+    "slug": "mac-mini-m6-m5-pro",
+    "startingPrice": 899,
+    "availability": "current",
+    "launchPriceUsd": 899,
+    "currentPriceUsd": 899,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/mac-mini",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/08/apple-unveils-a-more-powerful-mac-mini-featuring-the-all-new-m6-and-m5-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

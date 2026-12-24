@@ -1,0 +1,38 @@
+{
+  "id": "5iuii1rI42B7RAwbRAUD48",
+  "version": 24,
+  "publishedVersion": 23,
+  "createdAt": "2026-05-13T01:30:53.589Z",
+  "updatedAt": "2026-12-21T19:01:15.477Z",
+  "fields": {
+    "productLine": "iPad mini",
+    "productName": "iPad mini (A17 Pro)",
+    "generation": 7,
+    "status": "released",
+    "announcedDate": "2024-10-15T00:00-04:00",
+    "releasedDate": "2024-10-23T00:00-04:00",
+    "description": "The iPad mini with A17 Pro delivers faster performance, Apple Intelligence support, hardware-accelerated ray tracing, and expanded storage options while maintaining Apple’s compact tablet design.",
+    "features": [
+      "A17 Pro chip",
+      "Apple Intelligence support",
+      "Hardware-accelerated ray tracing",
+      "128GB starting storage",
+      "Wi-Fi 6E support",
+      "Apple Pencil Pro support"
+    ],
+    "images": [
+      "5TRnVCQvr9znnGKru2A5lt"
+    ],
+    "sources": [
+      "65Djm417T95C2OEkF4UO5T"
+    ],
+    "slug": "ipad-mini-a17-pro",
+    "startingPrice": 499,
+    "availability": "discontinued",
+    "launchPriceUsd": 499,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/10/apple-introduces-powerful-new-ipad-mini-built-for-apple-intelligence/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

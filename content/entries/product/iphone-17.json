@@ -1,0 +1,40 @@
+{
+  "id": "5Qke1K5H3ISmS8MuHE1NVr",
+  "version": 25,
+  "publishedVersion": 24,
+  "createdAt": "2026-05-10T17:21:15.274Z",
+  "updatedAt": "2026-12-21T19:01:38.278Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 17",
+    "status": "released",
+    "announcedDate": "2025-09-09T00:00-04:00",
+    "releasedDate": "2025-09-19T00:00-04:00",
+    "description": "The iPhone 17 introduces a larger 6.3-inch ProMotion display, the A19 chip, improved durability, upgraded front cameras, and faster charging in Apple’s standard iPhone lineup.  ",
+    "features": [
+      "6.3-inch ProMotion display",
+      "A19 chip",
+      "18MP Center Stage front camera",
+      "Ceramic Shield 2 front glass",
+      "Improved battery life",
+      "New Lavender, Sage, and Mist Blue color options"
+    ],
+    "images": [
+      "2niCBxOYiTl4mHzFGup6Jj"
+    ],
+    "sources": [
+      "3HvO3T1rEuZYjWxEfujSO4"
+    ],
+    "slug": "iphone-17",
+    "startingPrice": 929,
+    "availability": "current",
+    "launchPriceUsd": 829,
+    "currentPriceUsd": 929,
+    "carrierActivatedPriceUsd": 899,
+    "priceCurrency": "USD",
+    "priceBasis": "unlocked-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-iphone/iphone-17",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/09/apple-debuts-iphone-17/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

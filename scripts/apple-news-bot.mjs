@@ -4,10 +4,11 @@
  * ---------------------------------------------------------------------------
  * Reads credible Apple news feeds, asks Gemini (free tier) to spot changes to
  * tracked products, verifies every claim in plain code, then updates the
- * Contentful "product" entries the site already renders.
+ * product files in content/ that the site is built from.
+ * (Internally it still uses Contentful's API shape, answered from those files by bot-content.mjs.)
  *
  * Modes (BOT_MODE):
- *   dry-run  (default) read everything, write nothing to Contentful
+ *   dry-run  (default) read everything, write nothing
  *   draft    save changes to Contentful without publishing (site unchanged)
  *   publish  save and publish updates to existing entries (site updates live)
  *
@@ -2026,7 +2027,7 @@ export function createReplica(snapshot, spaceId, prodEnv, envId) {
   const J = (body, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   const fail = (status, message, details) => J({ sys: { type: "Error", id: status === 422 ? "ValidationFailed" : "Error" }, message, details: details ? { errors: details.map((d) => ({ name: "validation", details: d })) } : undefined }, status);
   const validate = makeValidator({ contentTypes: cts, locales: snapshot.locales, lookup: (id) => store.get(id), all: () => store.values() });
-  return function handle(url, opts) {
+  function handle(url, opts) {
     const u = new URL(url);
     if (u.hostname !== "api.contentful.com") return null;
     const m = opts.method || "GET";
@@ -2048,7 +2049,7 @@ export function createReplica(snapshot, spaceId, prodEnv, envId) {
       const fields = JSON.parse(opts.body).fields;
       const errs = validate(ctId, fields, false);
       if (errs.length) return fail(422, "Validation error", errs);
-      const id = `replica${++n}`;
+      const id = `replica${++n}-${crypto.randomUUID().slice(0, 8)}`;
       const e = { sys: { id, type: "Entry", version: 1, contentType: { sys: { type: "Link", linkType: "ContentType", id: ctId } } }, fields };
       store.set(id, e);
       return J(e, 201);
@@ -2095,7 +2096,9 @@ export function createReplica(snapshot, spaceId, prodEnv, envId) {
       if (x[2] === "archived" && m === "DELETE") { delete e.sys.archivedVersion; e.sys.version++; return J(e); }
     }
     return fail(400, `Replica does not implement ${m} ${p}`);
-  };
+  }
+  handle.entries = store;
+  return handle;
 }
 
 // Delete an entry from the sandbox (unarchive / unpublish first as Contentful requires)
@@ -2872,12 +2875,15 @@ export async function enrichDrafts() {
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
   const i = process.argv.indexOf("--rollback");
-  const job = process.argv.includes("--e2e") ? e2eTest() : process.argv.includes("--audit") ? auditMissing() : process.argv.includes("--enrich") ? enrichDrafts() : i > -1 ? rollback(process.argv[i + 1]) : run();
-  job
-    .then(() => process.exit(errors.length ? 1 : 0))
-    .catch((e) => {
-      error(e.stack || e.message);
-      process.exit(1);
+  const { openContentForBot } = await import("./bot-content.mjs");
+  const content = openContentForBot(CONFIG, createReplica);
+  const job = () => (process.argv.includes("--e2e") ? e2eTest() : process.argv.includes("--audit") ? auditMissing() : process.argv.includes("--enrich") ? enrichDrafts() : i > -1 ? rollback(process.argv[i + 1]) : run());
+  job()
+    .catch((e) => error(e.stack || e.message))
+    .finally(() => {
+      const { written } = content.save(); // nothing is written in dry-run or e2e
+      info(`Content files changed: ${written}`);
+      process.exit(errors.length ? 1 : 0);
     });
 }
 

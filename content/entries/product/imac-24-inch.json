@@ -1,0 +1,39 @@
+{
+  "id": "4WBeC0FZZKLM1NxodYCCVT",
+  "version": 47,
+  "publishedVersion": 46,
+  "createdAt": "2024-06-30T21:36:56.644Z",
+  "updatedAt": "2026-12-21T19:00:24.928Z",
+  "fields": {
+    "productLine": "iMac",
+    "productName": "iMac 24-inch (M1)",
+    "spec": [
+      "M1"
+    ],
+    "status": "released",
+    "announcedDate": "2021-04-20T00:00-04:00",
+    "releasedDate": "2021-05-21T00:00-04:00",
+    "description": "The new iMac includes the M1 chip, a 24-inch 4.5K Retina display, and offered in 7 bright colors.",
+    "features": [
+      "24-inch 4.5K display",
+      "M1 chip",
+      "Touch ID keyboard",
+      "Improved webcam, speakers, and mics",
+      "Starting at $1,299 USD"
+    ],
+    "images": [
+      "3bjusGdVapvY9GuylmXvmQ"
+    ],
+    "sources": [
+      "UJsS6sUcUneYWEWo8XwOE"
+    ],
+    "slug": "imac-24-inch",
+    "startingPrice": 1299,
+    "availability": "discontinued",
+    "launchPriceUsd": 1299,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/04/imac-features-all-new-design-in-vibrant-colors-m1-chip-and-45k-retina-display/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

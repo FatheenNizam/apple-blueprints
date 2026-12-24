@@ -1,0 +1,43 @@
+{
+  "id": "73dEA6MG6cgePH2TGqzzCG",
+  "version": 29,
+  "publishedVersion": 28,
+  "createdAt": "2026-05-10T21:25:07.474Z",
+  "updatedAt": "2026-12-21T19:00:44.960Z",
+  "fields": {
+    "productLine": "iPad Air",
+    "productName": "iPad Air 11-inch (M4)",
+    "spec": [
+      "M4"
+    ],
+    "generation": 8,
+    "status": "released",
+    "announcedDate": "2026-03-02T00:00-04:00",
+    "releasedDate": "2026-03-11T00:00-04:00",
+    "description": "The 11-inch iPad Air with M4 delivers faster performance, enhanced connectivity, more memory, and improved Apple Intelligence capabilities while maintaining Apple’s lightweight tablet design.  ",
+    "features": [
+      "M4 chip",
+      "12GB RAM now standard",
+      "Wi-Fi 7 support",
+      "Bluetooth 6 support",
+      "Improved Apple Intelligence performance",
+      "C1X modem on cellular models"
+    ],
+    "images": [
+      "6FnnnkWd8n9m9X5NrckqwA"
+    ],
+    "sources": [
+      "7EwD13Ym5PU1AZI0cmqOxV"
+    ],
+    "slug": "ipad-air-11-inch-m4",
+    "startingPrice": 749,
+    "availability": "current",
+    "launchPriceUsd": 599,
+    "currentPriceUsd": 749,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-ipad/ipad-air",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/03/apple-introduces-the-new-ipad-air-powered-by-m4/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "W9MN7f2EYi7VOmPuK5LEf",
+  "version": 27,
+  "publishedVersion": 26,
+  "createdAt": "2026-05-12T22:06:44.467Z",
+  "updatedAt": "2026-12-21T18:59:57.832Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 16-inch (M1 Pro / M1 Max)",
+    "spec": [
+      "M1 Pro",
+      "M1 Max"
+    ],
+    "status": "released",
+    "announcedDate": "2021-10-18T00:00-04:00",
+    "releasedDate": "2021-10-26T00:00-04:00",
+    "description": "The redesigned 16-inch MacBook Pro introduces Apple’s M1 Pro and M1 Max chips, a Liquid Retina XDR display, ProMotion technology, and the return of essential professional ports.",
+    "features": [
+      "M1 Pro and M1 Max chip options",
+      "Liquid Retina XDR display",
+      "ProMotion with up to 120Hz refresh rate",
+      "Return of MagSafe charging",
+      "HDMI port",
+      "SDXC card slot"
+    ],
+    "images": [
+      "1WvLCFNy32KOsYlhsXd4jH"
+    ],
+    "sources": [
+      "4V5roTL1h7v9AzhWgGErWj"
+    ],
+    "slug": "macbook-pro-16-inch-m1-pro-m1-max",
+    "startingPrice": 2499,
+    "availability": "discontinued",
+    "launchPriceUsd": 2499,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/10/apple-unveils-game-changing-macbook-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

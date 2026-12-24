@@ -1,0 +1,39 @@
+{
+  "id": "4bfjfFeTkcWH5oe1ObrUEl",
+  "version": 13,
+  "publishedVersion": 12,
+  "createdAt": "2026-12-20T08:08:40.215Z",
+  "updatedAt": "2026-12-21T18:59:54.068Z",
+  "fields": {
+    "productLine": "MacBook Pro",
+    "productName": "MacBook Pro 14-inch (M6)",
+    "status": "released",
+    "announcedDate": "2026-10-27T00:00-04:00",
+    "releasedDate": "2026-11-06T00:00-04:00",
+    "description": "The 14-inch MacBook Pro with M6 delivers a 12-core CPU, faster 12-core GPU graphics, stronger on-device AI capabilities, and faster connectivity in Apple's portable pro laptop design.",
+    "features": [
+      "M6 chip with 12-core CPU and 12-core GPU",
+      "Up to 30 percent faster graphics than M5",
+      "Up to 25 percent faster AI workloads than M5",
+      "Up to 11x faster graphics compared to M1",
+      "Faster wireless connectivity",
+      "Available in Space Black and Silver"
+    ],
+    "images": [
+      "1YeRZIfYHSgdRGyEcsv4iU"
+    ],
+    "sources": [
+      "7DB3HMw3Fw8PTHMhNFd0CO"
+    ],
+    "slug": "macbook-pro-14-inch-m6",
+    "startingPrice": 1999,
+    "availability": "current",
+    "launchPriceUsd": 1999,
+    "currentPriceUsd": 1999,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-mac/macbook-pro",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

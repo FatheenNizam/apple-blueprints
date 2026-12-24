@@ -1,0 +1,38 @@
+{
+  "id": "2I0IWxcdQ5xRavOzi78xWF",
+  "version": 44,
+  "publishedVersion": 43,
+  "createdAt": "2024-07-15T02:50:54.750Z",
+  "updatedAt": "2026-12-21T19:00:33.784Z",
+  "fields": {
+    "productLine": "iPad",
+    "productName": "iPad (10th generation)",
+    "generation": 10,
+    "status": "released",
+    "announcedDate": "2022-10-18T00:00-04:00",
+    "releasedDate": "2022-10-26T00:00-04:00",
+    "description": "iPad (10th generation) has a 10.9-inch Liquid Retina display, A14 Bionic, 12MP front and back cameras, USB-C, Wi-Fi 6, 5G cellular, and supports Magic Keyboard Folio, Apple Pencil (1st generation).",
+    "features": [
+      "All-screen design with a large 10.9-inch Liquid Retina display",
+      "A14 Bionic chip for faster performance and longer battery life",
+      "Ultra Wide 12MP front camera and 12MP back camera and 4K video",
+      "USB-C port",
+      "5G on cellular models",
+      "New Magic Keyboard Folio with improved typing and trackpad experience"
+    ],
+    "images": [
+      "60mh2XQmuCQkEDEYjpqpMI"
+    ],
+    "sources": [
+      "6YXRhA6TpDcdeAVVEdipeo"
+    ],
+    "slug": "ipad-10th-generation",
+    "startingPrice": 449,
+    "availability": "discontinued",
+    "launchPriceUsd": 449,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/10/apple-unveils-completely-redesigned-ipad-in-four-vibrant-colors/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "4p2Zy3pv74QDltMP370Yrg",
+  "version": 15,
+  "publishedVersion": 14,
+  "createdAt": "2026-12-20T08:08:42.937Z",
+  "updatedAt": "2026-12-21T18:57:38.648Z",
+  "fields": {
+    "productLine": "AirPods",
+    "productName": "AirPods 5",
+    "generation": 5,
+    "status": "released",
+    "announcedDate": "2026-09-09T00:00-04:00",
+    "releasedDate": "2026-09-18T00:00-04:00",
+    "description": "AirPods 5 bring breakthrough open-ear Active Noise Cancellation, a new multiport acoustic architecture, next-generation Adaptive EQ, and hands-free Siri AI integration to Apple's open-ear earbuds.",
+    "features": [
+      "Open-ear Active Noise Cancellation removing up to 50 percent more noise than AirPods 4 with ANC",
+      "New multiport acoustic architecture",
+      "Next-generation Adaptive EQ",
+      "More natural Transparency mode",
+      "Hands-free Siri AI integration with personal context",
+      "Head gestures for responding to Siri"
+    ],
+    "images": [
+      "67A26O1aFWlZUEYW9caWH7"
+    ],
+    "sources": [
+      "10ajGlDKeoWKCCBwvqxJzM"
+    ],
+    "slug": "airpods-5",
+    "startingPrice": 129,
+    "availability": "current",
+    "launchPriceUsd": 129,
+    "currentPriceUsd": 129,
+    "priceCurrency": "USD",
+    "priceBasis": "retail-standard",
+    "priceSourceUrl": "https://www.apple.com/shop/buy-airpods/airpods-5",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2026/09/apple-introduces-airpods-5-with-best-in-class-open-ear-active-noise-cancellation/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

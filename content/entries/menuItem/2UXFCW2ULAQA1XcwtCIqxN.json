@@ -1,0 +1,12 @@
+{
+  "id": "2UXFCW2ULAQA1XcwtCIqxN",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-23T01:46:22.444Z",
+  "updatedAt": "2026-12-23T01:46:35.223Z",
+  "fields": {
+    "title": "Deals",
+    "url": "/deals",
+    "showInMenu": true
+  }
+}

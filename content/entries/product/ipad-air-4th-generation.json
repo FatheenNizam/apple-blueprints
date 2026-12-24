@@ -1,0 +1,38 @@
+{
+  "id": "4rugRZTm3JHnILxh9s3Kgu",
+  "version": 47,
+  "publishedVersion": 46,
+  "createdAt": "2024-06-30T20:36:22.732Z",
+  "updatedAt": "2026-12-21T19:00:52.618Z",
+  "fields": {
+    "productLine": "iPad Air",
+    "productName": "iPad Air (4th generation)",
+    "generation": 4,
+    "status": "released",
+    "announcedDate": "2020-09-15T00:00-04:00",
+    "releasedDate": "2020-10-23T00:00-04:00",
+    "description": "This update brings iPad Pro-like design and features to the iPad Air.",
+    "features": [
+      "All-screen design",
+      "Larger 10.9-inch display",
+      "A14 Bionic chip",
+      "12MP rear camera",
+      "Touch ID on power button",
+      "Three new colors: Rose Gold, Green, and Sky Blue"
+    ],
+    "images": [
+      "2i6cUme7c79P8OA9AH3Y8c"
+    ],
+    "sources": [
+      "3eQE57JHxvDFbu8nrjWJjQ"
+    ],
+    "slug": "ipad-air-4th-generation",
+    "startingPrice": 599,
+    "availability": "discontinued",
+    "launchPriceUsd": 599,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/09/apple-unveils-all-new-ipad-air-with-a14-bionic-apples-most-advanced-chip/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

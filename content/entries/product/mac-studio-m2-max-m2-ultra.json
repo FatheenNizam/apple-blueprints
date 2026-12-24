@@ -1,0 +1,40 @@
+{
+  "id": "3u9J2CXK4TLVtRNEBOnQ8E",
+  "version": 46,
+  "publishedVersion": 45,
+  "createdAt": "2024-07-15T22:19:42.457Z",
+  "updatedAt": "2026-12-21T18:58:56.328Z",
+  "fields": {
+    "productLine": "Mac Studio",
+    "productName": "Mac Studio (M2 Max / M2 Ultra)",
+    "spec": [
+      "M2 Max",
+      "M2 Ultra"
+    ],
+    "status": "released",
+    "announcedDate": "2023-06-05T00:00-04:00",
+    "releasedDate": "2023-06-13T00:00-04:00",
+    "description": "The new Mac Studio with M2 Max and M2 Ultra offers a massive performance boost and enhanced connectivity in a compact design, up to 6x faster than the top Intel-based iMac and 3x faster than before.",
+    "features": [
+      "M2 Max and M2 Ultra Chips for significantly enhanced performance ",
+      "Includes enhanced connectivity options",
+      "Up to 6x faster than Intel-based 27-inch iMac",
+      "Up to 3x faster than previous Mac Studio with M1 Ultra",
+      "Up to 192GB unified memory"
+    ],
+    "images": [
+      "4KAxoLD51RV2CxFHD1ZdMC"
+    ],
+    "sources": [
+      "aieLGmjG3ZGWQSqsNBdW5"
+    ],
+    "slug": "mac-studio-m2-max-m2-ultra",
+    "startingPrice": 1999,
+    "availability": "discontinued",
+    "launchPriceUsd": 1999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/06/apple-unveils-new-mac-studio-and-brings-apple-silicon-to-mac-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

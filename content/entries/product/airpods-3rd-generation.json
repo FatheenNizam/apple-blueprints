@@ -1,0 +1,37 @@
+{
+  "id": "57RTqMXckKEeLUzGDkgcLQ",
+  "version": 40,
+  "publishedVersion": 39,
+  "createdAt": "2024-07-01T00:05:33.456Z",
+  "updatedAt": "2026-12-21T18:57:34.434Z",
+  "fields": {
+    "productLine": "AirPods",
+    "productName": "AirPods (3rd generation)",
+    "generation": 3,
+    "status": "released",
+    "announcedDate": "2021-10-18T00:00-04:00",
+    "releasedDate": "2021-10-26T00:00-04:00",
+    "description": "This update brings a redesign to the AirPods with shorter stems.",
+    "features": [
+      "Shorter stems",
+      "MagSafe charging case",
+      "Adaptive EQ",
+      "Spatial audio",
+      "Sweat resistant"
+    ],
+    "images": [
+      "3ouTaow4rQ6HnSmtiR2Qaw"
+    ],
+    "sources": [
+      "26Gdt3eWL0TeoL3nEUT2SA"
+    ],
+    "slug": "airpods-3rd-generation",
+    "startingPrice": 179,
+    "availability": "discontinued",
+    "launchPriceUsd": 179,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/10/introducing-the-next-generation-of-airpods/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

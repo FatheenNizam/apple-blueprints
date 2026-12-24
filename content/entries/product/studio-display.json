@@ -1,0 +1,37 @@
+{
+  "id": "65kJshLUpOdFiGvLkXt9CU",
+  "version": 34,
+  "publishedVersion": 33,
+  "createdAt": "2024-07-01T00:16:27.710Z",
+  "updatedAt": "2026-12-21T19:00:19.388Z",
+  "fields": {
+    "productLine": "Studio Display",
+    "productName": "Studio Display",
+    "status": "released",
+    "announcedDate": "2022-03-08T00:00-04:00",
+    "releasedDate": "2022-03-18T00:00-04:00",
+    "description": "The Studio Display is an all-new 27-inch 5K desktop display which features an A13 chip, a 12-megapixel camera, 6-speaker sound system, and more.",
+    "features": [
+      "27-inch 5K display",
+      "A13 Bionic chip",
+      "12MP ultra wide camera",
+      "6-speaker sound system",
+      "3 USB-C ports",
+      "Spatial audio support"
+    ],
+    "images": [
+      "2yqsilUVOqZXNFEWunuSGP"
+    ],
+    "sources": [
+      "5lTI8l5FLJbNoYKIPd6EV9"
+    ],
+    "slug": "studio-display",
+    "startingPrice": 1599,
+    "availability": "discontinued",
+    "launchPriceUsd": 1599,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/03/apple-unveils-all-new-mac-studio-and-studio-display/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "53lhjV19pV1ifD8KrFEAVF",
+  "version": 26,
+  "publishedVersion": 25,
+  "createdAt": "2026-05-10T17:34:59.363Z",
+  "updatedAt": "2026-12-21T19:02:02.558Z",
+  "fields": {
+    "productLine": "iPhone Pro",
+    "productName": "iPhone 17 Pro",
+    "status": "released",
+    "announcedDate": "2025-09-09T00:00-04:00",
+    "releasedDate": "2025-09-19T00:00-04:00",
+    "description": "The iPhone 17 Pro introduces a redesigned aluminum-and-glass build, the A19 Pro chip, upgraded professional cameras, and enhanced Apple Intelligence features in Apple’s premium flagship smartphone.",
+    "features": [
+      "A19 Pro chip",
+      "Redesigned aluminum-and-glass body",
+      "48MP telephoto camera",
+      "24MP front camera",
+      "Vapor chamber cooling system",
+      "Improved battery life"
+    ],
+    "images": [
+      "6xTnuVhNWmeMxeGKc7grcx"
+    ],
+    "sources": [
+      "36IKwUVYv0x5pyyhptCYON"
+    ],
+    "slug": "iphone-17-pro",
+    "startingPrice": 1099,
+    "availability": "discontinued",
+    "launchPriceUsd": 1099,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

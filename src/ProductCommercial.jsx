@@ -1,5 +1,4 @@
 import React from "react";
-import { ContentfulLivePreview } from "@contentful/live-preview";
 import { formatStartingPrice, getAvailabilityLabel, getProductPriceDisplay } from "./productPricing";
 
 export function ProductStartingPrice({
@@ -25,10 +24,9 @@ export function ProductStartingPrice({
       : product?.fields?.currentPriceUsd
         ? "currentPriceUsd"
         : "startingPrice";
-  const fieldProps = entryId ? ContentfulLivePreview.getProps({ entryId, fieldId }) : undefined;
 
   return (
-    <span className={className} {...fieldProps}>
+    <span className={className}>
       {label}
     </span>
   );
@@ -65,13 +63,8 @@ export function ProductAvailabilityBadge({
     return null;
   }
 
-  const fieldProps =
-    entryId && resolvedTone !== "latest" && resolvedTone !== "older-gen"
-      ? ContentfulLivePreview.getProps({ entryId, fieldId: "availability" })
-      : undefined;
-
   return (
-    <span className={`product-availability-badge is-${resolvedTone}`} title={resolvedLabel} {...fieldProps}>
+    <span className={`product-availability-badge is-${resolvedTone}`} title={resolvedLabel}>
       {showDot && <span className="product-status-dot" aria-hidden="true" />}
       {prefix ? <span className="visually-hidden">{prefix}</span> : null}
       {resolvedLabel}

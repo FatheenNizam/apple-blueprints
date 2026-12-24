@@ -1,0 +1,39 @@
+{
+  "id": "3VyH8nVdQQ2O7uQrO2r0mF",
+  "version": 43,
+  "publishedVersion": 42,
+  "createdAt": "2024-07-19T04:03:45.607Z",
+  "updatedAt": "2026-12-21T19:00:26.660Z",
+  "fields": {
+    "productLine": "iMac",
+    "productName": "iMac 24-inch (M3)",
+    "spec": [
+      "M3"
+    ],
+    "status": "released",
+    "announcedDate": "2023-10-30T00:00-04:00",
+    "releasedDate": "2023-11-07T00:00-04:00",
+    "description": "The 24-inch iMac with the M3 chip is up to 2x faster than the previous generation, features a stunning 4.5K Retina display, and comes in seven vibrant colors.",
+    "features": [
+      "Features M3 chip",
+      "Up to 2x faster than the prior generation with M1",
+      "Up to 2.5x faster than the most popular Intel-based 27-inch models",
+      "4x faster than the most powerful Intel-based 21.5-inch model",
+      "Faster wireless connectivity"
+    ],
+    "images": [
+      "5R90v3tLOu68Ffj5LGw5St"
+    ],
+    "sources": [
+      "vCI4qjcTEIwLXe9WhwrL7"
+    ],
+    "slug": "imac-24-inch-m3",
+    "startingPrice": 1299,
+    "availability": "discontinued",
+    "launchPriceUsd": 1299,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2023/10/apple-supercharges-24-inch-imac-with-new-m3-chip/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

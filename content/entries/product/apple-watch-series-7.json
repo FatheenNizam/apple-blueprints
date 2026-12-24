@@ -1,0 +1,36 @@
+{
+  "id": "2JyMGmJtJAU4g9DuIEOLk8",
+  "version": 36,
+  "publishedVersion": 35,
+  "createdAt": "2024-06-30T22:19:54.548Z",
+  "updatedAt": "2026-12-21T18:58:22.821Z",
+  "fields": {
+    "productLine": "Apple Watch Series",
+    "productName": "Apple Watch Series 7",
+    "status": "released",
+    "announcedDate": "2021-09-14T00:00-04:00",
+    "releasedDate": "2021-10-15T00:00-04:00",
+    "description": "The new Apple Watch brings larger sizes, new colors, and faster charging, and more.",
+    "features": [
+      "Larger display",
+      "New 41mm and 45mm sizes",
+      "New colors (midnight, starlight, green, blue and red)",
+      "IP6X dust and water resistance",
+      "Faster charging"
+    ],
+    "images": [
+      "3CVa1A3mZuHs33GuevSisp"
+    ],
+    "sources": [
+      "2QYgDxGK5afcvEmQEOq8ks"
+    ],
+    "slug": "apple-watch-series-7",
+    "startingPrice": 399,
+    "availability": "discontinued",
+    "launchPriceUsd": 399,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2021/09/apple-reveals-apple-watch-series-7-featuring-the-largest-most-advanced-display/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

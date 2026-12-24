@@ -1,0 +1,38 @@
+{
+  "id": "464XrYjNMOIE7nXleQ3f7j",
+  "version": 31,
+  "publishedVersion": 30,
+  "createdAt": "2024-07-15T02:09:30.715Z",
+  "updatedAt": "2026-12-21T18:58:28.776Z",
+  "fields": {
+    "productLine": "Apple Watch Ultra",
+    "productName": "Apple Watch Ultra (1st generation)",
+    "generation": 1,
+    "status": "released",
+    "announcedDate": "2022-09-07T00:00-04:00",
+    "releasedDate": "2022-09-23T00:00-04:00",
+    "description": "Apple Watch Ultra features a new design with a 49mm titanium case, a bright sapphire display, and the longest battery life yet, up to 36 hours on normal use and up to 60 hours in low-power mode.",
+    "features": [
+      "New design with a 49mm titanium case and flat sapphire crystal display",
+      "Larger and brighter display",
+      "Customizable Action button for quick access to features",
+      "Improved battery life, up to 36 hours normal use and up to 60 hours in low-power mode",
+      "Wayfinder watch face with built-in compass and space for up to eight complications",
+      "Three new bands: Trail Loop, Alpine Loop, and Ocean Band"
+    ],
+    "images": [
+      "3WdEY2yhGNr6Y12mXp8bLi"
+    ],
+    "sources": [
+      "6mg0ewD8qFJ7Sni66xV5dq"
+    ],
+    "slug": "apple-watch-ultra",
+    "startingPrice": 799,
+    "availability": "discontinued",
+    "launchPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/09/introducing-apple-watch-ultra/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

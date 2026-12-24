@@ -1,0 +1,40 @@
+{
+  "id": "1bYgd1OoQgar3jczexxSgm",
+  "version": 28,
+  "publishedVersion": 27,
+  "createdAt": "2024-07-26T01:29:45.408Z",
+  "updatedAt": "2026-12-21T19:00:46.914Z",
+  "fields": {
+    "productLine": "iPad Air",
+    "productName": "iPad Air 13-inch (M2)",
+    "spec": [
+      "M2"
+    ],
+    "status": "released",
+    "announcedDate": "2024-05-07T00:00-04:00",
+    "releasedDate": "2024-05-15T00:00-04:00",
+    "description": "The redesigned 11-inch and new 13-inch iPad Air with the M2 chip offer faster performance, a better camera for video calls, Apple Pencil and Magic Keyboard support, 5G connectivity, and new colors.",
+    "features": [
+      "New 13-inch model",
+      "M2 chip offering a faster CPU, GPU, and Neural Engine",
+      "Front-facing camera is now located along the landscape edge",
+      "Faster Wi-Fi and cellular models with 5G connectivity",
+      "Supports Apple Pencil Pro and Apple Pencil (USB-C)",
+      "New blue and purple colors, in addition to starlight and space gray"
+    ],
+    "images": [
+      "56YvrVxl4YG0626SgONMtj"
+    ],
+    "sources": [
+      "7khpOhgzJ9fikZoQlR2ubN"
+    ],
+    "slug": "ipad-air-13-inch-m2",
+    "startingPrice": 799,
+    "availability": "discontinued",
+    "launchPriceUsd": 799,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/05/apple-unveils-the-redesigned-11-inch-and-all-new-13-inch-ipad-air-with-m2/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

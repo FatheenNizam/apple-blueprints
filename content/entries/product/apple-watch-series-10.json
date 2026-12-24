@@ -1,0 +1,37 @@
+{
+  "id": "3LxlKDeEMiClfT5l7ZVo9q",
+  "version": 45,
+  "publishedVersion": 44,
+  "createdAt": "2024-08-25T21:01:59.766Z",
+  "updatedAt": "2026-12-21T18:58:15.364Z",
+  "fields": {
+    "productLine": "Apple Watch Series",
+    "productName": "Apple Watch Series 10",
+    "status": "released",
+    "announcedDate": "2024-09-09T00:00-04:00",
+    "releasedDate": "2024-09-20T00:00-04:00",
+    "description": "The Apple Watch Series 10 features Apple’s thinnest Apple Watch design yet, with a larger wide-angle OLED display, faster charging, and improved health and fitness tracking capabilities.",
+    "features": [
+      "Thinner and lighter design",
+      "Larger wide-angle OLED display",
+      "Available in 42mm and 46mm sizes",
+      "Faster charging",
+      "S10 SiP chip",
+      "Enhanced sleep apnea detection support"
+    ],
+    "images": [
+      "peZZLfAJTpX74Pd26iMIS"
+    ],
+    "sources": [
+      "3UQhYUyaG1ZucWT2jXwn0w"
+    ],
+    "slug": "apple-watch-series-10",
+    "startingPrice": 399,
+    "availability": "discontinued",
+    "launchPriceUsd": 399,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2024/09/introducing-apple-watch-series-10/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

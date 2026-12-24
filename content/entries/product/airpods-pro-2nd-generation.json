@@ -1,0 +1,38 @@
+{
+  "id": "7GSuN3B2Ka64Eyw3Piaqcx",
+  "version": 41,
+  "publishedVersion": 40,
+  "createdAt": "2024-07-15T02:34:38.045Z",
+  "updatedAt": "2026-12-21T18:57:46.669Z",
+  "fields": {
+    "productLine": "AirPods Pro",
+    "productName": "AirPods Pro (2nd generation)",
+    "generation": 2,
+    "status": "released",
+    "announcedDate": "2022-09-07T00:00-04:00",
+    "releasedDate": "2022-09-23T00:00-04:00",
+    "description": "AirPods Pro (2nd generation) have the H2 chip, better noise cancellation and Transparency, improved Spatial Audio, stem touch controls, longer battery life, a redesigned case, and an extra ear tip.",
+    "features": [
+      "H2 chip for enhanced audio performance",
+      "Upgraded Active Noise Cancellation and Transparency mode",
+      "Improved Spatial Audio for a more immersive experience",
+      "Touch controls on the stem for media playback and volume adjustments",
+      "Longer battery life",
+      "Redesigned charging case"
+    ],
+    "images": [
+      "1VNCBPWHpYcZW2iP4Hr196"
+    ],
+    "sources": [
+      "4XETrPfFjWqpJWDKkbzbwS"
+    ],
+    "slug": "airpods-pro-2nd-generation",
+    "startingPrice": 249,
+    "availability": "discontinued",
+    "launchPriceUsd": 249,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2022/09/apple-announces-the-next-generation-of-airpods-pro/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

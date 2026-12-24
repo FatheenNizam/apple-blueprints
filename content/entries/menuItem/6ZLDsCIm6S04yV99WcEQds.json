@@ -1,0 +1,12 @@
+{
+  "id": "6ZLDsCIm6S04yV99WcEQds",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-23T01:46:21.888Z",
+  "updatedAt": "2026-12-23T01:46:35.211Z",
+  "fields": {
+    "title": "Buyer's Guide",
+    "url": "/buyers-guide",
+    "showInMenu": true
+  }
+}

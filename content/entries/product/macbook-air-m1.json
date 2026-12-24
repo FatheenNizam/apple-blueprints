@@ -1,0 +1,40 @@
+{
+  "id": "3AKrKlHwWyjgKn577sDHTD",
+  "version": 47,
+  "publishedVersion": 46,
+  "createdAt": "2024-06-30T21:18:36.874Z",
+  "updatedAt": "2026-12-21T18:59:30.021Z",
+  "fields": {
+    "productLine": "MacBook Air",
+    "productName": "MacBook Air (M1)",
+    "spec": [
+      "M1"
+    ],
+    "status": "released",
+    "announcedDate": "2020-11-10T00:00-04:00",
+    "releasedDate": "2020-11-17T00:00-04:00",
+    "description": "This update brings Apple's new M1 chip and performance upgrades to MacBook Air.",
+    "features": [
+      "Apple-designed M1 chip with 8‑core CPU and 8‑core GPU",
+      "Fanless design",
+      "Up to 3.5x faster CPU, up to 5x faster graphics, and up to 2x faster SSD",
+      "13-inch Retina display with True Tone and P3 wide color gamut support",
+      "Up to 18 hours of battery life",
+      "Magic Keyboard, Force Touch trackpad, and Touch ID"
+    ],
+    "images": [
+      "1vUNmLtKx707yhbJuqxk1v"
+    ],
+    "sources": [
+      "4oxTfe6F3W6kP9cFvZmcUP"
+    ],
+    "slug": "macbook-air-m1",
+    "startingPrice": 999,
+    "availability": "discontinued",
+    "launchPriceUsd": 999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/11/introducing-the-next-generation-of-mac/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}

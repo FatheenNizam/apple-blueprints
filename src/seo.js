@@ -234,7 +234,9 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       trimMetaDescription(product?.fields?.description) ||
       `${name} release status, rumors, and details on Apple Blueprints.`;
     const canonicalUrl = `${SITE_ORIGIN}/product/${slug}`;
-    const productImageUrl = getProductImageUrl(product);
+    const productImage = getProductImageUrl(product);
+    // Sharing and search previews need a full address.
+    const productImageUrl = productImage.startsWith("/") ? `${SITE_ORIGIN}${productImage}` : productImage;
     const imageUrl = productImageUrl || DEFAULT_OG_IMAGE;
     const jsonLd = product
       ? [

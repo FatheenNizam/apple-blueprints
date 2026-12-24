@@ -1,0 +1,30 @@
+{
+  "id": "1evLEWBLApcNGF78Ly5zQH",
+  "version": 11,
+  "publishedVersion": 10,
+  "createdAt": "2026-12-20T06:42:15.740Z",
+  "updatedAt": "2026-12-20T09:29:25.587Z",
+  "fields": {
+    "productLine": "iPhone",
+    "productName": "iPhone 18",
+    "status": "rumored",
+    "rumoredDate": "2026-12-18T00:00-04:00",
+    "releasedDate": "2027-03-15T00:00-04:00",
+    "description": "The iPhone 18 is rumored to launch in early 2027 with the A20 chip, 9GB of RAM, longer battery life, and a refined rear camera design.",
+    "features": [
+      "A20 chip",
+      "9GB of RAM",
+      "Longer battery life",
+      "Redesigned rear module rumored to eliminate the camera bump",
+      "Expected early 2027 launch window"
+    ],
+    "images": [
+      "4EOkk7GC773ACvRMlFeymu"
+    ],
+    "sources": [
+      "7eZcAeZCSvY96P079YcVCF",
+      "43Dn1luXwmqRV13e1mMyGe"
+    ],
+    "slug": "iphone-18"
+  }
+}

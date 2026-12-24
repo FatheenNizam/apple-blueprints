@@ -1,0 +1,36 @@
+{
+  "id": "3pCOxzNrKi3dA3BRGr4rcY",
+  "version": 43,
+  "publishedVersion": 42,
+  "createdAt": "2024-06-30T18:37:09.418Z",
+  "updatedAt": "2026-12-21T18:59:15.763Z",
+  "fields": {
+    "productLine": "MacBook Air",
+    "productName": "MacBook Air",
+    "status": "released",
+    "announcedDate": "2020-03-18T00:00-04:00",
+    "releasedDate": "2020-03-24T00:00-04:00",
+    "description": "Apple refreshed the MacBook Air with a few spec bumps and new keyboard.",
+    "features": [
+      "Twice the storage",
+      "Lower price",
+      "Up to two times faster CPU performance",
+      "Up to 80 percent faster graphics performance",
+      "Scissor mechanism keyboard"
+    ],
+    "images": [
+      "5S9a6U3k67mA1FZ7Um1vXR"
+    ],
+    "sources": [
+      "5rZMnycfhtp7D7WCg40Kyg"
+    ],
+    "slug": "macbook-air",
+    "startingPrice": 999,
+    "availability": "discontinued",
+    "launchPriceUsd": 999,
+    "priceCurrency": "USD",
+    "priceBasis": "historical-launch",
+    "launchPriceSourceUrl": "https://www.apple.com/newsroom/2020/03/new-macbook-air-has-more-to-love-and-is-now-just-999/",
+    "priceVerifiedAt": "2026-12-21T18:57:30Z"
+  }
+}
