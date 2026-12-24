@@ -10,9 +10,14 @@ export function Modal({ onDismiss, children }) {
 
   useLayoutEffect(() => {
     const parentNode = document.querySelector("#modal");
-    parentNode.appendChild(element.current);
+    const layer = element.current;
+    parentNode.appendChild(layer);
+    parentNode.classList.add("is-open");
 
-    return () => element.current.remove();
+    return () => {
+      layer.remove();
+      if (!parentNode.childElementCount) parentNode.classList.remove("is-open");
+    };
   }, []);
 
   return createPortal(
