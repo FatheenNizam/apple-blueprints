@@ -15,11 +15,11 @@ export function ThemeSwitch() {
         const Icon = ICONS[value];
 
         return (
-          <label key={value}>
+          <label key={value} title={label}>
             <input type="radio" name="theme" value={value} checked={theme === value} onChange={() => setTheme(value)} />
             <span>
-              <Icon aria-hidden="true" size={16} />
-              {label}
+              <Icon aria-hidden="true" size={14} />
+              <span className="theme-switch-name">{label}</span>
             </span>
           </label>
         );
