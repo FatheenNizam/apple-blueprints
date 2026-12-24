@@ -5780,3 +5780,34 @@ a:focus-visible .external-link-icon {
     font-size: var(--text-xs);
   }
 }
+
+// One hover for every clickable card: the Explore page's lift, tint and shadow.
+.home-tile,
+.home-categories a,
+.deals-card,
+.related-product-card {
+  transition:
+    background-color var(--transition-time) ease,
+    border-color var(--transition-time) ease,
+    box-shadow var(--transition-time) ease,
+    transform var(--transition-time) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-tile:hover,
+  .home-categories a:hover,
+  .deals-card:hover,
+  .related-product-card:hover {
+    @include subtle-surface-hover;
+    text-decoration: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tile:hover,
+  .home-categories a:hover,
+  .deals-card:hover,
+  .related-product-card:hover {
+    transform: none;
+  }
+}
