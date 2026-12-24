@@ -7,8 +7,10 @@ const ICONS = { auto: Monitor, light: Sun, dark: Moon };
 export function ThemeSwitch() {
   const theme = useTheme();
 
+  const index = THEMES.findIndex(([value]) => value === theme);
+
   return (
-    <div className="theme-switch" role="radiogroup" aria-label="Color theme">
+    <div className="theme-switch" role="radiogroup" aria-label="Color theme" style={{ "--theme-index": index }}>
       {THEMES.map(([value, label]) => {
         const Icon = ICONS[value];
 

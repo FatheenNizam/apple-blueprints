@@ -5896,9 +5896,33 @@ a:focus-visible .external-link-icon {
 
 // Auto / Light / Dark switch in the footer. Same pill style as the category filters.
 .theme-switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  --segment-inset: 3px;
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  width: min(100%, 300px);
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 6px;
+  padding: var(--segment-inset);
+  border: 1px solid var(--control-border);
+  border-radius: 9999px;
+  background: var(--month-card-bg);
+
+  // The highlight that slides to the chosen option.
+  &::before {
+    content: "";
+    box-sizing: border-box;
+    position: absolute;
+    top: var(--segment-inset);
+    bottom: var(--segment-inset);
+    left: var(--segment-inset);
+    width: calc((100% - 2 * var(--segment-inset)) / 3);
+    border: 1px solid var(--apple-system-blue);
+    border-radius: 9999px;
+    background: var(--control-selected-bg);
+    transform: translateX(calc(var(--theme-index, 0) * 100%));
+    transition: transform 0.25s ease;
+  }
 
   label {
     display: flex;
@@ -5917,35 +5941,36 @@ a:focus-visible .external-link-icon {
   span {
     box-sizing: border-box;
     display: inline-flex;
+    flex: 1;
     align-items: center;
-    min-height: 36px;
-    padding: 7px 12px;
+    justify-content: center;
+    min-height: 34px;
+    padding: 6px 14px;
     gap: 6px;
-    border: 1px solid var(--control-border);
     border-radius: 9999px;
-    background: var(--month-card-bg);
     color: var(--text-secondary);
     font-size: var(--text-xs);
-    transition:
-      background-color var(--transition-time) ease,
-      border-color var(--transition-time) ease,
-      color var(--transition-time) ease;
+    transition: color var(--transition-time) ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
     input:not(:checked):hover + span {
-      @include subtle-control-hover;
+      color: var(--text-primary);
     }
   }
 
   input:checked + span {
-    border-color: var(--apple-system-blue);
-    background-color: var(--control-selected-bg);
     color: var(--apple-system-blue);
   }
 
   input:focus-visible + span {
     outline: 2px solid var(--focus-color);
-    outline-offset: 2px;
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
   }
 }
