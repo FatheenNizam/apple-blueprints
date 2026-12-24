@@ -1,4 +1,5 @@
 import React, { useContext, useMemo } from "react";
+import { ChevronRight } from "lucide-react";
 import { VerdictIcon } from "./VerdictIcon";
 import { Link, useLocation } from "react-router-dom";
 import { getProductDetailPath } from "./catalogView";
@@ -49,12 +50,41 @@ export function ReleaseCycleSection({ product }) {
 
       {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={isOutlook ? "upcoming" : cycle.verdict} />}
 
+      {summary.upcoming && <NextUp upcoming={summary.upcoming} />}
+
       {summary.text && (
         <p className="release-cycle-summary">
           <CycleSummary summary={summary} />
         </p>
       )}
     </section>
+  );
+}
+
+function NextUp({ upcoming }) {
+  const location = useLocation();
+  const { products, statusLabel, dateLabel } = upcoming;
+
+  return (
+    <div className="next-up">
+      <p className="next-up-label">
+        <strong>Next up</strong> · {[statusLabel, dateLabel].filter(Boolean).join(" ")}
+      </p>
+      <ul>
+        {products.map((item) => (
+          <li key={item.slug || item.name}>
+            {item.slug ? (
+              <Link to={getProductDetailPath(item.slug, location.pathname)}>
+                <span>{item.name}</span>
+                <ChevronRight aria-hidden="true" />
+              </Link>
+            ) : (
+              <span className="next-up-name">{item.name}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

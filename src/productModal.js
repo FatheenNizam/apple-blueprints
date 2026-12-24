@@ -397,8 +397,15 @@ export function buildBuyerGuideSummary(cycle, product) {
   if (age) {
     sentences.push(cycleLabel && cycle?.verdict !== "discontinued" ? `Came out ${age}, and this line ${cycleLabel}.` : `Came out ${age}.`);
   }
-  if (cycle?.summary?.text) {
-    sentences.push(cycle.summary.text);
+  // The next model gets its own row, so the paragraph only explains the verdict.
+  const upcoming = cycle?.summary?.upcoming ?? null;
+  const reason = upcoming ? cycle.summary.reasonText : cycle?.summary?.text;
+  if (reason) {
+    sentences.push(reason);
+  }
+
+  if (upcoming) {
+    return { text: sentences.join(" "), linkProduct: null, linkLabel: null, upcoming };
   }
 
   return {
