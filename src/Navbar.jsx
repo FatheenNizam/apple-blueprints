@@ -19,6 +19,7 @@ import { ProductFiltersContext } from "./ProductFiltersContext";
 import { SiteContentContext } from "./SiteContentContext";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
+import { darkSourceMedia, useTheme } from "./theme";
 import { PageLocationContext } from "./PageLocationContext";
 
 const DESKTOP_NAV_QUERY = "(min-width: 1024px)";
@@ -117,6 +118,7 @@ export function NavItemIcon({ url }) {
 }
 
 export function Navbar() {
+  const theme = useTheme();
   const siteContentData = useContext(SiteContentContext);
   const filters = useContext(ProductFiltersContext);
   const currentLocation = useLocation();
@@ -248,13 +250,13 @@ export function Navbar() {
               onClick={handleBrandClick}
             >
               <picture>
-                <source srcSet={logoDark} media="(prefers-color-scheme: dark)" />
+                <source srcSet={logoDark} media={darkSourceMedia(theme)} />
                 <img
                   className="navbar-logo"
                   src={logoLight}
                   alt="Apple Blueprints"
-                  width="857"
-                  height="160"
+                  width="600"
+                  height="112"
                   decoding="async"
                 />
               </picture>

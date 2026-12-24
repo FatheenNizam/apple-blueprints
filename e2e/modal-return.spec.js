@@ -10,8 +10,12 @@ async function openAndClose(page, link, how = "button") {
     window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 200, behavior: "instant" }),
   );
   const url = page.url();
-  const scroll = await page.evaluate(() => window.scrollY);
+  // Read the position at the moment of the click: click() may scroll first if the link is still moving.
+  await page.evaluate(() =>
+    window.addEventListener("click", () => (window.__scrollAtClick = window.scrollY), { capture: true, once: true }),
+  );
   await link.click();
+  const scroll = await page.evaluate(() => window.__scrollAtClick);
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBe(scroll);

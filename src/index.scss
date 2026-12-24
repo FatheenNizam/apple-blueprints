@@ -12,6 +12,32 @@ $tabletBreakpoint: 1023px;
   font-size: 24px;
 }
 
+// Dark styles apply when the device is dark (Auto), or when the visitor picks Dark.
+// :where() keeps each rule's strength the same as before.
+@mixin dark {
+  @media (prefers-color-scheme: dark) {
+    :where(html:not([data-theme="light"])) {
+      @content;
+    }
+  }
+
+  :where(html[data-theme="dark"]) {
+    @content;
+  }
+}
+
+@mixin dark-root {
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      @content;
+    }
+  }
+
+  :root:where([data-theme="dark"]) {
+    @content;
+  }
+}
+
 .feature-icon {
   width: 18px;
   height: 18px;
@@ -164,70 +190,76 @@ $tabletBreakpoint: 1023px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --apple-system-blue: #5aa8ff;
-    --apple-system-gray: #a0a0a6;
-    --apple-system-green: #30d158;
-    --apple-system-red: #ff453a;
-    --apple-system-yellow: #ffd60a;
-    --apple-system-orange: #ff9f0a;
-    --apple-system-purple: #bf5af2;
-    --apple-system-pink: #ff375f;
-    --apple-system-teal: #64d2ff;
+:root[data-theme="light"] {
+  color-scheme: light;
+}
 
-    --site-bg: #0a1016;
-    --navbar-bg: #0870dc;
-    --navbar-surface: rgba(16, 22, 30, 0.74);
-    --navbar-border-color: rgba(255, 255, 255, 0.14);
-    --navbar-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.32);
-    --navbar-icon-bg: rgba(255, 255, 255, 0.06);
-    --navbar-icon-bg-hover: rgba(255, 255, 255, 0.12);
-    --navbar-icon-border: rgba(255, 255, 255, 0.16);
-    --navbar-icon-color: #f5f5f7;
-    --navbar-link-color: #f5f5f7;
-    --navbar-dropdown-surface: rgba(14, 20, 28, 0.96);
-    --text-primary: rgb(245, 245, 247);
-    --text-secondary: rgb(158, 158, 158);
-    --text-tertiary: rgb(64, 64, 64);
-    --month-card-bg: #12181f;
-    --product-nav-button-bg: rgba(255, 255, 255, 0.2);
-    --product-nav-button-bg-hover: rgba(255, 255, 255, 0.32);
-    --card-hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
-    --released-product-bg-hover: rgba(48, 209, 88, 0.12);
-    --announced-product-bg-hover: rgba(255, 159, 10, 0.12);
-    --rumored-product-bg-hover: rgba(160, 160, 166, 0.14);
-    --product-nav-button-icon-color: rgb(255);
-    --border: #1e242c;
-    --control-border: #6e7782;
-    --counter-bg: rgba(255, 255, 255, 0.05);
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 
-    --released-product-bg: #152a19;
-    --released-product-text-color: #93f5a5;
-    --announced-product-bg: #322213;
-    --announced-product-text-color: #facd6f;
-    --rumored-product-bg: #4d565f;
-    --rumored-product-text-color: #ffffff;
-    --current-badge-bg: #152a19;
-    --current-badge-text: #93f5a5;
-    --current-badge-dot: #93f5a5;
-    --older-gen-badge-bg: #3a2c18;
-    --older-gen-badge-text: #f0c48a;
-    --latest-badge-bg: #152840;
-    --latest-badge-text: #8ec5ff;
-    --discontinued-badge-bg: #343c46;
-    --discontinued-badge-text: #f4f6f8;
+@include dark-root {
+  --apple-system-blue: #5aa8ff;
+  --apple-system-gray: #a0a0a6;
+  --apple-system-green: #30d158;
+  --apple-system-red: #ff453a;
+  --apple-system-yellow: #ffd60a;
+  --apple-system-orange: #ff9f0a;
+  --apple-system-purple: #bf5af2;
+  --apple-system-pink: #ff375f;
+  --apple-system-teal: #64d2ff;
 
-    --link: var(--apple-system-blue);
-    --footer-button-bg: rgba(255, 255, 255, 0.05);
-    --footer-button-bg-hover: rgba(0, 122, 255, 0.05);
-    --footer-button-highlight-hover: var(--apple-system-blue);
-    --footer-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
-    --close-button-bg: rgb(36, 36, 30);
-    --underline: rgb(158, 158, 158);
-    --text-highlight: var(--apple-system-blue);
-    --focus-color: #8ec5ff;
-  }
+  --site-bg: #0a1016;
+  --navbar-bg: #0870dc;
+  --navbar-surface: rgba(16, 22, 30, 0.74);
+  --navbar-border-color: rgba(255, 255, 255, 0.14);
+  --navbar-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.32);
+  --navbar-icon-bg: rgba(255, 255, 255, 0.06);
+  --navbar-icon-bg-hover: rgba(255, 255, 255, 0.12);
+  --navbar-icon-border: rgba(255, 255, 255, 0.16);
+  --navbar-icon-color: #f5f5f7;
+  --navbar-link-color: #f5f5f7;
+  --navbar-dropdown-surface: rgba(14, 20, 28, 0.96);
+  --text-primary: rgb(245, 245, 247);
+  --text-secondary: rgb(158, 158, 158);
+  --text-tertiary: rgb(64, 64, 64);
+  --month-card-bg: #12181f;
+  --product-nav-button-bg: rgba(255, 255, 255, 0.2);
+  --product-nav-button-bg-hover: rgba(255, 255, 255, 0.32);
+  --card-hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
+  --released-product-bg-hover: rgba(48, 209, 88, 0.12);
+  --announced-product-bg-hover: rgba(255, 159, 10, 0.12);
+  --rumored-product-bg-hover: rgba(160, 160, 166, 0.14);
+  --product-nav-button-icon-color: rgb(255);
+  --border: #1e242c;
+  --control-border: #6e7782;
+  --counter-bg: rgba(255, 255, 255, 0.05);
+
+  --released-product-bg: #152a19;
+  --released-product-text-color: #93f5a5;
+  --announced-product-bg: #322213;
+  --announced-product-text-color: #facd6f;
+  --rumored-product-bg: #4d565f;
+  --rumored-product-text-color: #ffffff;
+  --current-badge-bg: #152a19;
+  --current-badge-text: #93f5a5;
+  --current-badge-dot: #93f5a5;
+  --older-gen-badge-bg: #3a2c18;
+  --older-gen-badge-text: #f0c48a;
+  --latest-badge-bg: #152840;
+  --latest-badge-text: #8ec5ff;
+  --discontinued-badge-bg: #343c46;
+  --discontinued-badge-text: #f4f6f8;
+
+  --link: var(--apple-system-blue);
+  --footer-button-bg: rgba(255, 255, 255, 0.05);
+  --footer-button-bg-hover: rgba(0, 122, 255, 0.05);
+  --footer-button-highlight-hover: var(--apple-system-blue);
+  --footer-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
+  --close-button-bg: rgb(36, 36, 30);
+  --underline: rgb(158, 158, 158);
+  --text-highlight: var(--apple-system-blue);
+  --focus-color: #8ec5ff;
 }
 
 html {
@@ -356,7 +388,7 @@ body::before {
   pointer-events: none;
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   body::before {
     background:
       linear-gradient(rgba(255, 255, 255, var(--grid-opacity)) 1px, transparent 1px) 0 0 / 10px 10px,
@@ -1208,7 +1240,7 @@ body::before {
   -webkit-backdrop-filter: saturate(180%) blur(var(--blur-value));
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .year-jump-sticky.is-stuck {
     background-color: color-mix(in srgb, var(--site-bg) 72%, transparent);
     box-shadow:
@@ -2040,7 +2072,7 @@ body::before {
   color: #b42318;
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .release-cycle-verdict.verdict-wait,
   .release-cycle-verdict.verdict-superseded {
     color: var(--apple-system-red);
@@ -2391,7 +2423,7 @@ body::before {
   }
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .release-cycle {
     background-color: rgba(255, 255, 255, 0.04);
   }
@@ -2583,7 +2615,7 @@ body::before {
     0 8px 20px rgba(15, 23, 32, 0.05);
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .search-filter-toolbar.is-buy-guide .product-search-input,
   .search-filter-toolbar.is-buy-guide .filters-toggle-button {
     border-color: var(--control-border);
@@ -2862,7 +2894,7 @@ body::before {
   height: 4px;
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .verdict-pill.verdict-wait,
   .verdict-pill.verdict-superseded {
     background-color: rgba(255, 69, 58, 0.16);
@@ -3546,7 +3578,7 @@ td {
   }
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .catalog-skeleton-card {
     background:
       linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent) 0 0 / 200% 100%,
@@ -3625,7 +3657,7 @@ td {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .not-found-link {
     color: #0a1016;
   }
@@ -5054,7 +5086,7 @@ a:focus-visible .external-link-icon {
   }
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .deals-cta {
     color: #0a1016;
   }
@@ -5081,7 +5113,7 @@ a:focus-visible .external-link-icon {
   filter: brightness(1.08);
 }
 
-@media (prefers-color-scheme: dark) {
+@include dark {
   .product-hero-action.is-amazon,
   .product-hero-action.is-amazon:hover,
   .product-hero-action.is-amazon:focus-visible {
@@ -5859,5 +5891,102 @@ a:focus-visible .external-link-icon {
   .deals-card:hover,
   .related-product-card:hover {
     transform: none;
+  }
+}
+
+// Auto / Light / Dark switch in the footer. Border matches the Back to top button.
+.theme-switch {
+  --segment-inset: 2px;
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  width: min(100%, 222px);
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 4px;
+  padding: var(--segment-inset);
+  border: 1px solid var(--navbar-icon-border);
+  border-radius: var(--border-radius-navbar);
+  background: var(--navbar-icon-bg);
+
+  // The highlight that slides to the chosen option.
+  &::before {
+    content: "";
+    box-sizing: border-box;
+    position: absolute;
+    top: var(--segment-inset);
+    bottom: var(--segment-inset);
+    left: var(--segment-inset);
+    width: calc((100% - 2 * var(--segment-inset)) / 3);
+    border-radius: calc(var(--border-radius-navbar) - var(--segment-inset));
+    background: var(--control-selected-bg);
+    transform: translateX(calc(var(--theme-index, 0) * 100%));
+    transition: transform 0.25s ease;
+  }
+
+  label {
+    display: flex;
+    position: relative;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  input + span {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    gap: 5px;
+    font-size: var(--text-xs);
+    border-radius: calc(var(--border-radius-navbar) - var(--segment-inset));
+    color: var(--text-secondary);
+    transition: color var(--transition-time) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    input:not(:checked):hover + span {
+      color: var(--text-primary);
+    }
+  }
+
+  input:checked + span {
+    color: var(--apple-system-blue);
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+// Images that are still on their way (see eagerImages.js).
+img.is-loading {
+  border-radius: 8px;
+  background-color: color-mix(in srgb, currentcolor 6%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  img.is-loaded {
+    animation: image-fade-in 0.25s ease-out;
+  }
+}
+
+@keyframes image-fade-in {
+  from {
+    opacity: 0;
   }
 }
