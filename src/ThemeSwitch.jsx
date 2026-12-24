@@ -1,18 +1,27 @@
 import React from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { setTheme, THEMES, useTheme } from "./theme";
+
+const ICONS = { auto: Monitor, light: Sun, dark: Moon };
 
 export function ThemeSwitch() {
   const theme = useTheme();
 
   return (
-    <fieldset className="theme-switch">
-      <legend className="visually-hidden">Color theme</legend>
-      {THEMES.map(([value, label]) => (
-        <label key={value}>
-          <input type="radio" name="theme" value={value} checked={theme === value} onChange={() => setTheme(value)} />
-          <span>{label}</span>
-        </label>
-      ))}
-    </fieldset>
+    <div className="theme-switch" role="radiogroup" aria-label="Color theme">
+      {THEMES.map(([value, label]) => {
+        const Icon = ICONS[value];
+
+        return (
+          <label key={value}>
+            <input type="radio" name="theme" value={value} checked={theme === value} onChange={() => setTheme(value)} />
+            <span>
+              <Icon aria-hidden="true" size={16} />
+              {label}
+            </span>
+          </label>
+        );
+      })}
+    </div>
   );
 }

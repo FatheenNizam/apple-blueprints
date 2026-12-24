@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 export const THEMES = [
+  ["auto", "Auto"],
   ["light", "Light"],
   ["dark", "Dark"],
-  ["auto", "Auto"],
 ];
 
 const KEY = "theme";

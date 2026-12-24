@@ -5894,14 +5894,11 @@ a:focus-visible .external-link-icon {
   }
 }
 
-// Light / Dark / Auto switch in the footer.
+// Auto / Light / Dark switch in the footer. Same pill style as the category filters.
 .theme-switch {
-  display: inline-flex;
-  align-self: flex-start;
-  margin: 0;
-  padding: 2px;
-  border: 1px solid var(--link);
-  border-radius: 999px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 
   label {
     display: flex;
@@ -5918,18 +5915,33 @@ a:focus-visible .external-link-icon {
   }
 
   span {
-    display: flex;
+    box-sizing: border-box;
+    display: inline-flex;
     align-items: center;
-    min-height: 30px;
-    padding: 0 14px;
-    border-radius: 999px;
-    color: var(--link);
+    min-height: 36px;
+    padding: 7px 12px;
+    gap: 6px;
+    border: 1px solid var(--control-border);
+    border-radius: 9999px;
+    background: var(--month-card-bg);
+    color: var(--text-secondary);
     font-size: var(--text-xs);
+    transition:
+      background-color var(--transition-time) ease,
+      border-color var(--transition-time) ease,
+      color var(--transition-time) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    input:not(:checked):hover + span {
+      @include subtle-control-hover;
+    }
   }
 
   input:checked + span {
-    background: #0071e3;
-    color: #fff;
+    border-color: var(--apple-system-blue);
+    background-color: var(--control-selected-bg);
+    color: var(--apple-system-blue);
   }
 
   input:focus-visible + span {
