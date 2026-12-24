@@ -3405,8 +3405,10 @@ td {
   outline-offset: 2px;
 }
 
+// Keeps the footer below the fold while products load, so the page does not jump.
 #main-content {
-  min-height: calc(100vh - var(--navbar-height) - 220px);
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
 #main-content:focus {
