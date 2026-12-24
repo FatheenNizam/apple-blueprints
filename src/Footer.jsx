@@ -8,6 +8,8 @@ import { AMAZON_CONTENT_NOTICE, AMAZON_PRICE_NOTICE, AMAZON_STATEMENT } from "./
 import { ExternalLinkIcon } from "./ExternalLinkIcon";
 import { getMenuItems } from "./menuItems";
 import { SiteContentContext } from "./SiteContentContext";
+import { darkSourceMedia, useTheme } from "./theme";
+import { ThemeSwitch } from "./ThemeSwitch";
 import logoDark from "./resources/images/logo-dark.png";
 import logoLight from "./resources/images/logo-light.png";
 
@@ -20,9 +22,11 @@ function prefersReducedMotion() {
 }
 
 function BrandLogo() {
+  const theme = useTheme();
+
   return (
     <picture>
-      <source srcSet={logoDark} media="(prefers-color-scheme: dark)" />
+      <source srcSet={logoDark} media={darkSourceMedia(theme)} />
       <img className="footer-logo" src={logoLight} alt="Apple Blueprints" width="857" height="160" decoding="async" />
     </picture>
   );
@@ -116,6 +120,7 @@ export function Footer({ lastUpdated }) {
       </div>
 
       <div className="footer-legal" id="disclaimers">
+        <ThemeSwitch />
         <p className="footer-disclaimer">{DISCLAIMER}</p>
         <p className="footer-disclaimer">
           {AMAZON_STATEMENT} Other store links do not currently earn us a commission. Deal order never uses commission.
