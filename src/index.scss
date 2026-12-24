@@ -5894,7 +5894,7 @@ a:focus-visible .external-link-icon {
   }
 }
 
-// Auto / Light / Dark switch in the footer. Same pill style as the category filters.
+// Auto / Light / Dark switch in the footer. Border matches the Back to top button.
 .theme-switch {
   --segment-inset: 2px;
   box-sizing: border-box;
@@ -5970,5 +5970,23 @@ a:focus-visible .external-link-icon {
     &::before {
       transition: none;
     }
+  }
+}
+
+// Images that are still on their way (see eagerImages.js).
+img.is-loading {
+  border-radius: 8px;
+  background-color: color-mix(in srgb, currentcolor 6%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  img.is-loaded {
+    animation: image-fade-in 0.25s ease-out;
+  }
+}
+
+@keyframes image-fade-in {
+  from {
+    opacity: 0;
   }
 }

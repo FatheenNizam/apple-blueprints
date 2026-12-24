@@ -98,8 +98,8 @@ for (const viewport of viewports) {
         const logo = page.locator(".navbar-logo");
         await expect(logo).toBeVisible();
         await expect(logo).toHaveAttribute("alt", "Apple Blueprints");
-        await expect(logo).toHaveAttribute("width", "857");
-        await expect(logo).toHaveAttribute("height", "160");
+        await expect(logo).toHaveAttribute("width", "600");
+        await expect(logo).toHaveAttribute("height", "112");
         await expect(page.getByRole("heading", { level: 1, name: "Apple Blueprints" })).toBeVisible();
         const currentSrc = await logo.evaluate((image) => image.currentSrc);
         expect(currentSrc).toContain(colorScheme === "dark" ? "logo-dark" : "logo-light");
