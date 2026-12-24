@@ -158,11 +158,13 @@ function SectionHeading({ id, title, to, linkLabel, children }) {
   return (
     <div className="home-section-heading">
       <h2 id={id}>{title}</h2>
-      {to && (
+      {(to || children) && (
         <div className="home-section-actions">
-          <Link className="home-section-link" to={to}>
-            {linkLabel}
-          </Link>
+          {to && (
+            <Link className="home-section-link" to={to}>
+              {linkLabel}
+            </Link>
+          )}
           {children}
         </div>
       )}
@@ -198,7 +200,7 @@ function PickSection({ id, title, intro, help, cycles, products }) {
 }
 
 // A side-scrolling list: swipe, trackpad, Tab or the arrow buttons. It never moves by itself.
-function ProductRow({ id, title, to, linkLabel, intro, help, children }) {
+export function ProductRow({ id, title, to, linkLabel, intro, help, children }) {
   const listRef = useRef(null);
   const [edges, setEdges] = useState({ scrollable: false, atStart: true, atEnd: true });
   const count = React.Children.count(children);
@@ -268,7 +270,7 @@ function ProductRow({ id, title, to, linkLabel, intro, help, children }) {
           </div>
         )}
       </SectionHeading>
-      <p className="home-intro">{intro}</p>
+      {intro && <p className="home-intro">{intro}</p>}
       <ul id={listId} ref={listRef} className="home-row" onFocus={showFocused}>
         {children}
       </ul>

@@ -1,17 +1,11 @@
 import { getProductReleaseCycle } from "./releaseCycle.js";
 import { getProductCategoryId } from "./exploreCatalog.js";
+import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
 
 export const DEALS_HEADING = "Deals";
 export const DEALS_INTRO =
   "See verified Apple deals with the current price, the original price, and whether now is a good time to buy.";
 export const DEALS_PATH = "/deals";
-
-export const DEAL_TABS = [
-  { id: "featured", label: "Featured" },
-  { id: "latest", label: "Latest" },
-  { id: "best-discounts", label: "Best Discounts" },
-  { id: "all", label: "All Deals" },
-];
 
 export const DEAL_CONDITIONS = [
   { id: "new", label: "New" },
@@ -48,7 +42,7 @@ export const BUY_GUIDE_SCORES = {
 
 export function createDefaultDealFilters() {
   return {
-    tab: "featured",
+    query: "",
     category: "",
     retailer: "",
     condition: "",
@@ -61,8 +55,11 @@ export function createDefaultDealFilters() {
 export function parseDealSearchParams(search = "") {
   const params = new URLSearchParams(String(search).startsWith("?") ? String(search).slice(1) : search);
   const defaults = createDefaultDealFilters();
-  const tab = DEAL_TABS.some((item) => item.id === params.get("tab")) ? params.get("tab") : defaults.tab;
-  const sort = DEAL_SORTS.some((item) => item.id === params.get("sort")) ? params.get("sort") : defaults.sort;
+  // Links saved from the old view tabs keep their ordering.
+  const legacySort = { latest: "verified", "best-discounts": "savings-percent" }[params.get("tab")];
+  const sort = DEAL_SORTS.some((item) => item.id === params.get("sort"))
+    ? params.get("sort")
+    : legacySort ?? defaults.sort;
   const priceRange = DEAL_PRICE_RANGES.some((item) => item.id === params.get("price"))
     ? params.get("price")
     : defaults.priceRange;
@@ -72,7 +69,7 @@ export function parseDealSearchParams(search = "") {
   const region = params.get("region") === "CA" ? "CA" : "US";
 
   return {
-    tab,
+    query: params.get("q") || "",
     category: params.get("category") || "",
     retailer: params.get("retailer") || "",
     condition,
@@ -85,7 +82,7 @@ export function parseDealSearchParams(search = "") {
 export function serializeDealSearchParams(filters) {
   const defaults = createDefaultDealFilters();
   const params = new URLSearchParams();
-  if (filters.tab && filters.tab !== defaults.tab) params.set("tab", filters.tab);
+  if (filters.query) params.set("q", filters.query);
   if (filters.category) params.set("category", filters.category);
   if (filters.retailer) params.set("retailer", filters.retailer);
   if (filters.condition) params.set("condition", filters.condition);
@@ -277,11 +274,12 @@ export function getDealRelevanceScore(deal, cycle) {
   return savingsAmount * 0.35 + savingsPercent * 8 + guideScore;
 }
 
-function matchesTab(deal, tab) {
-  if (tab === "featured") {
-    return Boolean(deal.featured);
-  }
-  return true;
+export function matchesDealQuery(product, deal, query) {
+  const tokens = String(query || "").trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+  const haystack = `${product?.fields?.productName || ""} ${deal?.configuration?.summary || ""}`.toLowerCase();
+  const words = getFuzzySearchWords(product);
+  return tokens.every((token) => tokenMatchesHaystack(token, haystack, words));
 }
 
 export function filterDeals(deals, filters, { productsBySlug, cycleIndex } = {}) {
@@ -292,12 +290,6 @@ export function filterDeals(deals, filters, { productsBySlug, cycleIndex } = {})
       return false;
     }
     if (filters.region && deal.region !== filters.region) {
-      return false;
-    }
-    if (!matchesTab(deal, filters.tab) && filters.tab !== "all" && filters.tab !== "latest" && filters.tab !== "best-discounts") {
-      return false;
-    }
-    if (filters.tab === "featured" && !deal.featured) {
       return false;
     }
     if (filters.retailer && deal.retailerId !== filters.retailer) {
@@ -315,7 +307,7 @@ export function filterDeals(deals, filters, { productsBySlug, cycleIndex } = {})
         return false;
       }
     }
-    return true;
+    return matchesDealQuery(productsBySlug?.get(deal.productSlug), deal, filters.query);
   });
 }
 
@@ -339,9 +331,6 @@ export function sortDeals(deals, sort, { productsBySlug, catalogProducts } = {})
     if (sort === "verified") {
       return String(right.verifiedAt).localeCompare(String(left.verifiedAt));
     }
-    if (sort === "latest") {
-      return String(right.verifiedAt).localeCompare(String(left.verifiedAt));
-    }
 
     const leftScore = getDealRelevanceScore(left, cycleFor(left));
     const rightScore = getDealRelevanceScore(right, cycleFor(right));
@@ -351,14 +340,31 @@ export function sortDeals(deals, sort, { productsBySlug, catalogProducts } = {})
   return items;
 }
 
-export function applyDealTabSort(filters) {
-  if (filters.tab === "latest") {
-    return { ...filters, sort: filters.sort === "relevance" ? "verified" : filters.sort };
+// One card per model, in the order each model first appears. The card leads with the
+// lowest price, or with the biggest saving when the list is sorted by savings.
+export function groupDealsByProduct(sortedDeals, sort) {
+  const groups = new Map();
+  for (const deal of sortedDeals ?? []) {
+    if (!groups.has(deal.productSlug)) groups.set(deal.productSlug, []);
+    groups.get(deal.productSlug).push(deal);
   }
-  if (filters.tab === "best-discounts") {
-    return { ...filters, sort: filters.sort === "relevance" ? "savings-percent" : filters.sort };
-  }
-  return filters;
+  return [...groups].map(([productSlug, deals]) => {
+    const options = [...deals].sort((left, right) => left.currentPrice - right.currentPrice);
+    const lead = sort === "savings-amount" || sort === "savings-percent" ? deals[0] : options[0];
+    const fromPrice = lead === options[0] && options.at(-1).currentPrice > lead.currentPrice;
+    return { productSlug, lead, options, fromPrice };
+  });
+}
+
+export function getBestDiscounts(groups, limit = 10) {
+  const best = (group) => Math.max(...group.options.map((deal) => Number(deal.savingsPercent) || 0));
+  return [...groups]
+    .sort((left, right) => best(right) - best(left))
+    .slice(0, limit)
+    .map((group) => {
+      const deal = [...group.options].sort((left, right) => right.savingsPercent - left.savingsPercent)[0];
+      return { productSlug: group.productSlug, deal };
+    });
 }
 
 export function getActiveDealChips(filters, retailers = []) {

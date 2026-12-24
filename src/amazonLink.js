@@ -37,7 +37,6 @@ export function getAmazonLink(product, affiliates, curated = []) {
  * prices may only come from its API, and once it lists a priced deal that card replaces this one.
  */
 export function getAmazonCards({ productsBySlug, affiliates, curated = [], deals = [], filters }) {
-  if (!["featured", "all"].includes(filters.tab)) return [];
   if (filters.retailer && filters.retailer !== "amazon-us") return [];
   if (filters.condition && filters.condition !== "new") return [];
   if (filters.priceRange !== "any" || filters.region !== "US") return [];
@@ -47,6 +46,9 @@ export function getAmazonCards({ productsBySlug, affiliates, curated = [], deals
     const product = productsBySlug.get(productSlug);
     if (!product || priced.has(productSlug)) return [];
     if (filters.category && getProductCategoryId(product) !== filters.category) return [];
+    const name = product.fields.productName.toLowerCase();
+    const words = String(filters.query || "").toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.every((word) => name.includes(word))) return [];
     const link = getAmazonLink(product, affiliates, curated);
     return link ? [{ product, link }] : [];
   });

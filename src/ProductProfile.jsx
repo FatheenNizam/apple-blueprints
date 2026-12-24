@@ -1,5 +1,5 @@
 import { CONTACT_EMAIL } from "./contact";
-import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Link2, Pencil, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Link2, X } from "lucide-react";
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
@@ -208,10 +208,10 @@ export function ProductProfile({ product, onDismiss }) {
                       {heroDate ? ` Expected window: ${heroDate}.` : ""}
                     </p>
                   )}
-                  {amazon && (
-                    <div className="product-amazon">
+                  <div className="product-hero-actions">
+                    {amazon && (
                       <a
-                        className="product-hero-action"
+                        className="product-hero-action is-amazon"
                         href={amazon.href}
                         target="_blank"
                         rel={amazon.rel}
@@ -221,10 +221,7 @@ export function ProductProfile({ product, onDismiss }) {
                         <span>{AMAZON_LABEL}</span>
                         <span className="visually-hidden"> (opens in a new tab)</span>
                       </a>
-                      <p className="product-amazon-note">{AMAZON_STATEMENT}</p>
-                    </div>
-                  )}
-                  <div className="product-hero-actions">
+                    )}
                     <button type="button" className="product-hero-action" onClick={handleCopyLink}>
                       {copyState === "copied" ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
                       <span>{copyState === "copied" ? "Copied" : "Copy link"}</span>
@@ -233,21 +230,12 @@ export function ProductProfile({ product, onDismiss }) {
                       <Columns2 aria-hidden="true" />
                       <span>Compare</span>
                     </Link>
-                    <a
-                      href={`mailto:${CONTACT_EMAIL}?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="product-hero-action"
-                      id="suggest-button"
-                    >
-                      <Pencil aria-hidden="true" />
-                      <span>Suggest edit</span>
-                    </a>
                     <span className="visually-hidden" aria-live="polite">
                       {copyState === "copied" ? "Product link copied" : ""}
                       {copyState === "error" ? "Unable to copy product link" : ""}
                     </span>
                   </div>
+                  {amazon && <p className="product-amazon-note">{AMAZON_STATEMENT}</p>}
                 </div>
                 {imageUrl && (
                   <div
@@ -308,7 +296,18 @@ export function ProductProfile({ product, onDismiss }) {
               </div>
 
               <RelatedProducts product={updatedProduct} />
-              {relativeTime && <p className="product-profile-updated">Updated {relativeTime}</p>}
+              <div className="product-profile-meta">
+                {relativeTime && <p className="product-profile-updated">Updated {relativeTime}</p>}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="external-text-link"
+                  id="suggest-button"
+                >
+                  Suggest edit
+                </a>
+              </div>
             </div>
             <div className="product-card-footer">
               <GenerationNav product={updatedProduct} />

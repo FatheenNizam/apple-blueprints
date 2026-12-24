@@ -57,10 +57,9 @@ test("deals page lists verified offers, filters, and product modal links", async
   await page.goto("/deals");
   await waitForDeals(page);
   await expect(page.getByText("See verified Apple deals with the current price")).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Featured" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Latest" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Best Discounts" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "All Deals" })).toBeVisible();
+  const tabs = page.getByRole("group", { name: "Product line" });
+  await expect(tabs.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("searchbox", { name: "Search deals by product name" })).toBeVisible();
   const firstCard = page.locator(".deals-card:has(.deals-reference-price)").first();
   await expect(firstCard.locator(".deals-current-amount")).toHaveText(/^\$[0-9,.]+$/);
   await expect(firstCard.locator(".deals-current-price")).not.toContainText("USD");
@@ -123,10 +122,28 @@ test("deals page lists verified offers, filters, and product modal links", async
   const imageBox = await firstCard.locator(".deals-card-image").boundingBox();
   expect(imageBox.height).toBeGreaterThanOrEqual(140);
 
-  await page.getByRole("tab", { name: "All Deals" }).click();
-  await expect(page).toHaveURL(/tab=all/);
-  await page.getByRole("button", { name: "Filters" }).click();
-  await page.getByRole("button", { name: "Mac", exact: true }).click();
+  // One card per model, with every option one click away.
+  const names = await page.locator(".deals-grid").first().locator(".deals-card-name").allTextContents();
+  expect(new Set(names).size).toBe(names.length);
+  const optionsButton = page.locator(".deals-options-button").first();
+  await optionsButton.click();
+  const options = page.locator("dialog.deals-options");
+  await expect(options).toBeVisible();
+  const total = Number((await optionsButton.textContent()).match(/\d+/)[0]);
+  await expect(options.locator("li")).toHaveCount(total);
+  await expectNoAxeViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(options).toHaveCount(0);
+
+  const search = page.getByRole("searchbox", { name: "Search deals by product name" });
+  await search.fill("studio display");
+  await expect(page).toHaveURL(/q=studio/);
+  await expect(page.locator(".deals-grid").first().locator(".deals-card-name").first()).toContainText("Studio");
+  await expect(page.locator(".deals-best")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page.locator(".deals-best")).toBeVisible();
+
+  await tabs.getByRole("button", { name: "Mac", exact: true }).click();
   await expect(page).toHaveURL(/category=mac/);
   await expect(page.locator(".deals-card:has(.deals-reference-price)").first()).toBeVisible();
 
@@ -150,8 +167,6 @@ test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => 
   await waitForDeals(page);
   const columns = await page.locator(".deals-grid").first().evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
   expect(columns).toBe(4);
-  await page.getByRole("tab", { name: "All Deals" }).click();
-  await expect(page.getByRole("tab", { name: "All Deals" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".deals-grid").first().locator(".deals-card").nth(columns)).toBeVisible();
   const priceRows = await page.locator(".deals-card:has(.deals-reference-price)").evaluateAll((cards) =>
     cards.map((card) => {
@@ -168,9 +183,8 @@ test("wide desktop deals grid uses four columns at 1280px", async ({ page }) => 
       };
     }),
   );
-  const fourDigitRow = priceRows.find((row) => row.current === "$4,249" && row.original === "$4,999");
+  const fourDigitRow = priceRows.find((row) => /^\$\d,\d{3}$/.test(row.current) && /^\$\d,\d{3}$/.test(row.original));
   expect(fourDigitRow).toBeTruthy();
-  expect(fourDigitRow.savings).toBe("Save $750");
   expect(priceRows.every((row) => row.sameLine)).toBe(true);
   expect(priceRows.every((row) => row.currentToOriginalGap >= 5.5 && row.currentToOriginalGap <= 6.5)).toBe(true);
   expect(priceRows.every((row) => row.originalToSavingsGap >= 9.5 && row.originalToSavingsGap <= 10.5)).toBe(true);
@@ -244,7 +258,6 @@ for (const viewport of viewports) {
         expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
         const columns = await page.locator(".deals-grid").first().evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
         expect(columns).toBe(viewport.columns);
-        await page.getByRole("tab", { name: "All Deals" }).click();
         await expect(page.locator(".deals-grid").first().locator(".deals-card").nth(columns)).toBeVisible();
         const rowAlignment = await page.locator(".deals-grid").first().locator(".deals-card").evaluateAll((cards, columnCount) => {
           const rows = [];
