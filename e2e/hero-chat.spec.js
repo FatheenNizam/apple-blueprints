@@ -39,13 +39,18 @@ for (const [width, height] of [
           }
           await expect.poll(() => typedText(page), { timeout: 6000 }).toEqual(JOKES[index]);
           if (beside) {
+            await expect(page.locator(".home-chat-bubble.is-reply")).toBeVisible();
             const title = await box(page, "#home-title");
             const reply = await box(page, ".home-chat-bubble.is-reply");
             const sent = await box(page, ".home-chat-bubble.is-sent");
             expect(reply.x + reply.width).toBeLessThanOrEqual(title.x);
             expect(sent.x).toBeGreaterThanOrEqual(title.x + title.width);
             expect(title).toEqual(before);
+            expect(sent.y).toBeLessThan(reply.y);
           }
+          await expect(page.locator(".home-chat-bubble.is-sent")).toBeHidden();
+          await expect(page.locator(".home-chat-bubble.is-reply")).toBeHidden();
+          expect(await heading.boundingBox()).toEqual(before);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         }
         const results = await new AxeBuilder({ page }).include(beside ? ".home-hero" : ".home-joke").analyze();
@@ -55,23 +60,22 @@ for (const [width, height] of [
   }
 }
 
-test("people who turn motion off see the joke already written", async ({ page }) => {
+test("people who turn motion off see only the heading", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("#home-title")).toHaveCSS("opacity", "1");
-  expect((await typedText(page)).every((text) => text.length > 0)).toBe(true);
+  await expect(page.locator(".home-chat-bubble.is-sent")).toBeHidden();
 });
 
 test("coming back to the homepage does not type it again", async ({ page }) => {
   await page.goto("/");
   await expect.poll(async () => (await typedText(page)).join("").length).toBeGreaterThan(0);
-  await expect(page.locator(".home-chat-rest").first()).toHaveText("", { timeout: 7000 });
-  await expect(page.locator(".home-chat-rest").last()).toHaveText("", { timeout: 7000 });
+  await expect(page.locator(".home-chat")).toHaveClass(/is-gone/, { timeout: 8000 });
   await page.locator(".home-actions").getByRole("link", { name: "Buyer's Guide" }).click();
   await expect(page.locator(".home-chat")).toHaveCount(0);
   await page.goBack();
   await expect(page.locator("#home-title")).toBeVisible();
-  await expect(page.locator(".home-chat-rest").last()).toHaveText("", { timeout: 100 });
+  await expect(page.locator(".home-chat-bubble.is-sent")).toBeHidden({ timeout: 100 });
 });
 
 test("refreshing shows every joke once before any repeats", async ({ page }) => {

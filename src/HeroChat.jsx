@@ -3,6 +3,7 @@ import { nextJoke } from "./jokes";
 
 const CHARACTER_MS = 22;
 const REPLY_PAUSE_MS = 500;
+const READ_MS = 1200;
 // Wide screens have room for a bubble on each side of the heading (matches index.scss).
 const BESIDE_HEADING = "(min-width: 1024px)";
 
@@ -22,7 +23,20 @@ export function useJokeBesideHeading() {
   );
 }
 
-// Two text bubbles that type themselves once, starting when they are first on screen.
+// A wrapped bubble is as wide as its allowance, not its text. Trim it to the longest line, like a phone does.
+function fitToText(bubble) {
+  bubble.style.width = "";
+  const range = document.createRange();
+  range.selectNodeContents(bubble);
+  const lines = [...range.getClientRects()];
+  if (lines.length === 0) return;
+  const textWidth = Math.max(...lines.map((line) => line.right)) - Math.min(...lines.map((line) => line.left));
+  const { paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(bubble);
+  const edges = [paddingLeft, paddingRight, borderLeftWidth, borderRightWidth].reduce((sum, v) => sum + parseFloat(v), 0);
+  bubble.style.width = `${Math.ceil(textWidth + edges) + 1}px`;
+}
+
+// Two text bubbles that type themselves once, starting when they are first on screen, then fade away.
 export function HeroChat() {
   joke ??= nextJoke();
   const [first, reply] = joke.map((text) => Array.from(text)); // keeps emoji whole
@@ -30,7 +44,21 @@ export function HeroChat() {
   const [skip] = useState(() => hasPlayed || window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [typed, setTyped] = useState(skip ? total : 0);
   const [seen, setSeen] = useState(skip);
+  const [gone, setGone] = useState(skip);
   const thread = useRef(null);
+
+  useEffect(() => {
+    const fit = () => [...(thread.current?.children ?? [])].forEach(fitToText);
+    fit();
+    // The web font arrives after the page and changes how wide the text is.
+    document.fonts?.ready.then(fit);
+    document.fonts?.addEventListener("loadingdone", fit);
+    window.addEventListener("resize", fit);
+    return () => {
+      document.fonts?.removeEventListener("loadingdone", fit);
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
 
   useEffect(() => {
     if (seen) return undefined;
@@ -43,15 +71,19 @@ export function HeroChat() {
   }, [seen]);
 
   useEffect(() => {
-    if (typed >= total) {
+    if (gone) {
       hasPlayed = true;
       return undefined;
     }
     if (!seen) return undefined;
+    if (typed >= total) {
+      const timer = setTimeout(() => setGone(true), READ_MS);
+      return () => clearTimeout(timer);
+    }
     const delay = typed === first.length ? REPLY_PAUSE_MS : CHARACTER_MS;
     const timer = setTimeout(() => setTyped(typed + 1), delay);
     return () => clearTimeout(timer);
-  }, [seen, typed, total, first.length]);
+  }, [seen, gone, typed, total, first.length]);
 
   // The untyped rest stays in place but hidden, so the bubbles never change size.
   const bubble = (side, letters, count, started) => (
@@ -69,7 +101,7 @@ export function HeroChat() {
   );
 
   return (
-    <div className="home-chat">
+    <div className={`home-chat${gone ? " is-gone" : ""}`}>
       <p className="visually-hidden">
         A text message: “{joke[0]}” The reply: “{joke[1]}”
       </p>
