@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BUYERS_GUIDE_PATH, DEALS_PATH, EXPLORE_PATH, TIMELINE_PATH, getProductDetailPath } from "./catalogView";
 import { DealCard } from "./Deals";
-import { HeroChat } from "./HeroChat";
+import { HeroChat, useJokeBesideHeading } from "./HeroChat";
 import { NavItemIcon } from "./Navbar";
 import { createDefaultDealFilters, filterDeals, sortDeals } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
@@ -41,6 +41,7 @@ export function pickByVerdict(groups, verdict, limit = ROW_LIMIT) {
 }
 
 export function Home({ products, groups, isLoading }) {
+  const jokeBesideHeading = useJokeBesideHeading();
   const good = useMemo(() => pickByVerdict(groups, "buy"), [groups]);
   const wait = useMemo(() => pickByVerdict(groups, "wait"), [groups]);
   const comingSoon = useMemo(() => getComingSoonExploreProducts(products).slice(0, ROW_LIMIT), [products]);
@@ -49,9 +50,10 @@ export function Home({ products, groups, isLoading }) {
     <div className="section home-page">
       <section className="home-hero" aria-labelledby="home-title">
         <p className="home-kicker">Release dates, rumors and deals</p>
-        <HeroChat>
+        <div className="home-headline">
           <h1 id="home-title">Buy it now, or wait?</h1>
-        </HeroChat>
+          {jokeBesideHeading && <HeroChat />}
+        </div>
         <p className="home-lead">
           Find out if now is a good time to buy your next Apple product.
         </p>

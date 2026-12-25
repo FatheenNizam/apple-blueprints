@@ -4,16 +4,19 @@ import { JOKES } from "../src/jokes.js";
 
 const typedText = (page) =>
   page.locator(".home-chat-bubble > span:first-child").evaluateAll((spans) => spans.map((span) => span.textContent));
+const box = (page, selector) => page.locator(selector).boundingBox();
 
 for (const [width, height] of [
   [1280, 720],
+  [1024, 700],
   [320, 640],
 ]) {
   for (const colorScheme of ["light", "dark"]) {
     test.describe(`hero chat ${width}px ${colorScheme}`, () => {
       test.use({ viewport: { width, height }, colorScheme });
+      const beside = width >= 1024;
 
-      test("types a joke, then fades into the heading without moving the page", async ({ page }) => {
+      test("shows the heading at once and types each joke without moving the page", async ({ page }) => {
         for (let index = 0; index < JOKES.length; index += 1) {
           // Fresh storage each time, so the stubbed random number picks the joke we expect.
           await page.addInitScript(
@@ -25,35 +28,50 @@ for (const [width, height] of [
           );
           await page.goto("/");
           const heading = page.locator("#home-title");
+          await expect(heading).toHaveCSS("opacity", "1");
           const before = await heading.boundingBox();
-          await expect(heading).toHaveCSS("opacity", "0");
-          await expect.poll(() => typedText(page), { timeout: 4000 }).toEqual(JOKES[index]);
-          await expect(heading).toHaveCSS("opacity", "1", { timeout: 2500 });
-          await expect(page.locator(".home-chat")).toBeHidden();
-          expect(await heading.boundingBox()).toEqual(before);
+          if (!beside) {
+            // Hidden below the footer: nothing is typed until someone scrolls down to it.
+            await expect(page.locator("#footer ~ .home-joke")).toHaveCount(1);
+            await page.waitForTimeout(300);
+            expect(await typedText(page)).toEqual(["", ""]);
+            await page.locator(".home-joke").scrollIntoViewIfNeeded();
+          }
+          await expect.poll(() => typedText(page), { timeout: 6000 }).toEqual(JOKES[index]);
+          if (beside) {
+            const title = await box(page, "#home-title");
+            const reply = await box(page, ".home-chat-bubble.is-reply");
+            const sent = await box(page, ".home-chat-bubble.is-sent");
+            expect(reply.x + reply.width).toBeLessThanOrEqual(title.x);
+            expect(sent.x).toBeGreaterThanOrEqual(title.x + title.width);
+            expect(title).toEqual(before);
+          }
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         }
-        const results = await new AxeBuilder({ page }).include(".home-hero").analyze();
+        const results = await new AxeBuilder({ page }).include(beside ? ".home-hero" : ".home-joke").analyze();
         expect(results.violations.map((violation) => violation.id)).toEqual([]);
       });
     });
   }
 }
 
-test("people who turn motion off see the heading straight away", async ({ page }) => {
+test("people who turn motion off see the joke already written", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("#home-title")).toHaveCSS("opacity", "1");
-  await expect(page.locator(".home-chat")).toBeHidden();
+  expect((await typedText(page)).every((text) => text.length > 0)).toBe(true);
 });
 
 test("coming back to the homepage does not type it again", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".home-chat")).toBeHidden({ timeout: 7000 });
+  await expect.poll(async () => (await typedText(page)).join("").length).toBeGreaterThan(0);
+  await expect(page.locator(".home-chat-rest").first()).toHaveText("", { timeout: 7000 });
+  await expect(page.locator(".home-chat-rest").last()).toHaveText("", { timeout: 7000 });
   await page.locator(".home-actions").getByRole("link", { name: "Buyer's Guide" }).click();
+  await expect(page.locator(".home-chat")).toHaveCount(0);
   await page.goBack();
-  await expect(page.locator(".home-headline")).toHaveClass(/is-done/);
-  await expect(page.locator(".home-chat")).toBeHidden({ timeout: 100 });
+  await expect(page.locator("#home-title")).toBeVisible();
+  await expect(page.locator(".home-chat-rest").last()).toHaveText("", { timeout: 100 });
 });
 
 test("refreshing shows every joke once before any repeats", async ({ page }) => {

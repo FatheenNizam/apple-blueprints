@@ -5249,40 +5249,45 @@ a:focus-visible .external-link-icon {
   font-weight: 600;
 }
 
-// Two text bubbles type themselves once where the heading is, then fade into it.
-// Both share one grid cell, so nothing below moves.
+// On wide screens the joke sits either side of the heading: reply on the left, first text on the right.
+// On small screens it hides below the footer instead (see HeroChat.jsx).
 .home-headline {
   display: grid;
-  align-items: center;
   justify-items: center;
   width: 100%;
 
-  > * {
-    grid-area: 1 / 1;
-  }
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 24px;
+    // Room for a two-line bubble, so the page below never moves.
+    min-height: 56px;
 
-  h1 {
-    opacity: 0;
-  }
-
-  &.is-done {
     h1 {
-      opacity: 1;
-      transition: opacity 0.3s ease 0.2s;
+      grid-area: 1 / 2;
+      white-space: nowrap;
     }
 
-    .home-chat {
-      opacity: 0;
-      visibility: hidden;
-      transition:
-        opacity 0.25s ease,
-        visibility 0s 0.25s;
+    .home-chat,
+    .home-chat-thread {
+      display: contents;
+    }
+
+    .home-chat-bubble.is-sent {
+      grid-area: 1 / 3;
+      justify-self: start;
+    }
+
+    .home-chat-bubble.is-reply {
+      grid-area: 1 / 1;
+      justify-self: end;
     }
   }
 }
 
-.home-chat {
-  width: min(100%, 440px);
+.home-joke {
+  max-width: 440px;
+  padding: 24px 0 48px;
 }
 
 .home-chat-thread {
@@ -5291,8 +5296,9 @@ a:focus-visible .external-link-icon {
   gap: 6px;
 }
 
-.home-page .home-chat-bubble {
+.home-chat .home-chat-bubble {
   position: relative;
+  margin: 0;
   max-width: 85%;
   padding: 7px 14px;
   border: 1px solid transparent;

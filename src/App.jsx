@@ -38,6 +38,7 @@ import { Compare } from "./lazyPages";
 import { Deals } from "./Deals";
 import { Explore } from "./Explore";
 import { Home } from "./Home";
+import { HeroChat, useJokeBesideHeading } from "./HeroChat";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 import { useScrollRestoration } from "./useScrollRestoration";
 import { PageLocationContext } from "./PageLocationContext";
@@ -61,6 +62,7 @@ export function App() {
   const isCatalogLoading = productsData === null;
   const searchInputRef = useRef(null);
   useScrollRestoration(pageLocation);
+  const jokeBesideHeading = useJokeBesideHeading();
 
   const { productsByYear, unknownProducts, lastUpdated } = useMemo(
     () => (productsData ? transformProductsData(productsData) : {}),
@@ -453,6 +455,12 @@ export function App() {
                 )}
               </main>
               <Footer lastUpdated={lastUpdated} />
+              {/* On small screens the homepage joke hides below the footer, as a find for people who scroll that far. */}
+              {catalogView === "home" && !isNotFound && !jokeBesideHeading && (
+                <aside className="home-joke section" aria-label="Just for fun">
+                  <HeroChat />
+                </aside>
+              )}
               {!isNotFound && (
                 <Suspense fallback={null}>
                   <Outlet />
