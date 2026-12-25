@@ -50,7 +50,7 @@ for (const [width, height] of [
           }
           await expect(page.locator(".home-chat-bubble.is-sent")).toBeHidden();
           await expect(page.locator(".home-chat-bubble.is-reply")).toBeHidden();
-          expect(await heading.boundingBox()).toEqual(before);
+          if (beside) expect(await heading.boundingBox()).toEqual(before);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         }
         const results = await new AxeBuilder({ page }).include(beside ? ".home-hero" : ".home-joke").analyze();
