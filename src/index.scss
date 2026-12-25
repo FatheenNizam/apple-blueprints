@@ -5249,40 +5249,63 @@ a:focus-visible .external-link-icon {
   font-weight: 600;
 }
 
-// Two text bubbles type themselves once where the heading is, then fade into it.
-// Both share one grid cell, so nothing below moves.
+// On wide screens the joke sits either side of the heading, staggered like a chat: the first text higher on
+// the right, the reply lower on the left. On small screens it hides below the footer instead (see HeroChat.jsx).
 .home-headline {
-  display: grid;
-  align-items: center;
-  justify-items: center;
-  width: 100%;
+  position: relative;
 
-  > * {
-    grid-area: 1 / 1;
-  }
+  @media (min-width: 1024px) {
+    // Only as wide as the heading, so the bubbles can be placed from its two edges.
+    width: fit-content;
+    margin-inline: auto;
 
-  h1 {
-    opacity: 0;
-  }
-
-  &.is-done {
     h1 {
-      opacity: 1;
-      transition: opacity 0.3s ease 0.2s;
+      white-space: nowrap;
     }
 
-    .home-chat {
-      opacity: 0;
-      visibility: hidden;
-      transition:
-        opacity 0.25s ease,
-        visibility 0s 0.25s;
+    .home-chat,
+    .home-chat-thread {
+      display: contents;
+    }
+
+    // Out of the page flow, so typing never moves anything.
+    .home-chat .home-chat-thread .home-chat-bubble {
+      position: absolute;
+      width: max-content;
+      // The room between the heading (100%) and the edge of the window.
+      max-width: min(320px, calc((100vw - 100%) / 2 - 44px));
+    }
+
+    .home-chat .home-chat-thread .home-chat-bubble.is-sent {
+      bottom: 50%;
+      left: calc(100% + 20px);
+    }
+
+    .home-chat .home-chat-thread .home-chat-bubble.is-reply {
+      top: calc(50% + 6px);
+      right: calc(100% + 20px);
     }
   }
 }
 
-.home-chat {
-  width: min(100%, 440px);
+.home-joke {
+  max-width: 440px;
+  padding: 24px 0 48px;
+}
+
+// Both fade once they have been read.
+.home-chat .home-chat-bubble {
+  transition:
+    opacity 0.25s ease,
+    visibility 0s;
+}
+
+.home-chat.is-gone .home-chat-bubble {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
 }
 
 .home-chat-thread {
@@ -5291,8 +5314,12 @@ a:focus-visible .external-link-icon {
   gap: 6px;
 }
 
-.home-page .home-chat-bubble {
+.home-chat .home-chat-bubble {
   position: relative;
+  box-sizing: border-box;
+  margin: 0;  // Balanced wrapping would rearrange the lines again once the bubble is trimmed to fit them.
+  text-wrap: wrap;
+
   max-width: 85%;
   padding: 7px 14px;
   border: 1px solid transparent;
