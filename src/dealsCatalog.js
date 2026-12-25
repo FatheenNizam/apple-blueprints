@@ -1,6 +1,7 @@
 import { getProductReleaseCycle } from "./releaseCycle.js";
 import { getProductCategoryId } from "./exploreCatalog.js";
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
+import { dateFormatter } from "./dateFormat.js";
 
 export const DEALS_HEADING = "Deals";
 export const DEALS_INTRO =
@@ -256,7 +257,7 @@ export function formatVerifiedAt(verifiedAt) {
       Math.round((date.getTime() - Date.now()) / 36e5),
       "hour",
     ),
-    exact: new Intl.DateTimeFormat("en-US", {
+    exact: dateFormatter({
       dateStyle: "medium",
       timeStyle: "short",
     }).format(date),
@@ -318,6 +319,15 @@ export function sortDeals(deals, sort, { productsBySlug, catalogProducts } = {})
     return product ? getProductReleaseCycle(product, catalogProducts) : null;
   };
 
+  // Worked out once per deal: sorting compares each deal many times.
+  const scores = new Map();
+  const scoreFor = (deal) => {
+    if (!scores.has(deal)) {
+      scores.set(deal, getDealRelevanceScore(deal, cycleFor(deal)));
+    }
+    return scores.get(deal);
+  };
+
   items.sort((left, right) => {
     if (sort === "savings-amount") {
       return right.savingsAmount - left.savingsAmount || right.savingsPercent - left.savingsPercent;
@@ -332,9 +342,7 @@ export function sortDeals(deals, sort, { productsBySlug, catalogProducts } = {})
       return String(right.verifiedAt).localeCompare(String(left.verifiedAt));
     }
 
-    const leftScore = getDealRelevanceScore(left, cycleFor(left));
-    const rightScore = getDealRelevanceScore(right, cycleFor(right));
-    return rightScore - leftScore || right.savingsAmount - left.savingsAmount;
+    return scoreFor(right) - scoreFor(left) || right.savingsAmount - left.savingsAmount;
   });
 
   return items;

@@ -1,3 +1,4 @@
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { writeCompareHtmlPage, writeDealsHtmlPage, writeBuyersGuideHtmlPage, writeExploreHtmlPage, writeNotFoundHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
 
@@ -32,3 +33,12 @@ console.log(`Privacy HTML prerender wrote ${privacyPage.outFile}.`);
 
 const notFoundPage = await writeNotFoundHtmlPage({ outDir });
 console.log(`Not-found HTML prerender wrote ${notFoundPage.outFile}.`);
+
+// The Compare page's code is loaded on demand elsewhere, so ask for it up front on the page itself.
+const compareFiles = (await readdir(resolve(outDir, "assets"))).filter((name) => /^(Compare|compareCatalog)-.*\.js$/.test(name));
+if (compareFiles.length !== 2) {
+  throw new Error(`Expected two Compare code files, found: ${compareFiles.join(", ") || "none"}`);
+}
+const links = compareFiles.map((name) => `    <link rel="modulepreload" crossorigin href="/assets/${name}" />`).join("\n");
+const compareHtml = await readFile(comparePage.outFile, "utf8");
+await writeFile(comparePage.outFile, compareHtml.replace("</head>", `${links}\n  </head>`), "utf8");

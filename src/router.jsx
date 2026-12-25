@@ -1,6 +1,6 @@
 import React from "react";
 import { Navigate, createBrowserRouter, useLocation } from "react-router-dom";
-import { ProductPage } from "./ProductPage";
+import { ProductPage } from "./lazyPages";
 import { NewsArticle } from "./NewsArticle";
 import { App } from "./App";
 

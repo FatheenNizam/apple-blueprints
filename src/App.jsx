@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { getCatalogViewFromPath, getLegacyBuyGuideRedirect, getLegacyProductRedirect } from "./catalogView";
 import { applyRouteSeo, getProductSlugFromPath, getRouteSeo, isKnownAppPath } from "./seo";
@@ -34,7 +34,7 @@ import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLin
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 import { CatalogContext } from "./CatalogContext";
 import { BuyGuide } from "./BuyGuide";
-import { Compare } from "./Compare";
+import { Compare } from "./lazyPages";
 import { Deals } from "./Deals";
 import { Explore } from "./Explore";
 import { Home } from "./Home";
@@ -417,7 +417,9 @@ export function App() {
                     ) : catalogView === "explore" ? (
                       <Explore products={catalogProducts} />
                     ) : catalogView === "compare" ? (
-                      <Compare products={catalogProducts} />
+                      <Suspense fallback={<CatalogSkeleton view={catalogView} />}>
+                        <Compare products={catalogProducts} />
+                      </Suspense>
                     ) : catalogView === "deals" ? (
                       <Deals products={catalogProducts} />
                     ) : (
@@ -451,7 +453,11 @@ export function App() {
                 )}
               </main>
               <Footer lastUpdated={lastUpdated} />
-              {!isNotFound && <Outlet />}
+              {!isNotFound && (
+                <Suspense fallback={null}>
+                  <Outlet />
+                </Suspense>
+              )}
             </div>
           </ProductFiltersContext.Provider>
         </SiteContentContext.Provider>

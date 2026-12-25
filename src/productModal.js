@@ -6,6 +6,7 @@ import {
   parseCatalogDate,
 } from "./releaseCycle.js";
 import { getAvailability, getAvailabilityLabel } from "./productPricing.js";
+import { dateFormatter } from "./dateFormat.js";
 
 export function getProductStatusLabel(status = "") {
   if (status === "released") {
@@ -188,7 +189,7 @@ export function formatProductHeroDate(product) {
   }
 
   if (!date) {
-    return new Intl.DateTimeFormat("en-US", {
+    return dateFormatter({
       month: "long",
       year: "numeric",
       timeZone: "UTC",
@@ -200,7 +201,7 @@ export function formatProductHeroDate(product) {
     return "";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return dateFormatter({
     month: "long",
     day: "numeric",
     year: "numeric",

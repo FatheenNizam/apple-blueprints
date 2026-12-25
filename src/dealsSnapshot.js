@@ -15,7 +15,10 @@ async function loadBundledSnapshot() {
 async function loadDealsSnapshotUncached() {
   if (typeof fetch === "function") {
     try {
-      const response = await fetch("/deals-data.json");
+      // Use the request index.html already started on the Deals page; a response can only be read once.
+      const early = globalThis.__dealsRequest;
+      globalThis.__dealsRequest = undefined;
+      const response = (await early) || (await fetch("/deals-data.json"));
       if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data?.deals)) {

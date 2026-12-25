@@ -2,6 +2,7 @@ import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
 import { formatProductStartingPrice, getAvailability, getStartingPrice } from "./productPricing.js";
 import { getCatalogProductLineGroups, getEffectiveProductLine, getProductLineGroup } from "./productLineHierarchy.js";
 import { productLinePriority } from "./productLinePriority.js";
+import { dateFormatter } from "./dateFormat.js";
 
 export const NEAR_SAME_DAY_WINDOW_DAYS = 21;
 export const BUY_NOW_CYCLE_FRACTION = 0.35;
@@ -258,7 +259,7 @@ export function formatCatalogDate(value) {
     return "";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return dateFormatter({
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -272,7 +273,7 @@ export function formatCatalogMonthYear(value) {
     return "";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return dateFormatter({
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -285,7 +286,7 @@ export function formatCatalogMonthShort(value) {
     return "";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return dateFormatter({
     month: "short",
     year: "numeric",
     timeZone: "UTC",

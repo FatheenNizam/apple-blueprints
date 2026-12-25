@@ -1,5 +1,4 @@
 import React from "react";
-import { parse } from "date-fns";
 import { ProductItem } from "./ProductItem";
 
 export function MonthCard({ month, products, year }) {
@@ -10,7 +9,7 @@ export function MonthCard({ month, products, year }) {
   const currentYear = new Date().getFullYear();
   const today = new Date();
   const currentMonth = today.getMonth() + 1;
-  const monthDate = parse(`${month} ${year}`, "MMMM yyyy", new Date());
+  const monthDate = new Date(Date.parse(`${month} 1, ${year}`));
 
   const isCurrentMonth = monthDate.getFullYear() === currentYear && monthDate.getMonth() + 1 === currentMonth;
 

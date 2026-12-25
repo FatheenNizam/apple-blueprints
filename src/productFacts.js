@@ -3,6 +3,7 @@ import { getAvailability, getAvailabilityLabel, getProductPriceDisplay } from ".
 import { getProductAvailabilityDisplayLabel } from "./productModal.js";
 import { getProductReleaseCycle } from "./releaseCycle.js";
 import { imageVariant } from "./imageUrl.js";
+import { dateFormatter } from "./dateFormat.js";
 
 export function formatCatalogDate(value) {
   if (!value) {
@@ -16,14 +17,14 @@ export function formatCatalogDate(value) {
   }
 
   if (!date) {
-    return new Intl.DateTimeFormat("en-US", {
+    return dateFormatter({
       month: "long",
       year: "numeric",
       timeZone: "UTC",
     }).format(new Date(Date.UTC(year, month - 1, 1)));
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return dateFormatter({
     month: "long",
     day: "numeric",
     year: "numeric",

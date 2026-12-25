@@ -1,4 +1,5 @@
 import { productLinePriority } from "./productLinePriority";
+import { dateFormatter } from "./dateFormat.js";
 
 export function transformProductsData(data) {
   const productsByYear = [];
@@ -13,7 +14,7 @@ export function transformProductsData(data) {
     const releasedDate = new Date(item.fields.releasedDate);
     const year = releasedDate.getUTCFullYear();
     const monthIndex = releasedDate.getUTCMonth();
-    const monthName = new Intl.DateTimeFormat("en-US", { month: "long" }).format(releasedDate);
+    const monthName = dateFormatter({ month: "long" }).format(releasedDate);
 
     let productsForYear = productsByYear.find((yearObject) => yearObject.yearName === year);
     if (!productsForYear) {

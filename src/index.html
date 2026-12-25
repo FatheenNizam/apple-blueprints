@@ -9,7 +9,7 @@
       } catch (e) {}
     </script>
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QHG8MF9ZL7"></script>
+    <!-- Visits are queued at once; the Google script itself loads after the page, so phones are not held up. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
@@ -17,10 +17,19 @@
       }
       gtag("js", new Date());
       gtag("config", "G-QHG8MF9ZL7");
+      window.addEventListener("load", function () {
+        var script = document.createElement("script");
+        script.async = true;
+        script.src = "https://www.googletagmanager.com/gtag/js?id=G-QHG8MF9ZL7";
+        document.head.appendChild(script);
+      });
     </script>
     <!-- Fetch the product list alongside the app instead of after it (see catalogSnapshot.js). -->
     <script>
       window.__catalogRequest = window.fetch && fetch("/catalog-data.json").catch(function () {});
+      if (window.fetch && location.pathname.indexOf("/deals") === 0) {
+        window.__dealsRequest = fetch("/deals-data.json").catch(function () {});
+      }
     </script>
     <title>Apple Buying Guide: Buy Now or Wait? | Apple Blueprints</title>
     <meta name="description" content="Apple Blueprints helps you decide when to buy Apple products, with release dates, rumors and deals." />
@@ -128,6 +137,8 @@
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Space+Grotesk:wght@300..700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
   </head>
 
