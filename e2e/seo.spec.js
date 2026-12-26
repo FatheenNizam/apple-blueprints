@@ -140,8 +140,11 @@ test("product routes update the document title after catalog data loads", async 
 });
 
 test("catalog loading skeleton reserves space before product data arrives", async ({ page }) => {
+  // Hold the data back until the loading state has been checked, however slow the machine is.
+  let releaseData;
+  const held = new Promise((resolve) => (releaseData = resolve));
   await page.route("**/catalog-data.json", async (route) => {
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 1500));
+    await held;
     await route.continue();
   });
 
@@ -153,6 +156,7 @@ test("catalog loading skeleton reserves space before product data arrives", asyn
   expect(mainBox.height).toBeGreaterThan(280);
   expect(footerBox.y).toBeGreaterThan(mainBox.y + 200);
   await expect(page.locator("#product-timeline")).toHaveCount(0);
+  releaseData();
   await page.locator("#product-timeline").waitFor();
   await expect(skeleton).toHaveCount(0);
 });

@@ -34,7 +34,7 @@ import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLin
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 import { CatalogContext } from "./CatalogContext";
 import { BuyGuide } from "./BuyGuide";
-import { Compare } from "./lazyPages";
+import { Compare, News } from "./lazyPages";
 import { Deals } from "./Deals";
 import { Explore } from "./Explore";
 import { Home } from "./Home";
@@ -408,6 +408,10 @@ export function App() {
                   <Privacy />
                 ) : pageLocation.pathname.replace(/\/$/, "") === "/how-we-decide" ? (
                   <HowWeDecide />
+                ) : /^\/news(\/|$)/.test(pageLocation.pathname) ? (
+                  <Suspense fallback={<div className="section news-page" />}>
+                    <News path={pageLocation.pathname.replace(/\/$/, "")} />
+                  </Suspense>
                 ) : (
                   <>
                     {catalogView !== "home" && catalogView !== "explore" && catalogView !== "compare" && catalogView !== "deals" && (

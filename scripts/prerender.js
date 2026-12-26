@@ -8,6 +8,7 @@ import {
   DEFAULT_OG_IMAGE_WIDTH,
   getRouteSeo,
 } from "../src/seo.js";
+import { getNewsPaths } from "../src/newsData.js";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -217,6 +218,15 @@ export const writeExploreHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outD
 export const writeCompareHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/compare");
 export const writeDealsHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/deals");
 export const writeHowWeDecideHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/how-we-decide");
+export async function writeNewsHtmlPages({ outDir } = {}) {
+  await mkdir(join(outDir, "news"), { recursive: true });
+  const pages = [];
+  for (const path of getNewsPaths()) {
+    pages.push(await writeRouteHtmlPage(outDir, path));
+  }
+  return pages;
+}
+
 export const writePrivacyHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/privacy");
 
 // Netlify serves 404.html with a real 404 status for unknown addresses. It still loads the app,

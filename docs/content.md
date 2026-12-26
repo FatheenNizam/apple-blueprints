@@ -7,6 +7,7 @@ Everything on the site comes from the files in `content/`. No other service is n
 | Products | `content/entries/product/<page-address>.json` |
 | Menu, footer, site title | `content/entries/menuItem`, `footerButton`, `siteContent` |
 | News sources | `content/entries/source` |
+| News articles | `content/entries/article/<page-address>.json` |
 | Pictures | files in `content/media`, listed in `content/assets.json` |
 | Allowed fields and values | `content/model.json` |
 
@@ -31,6 +32,15 @@ once. To batch several edits of your own, end each commit message with `[skip ne
 - `"pending"` holds saved changes to a published entry that are not live yet. To publish them, move them into
   `"fields"` and delete `"pending"`.
 - Drafts never appear on the site. This repository is public, so drafts can be read on GitHub.
+
+## News articles
+The news bot writes a **draft** article when Apple announces something, or when the buy or wait advice turns more
+cautious (`scripts/draft-news.mjs`; `content/news-state.json` remembers what it has already seen). The text comes
+from the site's own facts, with no AI. A draft stays off the site until it is published as described above.
+
+In `body`, each item is a paragraph; one starting with `## ` is a heading. `socialPost` is the text used on social
+media, and `scripts/post-social.mjs <page-address>` posts a published article to the connected accounts, once
+(`--dry-run` shows the post without sending it).
 
 ## Menu
 Reorder, add or remove items in `content/entries/siteContent/` (`menuItems` lists entry ids in order).

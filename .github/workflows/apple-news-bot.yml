@@ -101,6 +101,11 @@ jobs:
           BOT_MODE: ${{ inputs.mode == 'draft' && 'draft' || 'dry-run' }} # never publish; dry run unless draft is chosen
         run: node scripts/apple-news-bot.mjs --enrich
 
+      # Writes article drafts from the site's facts. Nothing shows on the site until a draft is approved.
+      - name: Draft news articles
+        if: inputs.rollback_run_id == '' && !inputs.e2e_test && !inputs.audit && !inputs.enrich && env.BOT_MODE != 'dry-run'
+        run: node scripts/draft-news.mjs
+
       # Content is only saved if it still passes the checks.
       - name: Save content changes
         if: always() && !inputs.e2e_test

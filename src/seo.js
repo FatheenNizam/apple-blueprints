@@ -16,6 +16,7 @@ import {
   isExplorePath,
   normalizePathname,
 } from "./catalogView.js";
+import { NEWS_PATH, getArticleSummary } from "./newsData.js";
 import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy.js";
 import { getJsonLdPrice } from "./productPricing.js";
 import { getProductImageUrl } from "./productFacts.js";
@@ -53,7 +54,8 @@ export function isKnownAppPath(pathname = "/") {
     path === EXPLORE_PATH ||
     path === COMPARE_PATH ||
     path === DEALS_PATH ||
-    path === "/news" ||
+    path === NEWS_PATH ||
+    getArticleSummary(path) ||
     path === "/privacy" ||
     path === "/how-we-decide"
   ) {
@@ -254,6 +256,32 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       imageUrl,
       jsonLd,
       ogType: "product",
+    };
+  }
+
+  const article = getArticleSummary(path);
+  if (article || path === NEWS_PATH) {
+    const canonicalUrl = `${SITE_ORIGIN}${path}`;
+    return {
+      title: article ? `${article.title} | Apple Blueprints` : "What's new | Apple Blueprints",
+      description: article ? article.summary : "Apple announcements and changes to our buy or wait advice.",
+      canonicalUrl,
+      robots: "index,follow",
+      imageUrl: DEFAULT_OG_IMAGE,
+      jsonLd: article
+        ? [
+            {
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: article.title,
+              datePublished: article.date,
+              mainEntityOfPage: canonicalUrl,
+              image: DEFAULT_OG_IMAGE,
+              author: { "@type": "Organization", name: SITE_NAME, url: SITE_ORIGIN },
+            },
+          ]
+        : [],
+      ogType: article ? "article" : "website",
     };
   }
 

@@ -1,6 +1,6 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { writeCompareHtmlPage, writeDealsHtmlPage, writeBuyersGuideHtmlPage, writeExploreHtmlPage, writeHowWeDecideHtmlPage, writeNotFoundHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
+import { writeCompareHtmlPage, writeDealsHtmlPage, writeBuyersGuideHtmlPage, writeExploreHtmlPage, writeHowWeDecideHtmlPage, writeNewsHtmlPages, writeNotFoundHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
 
 const outDir = resolve(process.cwd(), "src/dist");
 const result = await writeProductHtmlPages({
@@ -33,6 +33,9 @@ console.log(`Privacy HTML prerender wrote ${privacyPage.outFile}.`);
 
 const howWeDecidePage = await writeHowWeDecideHtmlPage({ outDir });
 console.log(`How-we-decide HTML prerender wrote ${howWeDecidePage.outFile}.`);
+
+const newsPages = await writeNewsHtmlPages({ outDir });
+console.log(`News HTML prerender wrote ${newsPages.length} pages.`);
 
 const notFoundPage = await writeNotFoundHtmlPage({ outDir });
 console.log(`Not-found HTML prerender wrote ${notFoundPage.outFile}.`);

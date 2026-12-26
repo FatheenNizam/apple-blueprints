@@ -1,0 +1,35 @@
+{
+  "id": "news20261226december",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "updatedAt": "2026-12-26T00:00:00.000Z",
+  "fields": {
+    "title": "Buy now or wait? Apple's lineup this December",
+    "slug": "2026-12-26-buy-now-or-wait-december",
+    "date": "2026-12-26",
+    "summary": "Most of the newest Apple products are good to buy. A few MacBooks, iPhones and the basic iPad look close to replacement.",
+    "body": [
+      "Apple updated a lot of its lineup this fall, so much of it is a safe buy right now. Some models look close to being replaced, and for those a few months of patience could pay off.",
+      "## Worth waiting",
+      "Newer versions of the MacBook Neo, MacBook Air, basic iPad, iPhone 17 and iPhone 17e are all rumored for March 2027. If yours still works, we would wait.",
+      "## Maybe wait",
+      "The iPad Pro is getting close to its usual update window. A new iPhone Air is rumored for April 2027.",
+      "## Good to buy",
+      "The iPhone 18 Pro, iPhone Duo, Apple Watch Series 12, Apple Watch Ultra 4, AirPods 5, the new MacBook Pro, iMac, Mac mini, Mac Studio, iPad mini and Apple TV 4K all came out recently.",
+      "## Need one today?",
+      "Buy it. A product that works for you now is worth more than one that has not been announced. Rumored dates can slip or turn out wrong."
+    ],
+    "products": [
+      "macbook-neo",
+      "macbook-air-13-inch-m5",
+      "ipad-a16",
+      "iphone-17",
+      "iphone-17e",
+      "ipad-pro-11-inch-m5",
+      "iphone-air",
+      "iphone-18-pro"
+    ],
+    "socialPost": "Thinking about a MacBook Air, MacBook Neo, basic iPad or iPhone 17? You might want to wait. Here is what is good to buy right now."
+  }
+}
