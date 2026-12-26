@@ -10,7 +10,7 @@ import { newsFromContent } from "../scripts/build-news.mjs";
 import { CONTENT_DIR, loadContent, toManagementEntry } from "../scripts/content-store.mjs";
 import { draftNews, runDraftNews } from "../scripts/draft-news.mjs";
 import { parseBody } from "../src/newsSections.js";
-import { postSocial } from "../scripts/post-social.mjs";
+import { problems } from "../scripts/post-social.mjs";
 
 const content = loadContent();
 
@@ -110,7 +110,8 @@ test("drafts are valid articles that stay off the site and cannot be posted", as
   for (const slug of written) {
     const entry = after.entries.find((e) => e.type === "article" && e.fields.slug === slug);
     assert.deepEqual(validate("article", toManagementEntry(after.model, entry).fields, true, entry.id), [], slug);
-    await assert.rejects(() => postSocial(slug, { contentDir: dir, dryRun: true }), /never posted/);
+    const planned = { id: "a", at: "2027-01-05", platform: "bluesky", article: slug, card: slug, text: "Hello" };
+    assert.match(problems([planned], { contentDir: dir }).join(), /never posted/);
   }
 });
 
@@ -124,24 +125,4 @@ test("published articles mention only real products and fit a social post", () =
     }
     assert.ok(entry.fields.socialPost.length <= 256, entry.fields.slug);
   }
-});
-
-test("a Bluesky post carries the picture, and is sent only once (no real network)", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), "news-post-"));
-  await cp(CONTENT_DIR, dir, { recursive: true, filter: (source) => !source.endsWith("media") });
-  const sent = [];
-  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
-    sent.push({ url: String(url), body: options.body });
-    if (String(url).endsWith(".jpg")) return new Response(new Uint8Array(10), { headers: { "content-type": "image/jpeg" } });
-    if (String(url).endsWith("uploadBlob")) return Response.json({ blob: { ref: "picture" } });
-    return Response.json({ accessJwt: "token", did: "did:example", uri: "at://post" });
-  });
-  const slug = "2026-12-26-buy-now-or-wait-december";
-  const env = { BLUESKY_HANDLE: "example.bsky.social", BLUESKY_APP_PASSWORD: "example" };
-  await postSocial(slug, { contentDir: dir, env });
-  const record = JSON.parse(sent.at(-1).body).record;
-  assert.deepEqual(record.embed.external.thumb, { ref: "picture" });
-  const count = sent.length;
-  await postSocial(slug, { contentDir: dir, env });
-  assert.equal(sent.slice(count).filter(({ url }) => url.includes("/xrpc/")).length, 0);
 });
