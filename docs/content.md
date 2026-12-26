@@ -49,9 +49,16 @@ In `body`, each item is a paragraph, except:
 The page shows a button with a count for each `wait`, `caution` and `buy` section. Product cards get their price and
 rumored date from the product data, so don't write those into the text.
 
-The picture used when an article is shared is made from its first four products. `socialPost` is the text used on
-social media, and `scripts/post-social.mjs <page-address>` posts a published article to the connected accounts, once
-(`--dry-run` shows the post without sending it).
+The picture used when an article is shared is made from its first four products. `socialPost` is the short text
+for social media and the feed.
+
+## Social posts
+Posts are planned in a private calendar file that is not in this repository. `node scripts/post-social.mjs
+<calendar.json>` sends only the entries marked `approved` whose time has come, once, with a tracking link per
+platform (Bluesky, Threads, Facebook, Instagram). `--check` shows what would go out without sending.
+
+Instagram pictures (1080x1350) are made at build time as `/media/social-<id>.jpg`: one for every published article,
+plus the ones listed under `cards` in `content/social.json`. Fonts are in `assets/fonts` (SIL Open Font License).
 
 ## Menu
 Reorder, add or remove items in `content/entries/siteContent/` (`menuItems` lists entry ids in order).

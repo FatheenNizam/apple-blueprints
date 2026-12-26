@@ -1,3 +1,92 @@
 {
-  "feedFrom": null
+  "feedFrom": null,
+  "cards": [
+    {
+      "id": "refurb-dec26",
+      "article": "2026-12-26-refurbished-deals",
+      "label": "Deals",
+      "headline": "Refurbished Apple: save up to 28%",
+      "products": [
+        "apple-watch-series-10",
+        "apple-watch-ultra-2",
+        "studio-display",
+        "apple-watch-se-3rd-generation"
+      ],
+      "note": "Against the original price. Stock changes fast."
+    },
+    {
+      "id": "macbooks-wait",
+      "article": "2026-12-26-buy-now-or-wait-december",
+      "label": "Buy or wait",
+      "headline": "Need a MacBook? Read this first",
+      "products": [
+        "macbook-neo",
+        "macbook-air-13-inch-m5"
+      ],
+      "note": "Newer models are rumored for March 2027."
+    },
+    {
+      "id": "under-200",
+      "article": "2026-12-26-apple-by-budget",
+      "label": "Buying guide",
+      "headline": "Apple for under $200",
+      "products": [
+        "airtag-2nd-generation",
+        "airpods-5",
+        "homepod-mini-2"
+      ],
+      "note": "Based on starting prices."
+    },
+    {
+      "id": "march-2027",
+      "article": "2026-12-26-coming-soon",
+      "label": "Rumors",
+      "headline": "What Apple may release in March 2027",
+      "products": [
+        "iphone-18",
+        "ipad-a19",
+        "macbook-air-13-inch-m6",
+        "macbook-neo-a19-pro"
+      ],
+      "note": "Rumors, not promises. Dates can change."
+    },
+    {
+      "id": "good-to-buy",
+      "article": "2026-12-26-buy-now-or-wait-december",
+      "label": "Buy or wait",
+      "headline": "Good to buy right now",
+      "products": [
+        "iphone-18-pro",
+        "apple-watch-series-12",
+        "airpods-5",
+        "mac-mini-m6-m5-pro"
+      ],
+      "note": "All came out this fall."
+    },
+    {
+      "id": "500-to-1000",
+      "article": "2026-12-26-apple-by-budget",
+      "label": "Buying guide",
+      "headline": "Apple from $500 to $1,000",
+      "products": [
+        "airpods-max-2",
+        "ipad-mini-a20-pro",
+        "ipad-air-11-inch-m4",
+        "mac-mini-m6-m5-pro"
+      ],
+      "note": "Based on starting prices."
+    },
+    {
+      "id": "iphone-ipad-wait",
+      "article": "2026-12-26-buy-now-or-wait-december",
+      "label": "Buy or wait",
+      "headline": "iPhone 17 or iPad? Maybe wait",
+      "products": [
+        "iphone-17",
+        "iphone-17e",
+        "ipad-a16"
+      ],
+      "note": "Newer models are rumored for March 2027."
+    }
+  ]
 }

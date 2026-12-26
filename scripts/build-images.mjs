@@ -1,11 +1,12 @@
 // Prepares the product pictures from content/media into public/media (not committed).
-import { copyFile, mkdir, stat } from "node:fs/promises";
+import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { IMAGE_HEIGHTS, IMAGE_WIDTHS } from "../src/imageUrl.js";
 import { newsFromContent } from "./build-news.mjs";
 import { CONTENT_DIR, loadContent } from "./content-store.mjs";
+import { cardList, renderCard } from "./social-cards.mjs";
 
 const out = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public/media");
 // Resized copies are kept in node_modules/.cache, which the host reuses between builds.
@@ -59,4 +60,14 @@ for (const article of newsFromContent(content)) {
     }),
   );
   await sharp(background).composite(layers).jpeg({ quality: 85 }).toFile(join(out, `news-${article.slug}.jpg`));
+}
+
+// Social pictures are an extra: a problem here must not stop the site from building.
+try {
+  const settings = JSON.parse(await readFile(join(CONTENT_DIR, "social.json"), "utf8"));
+  const cards = cardList(content, settings);
+  for (const card of cards) await writeFile(join(out, `social-${card.id}.jpg`), await renderCard(card));
+  console.log(`Prepared ${cards.length} social pictures.`);
+} catch (error) {
+  console.warn(`Social pictures were not prepared: ${error.message}`);
 }
