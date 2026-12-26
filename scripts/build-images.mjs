@@ -4,6 +4,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { IMAGE_HEIGHTS, IMAGE_WIDTHS } from "../src/imageUrl.js";
+import { newsFromContent } from "./build-news.mjs";
 import { CONTENT_DIR, loadContent } from "./content-store.mjs";
 
 const out = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public/media");
@@ -11,7 +12,8 @@ const out = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public/media
 const cache = resolve(dirname(fileURLToPath(import.meta.url)), "..", "node_modules/.cache/media");
 await mkdir(out, { recursive: true });
 await mkdir(cache, { recursive: true });
-const { assets } = loadContent();
+const content = loadContent();
+const { assets } = content;
 const exists = (file) => stat(file).then(() => true, () => false);
 
 async function prepare({ file }) {
@@ -32,3 +34,29 @@ async function prepare({ file }) {
 const list = Object.values(assets);
 for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(prepare));
 console.log(`Prepared ${list.length} pictures.`);
+
+// The picture shown when an article is shared: its first products side by side on a soft colour.
+const background = Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcebff"/><stop offset="1" stop-color="#efe2fb"/>
+    </linearGradient></defs>
+    <rect width="1200" height="630" fill="url(#g)"/>
+  </svg>`,
+);
+for (const article of newsFromContent(content)) {
+  const pictured = article.products.filter((product) => product.image).slice(0, 4);
+  if (!pictured.length) continue;
+  const slot = Math.floor(1120 / pictured.length);
+  const layers = await Promise.all(
+    pictured.map(async (product, index) => {
+      const source = join(CONTENT_DIR, "media", product.image.replace("/media/", ""));
+      const { data, info } = await sharp(source)
+        .resize({ width: slot - 40, height: 430, fit: "inside" })
+        .png()
+        .toBuffer({ resolveWithObject: true });
+      return { input: data, left: 40 + index * slot + Math.round((slot - info.width) / 2), top: Math.round((630 - info.height) / 2) };
+    }),
+  );
+  await sharp(background).composite(layers).jpeg({ quality: 85 }).toFile(join(out, `news-${article.slug}.jpg`));
+}

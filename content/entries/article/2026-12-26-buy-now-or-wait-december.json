@@ -11,13 +11,16 @@
     "summary": "Most of the newest Apple products are good to buy. A few MacBooks, iPhones and the basic iPad look close to replacement.",
     "body": [
       "Apple updated a lot of its lineup this fall, so much of it is a safe buy right now. Some models look close to being replaced, and for those a few months of patience could pay off.",
-      "## Worth waiting",
+      "## [wait] Worth waiting",
       "Newer versions of the MacBook Neo, MacBook Air, basic iPad, iPhone 17 and iPhone 17e are all rumored for March 2027. If yours still works, we would wait.",
-      "## Maybe wait",
+      "products: macbook-neo, macbook-air-13-inch-m5, ipad-a16, iphone-17, iphone-17e",
+      "## [caution] Maybe wait",
       "The iPad Pro is getting close to its usual update window. A new iPhone Air is rumored for April 2027.",
-      "## Good to buy",
-      "The iPhone 18 Pro, iPhone Duo, Apple Watch Series 12, Apple Watch Ultra 4, AirPods 5, the new MacBook Pro, iMac, Mac mini, Mac Studio, iPad mini and Apple TV 4K all came out recently.",
-      "## Need one today?",
+      "products: ipad-pro-11-inch-m5, iphone-air",
+      "## [buy] Good to buy",
+      "These all came out this fall, so a replacement is not expected soon.",
+      "products: iphone-18-pro, iphone-duo, apple-watch-series-12, apple-watch-ultra-4, airpods-5, macbook-pro-14-inch-m6, imac-24-inch-m6, mac-mini-m6-m5-pro, mac-studio-m5-max-m5-ultra, ipad-mini-a20-pro, apple-tv-4k-4th-generation",
+      "## [tip] Need one today?",
       "Buy it. A product that works for you now is worth more than one that has not been announced. Rumored dates can slip or turn out wrong."
     ],
     "products": [
@@ -28,7 +31,17 @@
       "iphone-17e",
       "ipad-pro-11-inch-m5",
       "iphone-air",
-      "iphone-18-pro"
+      "iphone-18-pro",
+      "iphone-duo",
+      "apple-watch-series-12",
+      "apple-watch-ultra-4",
+      "airpods-5",
+      "macbook-pro-14-inch-m6",
+      "imac-24-inch-m6",
+      "mac-mini-m6-m5-pro",
+      "mac-studio-m5-max-m5-ultra",
+      "ipad-mini-a20-pro",
+      "apple-tv-4k-4th-generation"
     ],
     "socialPost": "Thinking about a MacBook Air, MacBook Neo, basic iPad or iPhone 17? You might want to wait. Here is what is good to buy right now."
   }

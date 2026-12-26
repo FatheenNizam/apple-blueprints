@@ -18,6 +18,13 @@ for (const colorScheme of ["light", "dark"]) {
         const { violations } = await new AxeBuilder({ page }).include(".news-page").analyze();
         expect(violations.map((violation) => violation.id)).toEqual([]);
       }
+      // Product pictures stay inside their coloured boxes.
+      const spilled = await page.locator(".news-block").evaluateAll((blocks) =>
+        blocks.filter((block) =>
+          [...block.querySelectorAll("a")].some((a) => a.getBoundingClientRect().bottom > block.getBoundingClientRect().bottom),
+        ).length,
+      );
+      expect(spilled).toBe(0);
     }
   });
 }
@@ -28,6 +35,16 @@ test("News is reached from the footer, and an article leads to a product and bac
   await page.locator(".news-page").getByRole("link", { name: FIRST }).click();
   await expect(page).toHaveURL(/\/news\/2026-12-26-buy-now-or-wait-december$/);
   await expect(page).toHaveTitle(`${FIRST} | Apple Blueprints`);
+
+  // Every picture on the article loads, and so does the one used for sharing.
+  const images = page.locator(".news-page img");
+  expect(await images.count()).toBeGreaterThan(10);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  }
+  const share = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect((await page.request.get(new URL(share).pathname)).headers()["content-type"]).toBe("image/jpeg");
 
   await page.locator(".news-page").getByRole("link", { name: "MacBook Neo" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

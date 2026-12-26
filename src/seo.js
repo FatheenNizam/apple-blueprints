@@ -261,13 +261,15 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
 
   const article = getArticleSummary(path);
   if (article || path === NEWS_PATH) {
+    // Made from the article's product pictures by scripts/build-images.mjs.
+    const shareImage = article?.hasPicture ? `${SITE_ORIGIN}/media/news-${article.slug}.jpg` : DEFAULT_OG_IMAGE;
     const canonicalUrl = `${SITE_ORIGIN}${path}`;
     return {
       title: article ? `${article.title} | Apple Blueprints` : "What's new | Apple Blueprints",
       description: article ? article.summary : "Apple announcements and changes to our buy or wait advice.",
       canonicalUrl,
       robots: "index,follow",
-      imageUrl: DEFAULT_OG_IMAGE,
+      imageUrl: shareImage,
       jsonLd: article
         ? [
             {
@@ -276,7 +278,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
               headline: article.title,
               datePublished: article.date,
               mainEntityOfPage: canonicalUrl,
-              image: DEFAULT_OG_IMAGE,
+              image: shareImage,
               author: { "@type": "Organization", name: SITE_NAME, url: SITE_ORIGIN },
             },
           ]

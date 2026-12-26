@@ -36,14 +36,14 @@ function announcementArticle(date, items) {
     const facts = [`Announced ${longDate(fields.announcedDate)}.`];
     if (fields.releasedDate) facts.push(`Release date: ${longDate(fields.releasedDate)}.`);
     if (fields.startingPrice) facts.push(`Starts at $${Number(fields.startingPrice).toLocaleString("en-US")}.`);
-    return [`## ${fields.productName}`, facts.join(" "), ...(fields.description ? [fields.description] : [])];
+    return [`## [new] ${fields.productName}`, facts.join(" "), ...(fields.description ? [fields.description] : []), `products: ${fields.slug}`];
   });
   const priced = items.every((p) => p.fields.startingPrice);
   return {
     slug: `${date}-apple-announces`,
     title: fit(`Apple announced ${who}`, 120),
     summary: fit(priced ? `Dates and starting prices for ${list(names)}.` : `What Apple announced: ${list(names)}.`, 250),
-    body: [...body, "## Buy now or wait?", "Each product page shows whether to buy now or wait."],
+    body: [...body, "## [tip] Buy now or wait?", "Each product page shows whether to buy now or wait."],
     products: items.map((p) => p.fields.slug),
     socialPost: fit(`Apple announced ${who}. ${priced ? "Dates and starting prices:" : "The details:"}`, 256),
   };
@@ -57,8 +57,12 @@ function adviceArticle(date, changes) {
     title: fit(`Thinking of buying ${who}? Read this first`, 120),
     summary: fit(`Our buy or wait advice just changed for ${list(names)}.`, 250),
     body: [
-      ...changes.flatMap(({ product, cycle }) => [`## ${product.fields.productName}: ${cycle.verdictLabel}`, cycle.summary.text]),
-      "## Need one today?",
+      ...changes.flatMap(({ product, cycle }) => [
+        `## [${cycle.verdict}] ${product.fields.productName}: ${cycle.verdictLabel}`,
+        cycle.summary.text,
+        `products: ${product.fields.slug}`,
+      ]),
+      "## [tip] Need one today?",
       "Buy it if you need it now. Rumored dates can slip or turn out wrong.",
     ],
     products: changes.map(({ product }) => product.fields.slug),

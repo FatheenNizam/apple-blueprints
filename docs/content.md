@@ -38,8 +38,14 @@ The news bot writes a **draft** article when Apple announces something, or when 
 cautious (`scripts/draft-news.mjs`; `content/news-state.json` remembers what it has already seen). The text comes
 from the site's own facts, with no AI. A draft stays off the site until it is published as described above.
 
-In `body`, each item is a paragraph; one starting with `## ` is a heading. `socialPost` is the text used on social
-media, and `scripts/post-social.mjs <page-address>` posts a published article to the connected accounts, once
+In `body`, each item is a paragraph, except:
+- `## [wait] Worth waiting` is a heading. The word in brackets picks its colour and icon: `wait`, `caution`, `buy`,
+  `tip` or `new`.
+- `products: macbook-neo, iphone-17` shows those products' pictures under the heading. List them in the `products`
+  field too.
+
+The picture used when an article is shared is made from its first four products. `socialPost` is the text used on
+social media, and `scripts/post-social.mjs <page-address>` posts a published article to the connected accounts, once
 (`--dry-run` shows the post without sending it).
 
 ## Menu

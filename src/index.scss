@@ -6076,6 +6076,183 @@ img.is-loading {
   font-size: var(--text-sm);
 }
 
+.news-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+
+  .news-fine {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+/* One colour per kind of section, readable in both themes. */
+.news-tone-wait {
+  --tone: #b42318;
+}
+
+.news-tone-caution {
+  --tone: var(--apple-system-orange);
+}
+
+.news-tone-buy {
+  --tone: var(--apple-system-green);
+}
+
+.news-tone-tip,
+.news-chip-advice {
+  --tone: var(--apple-system-blue);
+}
+
+.news-tone-new,
+.news-chip-news {
+  --tone: #7a2fa8;
+}
+
+@include dark {
+  .news-tone-wait {
+    --tone: #ff8a80;
+  }
+
+  .news-tone-caution {
+    --tone: #ffb454;
+  }
+
+  .news-tone-buy {
+    --tone: #6ddc87;
+  }
+
+  .news-tone-tip,
+  .news-chip-advice {
+    --tone: #7cbcff;
+  }
+
+  .news-tone-new,
+  .news-chip-news {
+    --tone: #d9a3f5;
+  }
+}
+
+.news-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+  color: var(--tone);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.news-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  padding: 24px 16px;
+  border-radius: var(--border-radius);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--apple-system-blue) 16%, var(--month-card-bg)),
+    color-mix(in srgb, var(--apple-system-purple) 16%, var(--month-card-bg))
+  );
+
+  img {
+    min-width: 0;
+    max-width: 24%;
+    height: 140px;
+    object-fit: contain;
+  }
+
+  /* Two by two on a phone, so the pictures stay big enough to see. */
+  @media (max-width: $mobileBreakpoint) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+
+    img {
+      max-width: 100%;
+      height: 96px;
+    }
+  }
+}
+
+.news-block {
+  --block-bg: color-mix(in srgb, var(--tone) 7%, var(--month-card-bg));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--border));
+  border-radius: var(--border-radius);
+  background: var(--block-bg);
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+}
+
+.news-badge {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  color: var(--tone);
+  font-size: 20px;
+
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+.news-page .news-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 12px 8px;
+    text-wrap: balance;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-navbar);
+    background: var(--month-card-bg);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  a:hover {
+    border-color: var(--card-hover-border);
+    box-shadow: var(--card-hover-shadow);
+  }
+
+  img {
+    max-width: 100%;
+    height: 80px;
+    object-fit: contain;
+  }
+}
+
 .news-page .news-list {
   display: flex;
   flex-direction: column;
@@ -6083,19 +6260,31 @@ img.is-loading {
   padding: 0;
   list-style: none;
 
-  li {
-    padding: 16px;
+  > li {
+    overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--border-radius);
     background: var(--month-card-bg);
   }
 
-  h3 {
-    margin: 4px 0 8px;
+  .news-banner {
+    border-radius: 0;
   }
 }
 
-.news-page a:not(.external-text-link) {
+.news-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px 20px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.news-page p a:not(.external-text-link),
+.news-page h3 a {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;

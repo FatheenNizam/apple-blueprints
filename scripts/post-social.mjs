@@ -10,12 +10,15 @@ import { STATE_FILE } from "./draft-news.mjs";
 
 const SITE = "https://appleblueprints.com";
 
-export const blueskyRecord = (article, url, now = new Date()) => ({
+export const blueskyRecord = (article, url, thumb, now = new Date()) => ({
   $type: "app.bsky.feed.post",
   text: article.socialPost,
   createdAt: now.toISOString(),
   langs: ["en-US"],
-  embed: { $type: "app.bsky.embed.external", external: { uri: url, title: article.title, description: article.summary } },
+  embed: {
+    $type: "app.bsky.embed.external",
+    external: { uri: url, title: article.title, description: article.summary, ...(thumb ? { thumb } : {}) },
+  },
 });
 
 async function call(url, options) {
@@ -33,10 +36,23 @@ async function postBluesky(article, url, env) {
     headers: json,
     body: JSON.stringify({ identifier: env.BLUESKY_HANDLE, password: env.BLUESKY_APP_PASSWORD }),
   });
+  // Bluesky does not fetch the page's picture itself; it has to be uploaded (1 MB at most).
+  let thumb;
+  const picture = await fetch(`${SITE}/media/news-${article.slug}.jpg`);
+  if (picture.ok && picture.headers.get("content-type") === "image/jpeg") {
+    const bytes = await picture.arrayBuffer();
+    if (bytes.byteLength <= 1_000_000) {
+      ({ blob: thumb } = await call("https://bsky.social/xrpc/com.atproto.repo.uploadBlob", {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg", Authorization: `Bearer ${session.accessJwt}` },
+        body: bytes,
+      }));
+    }
+  }
   const post = await call("https://bsky.social/xrpc/com.atproto.repo.createRecord", {
     method: "POST",
     headers: { ...json, Authorization: `Bearer ${session.accessJwt}` },
-    body: JSON.stringify({ repo: session.did, collection: "app.bsky.feed.post", record: blueskyRecord(article, url) }),
+    body: JSON.stringify({ repo: session.did, collection: "app.bsky.feed.post", record: blueskyRecord(article, url, thumb) }),
   });
   return post.uri;
 }
