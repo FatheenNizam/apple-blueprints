@@ -10,8 +10,6 @@ import { createDefaultDealFilters, filterDeals, sortDeals } from "./dealsCatalog
 import { loadDealsSnapshot } from "./dealsSnapshot";
 import { getComingSoonExploreProducts, getExploreImageSrc, getProductCategoryId } from "./exploreCatalog";
 import { getProductImageUrl } from "./productFacts";
-import { GUIDES_PATH } from "./guideData";
-import { GuideLinks } from "./GuideLinks";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { buildReleaseCycleIndex, VERDICT_LABELS } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
@@ -107,11 +105,6 @@ export function Home({ products, groups, isLoading }) {
         cycles={wait}
         products={products}
       />
-
-      <section className="home-guides" aria-labelledby="home-guides-title">
-        <SectionHeading id="home-guides-title" title="Which should I buy?" to={GUIDES_PATH} linkLabel="All comparisons" />
-        <GuideLinks />
-      </section>
 
       <HomeDeals products={products} />
 

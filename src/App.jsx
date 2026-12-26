@@ -34,10 +34,11 @@ import { getCatalogProductLineGroups, selectProductSubLine, toggleMainProductLin
 import { useProductFilterShortcuts } from "./useProductFilterShortcuts";
 import { CatalogContext } from "./CatalogContext";
 import { BuyGuide } from "./BuyGuide";
-import { Compare, Guides } from "./lazyPages";
+import { Compare } from "./lazyPages";
 import { Deals } from "./Deals";
 import { Explore } from "./Explore";
 import { Home } from "./Home";
+import { HowWeDecide } from "./HowWeDecide";
 import { HeroChat, useJokeBesideHeading } from "./HeroChat";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 import { useScrollRestoration } from "./useScrollRestoration";
@@ -405,17 +406,14 @@ export function App() {
                   <NotFound />
                 ) : pageLocation.pathname.replace(/\/$/, "") === "/privacy" ? (
                   <Privacy />
+                ) : pageLocation.pathname.replace(/\/$/, "") === "/how-we-decide" ? (
+                  <HowWeDecide />
                 ) : (
                   <>
-                    {catalogView !== "home" && catalogView !== "explore" && catalogView !== "compare" && catalogView !== "deals" && catalogView !== "guides" && (
+                    {catalogView !== "home" && catalogView !== "explore" && catalogView !== "compare" && catalogView !== "deals" && (
                       <ProductFilters />
                     )}
-                    {catalogView === "guides" ? (
-                      // The words are ready at once; prices and pictures fill in when the catalog arrives.
-                      <Suspense fallback={<div className="section guide-page" />}>
-                        <Guides path={pageLocation.pathname.replace(/\/$/, "")} products={catalogProducts} />
-                      </Suspense>
-                    ) : catalogView === "home" ? (
+                    {catalogView === "home" ? (
                       <Home products={catalogProducts} groups={buyGuideGroups} isLoading={isCatalogLoading} />
                     ) : isCatalogLoading ? (
                       <CatalogSkeleton view={catalogView} />

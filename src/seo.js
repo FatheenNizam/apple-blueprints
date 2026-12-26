@@ -16,7 +16,6 @@ import {
   isExplorePath,
   normalizePathname,
 } from "./catalogView.js";
-import { GUIDES_PATH, HOW_WE_DECIDE_PATH, getGuide, getGuideSlugFromPath } from "./guideData.js";
 import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy.js";
 import { getJsonLdPrice } from "./productPricing.js";
 import { getProductImageUrl } from "./productFacts.js";
@@ -56,9 +55,7 @@ export function isKnownAppPath(pathname = "/") {
     path === DEALS_PATH ||
     path === "/news" ||
     path === "/privacy" ||
-    path === GUIDES_PATH ||
-    path === HOW_WE_DECIDE_PATH ||
-    getGuide(getGuideSlugFromPath(path))
+    path === "/how-we-decide"
   ) {
     return true;
   }
@@ -260,23 +257,15 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
     };
   }
 
-  const guide = getGuide(getGuideSlugFromPath(path));
-  const guideSeo = guide
-    ? [`${guide.title} | Apple Blueprints`, guide.description]
-    : path === GUIDES_PATH
-      ? ["Which Apple product should I buy? | Apple Blueprints", "Plain comparisons of iPad, MacBook, iPhone, Apple Watch and AirPods models."]
-      : path === HOW_WE_DECIDE_PATH
-        ? ["How we decide: buy now or wait | Apple Blueprints", "How Apple Blueprints gets to Buy now or Wait, where the facts come from and how it makes money."]
-        : null;
-  if (guideSeo) {
+  if (path === "/how-we-decide") {
     return {
-      title: guideSeo[0],
-      description: guideSeo[1],
-      canonicalUrl: `${SITE_ORIGIN}${path}`,
+      title: "How we decide: buy now or wait | Apple Blueprints",
+      description: "How Apple Blueprints gets to Buy now or Wait, where the facts come from and how it makes money.",
+      canonicalUrl: `${SITE_ORIGIN}/how-we-decide`,
       robots: "index,follow",
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [],
-      ogType: guide ? "article" : "website",
+      ogType: "website",
     };
   }
 

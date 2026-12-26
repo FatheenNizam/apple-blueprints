@@ -1,10 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { getGuidePaths } from "../src/guideData.js";
 import { DEFAULT_SNAPSHOT_PATH, getSnapshotProducts, readCatalogSnapshot } from "./read-catalog-snapshot.js";
 
 export const SITE_ORIGIN = "https://appleblueprints.com";
-export const STATIC_SITEMAP_PATHS = ["/", "/timeline", "/buyers-guide", "/explore", "/compare", "/deals", "/privacy", ...getGuidePaths()];
+export const STATIC_SITEMAP_PATHS = ["/", "/timeline", "/buyers-guide", "/explore", "/compare", "/deals", "/privacy", "/how-we-decide"];
 
 export function escapeXml(value) {
   return String(value)

@@ -4,7 +4,6 @@ import { lazy } from "react";
 const loaders = {
   Compare: () => import("./Compare"),
   ProductPage: () => import("./ProductPage"),
-  Guides: () => import("./Guides"),
 };
 
 const RELOADED_KEY = "reloaded-for-new-version";
@@ -28,7 +27,6 @@ function lazyPage(name) {
 
 export const Compare = lazyPage("Compare");
 export const ProductPage = lazyPage("ProductPage");
-export const Guides = lazyPage("Guides");
 
 // Once the page has settled, fetch them quietly so the first tap still feels instant.
 export function preloadLazyPages() {
@@ -36,9 +34,6 @@ export function preloadLazyPages() {
   const path = window.location.pathname;
   if (path.startsWith("/compare")) {
     loaders.Compare().catch(() => {});
-  }
-  if (path.startsWith("/guides") || path.startsWith("/how-we-decide")) {
-    loaders.Guides().catch(() => {});
   }
   if (path.includes("/product/")) {
     loaders.ProductPage().catch(() => {});

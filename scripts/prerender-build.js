@@ -1,6 +1,6 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { writeCompareHtmlPage, writeDealsHtmlPage, writeBuyersGuideHtmlPage, writeExploreHtmlPage, writeGuideHtmlPages, writeNotFoundHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
+import { writeCompareHtmlPage, writeDealsHtmlPage, writeBuyersGuideHtmlPage, writeExploreHtmlPage, writeHowWeDecideHtmlPage, writeNotFoundHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
 
 const outDir = resolve(process.cwd(), "src/dist");
 const result = await writeProductHtmlPages({
@@ -31,24 +31,17 @@ console.log(`Deals HTML prerender wrote ${dealsPage.outFile}.`);
 const privacyPage = await writePrivacyHtmlPage({ outDir });
 console.log(`Privacy HTML prerender wrote ${privacyPage.outFile}.`);
 
-const guidePages = await writeGuideHtmlPages({ outDir });
-console.log(`Guide HTML prerender wrote ${guidePages.length} pages.`);
+const howWeDecidePage = await writeHowWeDecideHtmlPage({ outDir });
+console.log(`How-we-decide HTML prerender wrote ${howWeDecidePage.outFile}.`);
 
 const notFoundPage = await writeNotFoundHtmlPage({ outDir });
 console.log(`Not-found HTML prerender wrote ${notFoundPage.outFile}.`);
 
-// Compare and the guides load their code on demand elsewhere, so ask for it up front on their own pages.
-const assets = await readdir(resolve(outDir, "assets"));
-async function preloadCode(pages, pattern, expected) {
-  const files = assets.filter((name) => pattern.test(name));
-  if (files.length !== expected) {
-    throw new Error(`Expected ${expected} code files for ${pattern}, found: ${files.join(", ") || "none"}`);
-  }
-  const links = files.map((name) => `    <link rel="modulepreload" crossorigin href="/assets/${name}" />`).join("\n");
-  for (const { outFile } of pages) {
-    const html = await readFile(outFile, "utf8");
-    await writeFile(outFile, html.replace("</head>", `${links}\n  </head>`), "utf8");
-  }
+// The Compare page's code is loaded on demand elsewhere, so ask for it up front on the page itself.
+const compareFiles = (await readdir(resolve(outDir, "assets"))).filter((name) => /^(Compare|compareCatalog)-.*\.js$/.test(name));
+if (compareFiles.length !== 2) {
+  throw new Error(`Expected two Compare code files, found: ${compareFiles.join(", ") || "none"}`);
 }
-await preloadCode([comparePage], /^(Compare|compareCatalog)-.*\.js$/, 2);
-await preloadCode(guidePages, /^Guides-.*\.js$/, 1);
+const links = compareFiles.map((name) => `    <link rel="modulepreload" crossorigin href="/assets/${name}" />`).join("\n");
+const compareHtml = await readFile(comparePage.outFile, "utf8");
+await writeFile(comparePage.outFile, compareHtml.replace("</head>", `${links}\n  </head>`), "utf8");
