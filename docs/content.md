@@ -61,3 +61,7 @@ Rename an item or hide it (`showInMenu`) in its file under `menuItem`.
 Add the field or allowed value in `content/model.json`, then use it in the entry files. A new product line also
 needs its place in `src/productLinePriority.js`. Brands other than Apple would need a `brand` field and changes to
 the page wording; the file layout itself does not need to change.
+
+## News feed for Pinterest
+`/feed.xml` is what Pinterest reads to create pins on its own. It is empty while `content/social.json` has
+`"feedFrom": null`. Set a date such as `"2027-01-05"` to list articles dated that day or later.

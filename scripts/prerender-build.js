@@ -1,5 +1,6 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { writeFeed } from "./feed.mjs";
 import { writeCompareHtmlPage, writeDealsHtmlPage, writeBuyersGuideHtmlPage, writeExploreHtmlPage, writeHowWeDecideHtmlPage, writeNewsHtmlPages, writeNotFoundHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
 
 const outDir = resolve(process.cwd(), "src/dist");
@@ -36,6 +37,9 @@ console.log(`How-we-decide HTML prerender wrote ${howWeDecidePage.outFile}.`);
 
 const newsPages = await writeNewsHtmlPages({ outDir });
 console.log(`News HTML prerender wrote ${newsPages.length} pages.`);
+
+const feed = await writeFeed({ outDir });
+console.log(`News feed wrote ${feed.count} items.`);
 
 const notFoundPage = await writeNotFoundHtmlPage({ outDir });
 console.log(`Not-found HTML prerender wrote ${notFoundPage.outFile}.`);
