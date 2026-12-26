@@ -18,6 +18,8 @@ const env = {
   FACEBOOK_PAGE_ID: "2",
   FACEBOOK_PAGE_TOKEN: "example",
   INSTAGRAM_ID: "3",
+  BUFFER_API_KEY: "example",
+  BUFFER_X_CHANNEL_ID: "4",
 };
 const now = new Date("2027-01-05T17:00:00Z");
 const post = (platform, extra = {}) => ({
@@ -117,4 +119,33 @@ test("social pictures are upright Instagram JPEGs", async () => {
   assert.ok(cards.length >= settings.cards.length);
   const { width, height, format } = await sharp(await renderCard(cards.at(-1))).metadata();
   assert.deepEqual([width, height, format], [1080, 1350, "jpeg"]);
+});
+
+function buffer(t, status) {
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+    if (!String(url).startsWith("https://api.buffer.com")) return new Response("page");
+    const { query, variables } = JSON.parse(options.body);
+    sent.push({ query, variables });
+    if (query.startsWith("mutation")) return Response.json({ data: { createPost: { post: { id: "p1" } } } });
+    return Response.json({ data: { post: { status, error: status === "error" ? { message: "X said no" } : null } } });
+  });
+  return sent;
+}
+
+test("an X post goes through Buffer with its tracked link", async (t) => {
+  const sent = buffer(t, "sent");
+  const file = await calendar([post("x")]);
+  await run(file);
+  assert.equal(read(file)[0].status, "posted");
+  assert.equal(sent[0].variables.input.text, `Hello\n\n${trackedUrl(post("x"))}`);
+  assert.equal(sent[0].variables.input.mode, "shareNow");
+});
+
+test("an X post that Buffer could not send is marked failed", async (t) => {
+  buffer(t, "error");
+  const file = await calendar([post("x")]);
+  await run(file);
+  assert.equal(read(file)[0].status, "failed");
+  assert.match(read(file)[0].note, /X said no/);
 });

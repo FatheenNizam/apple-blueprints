@@ -102,11 +102,50 @@ async function postInstagram(post, article, env, { wait }) {
   return (await call(`${GRAPH}/${env.INSTAGRAM_ID}/media_publish`, form({ creation_id: container.id, access_token: token }))).id;
 }
 
+// X goes through Buffer, which has its own approved connection to X.
+async function buffer(query, variables, env) {
+  const data = await call("https://api.buffer.com", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.BUFFER_API_KEY}` },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (data.errors?.length) throw new Error(`Buffer: ${data.errors[0].message}`);
+  return data.data;
+}
+
+async function postX(post, article, env, { wait }) {
+  const input = {
+    channelId: env.BUFFER_X_CHANNEL_ID,
+    text: `${post.text}\n\n${trackedUrl(post)}`,
+    schedulingType: "automatic",
+    mode: "shareNow",
+    assets: [],
+    needsApproval: false,
+  };
+  const { createPost } = await buffer(
+    "mutation($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }",
+    { input },
+    env,
+  );
+  if (!createPost.post) throw new Error(`Buffer: ${createPost.message}`);
+  const { id } = createPost.post;
+  // Buffer accepting it is not the same as X showing it, so wait for the result.
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    const { post: sent } = await buffer("query($input: PostInput!) { post(input: $input) { status error { message } } }", { input: { id } }, env);
+    if (sent.status === "sent") return id;
+    if (sent.status === "error") throw new Error(`Buffer could not post to X: ${sent.error?.message ?? "no detail"}`);
+    await wait(5_000);
+  }
+  throw new Error(`Buffer is still sending post ${id}: check it in Buffer, it is not retried`);
+}
+
 export const NETWORKS = {
   bluesky: { limit: 300, keys: ["BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"], post: postBluesky },
   threads: { limit: 500, keys: ["THREADS_USER_ID", "THREADS_TOKEN"], post: postThreads },
   facebook: { limit: 2000, keys: ["FACEBOOK_PAGE_ID", "FACEBOOK_PAGE_TOKEN"], post: postFacebook },
   instagram: { limit: 2200, keys: ["INSTAGRAM_ID", "FACEBOOK_PAGE_TOKEN"], post: postInstagram },
+  // 280, less the link (X counts it as 23) and the blank line before it.
+  x: { limit: 255, keys: ["BUFFER_API_KEY", "BUFFER_X_CHANNEL_ID"], post: postX },
 };
 
 export function problems(posts, { contentDir = CONTENT_DIR } = {}) {
