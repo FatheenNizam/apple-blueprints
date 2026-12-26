@@ -29,7 +29,7 @@ test("the first run only takes note; nothing is drafted", () => {
 
 test("a new announcement is drafted once, from the product's own facts", () => {
   const products = [product("new-ipad", { announcedDate: "2026-12-20", releasedDate: "2026-12-21", startingPrice: 1099 })];
-  const first = draftNews({ products, state: { announced: [], advice: {} }, now: new Date("2026-12-22") });
+  const first = draftNews({ products, state: { announced: [], advice: {}, roundup: "2026-12" }, now: new Date("2026-12-22") });
   assert.equal(first.drafts.length, 1);
   assert.match(first.drafts[0].body.join(" "), /December 20, 2026.*\$1,099/);
   assert.deepEqual(draftNews({ products, state: first.state, now: new Date("2026-12-23") }).drafts, []);
@@ -43,6 +43,20 @@ test("advice turning cautious is drafted; advice staying put is not", () => {
   assert.deepEqual(draftNews({ products, state, now }).drafts, []);
   const changed = draftNews({ products, state: { ...state, advice: { old: "buy" } }, now });
   assert.deepEqual(changed.drafts.map((d) => d.slug), ["2026-12-22-time-to-wait"]);
+});
+
+test("a buy-or-wait roundup is drafted once a month, one product per line", () => {
+  const products = [
+    product("ipad-old", { releasedDate: "2024-01-10" }),
+    product("mac-new", { productLine: "iMac", releasedDate: "2026-12-01" }),
+    product("case", { productLine: "Accessory", releasedDate: "2026-12-01" }),
+  ];
+  const { state } = draftNews({ products, state: null, now: new Date("2026-12-22") });
+  assert.deepEqual(draftNews({ products, state, now: new Date("2026-12-28") }).drafts, []);
+  const january = draftNews({ products, state, now: new Date("2027-01-01") });
+  const [roundup] = january.drafts.filter((d) => d.slug === "2027-01-01-buy-now-or-wait-january");
+  assert.deepEqual([...roundup.products].sort(), ["ipad-old", "mac-new"]);
+  assert.deepEqual(draftNews({ products, state: january.state, now: new Date("2027-01-02") }).drafts, []);
 });
 
 test("drafts are valid articles that stay off the site and cannot be posted", async () => {

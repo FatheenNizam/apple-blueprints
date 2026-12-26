@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAvailability } from "../src/productPricing.js";
-import { getProductReleaseCycle } from "../src/releaseCycle.js";
+import { PRODUCT_LINE_GROUPS, getEffectiveProductLine } from "../src/productLineHierarchy.js";
+import { getProductReleaseCycle, pickPrimaryProduct } from "../src/releaseCycle.js";
 import { catalogFromContent } from "./build-catalog-snapshot.mjs";
 import { CONTENT_DIR, loadContent } from "./content-store.mjs";
 
@@ -70,6 +71,49 @@ function adviceArticle(date, changes) {
   };
 }
 
+// The monthly roundup covers devices, not accessories or displays: one card per product line.
+const ROUNDUP_GROUPS = ["iphone", "mac", "ipad", "watch", "airpods", "vision", "home"];
+const NOT_DEVICES = /Pencil|Keyboard|Remote/;
+const ROUNDUP_SECTIONS = [
+  ["wait", "Worth waiting", ["wait"], "A newer model looks close. If yours still works, we would wait."],
+  ["caution", "Maybe wait", ["caution"], "These could be updated in the next few months. Wait if it is easy for you to."],
+  ["buy", "Good to buy", ["buy", "mid-cycle"], "No replacement looks close, so these are fine to buy."],
+];
+
+function roundupArticle(date, advice) {
+  const lines = Map.groupBy([...advice.values()], ({ product }) => getEffectiveProductLine(product));
+  const picks = ROUNDUP_GROUPS.flatMap((id) => PRODUCT_LINE_GROUPS.find((group) => group.id === id).subLines)
+    .filter((line) => lines.has(line) && !NOT_DEVICES.test(line))
+    .map((line) => {
+      const current = lines.get(line).filter(({ cycle }) => !cycle.isSuperseded);
+      const product = pickPrimaryProduct(current.map((item) => item.product));
+      return current.find((item) => item.product === product);
+    })
+    .filter(Boolean);
+  if (picks.length === 0) return null;
+
+  const sections = ROUNDUP_SECTIONS.map(([tone, title, verdicts, text]) => ({
+    tone,
+    title,
+    text,
+    slugs: picks.filter(({ cycle }) => verdicts.includes(cycle.verdict)).map(({ product }) => product.fields.slug),
+  })).filter(({ slugs }) => slugs.length > 0);
+  const [year] = date.split("-");
+  const month = longDate(date).split(" ")[0];
+  return {
+    slug: `${date}-buy-now-or-wait-${month.toLowerCase()}`,
+    title: `Buy now or wait? Apple's lineup this ${month}`,
+    summary: `Which Apple products to buy now and which to wait for, as of ${month} ${year}.`,
+    body: [
+      ...sections.flatMap(({ tone, title, text, slugs }) => [`## [${tone}] ${title}`, text, `products: ${slugs.join(", ")}`]),
+      "## [tip] Need one today?",
+      "Buy it. A product that works for you now is worth more than one that has not been announced. Rumored dates can slip or turn out wrong.",
+    ],
+    products: sections.flatMap(({ slugs }) => slugs),
+    socialPost: `Buying something from Apple in ${month}? Here is what to get now and what to wait for.`,
+  };
+}
+
 // Returns the drafts to create and what to remember for next time.
 export function draftNews({ products, state, now = new Date() }) {
   const today = now.toISOString().slice(0, 10);
@@ -80,6 +124,7 @@ export function draftNews({ products, state, now = new Date() }) {
     return age >= 0 && age <= ANNOUNCED_WINDOW_DAYS;
   });
 
+  const month = today.slice(0, 7);
   const drafts = [];
   // The very first run only takes note of where things stand.
   if (state) {
@@ -91,12 +136,17 @@ export function draftNews({ products, state, now = new Date() }) {
       .filter(([slug, { cycle }]) => slug in state.advice && CAUTION_RANK[cycle.verdict] > CAUTION_RANK[state.advice[slug]])
       .map(([, value]) => value);
     if (changes.length) drafts.push(adviceArticle(today, changes));
+
+    // One "buy now or wait" roundup a month, on the first run of that month.
+    const roundup = state.roundup === month ? null : roundupArticle(today, advice);
+    if (roundup) drafts.push(roundup);
   }
 
   return {
     drafts: drafts.map((draft) => ({ ...draft, date: today })),
     state: {
       ...state,
+      roundup: month,
       announced: [...new Set([...(state?.announced ?? []), ...recent.map((p) => p.fields.slug)])].sort(),
       advice: Object.fromEntries([...advice].map(([slug, { cycle }]) => [slug, cycle.verdict]).sort()),
     },
