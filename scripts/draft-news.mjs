@@ -3,11 +3,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { getAvailability } from "../src/productPricing.js";
+import { getAvailability, getProductPriceDisplay } from "../src/productPricing.js";
 import { PRODUCT_LINE_GROUPS, getEffectiveProductLine } from "../src/productLineHierarchy.js";
 import { getProductReleaseCycle, pickPrimaryProduct } from "../src/releaseCycle.js";
 import { catalogFromContent } from "./build-catalog-snapshot.mjs";
+import { bestDeals, readDeals } from "./build-news.mjs";
 import { CONTENT_DIR, loadContent } from "./content-store.mjs";
+import { DEALS_PATH } from "./deals-lib.mjs";
 
 const DAY = 24 * 60 * 60 * 1000;
 export const ANNOUNCED_WINDOW_DAYS = 7;
@@ -80,16 +82,26 @@ const ROUNDUP_SECTIONS = [
   ["buy", "Good to buy", ["buy", "mid-cycle"], "No replacement looks close, so these are fine to buy."],
 ];
 
-function roundupArticle(date, advice) {
-  const lines = Map.groupBy([...advice.values()], ({ product }) => getEffectiveProductLine(product));
-  const picks = ROUNDUP_GROUPS.flatMap((id) => PRODUCT_LINE_GROUPS.find((group) => group.id === id).subLines)
-    .filter((line) => lines.has(line) && !NOT_DEVICES.test(line))
+const DEVICE_LINES = ROUNDUP_GROUPS.flatMap((id) => PRODUCT_LINE_GROUPS.find((group) => group.id === id).subLines).filter(
+  (line) => !NOT_DEVICES.test(line),
+);
+const monthName = (date) => longDate(date).split(" ")[0];
+
+// The main product of each line, in the order the lines are listed.
+function onePerLine(items, lineOrder) {
+  const lines = Map.groupBy(items, ({ product }) => getEffectiveProductLine(product));
+  return lineOrder
+    .filter((line) => lines.has(line))
     .map((line) => {
       const current = lines.get(line).filter(({ cycle }) => !cycle.isSuperseded);
       const product = pickPrimaryProduct(current.map((item) => item.product));
       return current.find((item) => item.product === product);
     })
     .filter(Boolean);
+}
+
+function roundupArticle(date, advice) {
+  const picks = onePerLine([...advice.values()], DEVICE_LINES);
   if (picks.length === 0) return null;
 
   const sections = ROUNDUP_SECTIONS.map(([tone, title, verdicts, text]) => ({
@@ -99,7 +111,7 @@ function roundupArticle(date, advice) {
     slugs: picks.filter(({ cycle }) => verdicts.includes(cycle.verdict)).map(({ product }) => product.fields.slug),
   })).filter(({ slugs }) => slugs.length > 0);
   const [year] = date.split("-");
-  const month = longDate(date).split(" ")[0];
+  const month = monthName(date);
   return {
     slug: `${date}-buy-now-or-wait-${month.toLowerCase()}`,
     title: `Buy now or wait? Apple's lineup this ${month}`,
@@ -114,8 +126,100 @@ function roundupArticle(date, advice) {
   };
 }
 
+export const DEALS_SHOWN = 9;
+
+// The biggest refurbished savings on offer this week, one card per product.
+function dealsArticle(date, products, deals) {
+  const bySlug = new Map(products.map((product) => [product.fields.slug, product]));
+  const top = [...bestDeals(deals)]
+    .filter(([slug]) => bySlug.has(slug))
+    .sort(([a, x], [b, y]) => y.savingsPercent - x.savingsPercent || a.localeCompare(b))
+    .slice(0, DEALS_SHOWN);
+  if (top.length < 3) return null;
+  const day = longDate(date).replace(/, \d{4}$/, "");
+  const most = Math.round(top[0][1].savingsPercent);
+  return {
+    slug: `${date}-refurbished-deals`,
+    title: `Refurbished Apple deals this week: ${day}`,
+    summary: `Save up to ${most}% on Apple Certified Refurbished, compared with the original price Apple lists.`,
+    body: [
+      "## [deal] Biggest savings now",
+      "These are sold by Apple, inspected and cleaned, with Apple's one-year warranty. Stock comes and goes quickly.",
+      `products: ${top.map(([slug]) => slug).join(", ")}`,
+      "## [tip] Before you buy",
+      "A newer model may be out or on the way. Open a product to check our buy or wait advice.",
+    ],
+    products: top.map(([slug]) => slug),
+    socialPost: `Apple Certified Refurbished deals this week: save up to ${most}%. Here is what is in stock.`,
+  };
+}
+
+// Rumored and announced products that are not out yet, grouped by the month expected.
+function comingSoonArticle(date, products) {
+  const upcoming = products
+    .filter(({ fields }) => ["rumored", "announced"].includes(fields.status) && String(fields.releasedDate).slice(0, 10) > date)
+    .sort((a, b) => a.fields.releasedDate.localeCompare(b.fields.releasedDate) || a.fields.slug.localeCompare(b.fields.slug));
+  if (upcoming.length === 0) return null;
+  const months = Map.groupBy(upcoming, ({ fields }) => `${monthName(fields.releasedDate)} ${fields.releasedDate.slice(0, 4)}`);
+  const first = [...months.keys()][0];
+  return {
+    slug: `${date}-coming-soon`,
+    title: `What Apple is rumored to release next`,
+    summary: `The products we expect from Apple next, starting ${first}. Rumored names and dates can change.`,
+    body: [
+      ...[...months].flatMap(([month, items]) => [`## [soon] ${month}`, `products: ${items.map((p) => p.fields.slug).join(", ")}`]),
+      "## [tip] Should you wait?",
+      "Only if what you have still works. A rumor is not a promise, and dates often move.",
+    ],
+    products: upcoming.map((p) => p.fields.slug),
+    socialPost: `What is Apple expected to release next? Here is the list, starting ${first}. Rumors, not promises.`,
+  };
+}
+
+export const BUDGETS = [
+  ["Under $200", 0, 200],
+  ["$200 to $500", 200, 500],
+  ["$500 to $1,000", 500, 1000],
+];
+
+// What is fine to buy now at each budget, by starting price.
+function budgetArticle(date, advice) {
+  const picks = onePerLine(
+    [...advice.values()].filter(({ cycle }) => ["buy", "mid-cycle"].includes(cycle.verdict)),
+    [...DEVICE_LINES, "AirTag"],
+  ).map(({ product }) => ({ slug: product.fields.slug, price: getProductPriceDisplay(product).amount }));
+  const sections = BUDGETS.map(([title, from, to]) => ({
+    title,
+    slugs: picks
+      .filter(({ price }) => price >= from && price < to)
+      .sort((a, b) => a.price - b.price)
+      .map(({ slug }) => slug),
+  })).filter(({ slugs }) => slugs.length > 0);
+  if (sections.length === 0) return null;
+  const month = monthName(date);
+  return {
+    slug: `${date}-apple-by-budget`,
+    title: "What to buy from Apple under $200, $500 and $1,000",
+    summary: `Products that are fine to buy in ${month} ${date.slice(0, 4)}, sorted by their starting price.`,
+    body: [
+      ...sections.flatMap(({ title, slugs }) => [`## [buy] ${title}`, `products: ${slugs.join(", ")}`]),
+      "## [tip] Spend less",
+      "Not on the list? It may be close to being replaced, so we left it off. Apple Certified Refurbished is often cheaper than new.",
+    ],
+    products: sections.flatMap(({ slugs }) => slugs),
+    socialPost: `Shopping for something Apple? Here is what is fine to buy under $200, $500 and $1,000 this ${month}.`,
+  };
+}
+
+// The Monday of the week a date is in.
+const weekOf = (date) => {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  return day.toISOString().slice(0, 10);
+};
+
 // Returns the drafts to create and what to remember for next time.
-export function draftNews({ products, state, now = new Date() }) {
+export function draftNews({ products, deals = [], state, now = new Date() }) {
   const today = now.toISOString().slice(0, 10);
   const advice = currentAdvice(products, now);
   const recent = products.filter(({ fields }) => {
@@ -125,6 +229,7 @@ export function draftNews({ products, state, now = new Date() }) {
   });
 
   const month = today.slice(0, 7);
+  const week = weekOf(today);
   const drafts = [];
   // The very first run only takes note of where things stand.
   if (state) {
@@ -138,8 +243,14 @@ export function draftNews({ products, state, now = new Date() }) {
     if (changes.length) drafts.push(adviceArticle(today, changes));
 
     // One "buy now or wait" roundup a month, on the first run of that month.
-    const roundup = state.roundup === month ? null : roundupArticle(today, advice);
-    if (roundup) drafts.push(roundup);
+    const monthly = [
+      ["roundup", () => roundupArticle(today, advice)],
+      ["soon", () => comingSoonArticle(today, products)],
+      ["budget", () => budgetArticle(today, advice)],
+    ].map(([key, make]) => (state[key] === month ? null : make()));
+    // Deals are weekly: on the first run of the week.
+    const weekly = state.deals === week ? null : dealsArticle(today, products, deals);
+    drafts.push(...[...monthly, weekly].filter(Boolean));
   }
 
   return {
@@ -147,6 +258,9 @@ export function draftNews({ products, state, now = new Date() }) {
     state: {
       ...state,
       roundup: month,
+      soon: month,
+      budget: month,
+      deals: week,
       announced: [...new Set([...(state?.announced ?? []), ...recent.map((p) => p.fields.slug)])].sort(),
       advice: Object.fromEntries([...advice].map(([slug, { cycle }]) => [slug, cycle.verdict]).sort()),
     },
@@ -156,11 +270,11 @@ export function draftNews({ products, state, now = new Date() }) {
 export const STATE_FILE = "news-state.json";
 const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
-export function runDraftNews({ contentDir = CONTENT_DIR, now = new Date() } = {}) {
+export async function runDraftNews({ contentDir = CONTENT_DIR, dealsPath = DEALS_PATH, now = new Date() } = {}) {
   const stateFile = path.join(contentDir, STATE_FILE);
   const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, "utf8")) : null;
   const products = catalogFromContent(loadContent(contentDir)).products.items;
-  const result = draftNews({ products, state, now });
+  const result = draftNews({ products, deals: await readDeals(dealsPath), state, now });
   const dir = path.join(contentDir, "entries", "article");
   fs.mkdirSync(dir, { recursive: true });
   const written = [];
@@ -176,6 +290,6 @@ export function runDraftNews({ contentDir = CONTENT_DIR, now = new Date() } = {}
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const written = runDraftNews();
+  const written = await runDraftNews();
   console.log(written.length ? `Drafted: ${written.join(", ")}` : "No news to draft.");
 }

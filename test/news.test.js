@@ -29,7 +29,7 @@ test("the first run only takes note; nothing is drafted", () => {
 
 test("a new announcement is drafted once, from the product's own facts", () => {
   const products = [product("new-ipad", { announcedDate: "2026-12-20", releasedDate: "2026-12-21", startingPrice: 1099 })];
-  const first = draftNews({ products, state: { announced: [], advice: {}, roundup: "2026-12" }, now: new Date("2026-12-22") });
+  const first = draftNews({ products, state: { announced: [], advice: {}, roundup: "2026-12", soon: "2026-12", budget: "2026-12", deals: "2026-12-21" }, now: new Date("2026-12-22") });
   assert.equal(first.drafts.length, 1);
   assert.match(first.drafts[0].body.join(" "), /December 20, 2026.*\$1,099/);
   assert.deepEqual(draftNews({ products, state: first.state, now: new Date("2026-12-23") }).drafts, []);
@@ -59,13 +59,50 @@ test("a buy-or-wait roundup is drafted once a month, one product per line", () =
   assert.deepEqual(draftNews({ products, state: january.state, now: new Date("2027-01-02") }).drafts, []);
 });
 
+test("deals are drafted weekly, biggest saving first, one card per product", () => {
+  const products = ["a", "b", "c"].map((slug) => product(slug));
+  const deal = (productSlug, savingsPercent) => ({ productSlug, savingsPercent, currentPrice: 500, status: "active", inStock: true });
+  const deals = [deal("a", 10), deal("b", 25), deal("b", 5), deal("c", 15)];
+  const { state } = draftNews({ products, deals, state: null, now: new Date("2026-12-22") });
+  const weekly = (now, known) => draftNews({ products, deals, state: known, now: new Date(now) });
+  const slugs = (result) => result.drafts.filter((d) => d.slug.endsWith("refurbished-deals"));
+  assert.equal(slugs(weekly("2026-12-27", state)).length, 0);
+  const [next] = slugs(weekly("2026-12-28", state));
+  assert.deepEqual(next.products, ["b", "c", "a"]);
+  assert.match(next.summary, /up to 25%/);
+});
+
+test("coming soon lists only products not out yet, by month", () => {
+  const products = [
+    product("later", { status: "rumored", releasedDate: "2027-09-15" }),
+    product("sooner", { status: "rumored", releasedDate: "2027-03-15" }),
+    product("out", { releasedDate: "2026-01-10" }),
+  ];
+  const { drafts } = draftNews({ products, state: { announced: [], advice: {} }, now: new Date("2027-01-01") });
+  const soon = drafts.find((d) => d.slug.endsWith("coming-soon"));
+  assert.deepEqual(soon.products, ["sooner", "later"]);
+  assert.deepEqual(soon.body.filter((line) => line.startsWith("## [soon]")), ["## [soon] March 2027", "## [soon] September 2027"]);
+});
+
+test("the budget list groups what is fine to buy by starting price", () => {
+  const products = [
+    product("cheap", { productLine: "AirTag", startingPrice: 29 }),
+    product("middle", { startingPrice: 449 }),
+    product("dear", { productLine: "iMac", startingPrice: 1299 }),
+  ];
+  const { drafts } = draftNews({ products, state: { announced: [], advice: {} }, now: new Date("2026-02-01") });
+  const budget = drafts.find((d) => d.slug.endsWith("apple-by-budget"));
+  assert.deepEqual(budget.body.slice(0, 4), ["## [buy] Under $200", "products: cheap", "## [buy] $200 to $500", "products: middle"]);
+  assert.ok(!budget.products.includes("dear"));
+});
+
 test("drafts are valid articles that stay off the site and cannot be posted", async () => {
   const dir = await mkdtemp(join(tmpdir(), "news-"));
   await cp(CONTENT_DIR, dir, { recursive: true, filter: (source) => !source.endsWith("media") });
   const published = newsFromContent(loadContent(dir)).length;
   fs.writeFileSync(join(dir, "news-state.json"), JSON.stringify({ announced: [], advice: {} }));
   // A day just after a real announcement in the catalog.
-  const written = runDraftNews({ contentDir: dir, now: new Date("2026-10-28T12:00:00Z") });
+  const written = await runDraftNews({ contentDir: dir, now: new Date("2026-10-28T12:00:00Z") });
   assert.ok(written.length > 0);
   const after = loadContent(dir);
   assert.equal(newsFromContent(after).length, published);

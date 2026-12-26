@@ -35,13 +35,14 @@ once. To batch several edits of your own, end each commit message with `[skip ne
 
 ## News articles
 The news bot writes a **draft** article when Apple announces something, or when the buy or wait advice turns more
-cautious It also drafts a "Buy now or wait?" roundup once a month, on the first run of the month, with one product per line
+cautious It also drafts, on the first run of each month, a "Buy now or wait?" roundup, a "coming soon" list of rumored
+products and a list of what to buy by budget, and on the first run of each week the biggest refurbished deals
 (`scripts/draft-news.mjs`; `content/news-state.json` remembers what it has already seen). The text comes
 from the site's own facts, with no AI. A draft stays off the site until it is published as described above. To turn one down, add `"archivedVersion": 1`.
 
 In `body`, each item is a paragraph, except:
 - `## [wait] Worth waiting` is a heading. The word in brackets picks its colour and icon: `wait`, `caution`, `buy`,
-  `tip` or `new`.
+  `deal`, `soon`, `tip` or `new`.
 - `products: macbook-neo, iphone-17` shows those products' pictures under the heading. List them in the `products`
   field too.
 

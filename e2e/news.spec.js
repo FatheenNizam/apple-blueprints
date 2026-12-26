@@ -11,20 +11,27 @@ for (const colorScheme of ["light", "dark"]) {
       for (const [path, heading] of [
         ["/news", "What's new"],
         ["/news/2026-12-26-buy-now-or-wait-december", FIRST],
+        ["/news/2026-12-26-refurbished-deals", "Refurbished Apple deals this week: December 26"],
+        ["/news/2026-12-26-coming-soon", "What Apple is rumored to release next"],
+        ["/news/2026-12-26-apple-by-budget", "What to buy from Apple under $200, $500 and $1,000"],
       ]) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         const { violations } = await new AxeBuilder({ page }).include(".news-page").analyze();
         expect(violations.map((violation) => violation.id)).toEqual([]);
+        // Product pictures stay inside their coloured boxes, and words inside their buttons.
+        const spilled = await page.locator(".news-block").evaluateAll((blocks) =>
+          blocks.filter((block) =>
+            [...block.querySelectorAll("a")].some((a) => a.getBoundingClientRect().bottom > block.getBoundingClientRect().bottom),
+          ).length,
+        );
+        expect(spilled, path).toBe(0);
+        const squeezed = await page.locator(".news-answers button").evaluateAll((buttons) =>
+          buttons.filter((button) => button.scrollWidth > button.clientWidth + 1).length,
+        );
+        expect(squeezed, path).toBe(0);
       }
-      // Product pictures stay inside their coloured boxes.
-      const spilled = await page.locator(".news-block").evaluateAll((blocks) =>
-        blocks.filter((block) =>
-          [...block.querySelectorAll("a")].some((a) => a.getBoundingClientRect().bottom > block.getBoundingClientRect().bottom),
-        ).length,
-      );
-      expect(spilled).toBe(0);
     }
   });
 }

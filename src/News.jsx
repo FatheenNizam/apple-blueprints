@@ -1,5 +1,5 @@
 import React from "react";
-import { Calendar, Lightbulb, ShoppingBag, Sparkles } from "lucide-react";
+import { Calendar, CalendarClock, Lightbulb, ShoppingBag, Sparkles, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { getProductDetailPath } from "./catalogView";
@@ -11,8 +11,14 @@ import { NotFound } from "./NotFound";
 import { formatCatalogDate } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
 
-const KINDS = { advice: { label: "Buying advice", Icon: ShoppingBag }, news: { label: "Apple news", Icon: Sparkles } };
-const TONE_ICONS = { tip: Lightbulb, new: Sparkles };
+const KINDS = {
+  advice: { label: "Buying advice", Icon: ShoppingBag },
+  deals: { label: "Deals", Icon: Tag },
+  rumor: { label: "Rumors", Icon: CalendarClock },
+  news: { label: "Apple news", Icon: Sparkles },
+};
+const TONE_ICONS = { tip: Lightbulb, new: Sparkles, deal: Tag, soon: CalendarClock };
+const JUMP_TONES = ["wait", "caution", "buy", "soon"];
 const ANSWERS = { wait: "Wait", caution: "Maybe wait", buy: "Good to buy" };
 const FAMILY_ORDER = ["iPhone", "Mac", "iPad", "Watch", "More"];
 // A long list of products is easier to scan under family names.
@@ -52,24 +58,30 @@ function Meta({ article }) {
   );
 }
 
-// Where waiting is the advice, say what is known about the next model.
-function nextModelNote(product, tone) {
-  if (product.replaced) return "Newer model is out";
-  if (tone !== "wait" && tone !== "caution") return "";
-  return product.upcoming || "No date rumored yet";
+// The price line and the coloured line under it, which depend on what the section is about.
+function cardLines(product, tone) {
+  if (tone === "deal") {
+    return product.deal
+      ? [`Refurbished from $${product.deal.price.toLocaleString("en-US")}`, `Save up to ${product.deal.percent}%`]
+      : [product.price, "Sold out for now"];
+  }
+  if (product.replaced) return [product.price, "Newer model is out"];
+  if (tone === "soon") return [product.price, product.rumored ? "Not confirmed by Apple" : "Announced by Apple"];
+  const waiting = tone === "wait" || tone === "caution";
+  return [product.price, waiting ? product.upcoming || "No date rumored yet" : ""];
 }
 
 function Tiles({ products, tone }) {
   return (
     <ul className="news-tiles">
       {products.map((product) => {
-        const note = nextModelNote(product, tone);
+        const [price, note] = cardLines(product, tone);
         return (
           <li key={product.slug}>
             <Link to={getProductDetailPath(product.slug)}>
               {product.image && <Picture src={product.image} />}
               <span className="news-tile-name">{product.name}</span>
-              {product.price && <span className="news-tile-price">{product.price}</span>}
+              {price && <span className="news-tile-price">{price}</span>}
               {note && <span className="news-tile-note">{note}</span>}
             </Link>
           </li>
@@ -93,19 +105,21 @@ function jumpTo(id) {
   target.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
 }
 
-// The article's answer in one line: how many to wait for and how many to buy.
+// The article's answer in one line: how many are under each heading.
 function QuickAnswer({ sections }) {
   const answers = sections
     .map((section, index) => ({ ...section, index }))
-    .filter((section) => ANSWERS[section.tone] && section.products.length > 0);
+    .filter((section) => JUMP_TONES.includes(section.tone) && section.products.length > 0);
   if (answers.length < 2) return null;
+  // Short verdicts read best; headings are used when several share a colour (budgets, months).
+  const distinct = new Set(answers.map(({ tone }) => tone)).size === answers.length;
   return (
     <nav className="news-answers" aria-label="Quick answer">
-      {answers.map(({ tone, products, index }) => (
+      {answers.map(({ tone, title, products, index }) => (
         <button key={index} type="button" className={`news-tone-${tone}`} onClick={() => jumpTo(sectionId(index))}>
           <ToneIcon tone={tone} />
           <strong>{products.length}</strong>
-          <span>{ANSWERS[tone]}</span>
+          <span>{(distinct && ANSWERS[tone]) || title}</span>
         </button>
       ))}
     </nav>
@@ -148,7 +162,7 @@ function NewsIndex() {
   return (
     <div className="section news-page">
       <h2>What's new</h2>
-      <p>Apple announcements and changes to our buy or wait advice.</p>
+      <p>Buying advice, refurbished deals, rumored releases and Apple announcements.</p>
       {articles.length === 0 && <p>No articles yet.</p>}
       <ul className="news-list">
         {articles.map((article) => (
@@ -193,8 +207,10 @@ function Article({ article }) {
         </>
       )}
       <p className="news-fine">
-        This was true on the date above; product pages show the latest advice and their sources. Rumored dates are not
-        confirmed by Apple. See <Link to="/how-we-decide">how we decide</Link>.
+        {article.kind === "deals"
+          ? "Refurbished prices and stock change daily; the cards show what was on offer at the last site update."
+          : "This was true on the date above; product pages show the latest advice and their sources. Rumored dates are not confirmed by Apple."}{" "}
+        See <Link to="/how-we-decide">how we decide</Link>.
       </p>
     </article>
   );

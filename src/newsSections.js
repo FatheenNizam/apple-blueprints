@@ -2,7 +2,7 @@
 //   "## [wait] Worth waiting"   a heading; the word in brackets picks its colour and icon
 //   "products: a, b"            product pictures for that section (page addresses)
 //   anything else               a paragraph
-export const NEWS_TONES = ["wait", "caution", "buy", "tip", "new"];
+export const NEWS_TONES = ["wait", "caution", "buy", "deal", "soon", "tip", "new"];
 
 export function parseBody(body = []) {
   const intro = [];
@@ -21,6 +21,14 @@ export function parseBody(body = []) {
   return { intro, sections };
 }
 
-// Articles with buy or wait sections are advice; the rest are news.
-export const articleKind = (body) =>
-  parseBody(body).sections.some(({ tone }) => ["wait", "caution", "buy"].includes(tone)) ? "advice" : "news";
+// What an article is about, from the headings it has. The first match wins.
+const KIND_TONES = [
+  ["deals", ["deal"]],
+  ["rumor", ["soon"]],
+  ["advice", ["wait", "caution", "buy"]],
+];
+
+export function articleKind(body) {
+  const tones = new Set(parseBody(body).sections.map(({ tone }) => tone));
+  return KIND_TONES.find(([, matches]) => matches.some((tone) => tones.has(tone)))?.[0] ?? "news";
+}
