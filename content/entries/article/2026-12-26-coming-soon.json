@@ -1,0 +1,39 @@
+{
+  "id": "news-2026-12-26-coming-soon",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-26T12:00:00.000Z",
+  "updatedAt": "2026-12-26T12:00:00.000Z",
+  "fields": {
+    "title": "What Apple is rumored to release next",
+    "slug": "2026-12-26-coming-soon",
+    "date": "2026-12-26",
+    "summary": "The products we expect from Apple next, starting March 2027. Rumored names and dates can change.",
+    "body": [
+      "## [soon] March 2027",
+      "products: ipad-a19, iphone-18, iphone-18e, macbook-air-13-inch-m6, macbook-air-15-inch-m6, macbook-neo-a19-pro",
+      "## [soon] April 2027",
+      "products: iphone-air-2",
+      "## [soon] September 2027",
+      "products: iphone-20-pro, iphone-20-pro-max",
+      "## [soon] December 2027",
+      "products: apple-glasses, apple-homeview-max",
+      "## [tip] Should you wait?",
+      "Only if what you have still works. A rumor is not a promise, and dates often move."
+    ],
+    "products": [
+      "ipad-a19",
+      "iphone-18",
+      "iphone-18e",
+      "macbook-air-13-inch-m6",
+      "macbook-air-15-inch-m6",
+      "macbook-neo-a19-pro",
+      "iphone-air-2",
+      "iphone-20-pro",
+      "iphone-20-pro-max",
+      "apple-glasses",
+      "apple-homeview-max"
+    ],
+    "socialPost": "What is Apple expected to release next? Here is the list, starting March 2027. Rumors, not promises."
+  }
+}

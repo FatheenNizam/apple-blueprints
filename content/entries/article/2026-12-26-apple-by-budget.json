@@ -1,0 +1,40 @@
+{
+  "id": "news-2026-12-26-apple-by-budget",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-26T12:00:00.000Z",
+  "updatedAt": "2026-12-26T12:00:00.000Z",
+  "fields": {
+    "title": "What to buy from Apple under $200, $500 and $1,000",
+    "slug": "2026-12-26-apple-by-budget",
+    "date": "2026-12-26",
+    "summary": "Products that are fine to buy in December 2026, sorted by their starting price.",
+    "body": [
+      "## [buy] Under $200",
+      "products: airtag-2nd-generation, airpods-5, homepod-mini-2",
+      "## [buy] $200 to $500",
+      "products: apple-watch-se-3rd-generation, airpods-pro-3rd-generation, apple-homeview, apple-tv-4k-4th-generation, homepod-2nd-generation, apple-watch-series-12",
+      "## [buy] $500 to $1,000",
+      "products: airpods-max-2, ipad-mini-a20-pro, ipad-air-11-inch-m4, apple-watch-ultra-4, mac-mini-m6-m5-pro",
+      "## [tip] Spend less",
+      "Not on the list? It may be close to being replaced, so we left it off. Apple Certified Refurbished is often cheaper than new."
+    ],
+    "products": [
+      "airtag-2nd-generation",
+      "airpods-5",
+      "homepod-mini-2",
+      "apple-watch-se-3rd-generation",
+      "airpods-pro-3rd-generation",
+      "apple-homeview",
+      "apple-tv-4k-4th-generation",
+      "homepod-2nd-generation",
+      "apple-watch-series-12",
+      "airpods-max-2",
+      "ipad-mini-a20-pro",
+      "ipad-air-11-inch-m4",
+      "apple-watch-ultra-4",
+      "mac-mini-m6-m5-pro"
+    ],
+    "socialPost": "Shopping for something Apple? Here is what is fine to buy under $200, $500 and $1,000 this December."
+  }
+}

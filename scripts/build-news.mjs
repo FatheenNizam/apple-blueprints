@@ -1,7 +1,7 @@
 // Turns the published articles in content/entries/article into the files the site reads.
 // Drafts (no publishedVersion) are left out. No network calls.
-// Prices and rumored dates on the product cards are read from the catalog at build time.
-import { mkdir, writeFile } from "node:fs/promises";
+// Prices, rumored dates and refurbished deals on the product cards are read from the site's data at build time.
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { articleKind } from "../src/newsSections.js";
@@ -10,13 +10,29 @@ import { getProductPriceDisplay } from "../src/productPricing.js";
 import { getProductReleaseCycle } from "../src/releaseCycle.js";
 import { catalogFromContent } from "./build-catalog-snapshot.mjs";
 import { CONTENT_DIR, loadContent } from "./content-store.mjs";
+import { DEALS_PATH } from "./deals-lib.mjs";
 
 const OUT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src", "generated");
 
 const FAMILIES = { iphone: "iPhone", mac: "Mac", ipad: "iPad", watch: "Watch" };
 
-// What a product card says: its price, and what is known about the next model.
-function productCard(product, catalog) {
+export const readDeals = async (path = DEALS_PATH) => JSON.parse(await readFile(path, "utf8")).deals ?? [];
+
+// The lowest price and biggest saving now on offer for each product.
+export function bestDeals(deals) {
+  const best = new Map();
+  for (const deal of deals.filter((item) => item.status === "active" && item.inStock && item.savingsPercent > 0)) {
+    const found = best.get(deal.productSlug) ?? { price: deal.currentPrice, savingsPercent: deal.savingsPercent };
+    best.set(deal.productSlug, {
+      price: Math.min(found.price, deal.currentPrice),
+      savingsPercent: Math.max(found.savingsPercent, deal.savingsPercent),
+    });
+  }
+  return best;
+}
+
+// What a product card says: its price, what is known about the next model, and any refurbished deal.
+function productCard(product, catalog, deal) {
   const { slug, productName: name, images } = product.fields;
   const line = getEffectiveProductLine(product);
   const group = PRODUCT_LINE_GROUPS.find(({ subLines }) => subLines.includes(line));
@@ -26,21 +42,24 @@ function productCard(product, catalog) {
   if (next?.status === "announced") upcoming = "New one announced";
   else if (next?.status === "rumored") upcoming = `New one rumored ${next.friendlyDateLabel}`.trim();
   return {
+    ...(deal && { deal: { price: deal.price, percent: Math.round(deal.savingsPercent) } }),
+    rumored: product.fields.status === "rumored",
     slug,
     name,
     image: images?.[0]?.fields?.file?.url,
-    price: getProductPriceDisplay(product).compactLabel,
+    price: product.fields.status === "rumored" ? "" : getProductPriceDisplay(product).compactLabel,
     family: FAMILIES[group?.id] ?? "More",
     upcoming,
     replaced: Boolean(cycle?.isSuperseded),
   };
 }
 
-export function newsFromContent(content) {
+export function newsFromContent(content, deals = []) {
   const published = (type) => content.entries.filter((e) => e.type === type && e.publishedVersion && !e.archivedVersion);
   const catalog = catalogFromContent(content).products.items;
   const products = new Map(catalog.map((product) => [product.fields.slug, product]));
-  const mentioned = (slug) => productCard(products.get(slug), catalog);
+  const offers = bestDeals(deals);
+  const mentioned = (slug) => productCard(products.get(slug), catalog, offers.get(slug));
   return published("article")
     .map(({ fields }) => ({
       slug: fields.slug,
@@ -55,8 +74,8 @@ export function newsFromContent(content) {
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
-export async function buildNews({ contentDir = CONTENT_DIR, outDir = OUT_DIR } = {}) {
-  const articles = newsFromContent(loadContent(contentDir));
+export async function buildNews({ contentDir = CONTENT_DIR, outDir = OUT_DIR, dealsPath = DEALS_PATH } = {}) {
+  const articles = newsFromContent(loadContent(contentDir), await readDeals(dealsPath));
   // The short list is part of the main app (page titles); the full text loads only with the news pages.
   const index = articles.map(({ slug, title, date, summary, products }) => ({
     slug,

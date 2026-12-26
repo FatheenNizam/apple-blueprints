@@ -266,7 +266,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
     const canonicalUrl = `${SITE_ORIGIN}${path}`;
     return {
       title: article ? `${article.title} | Apple Blueprints` : "What's new | Apple Blueprints",
-      description: article ? article.summary : "Apple announcements and changes to our buy or wait advice.",
+      description: article ? article.summary : "Buying advice, refurbished deals, rumored releases and Apple announcements.",
       canonicalUrl,
       robots: "index,follow",
       imageUrl: shareImage,

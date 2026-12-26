@@ -1,0 +1,32 @@
+{
+  "id": "news-2026-12-26-refurbished-deals",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-26T12:00:00.000Z",
+  "updatedAt": "2026-12-26T12:00:00.000Z",
+  "fields": {
+    "title": "Refurbished Apple deals this week: December 26",
+    "slug": "2026-12-26-refurbished-deals",
+    "date": "2026-12-26",
+    "summary": "Save up to 28% on Apple Certified Refurbished, compared with the original price Apple lists.",
+    "body": [
+      "## [deal] Biggest savings now",
+      "These are sold by Apple, inspected and cleaned, with Apple's one-year warranty. Stock comes and goes quickly.",
+      "products: apple-watch-series-10, apple-watch-ultra-2, studio-display, apple-watch-se-3rd-generation, ipad-air-11-inch-m2, apple-watch-series-11, macbook-air-13-inch-m5, macbook-air-15-inch-m5, studio-display-2026",
+      "## [tip] Before you buy",
+      "A newer model may be out or on the way. Open a product to check our buy or wait advice."
+    ],
+    "products": [
+      "apple-watch-series-10",
+      "apple-watch-ultra-2",
+      "studio-display",
+      "apple-watch-se-3rd-generation",
+      "ipad-air-11-inch-m2",
+      "apple-watch-series-11",
+      "macbook-air-13-inch-m5",
+      "macbook-air-15-inch-m5",
+      "studio-display-2026"
+    ],
+    "socialPost": "Apple Certified Refurbished deals this week: save up to 28%. Here is what is in stock."
+  }
+}
