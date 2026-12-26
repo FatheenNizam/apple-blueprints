@@ -112,6 +112,10 @@ export const router = createBrowserRouter([
         element: null,
       },
       {
+        path: "/how-we-decide",
+        element: null,
+      },
+      {
         path: "/news/",
         element: <NewsArticle />,
       },

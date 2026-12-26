@@ -216,6 +216,7 @@ export const writeBuyersGuideHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(
 export const writeExploreHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/explore");
 export const writeCompareHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/compare");
 export const writeDealsHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/deals");
+export const writeHowWeDecideHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/how-we-decide");
 export const writePrivacyHtmlPage = ({ outDir } = {}) => writeRouteHtmlPage(outDir, "/privacy");
 
 // Netlify serves 404.html with a real 404 status for unknown addresses. It still loads the app,

@@ -54,7 +54,8 @@ export function isKnownAppPath(pathname = "/") {
     path === COMPARE_PATH ||
     path === DEALS_PATH ||
     path === "/news" ||
-    path === "/privacy"
+    path === "/privacy" ||
+    path === "/how-we-decide"
   ) {
     return true;
   }
@@ -253,6 +254,18 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       imageUrl,
       jsonLd,
       ogType: "product",
+    };
+  }
+
+  if (path === "/how-we-decide") {
+    return {
+      title: "How we decide: buy now or wait | Apple Blueprints",
+      description: "How Apple Blueprints gets to Buy now or Wait, where the facts come from and how it makes money.",
+      canonicalUrl: `${SITE_ORIGIN}/how-we-decide`,
+      robots: "index,follow",
+      imageUrl: DEFAULT_OG_IMAGE,
+      jsonLd: [],
+      ogType: "website",
     };
   }
 

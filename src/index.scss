@@ -6017,3 +6017,54 @@ img.is-loading {
     opacity: 0;
   }
 }
+
+/* How we decide */
+.how-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 800px;
+  margin-inline: auto;
+  min-height: 70vh;
+  padding-top: 28px;
+  padding-bottom: var(--vertical-padding);
+  line-height: 1.6;
+
+  p,
+  ul,
+  dl {
+    margin: 0;
+  }
+
+  h2 {
+    font-weight: var(--heading-page-weight);
+    font-size: var(--heading-page-size);
+    line-height: var(--heading-page-line-height);
+    letter-spacing: var(--heading-page-tracking);
+    text-wrap: balance;
+  }
+
+  h3 {
+    margin-top: 16px;
+    font-size: var(--heading-subsection-size);
+    line-height: var(--heading-subsection-line-height);
+  }
+
+  // Links inside sentences are underlined so they don't rely on color, and stay
+  // inline so the full stop can't drop to the next line.
+  p a {
+    display: inline;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .home-advice {
+    // Two by two, so the fourth card never sits alone.
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
+
+    dd {
+      margin: 8px 0 0;
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T03:37:22.032Z",
+  "generatedAt": "2026-12-26T08:24:43.210Z",
   "counts": {
     "products": 163,
     "siteContentItems": 1
@@ -12283,7 +12283,7 @@
           "releasedDate": "2025-09-19T00:00-04:00",
           "description": "The AirPods Pro (3rd generation) introduce improved active noise cancellation, enhanced health features, better battery life, and Apple’s fastest wireless audio in a redesigned in-ear form factor.",
           "features": [
-            "H3 chip",
+            "H2 chip",
             "Improved Active Noise Cancellation",
             "Heart rate monitoring",
             "Body temperature sensing",

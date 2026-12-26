@@ -38,6 +38,7 @@ import { Compare } from "./lazyPages";
 import { Deals } from "./Deals";
 import { Explore } from "./Explore";
 import { Home } from "./Home";
+import { HowWeDecide } from "./HowWeDecide";
 import { HeroChat, useJokeBesideHeading } from "./HeroChat";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 import { useScrollRestoration } from "./useScrollRestoration";
@@ -405,6 +406,8 @@ export function App() {
                   <NotFound />
                 ) : pageLocation.pathname.replace(/\/$/, "") === "/privacy" ? (
                   <Privacy />
+                ) : pageLocation.pathname.replace(/\/$/, "") === "/how-we-decide" ? (
+                  <HowWeDecide />
                 ) : (
                   <>
                     {catalogView !== "home" && catalogView !== "explore" && catalogView !== "compare" && catalogView !== "deals" && (
