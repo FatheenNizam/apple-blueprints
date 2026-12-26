@@ -4,6 +4,7 @@ export const BUY_GUIDE_VIEW = "buy-guide";
 export const EXPLORE_VIEW = "explore";
 export const COMPARE_VIEW = "compare";
 export const DEALS_VIEW = "deals";
+export const GUIDES_VIEW = "guides";
 export const TIMELINE_PATH = "/timeline";
 export const BUYERS_GUIDE_PATH = "/buyers-guide";
 export const EXPLORE_PATH = "/explore";
@@ -63,6 +64,10 @@ export function getCatalogViewFromPath(pathname = "/") {
 
   if (isDealsPath(pathname)) {
     return DEALS_VIEW;
+  }
+
+  if (/^\/(guides|how-we-decide)(\/|$)/.test(normalizePathname(pathname))) {
+    return GUIDES_VIEW;
   }
 
   return normalizePathname(pathname) === "/" ? HOME_VIEW : TIMELINE_VIEW;

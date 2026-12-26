@@ -127,6 +127,14 @@ export function Footer({ lastUpdated }) {
         <p className="footer-disclaimer">{AMAZON_PRICE_NOTICE}</p>
         <p className="footer-disclaimer">{AMAZON_CONTENT_NOTICE}</p>
         <p className="footer-disclaimer">
+          <Link className="external-text-link" to="/guides">
+            Which should I buy?
+          </Link>
+          {" · "}
+          <Link className="external-text-link" to="/how-we-decide">
+            How we decide
+          </Link>
+          {" · "}
           <Link className="external-text-link" to="/privacy">
             Privacy Policy
           </Link>

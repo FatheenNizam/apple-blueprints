@@ -6017,3 +6017,235 @@ img.is-loading {
     opacity: 0;
   }
 }
+
+/* "Which should I buy?" pages */
+.home-page .guide-links,
+.guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // Cards grow to fill their row, so the last one never sits alone beside a gap.
+  li {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-navbar);
+    background: var(--month-card-bg);
+    color: var(--text-primary);
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    transition:
+      transform 0.15s ease,
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover {
+      @include subtle-surface-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.home-guides {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guide-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 800px;
+  margin-inline: auto;
+  min-height: 70vh;
+  padding-top: 28px;
+  padding-bottom: var(--vertical-padding);
+  line-height: 1.6;
+
+  p,
+  ul,
+  dl {
+    margin: 0;
+  }
+
+  h2 {
+    font-weight: var(--heading-page-weight);
+    font-size: var(--heading-page-size);
+    line-height: var(--heading-page-line-height);
+    letter-spacing: var(--heading-page-tracking);
+    text-wrap: balance;
+  }
+
+  h3 {
+    margin-top: 16px;
+    font-size: var(--heading-subsection-size);
+    line-height: var(--heading-subsection-line-height);
+  }
+
+  p a:not(.home-button, .external-text-link),
+  .guide-card h3 a {
+    color: var(--link);
+  }
+
+  // Links inside sentences are underlined so they don't rely on color, and stay
+  // inline so the full stop can't drop to the next line.
+  p a:not(.home-button) {
+    display: inline;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .home-advice {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+
+    dd {
+      margin: 8px 0 0;
+    }
+  }
+}
+
+.guide-back,
+.guide-fine {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.guide-notice {
+  padding: 12px 16px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--border-radius-navbar);
+}
+
+.guide-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 599px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  background: var(--month-card-bg);
+
+  h3 {
+    margin-top: 0;
+  }
+
+  ul {
+    padding-left: 20px;
+  }
+}
+
+.guide-card-picture {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+.guide-price {
+  color: var(--text-secondary);
+}
+
+.guide-pick {
+  font-weight: 600;
+}
+
+.guide-buy {
+  margin-top: auto;
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  tbody th {
+    width: 30%;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  // On phones the label sits above its two answers, so nothing gets squeezed.
+  @media (max-width: 599px) {
+    display: block;
+
+    thead,
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+    }
+
+    th,
+    td {
+      display: block;
+      padding: 6px 8px;
+      border: 0;
+    }
+
+    thead td {
+      display: none;
+    }
+
+    tbody th {
+      grid-column: 1 / -1;
+      width: auto;
+      padding-bottom: 0;
+      font-size: var(--text-xs);
+    }
+  }
+}
