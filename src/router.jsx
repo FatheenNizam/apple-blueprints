@@ -1,7 +1,6 @@
 import React from "react";
 import { Navigate, createBrowserRouter, useLocation } from "react-router-dom";
 import { ProductPage } from "./lazyPages";
-import { NewsArticle } from "./NewsArticle";
 import { App } from "./App";
 
 function locationSuffix(location) {
@@ -116,8 +115,12 @@ export const router = createBrowserRouter([
         element: null,
       },
       {
-        path: "/news/",
-        element: <NewsArticle />,
+        path: "/news",
+        element: null,
+      },
+      {
+        path: "/news/:article",
+        element: null,
       },
     ],
   },

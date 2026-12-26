@@ -7,6 +7,7 @@ Everything on the site comes from the files in `content/`. No other service is n
 | Products | `content/entries/product/<page-address>.json` |
 | Menu, footer, site title | `content/entries/menuItem`, `footerButton`, `siteContent` |
 | News sources | `content/entries/source` |
+| News articles | `content/entries/article/<page-address>.json` |
 | Pictures | files in `content/media`, listed in `content/assets.json` |
 | Allowed fields and values | `content/model.json` |
 
@@ -31,6 +32,25 @@ once. To batch several edits of your own, end each commit message with `[skip ne
 - `"pending"` holds saved changes to a published entry that are not live yet. To publish them, move them into
   `"fields"` and delete `"pending"`.
 - Drafts never appear on the site. This repository is public, so drafts can be read on GitHub.
+
+## News articles
+The news bot writes a **draft** article when Apple announces something, or when the buy or wait advice turns more
+cautious It also drafts a "Buy now or wait?" roundup once a month, on the first run of the month, with one product per line
+(`scripts/draft-news.mjs`; `content/news-state.json` remembers what it has already seen). The text comes
+from the site's own facts, with no AI. A draft stays off the site until it is published as described above. To turn one down, add `"archivedVersion": 1`.
+
+In `body`, each item is a paragraph, except:
+- `## [wait] Worth waiting` is a heading. The word in brackets picks its colour and icon: `wait`, `caution`, `buy`,
+  `tip` or `new`.
+- `products: macbook-neo, iphone-17` shows those products' pictures under the heading. List them in the `products`
+  field too.
+
+The page shows a button with a count for each `wait`, `caution` and `buy` section. Product cards get their price and
+rumored date from the product data, so don't write those into the text.
+
+The picture used when an article is shared is made from its first four products. `socialPost` is the text used on
+social media, and `scripts/post-social.mjs <page-address>` posts a published article to the connected accounts, once
+(`--dry-run` shows the post without sending it).
 
 ## Menu
 Reorder, add or remove items in `content/entries/siteContent/` (`menuItems` lists entry ids in order).

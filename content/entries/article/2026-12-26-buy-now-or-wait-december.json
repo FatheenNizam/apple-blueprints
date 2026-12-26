@@ -1,0 +1,47 @@
+{
+  "id": "news20261226december",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "updatedAt": "2026-12-26T00:00:00.000Z",
+  "fields": {
+    "title": "Buy now or wait? Apple's lineup this December",
+    "slug": "2026-12-26-buy-now-or-wait-december",
+    "date": "2026-12-26",
+    "summary": "Most of Apple's newest products are good to buy. A few MacBooks, iPhones and iPads could be replaced soon.",
+    "body": [
+      "## [wait] Worth waiting",
+      "Newer models are rumored soon. If yours still works, we would wait.",
+      "products: macbook-neo, macbook-air-13-inch-m5, ipad-a16, iphone-17, iphone-17e",
+      "## [caution] Maybe wait",
+      "These could be updated in the next few months. Wait if it is easy for you to.",
+      "products: ipad-pro-11-inch-m5, iphone-air",
+      "## [buy] Good to buy",
+      "These all came out this fall, so a replacement is not expected soon.",
+      "products: iphone-18-pro, iphone-duo, apple-watch-series-12, apple-watch-ultra-4, airpods-5, macbook-pro-14-inch-m6, imac-24-inch-m6, mac-mini-m6-m5-pro, mac-studio-m5-max-m5-ultra, ipad-mini-a20-pro, apple-tv-4k-4th-generation",
+      "## [tip] Need one today?",
+      "Buy it. A product that works for you now is worth more than one that has not been announced. Rumored dates can slip or turn out wrong."
+    ],
+    "products": [
+      "macbook-neo",
+      "macbook-air-13-inch-m5",
+      "ipad-a16",
+      "iphone-17",
+      "iphone-17e",
+      "ipad-pro-11-inch-m5",
+      "iphone-air",
+      "iphone-18-pro",
+      "iphone-duo",
+      "apple-watch-series-12",
+      "apple-watch-ultra-4",
+      "airpods-5",
+      "macbook-pro-14-inch-m6",
+      "imac-24-inch-m6",
+      "mac-mini-m6-m5-pro",
+      "mac-studio-m5-max-m5-ultra",
+      "ipad-mini-a20-pro",
+      "apple-tv-4k-4th-generation"
+    ],
+    "socialPost": "Thinking about a MacBook Air, MacBook Neo, basic iPad or iPhone 17? You might want to wait. Here is what is good to buy right now."
+  }
+}

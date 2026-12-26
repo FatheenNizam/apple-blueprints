@@ -1,8 +1,8 @@
 {
   "scripts": {
-    "serve": "vite",
-    "build": "node scripts/build-catalog-snapshot.mjs && node scripts/build-images.mjs && node scripts/build-deals-snapshot.mjs && node scripts/validate-deals.mjs && vite build && node scripts/prerender-build.js",
-    "test": "node scripts/validate-deals.mjs && node --test test/*.test.js",
+    "serve": "node scripts/build-news.mjs && vite",
+    "build": "node scripts/build-catalog-snapshot.mjs && node scripts/build-news.mjs && node scripts/build-images.mjs && node scripts/build-deals-snapshot.mjs && node scripts/validate-deals.mjs && vite build && node scripts/prerender-build.js",
+    "test": "node scripts/build-news.mjs && node scripts/validate-deals.mjs && node --test test/*.test.js",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

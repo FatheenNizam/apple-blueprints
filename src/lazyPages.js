@@ -3,6 +3,7 @@ import { lazy } from "react";
 // Parts most visits never open are downloaded only when needed, so phones start faster.
 const loaders = {
   Compare: () => import("./Compare"),
+  News: () => import("./News"),
   ProductPage: () => import("./ProductPage"),
 };
 
@@ -26,6 +27,7 @@ function lazyPage(name) {
 }
 
 export const Compare = lazyPage("Compare");
+export const News = lazyPage("News");
 export const ProductPage = lazyPage("ProductPage");
 
 // Once the page has settled, fetch them quietly so the first tap still feels instant.
@@ -34,6 +36,9 @@ export function preloadLazyPages() {
   const path = window.location.pathname;
   if (path.startsWith("/compare")) {
     loaders.Compare().catch(() => {});
+  }
+  if (path.startsWith("/news")) {
+    loaders.News().catch(() => {});
   }
   if (path.includes("/product/")) {
     loaders.ProductPage().catch(() => {});
