@@ -39,6 +39,11 @@ test("News is reached from the footer, and an article leads to a product and bac
   // Every picture on the article loads, and so does the one used for sharing.
   const images = page.locator(".news-page img");
   expect(await images.count()).toBeGreaterThan(10);
+
+  // The quick answer jumps to its section, and cards carry price and rumor.
+  await page.getByRole("navigation", { name: "Quick answer" }).getByRole("button", { name: /Good to buy/ }).click();
+  await expect(page.getByRole("heading", { level: 3, name: "Good to buy" })).toBeInViewport();
+  await expect(page.locator(".news-page").getByRole("link", { name: "MacBook Neo" })).toContainText(/From \$\d/);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);

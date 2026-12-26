@@ -13,6 +13,10 @@ import { VerdictIcon } from "./VerdictIcon";
 
 const KINDS = { advice: { label: "Buying advice", Icon: ShoppingBag }, news: { label: "Apple news", Icon: Sparkles } };
 const TONE_ICONS = { tip: Lightbulb, new: Sparkles };
+const ANSWERS = { wait: "Wait", caution: "Maybe wait", buy: "Good to buy" };
+const FAMILY_ORDER = ["iPhone", "Mac", "iPad", "Watch", "More"];
+// A long list of products is easier to scan under family names.
+const GROUP_FROM = 7;
 
 // Decorative: the names are written next to or below the pictures.
 function Picture({ src }) {
@@ -48,29 +52,79 @@ function Meta({ article }) {
   );
 }
 
-function Tiles({ products }) {
+// Where waiting is the advice, say what is known about the next model.
+function nextModelNote(product, tone) {
+  if (product.replaced) return "Newer model is out";
+  if (tone !== "wait" && tone !== "caution") return "";
+  return product.upcoming || "No date rumored yet";
+}
+
+function Tiles({ products, tone }) {
   return (
     <ul className="news-tiles">
-      {products.map((product) => (
-        <li key={product.slug}>
-          <Link to={getProductDetailPath(product.slug)}>
-            {product.image && <Picture src={product.image} />}
-            <span>{product.name}</span>
-          </Link>
-        </li>
-      ))}
+      {products.map((product) => {
+        const note = nextModelNote(product, tone);
+        return (
+          <li key={product.slug}>
+            <Link to={getProductDetailPath(product.slug)}>
+              {product.image && <Picture src={product.image} />}
+              <span className="news-tile-name">{product.name}</span>
+              {product.price && <span className="news-tile-price">{product.price}</span>}
+              {note && <span className="news-tile-note">{note}</span>}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-function Section({ section, products }) {
-  const Icon = TONE_ICONS[section.tone];
-  const shown = section.products.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean);
+function ToneIcon({ tone }) {
+  const Icon = TONE_ICONS[tone];
+  return Icon ? <Icon aria-hidden="true" focusable="false" /> : <VerdictIcon verdict={tone} />;
+}
+
+const sectionId = (index) => `news-section-${index}`;
+
+function jumpTo(id) {
+  const target = document.getElementById(id);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+}
+
+// The article's answer in one line: how many to wait for and how many to buy.
+function QuickAnswer({ sections }) {
+  const answers = sections
+    .map((section, index) => ({ ...section, index }))
+    .filter((section) => ANSWERS[section.tone] && section.products.length > 0);
+  if (answers.length < 2) return null;
   return (
-    <section className={`news-block news-tone-${section.tone}`}>
+    <nav className="news-answers" aria-label="Quick answer">
+      {answers.map(({ tone, products, index }) => (
+        <button key={index} type="button" className={`news-tone-${tone}`} onClick={() => jumpTo(sectionId(index))}>
+          <ToneIcon tone={tone} />
+          <strong>{products.length}</strong>
+          <span>{ANSWERS[tone]}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Section({ id, section, products }) {
+  const shown = section.products.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean);
+  const families =
+    shown.length < GROUP_FROM
+      ? []
+      : FAMILY_ORDER.map((family) => [family, shown.filter((product) => product.family === family)]).filter(
+          ([, members]) => members.length > 0,
+        );
+  return (
+    <section id={id} tabIndex={-1} className={`news-block news-tone-${section.tone}`}>
       <h3>
         <span className="news-badge">
-          {Icon ? <Icon aria-hidden="true" focusable="false" /> : <VerdictIcon verdict={section.tone} />}
+          <ToneIcon tone={section.tone} />
         </span>
         {section.title}
       </h3>
@@ -78,7 +132,14 @@ function Section({ section, products }) {
         // The text never reorders, and two paragraphs can read the same.
         <p key={index}>{text}</p>
       ))}
-      {shown.length > 0 && <Tiles products={shown} />}
+      {families.length > 0
+        ? families.map(([family, members]) => (
+            <React.Fragment key={family}>
+              <h4>{family}</h4>
+              <Tiles products={members} tone={section.tone} />
+            </React.Fragment>
+          ))
+        : shown.length > 0 && <Tiles products={shown} tone={section.tone} />}
     </section>
   );
 }
@@ -118,12 +179,12 @@ function Article({ article }) {
       <Meta article={article} />
       <h2>{article.title}</h2>
       <p>{article.summary}</p>
-      <Banner products={article.products} />
+      <QuickAnswer sections={sections} />
       {intro.map((text, index) => (
         <p key={index}>{text}</p>
       ))}
       {sections.map((section, index) => (
-        <Section key={index} section={section} products={article.products} />
+        <Section key={index} id={sectionId(index)} section={section} products={article.products} />
       ))}
       {!pictured && article.products.length > 0 && (
         <>

@@ -44,6 +44,9 @@ In `body`, each item is a paragraph, except:
 - `products: macbook-neo, iphone-17` shows those products' pictures under the heading. List them in the `products`
   field too.
 
+The page shows a button with a count for each `wait`, `caution` and `buy` section. Product cards get their price and
+rumored date from the product data, so don't write those into the text.
+
 The picture used when an article is shared is made from its first four products. `socialPost` is the text used on
 social media, and `scripts/post-social.mjs <page-address>` posts a published article to the connected accounts, once
 (`--dry-run` shows the post without sending it).

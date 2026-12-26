@@ -1,21 +1,46 @@
 // Turns the published articles in content/entries/article into the files the site reads.
 // Drafts (no publishedVersion) are left out. No network calls.
+// Prices and rumored dates on the product cards are read from the catalog at build time.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { articleKind } from "../src/newsSections.js";
+import { PRODUCT_LINE_GROUPS, getEffectiveProductLine } from "../src/productLineHierarchy.js";
+import { getProductPriceDisplay } from "../src/productPricing.js";
+import { getProductReleaseCycle } from "../src/releaseCycle.js";
+import { catalogFromContent } from "./build-catalog-snapshot.mjs";
 import { CONTENT_DIR, loadContent } from "./content-store.mjs";
 
 const OUT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src", "generated");
 
-export function newsFromContent({ entries, assets = {} }) {
-  const published = (type) => entries.filter((e) => e.type === type && e.publishedVersion && !e.archivedVersion);
-  const products = new Map(published("product").map((e) => [e.fields.slug, e.fields]));
-  const mentioned = (slug) => {
-    const { productName: name, images } = products.get(slug);
-    const file = assets[images?.[0]]?.file;
-    return { slug, name, ...(file ? { image: `/media/${file}` } : {}) };
+const FAMILIES = { iphone: "iPhone", mac: "Mac", ipad: "iPad", watch: "Watch" };
+
+// What a product card says: its price, and what is known about the next model.
+function productCard(product, catalog) {
+  const { slug, productName: name, images } = product.fields;
+  const line = getEffectiveProductLine(product);
+  const group = PRODUCT_LINE_GROUPS.find(({ subLines }) => subLines.includes(line));
+  const cycle = getProductReleaseCycle(product, catalog);
+  const next = cycle?.upcomingSuccessor;
+  let upcoming = "";
+  if (next?.status === "announced") upcoming = "New one announced";
+  else if (next?.status === "rumored") upcoming = `New one rumored ${next.friendlyDateLabel}`.trim();
+  return {
+    slug,
+    name,
+    image: images?.[0]?.fields?.file?.url,
+    price: getProductPriceDisplay(product).compactLabel,
+    family: FAMILIES[group?.id] ?? "More",
+    upcoming,
+    replaced: Boolean(cycle?.isSuperseded),
   };
+}
+
+export function newsFromContent(content) {
+  const published = (type) => content.entries.filter((e) => e.type === type && e.publishedVersion && !e.archivedVersion);
+  const catalog = catalogFromContent(content).products.items;
+  const products = new Map(catalog.map((product) => [product.fields.slug, product]));
+  const mentioned = (slug) => productCard(products.get(slug), catalog);
   return published("article")
     .map(({ fields }) => ({
       slug: fields.slug,
