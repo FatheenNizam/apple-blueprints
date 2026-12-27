@@ -3207,33 +3207,33 @@ td {
   display: flex;
   flex-wrap: wrap;
   margin: 0;
+  // The tap area is wider than the icon, so the first icon still lines up with the text above.
+  margin-left: -12px;
   padding: 0;
-  gap: 4px 16px;
   list-style: none;
-
-  // Two even rows of three where one line would not fit, so no name is left on its own.
-  @media (max-width: 1199px) {
-    display: grid;
-    grid-template-columns: repeat(3, max-content);
-    column-gap: 24px;
-  }
-
-  @media (max-width: 359px) {
-    grid-template-columns: repeat(2, max-content);
-  }
 
   a {
     display: inline-flex;
     align-items: center;
-    min-height: 28px;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--border-radius);
     color: var(--link);
-    font-size: var(--text-xs);
-    gap: 6px;
+
+    // The narrowest phones: slimmer tap areas keep all six on one line.
+    @media (max-width: 359px) {
+      width: 40px;
+    }
+  }
+
+  a:hover {
+    background: color-mix(in srgb, var(--link) 12%, transparent);
   }
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
     fill: currentColor;
   }
@@ -6247,16 +6247,19 @@ img.is-loading {
   grid-auto-flow: column;
   gap: 10px;
 
+  // Each answer reads as one line: icon, number, then what it means.
   button {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 14px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 14px;
     border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--border));
     border-radius: var(--border-radius);
     background: color-mix(in srgb, var(--tone) 7%, var(--month-card-bg));
     color: var(--text-primary);
     font: inherit;
+    line-height: 1.3;
     cursor: pointer;
   }
 
@@ -6266,26 +6269,37 @@ img.is-loading {
   }
 
   svg {
-    width: 22px;
-    height: 22px;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
     color: var(--tone);
   }
 
   strong {
     color: var(--tone);
-    font-size: 28px;
-    line-height: 1.1;
+    font-size: 1.375rem;
   }
 
-  span {
-    font-size: var(--text-sm);
+  /* Four or more (months) go two to a row, so the words fit on one line. */
+  &:has(button:nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Four or more (months) go two to a row on a phone, so the words fit. */
+  /* On a phone the answers are a short list, one under the other. */
   @media (max-width: $mobileBreakpoint) {
+    grid-auto-flow: row;
+    gap: 8px;
+
+    &,
     &:has(button:nth-child(4)) {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    button {
+      justify-content: flex-start;
+      min-height: 44px;
+      padding: 10px 14px;
     }
   }
 }

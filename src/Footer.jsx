@@ -105,12 +105,11 @@ export function Footer({ lastUpdated }) {
           <ul className="footer-social" aria-label="Follow Apple Blueprints">
             {SOCIAL_LINKS.map(({ name, url }) => (
               <li key={name}>
-                <a href={url} target="_blank" rel="noopener noreferrer">
+                <a href={url} target="_blank" rel="noopener noreferrer" title={name}>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d={SOCIAL_ICONS[name]} />
                   </svg>
-                  {name}
-                  <span className="visually-hidden"> (opens in a new tab)</span>
+                  <span className="visually-hidden">{name} (opens in a new tab)</span>
                 </a>
               </li>
             ))}
