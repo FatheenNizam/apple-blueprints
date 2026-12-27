@@ -50,11 +50,9 @@ async function expectFooterContent(page, footer, colorScheme) {
       "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.",
     ),
   ).toBeVisible();
-  await expect(footer.getByRole("link", { name: "Fatheen Nizam" })).toHaveAttribute(
-    "href",
-    "https://www.fatheennizam.com/",
-  );
-  await expect(footer.getByRole("button", { name: "Back to top" })).toBeVisible();
+  await expect(footer.locator(".footer-credit")).toContainText("Apple Blueprints.");
+  await expect(footer.locator(".footer-credit")).not.toContainText("Created by");
+  await expect(footer.getByRole("button", { name: "Back to top" })).toHaveCount(0);
 
   const social = brand.getByRole("list", { name: "Follow Apple Blueprints" }).getByRole("link");
   await expect(social).toHaveCount(6);
@@ -79,7 +77,6 @@ async function expectFooterLayout(footer, viewport) {
   const taglineBox = await footer.locator(".footer-tagline").boundingBox();
   const socialBox = await footer.locator(".footer-social").boundingBox();
   const groupsBox = await footer.locator(".footer-link-groups").boundingBox();
-  const backBox = await footer.getByRole("button", { name: "Back to top" }).boundingBox();
   const themeBox = await footer.locator(".theme-switch").boundingBox();
 
   expect(taglineBox.y).toBeGreaterThanOrEqual(logoBox.y + logoBox.height - 2);
@@ -95,11 +92,6 @@ async function expectFooterLayout(footer, viewport) {
     expect(boxes[index].x).toBeGreaterThanOrEqual(boxes[index - 1].x + boxes[index - 1].width);
     expect(Math.abs(boxes[index].y - boxes[0].y)).toBeLessThanOrEqual(2);
   }
-
-  // Back to top sits at the far end of the theme switch's row, under the links.
-  expect(backBox.y).toBeGreaterThanOrEqual(groupsBox.y + groupsBox.height);
-  expect(backBox.x).toBeGreaterThan(themeBox.x + themeBox.width);
-  expect(Math.abs(backBox.y + backBox.height / 2 - (themeBox.y + themeBox.height / 2))).toBeLessThanOrEqual(4);
 
   const shopLinks = footer.getByRole("navigation", { name: "Shop", exact: true }).getByRole("link");
   const firstLink = await shopLinks.nth(0).boundingBox();
@@ -151,14 +143,3 @@ for (const viewport of viewports) {
     });
   }
 }
-
-test("back to top returns to the start of the page", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/timeline");
-  await page.locator("#navbar").waitFor();
-  await scrollFooterIntoView(page);
-  await page.getByRole("button", { name: "Back to top" }).click();
-  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2);
-  await expect(page.locator("#site-title")).toBeFocused();
-});

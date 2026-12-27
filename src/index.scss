@@ -3256,48 +3256,6 @@ td {
   }
 }
 
-.footer-back-to-top {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  margin-left: auto;
-  min-height: 40px;
-  padding: 8px 12px;
-  gap: 6px;
-  border: 1px solid var(--navbar-icon-border);
-  border-radius: var(--border-radius-navbar);
-  background-color: var(--navbar-icon-bg);
-  color: var(--text-primary);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-  transition:
-    background-color var(--transition-time) ease,
-    border-color var(--transition-time) ease;
-
-  @media (min-width: ($mobileBreakpoint + 1px)) {
-    min-height: 44px;
-    padding: 8px 14px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background-color: var(--navbar-icon-bg-hover);
-    }
-  }
-}
-
-.footer-back-to-top-icon {
-  width: 16px;
-  height: 16px;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .footer-link-groups {
   display: grid;
   grid-template-columns: repeat(3, auto);
@@ -5937,7 +5895,7 @@ a:focus-visible .external-link-icon {
   }
 }
 
-// Auto / Light / Dark switch in the footer. Border matches the Back to top button.
+// Auto / Light / Dark switch in the footer. Border matches the navbar buttons.
 .theme-switch {
   --segment-inset: 2px;
   box-sizing: border-box;

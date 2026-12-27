@@ -1,5 +1,4 @@
 import React, { useContext, useState } from "react";
-import { ArrowUp } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { CONTACT_EMAIL } from "./contact";
@@ -55,10 +54,6 @@ function MenuLink({ item }) {
       {item.title}
     </a>
   );
-}
-
-function BackToTopIcon() {
-  return <ArrowUp className="footer-back-to-top-icon" aria-hidden="true" />;
 }
 
 export function Footer({ lastUpdated }) {
@@ -160,10 +155,6 @@ export function Footer({ lastUpdated }) {
 
       <div className="footer-bar">
         <ThemeSwitch />
-        <button type="button" className="footer-back-to-top" onClick={scrollToTop}>
-          Back to top
-          <BackToTopIcon />
-        </button>
       </div>
 
       <div className="footer-legal" id="disclaimers">
@@ -175,19 +166,7 @@ export function Footer({ lastUpdated }) {
           {AMAZON_PRICE_NOTICE} {AMAZON_CONTENT_NOTICE}
         </p>
         <p className="footer-credit">
-          © {new Date().getFullYear()} Apple Blueprints. Created by{" "}
-          <span className="footer-nowrap">
-            <a
-              className="external-text-link"
-              href="https://www.fatheennizam.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <TextWithExternalIcon text="Fatheen Nizam" />
-              <span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
-            .
-          </span>
+          © {new Date().getFullYear()} Apple Blueprints.
           {lastUpdated ? (
             <>
               {" "}
