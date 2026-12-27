@@ -27,8 +27,6 @@ export function ReleaseCycleSection({ product }) {
   const showTimeline = Boolean(cycle.timeline?.nodes?.length);
   const heading = getBuyerGuideHeading(cycle, product);
   const related = getBuyerGuideRelated(cycle, product);
-  // The icon follows the verdict; keeping it with the last word stops it wrapping onto a line of its own.
-  const lastSpace = heading.lastIndexOf(" ") + 1;
   const rightEyebrow = isOutlook ? "Expected" : "Time since release";
   const rightValue = isOutlook ? formatProductHeroDate(product) : formatProductElapsedDuration(product, cycle);
 
@@ -40,11 +38,10 @@ export function ReleaseCycleSection({ product }) {
             <ShoppingBag aria-hidden="true" focusable="false" />
             {isOutlook ? "Release outlook" : "Buyer's Guide"}
           </p>
-          <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
-            {heading.slice(0, lastSpace)}
-            <span className="release-cycle-verdict-end">
-              {heading.slice(lastSpace)}
+          <h3 id="release-cycle-heading" className="release-cycle-verdict">
+            <span className={`verdict-pill verdict-${cycle.verdict}`}>
               <VerdictIcon verdict={cycle.verdict} />
+              {heading}
             </span>
           </h3>
         </div>

@@ -2076,42 +2076,11 @@ body::before {
   }
 }
 
+// The verdict wears the same badge as the product lists, one text size up.
 .release-cycle-verdict {
   margin: 0;
-  font-size: var(--heading-subsection-size);
-  line-height: var(--heading-subsection-line-height);
-  letter-spacing: var(--heading-subsection-tracking);
-}
-
-.release-cycle-verdict.verdict-buy {
-  color: var(--apple-system-green);
-}
-
-.release-cycle-verdict.verdict-wait,
-.release-cycle-verdict.verdict-superseded {
-  color: #b42318;
-}
-
-@include dark {
-  .release-cycle-verdict.verdict-wait,
-  .release-cycle-verdict.verdict-superseded {
-    color: var(--apple-system-red);
-  }
-}
-
-// A darker orange than the timeline in light mode, so the words stay easy to read.
-.release-cycle-verdict.verdict-caution {
-  color: #a04a00;
-}
-
-@include dark {
-  .release-cycle-verdict.verdict-caution {
-    color: var(--apple-system-orange);
-  }
-}
-
-.release-cycle-verdict.verdict-upcoming {
-  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: 1.2;
 }
 
 .release-cycle-metric-value {
@@ -2131,9 +2100,6 @@ body::before {
     font-size: 12px;
   }
 
-  .release-cycle-verdict {
-    font-size: 1.125rem;
-  }
 }
 
 @media (max-width: 339px) {
@@ -2499,13 +2465,10 @@ body::before {
   height: 1.1em;
 }
 
-.release-cycle-verdict-end {
-  white-space: nowrap;
-}
-
-.release-cycle-verdict .verdict-icon {
-  margin-left: 0.3em;
-  vertical-align: -0.15em;
+.release-cycle-verdict .verdict-pill {
+  padding: 5px 10px;
+  font-size: inherit;
+  gap: 6px;
 }
 
 .verdict-pill.verdict-buy {
@@ -2515,7 +2478,8 @@ body::before {
 
 .verdict-pill.verdict-mid-cycle,
 .verdict-pill.verdict-upcoming,
-.verdict-pill.verdict-rumored {
+.verdict-pill.verdict-rumored,
+.verdict-pill.verdict-discontinued {
   background-color: var(--rumored-product-bg);
   color: var(--rumored-product-text-color);
 }
