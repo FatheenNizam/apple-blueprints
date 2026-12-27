@@ -1,5 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import {
+  BadgeCheck,
+  BatteryFull,
+  Cable,
+  Camera,
+  ChevronDown,
+  Cpu,
+  Fingerprint,
+  HardDrive,
+  HeartPulse,
+  Monitor,
+  Ruler,
+  ShoppingBag,
+  Sparkles,
+  Tag,
+  Volume2,
+} from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   COMPARE_HEADING,
@@ -26,6 +42,24 @@ import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
 import { VerdictIcon } from "./VerdictIcon";
 import { imageVariant } from "./imageUrl";
+
+// One icon per heading, so a long comparison is quick to scan.
+const ROW_ICONS = {
+  "buyers-guide": ShoppingBag,
+  "active-deals": Tag,
+  chip: Cpu,
+  display: Monitor,
+  camera: Camera,
+  battery: BatteryFull,
+  storage: HardDrive,
+  connectivity: Cable,
+  design: Ruler,
+  biometrics: Fingerprint,
+  audio: Volume2,
+  health: HeartPulse,
+  features: Sparkles,
+  sources: BadgeCheck,
+};
 
 export function Compare({ products }) {
   const catalog = products ?? [];
@@ -145,24 +179,28 @@ export function Compare({ products }) {
         </div>
 
         {models.length >= 1 &&
-          rows.map((row) => (
-            <section className="compare-section" key={row.id} aria-labelledby={`compare-section-${row.id}`}>
-              <h3 className="compare-section-heading" id={`compare-section-${row.id}`}>
-                {row.label}
-              </h3>
-              <div className="compare-grid">
-                {slots.map((product, index) => (
-                  <div className="compare-spec-cell" key={`${row.id}-${index}`}>
-                    {models[index] ? (
-                      <CompareCell rowId={row.id} model={models[index]} />
-                    ) : (
-                      <span className="compare-missing">Select a product</span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
+          rows.map((row) => {
+            const Icon = ROW_ICONS[row.id];
+            return (
+              <section className="compare-section" key={row.id} aria-labelledby={`compare-section-${row.id}`}>
+                <h3 className="compare-section-heading" id={`compare-section-${row.id}`}>
+                  {Icon && <Icon aria-hidden="true" focusable="false" />}
+                  {row.label}
+                </h3>
+                <div className="compare-grid">
+                  {slots.map((product, index) => (
+                    <div className="compare-spec-cell" key={`${row.id}-${index}`}>
+                      {models[index] ? (
+                        <CompareCell rowId={row.id} model={models[index]} />
+                      ) : (
+                        <span className="compare-missing">Select a product</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
       </div>
     </div>
   );
