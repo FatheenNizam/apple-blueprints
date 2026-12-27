@@ -9,6 +9,7 @@ import { makeValidator } from "../scripts/apple-news-bot.mjs";
 import { newsFromContent } from "../scripts/build-news.mjs";
 import { CONTENT_DIR, loadContent, toManagementEntry } from "../scripts/content-store.mjs";
 import { draftNews, runDraftNews } from "../scripts/draft-news.mjs";
+import { formatRelativeDate } from "../src/newsDate.js";
 import { parseBody } from "../src/newsSections.js";
 import { problems } from "../scripts/post-social.mjs";
 
@@ -125,4 +126,22 @@ test("published articles mention only real products and fit a social post", () =
     }
     assert.ok(entry.fields.socialPost.length <= 256, entry.fields.slug);
   }
+});
+
+test("the list says how long ago an article was published", () => {
+  const now = new Date(2026, 11, 27, 23, 30);
+  for (const [date, expected] of [
+    ["2026-12-28", "Today"],
+    ["2026-12-27", "Today"],
+    ["2026-12-26", "Yesterday"],
+    ["2026-12-21", "6 days ago"],
+    ["2026-12-20", "Last week"],
+    ["2026-12-06", "3 weeks ago"],
+    ["2026-11-27", "Last month"],
+    ["2025-12-31", "11 months ago"],
+    ["2025-12-27", "Last year"],
+  ]) {
+    assert.equal(formatRelativeDate(date, now), expected, date);
+  }
+  assert.equal(formatRelativeDate("soon", now), "");
 });

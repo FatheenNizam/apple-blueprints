@@ -95,6 +95,39 @@ test("Buy or Wait offers Amazon under Good to buy only, with the disclosure", as
   }
 });
 
+test("the What's New cards open from anywhere and say how old they are", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-27T12:00:00"));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/news");
+  const cards = page.locator(".news-list > li");
+  // Buy or Wait leads when stories share a date.
+  await expect(cards.first().getByRole("heading", { level: 3 })).toHaveText(FIRST);
+  await expect(cards.first().locator(".news-meta > span").first()).toHaveText("Yesterday");
+  await expect(cards.first().locator(".news-meta > span").nth(1)).toHaveText("Buying advice");
+
+  // The picture, the date, the summary and the empty corner all open the article.
+  for (const [part, position] of [
+    [".news-banner", undefined],
+    [".news-meta time", undefined],
+    [".news-card-text > p:last-child", undefined],
+    [null, "corner"],
+  ]) {
+    const card = cards.nth(1);
+    const title = await card.getByRole("heading", { level: 3 }).innerText();
+    const target = part ? card.locator(part) : card;
+    // A plain mouse click doesn't scroll, so bring the spot into view first.
+    await target.evaluate((node, block) => node.scrollIntoView({ block, behavior: "instant" }), part ? "center" : "end");
+    const box = await target.boundingBox();
+    await page.mouse.click(
+      position === "corner" ? box.x + box.width - 24 : box.x + box.width / 2,
+      position === "corner" ? box.y + box.height - 24 : box.y + box.height / 2,
+    );
+    await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+    await page.goBack();
+    await expect(cards.first()).toBeVisible();
+  }
+});
+
 test("an article that does not exist says so", async ({ page }) => {
   await page.goto("/news/no-such-article");
   await expect(page.locator(".news-page")).toHaveCount(0);

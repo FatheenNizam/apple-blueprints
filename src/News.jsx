@@ -8,6 +8,7 @@ import { getProductDetailPath } from "./catalogView";
 import articles from "./generated/news-articles.js";
 import { imageVariant } from "./imageUrl";
 import { NEWS_PATH } from "./newsData";
+import { formatRelativeDate } from "./newsDate";
 import { parseBody } from "./newsSections";
 import { NotFound } from "./NotFound";
 import { formatCatalogDate } from "./releaseCycle";
@@ -45,18 +46,27 @@ function Banner({ products }) {
   );
 }
 
-function Meta({ article }) {
+// On the list: how long ago, then the kind. An article keeps the full date, which its footnote refers to.
+function Meta({ article, onList }) {
   const { label, Icon } = KINDS[article.kind];
+  const chip = (
+    <span className={`news-chip news-chip-${article.kind}`}>
+      <Icon aria-hidden="true" focusable="false" />
+      {label}
+    </span>
+  );
+  const date = (
+    <span className="news-fine">
+      <Calendar aria-hidden="true" focusable="false" />
+      <time dateTime={article.date}>
+        {onList ? formatRelativeDate(article.date) : formatCatalogDate(article.date)}
+      </time>
+    </span>
+  );
   return (
     <p className="news-meta">
-      <span className={`news-chip news-chip-${article.kind}`}>
-        <Icon aria-hidden="true" focusable="false" />
-        {label}
-      </span>
-      <span className="news-fine">
-        <Calendar aria-hidden="true" focusable="false" />
-        {formatCatalogDate(article.date)}
-      </span>
+      {onList ? date : chip}
+      {onList ? chip : date}
     </p>
   );
 }
@@ -182,18 +192,27 @@ function Section({ id, section, products, shop }) {
   );
 }
 
+const isBuyOrWait = (sections) => sections.some(({ tone }) => tone === "wait" || tone === "caution");
+
+// The first story gets the big spot: the newest one, and Buy or Wait when several share a date.
+const stories = articles
+  .map((article) => ({ ...article, lead: isBuyOrWait(parseBody(article.body).sections) }))
+  .sort((a, b) => b.date.localeCompare(a.date) || b.lead - a.lead);
+
 function NewsIndex() {
   return (
-    <div className="section news-page">
-      <h2>What's new</h2>
-      <p>Buying advice, refurbished deals, rumored releases and Apple announcements.</p>
-      {articles.length === 0 && <p>No articles yet.</p>}
+    <div className="section news-page news-index">
+      <header className="news-masthead">
+        <h2>What's new</h2>
+        <p>Buying advice, refurbished deals, rumored releases and Apple announcements.</p>
+      </header>
+      {stories.length === 0 && <p>No articles yet.</p>}
       <ul className="news-list">
-        {articles.map((article) => (
+        {stories.map((article) => (
           <li key={article.slug}>
             <Banner products={article.products} />
             <div className="news-card-text">
-              <Meta article={article} />
+              <Meta article={article} onList />
               <h3>
                 <Link to={`${NEWS_PATH}/${article.slug}`}>{article.title}</Link>
               </h3>
@@ -210,7 +229,7 @@ function Article({ article }) {
   const { intro, sections } = parseBody(article.body);
   const pictured = sections.some((section) => section.products.length > 0);
   // Buy or Wait articles offer Amazon under "Good to buy" only: no buy button next to "wait".
-  const buyOrWait = sections.some(({ tone }) => tone === "wait" || tone === "caution");
+  const buyOrWait = isBuyOrWait(sections);
   return (
     <article className="section news-page">
       <p className="news-fine">

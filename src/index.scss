@@ -6411,22 +6411,181 @@ img.is-loading {
   }
 }
 
-.news-page .news-list {
+// The What's New list, laid out like a news front page: a lead story, then three across.
+.news-page.news-index {
+  max-width: none; // as wide as the site header
+  gap: 24px;
+}
+
+.news-masthead {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--text-primary);
+}
+
+.news-page .news-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
   padding: 0;
   list-style: none;
 
+  // The whole card opens the article: the headline link is stretched over it.
   > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--border-radius);
     background: var(--month-card-bg);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover {
+      border-color: var(--text-secondary);
+      box-shadow: var(--box-shadow);
+    }
+
+    &:hover h3 a {
+      text-decoration: underline;
+    }
+  }
+
+  h3 a {
+    color: var(--text-primary);
+    text-decoration: none;
+    text-underline-offset: 3px;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--border-radius);
+      content: "";
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::after {
+      outline: 3px solid var(--link);
+      outline-offset: -3px;
+    }
   }
 
   .news-banner {
     border-radius: 0;
+  }
+
+  // Pictures sit two by two in the narrow cards, so they stay big enough to see.
+  > li:not(:first-child) .news-banner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 96px;
+    align-content: center;
+    justify-items: center;
+    height: 248px;
+
+    img {
+      max-width: 100%;
+      height: 96px;
+    }
+  }
+
+  > li:first-child {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+    .news-banner {
+      min-height: 320px;
+
+      img {
+        height: 180px;
+      }
+    }
+
+    .news-card-text {
+      justify-content: center;
+      gap: 14px;
+      padding: 32px;
+    }
+
+    h3 {
+      font-size: clamp(1.75rem, 2.8vw, var(--heading-page-size));
+      line-height: 1.15;
+      letter-spacing: var(--heading-page-tracking);
+      text-wrap: balance;
+    }
+
+    p:last-child {
+      font-size: 1.125rem;
+    }
+  }
+
+  // Tablet: the lead on top, then one row per story with its picture on the left.
+  @media (max-width: $tabletBreakpoint) {
+    grid-template-columns: minmax(0, 1fr);
+
+    > li,
+    > li:first-child {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    > li:first-child {
+      grid-template-columns: minmax(0, 1fr);
+
+      .news-banner {
+        min-height: 0;
+      }
+    }
+
+    > li:not(:first-child) .news-banner {
+      height: auto;
+    }
+  }
+
+  // Phone: one column of cards.
+  @media (max-width: $mobileBreakpoint) {
+    gap: 16px;
+
+    > li,
+    > li:first-child {
+      display: flex;
+    }
+
+    > li .news-banner,
+    > li:first-child .news-banner {
+      grid-auto-rows: auto;
+      min-height: 0;
+      height: auto;
+
+      img {
+        height: 96px;
+      }
+    }
+
+    > li:first-child {
+      .news-card-text {
+        gap: 8px;
+        padding: 16px 20px 20px;
+      }
+
+      h3 {
+        font-size: var(--heading-subsection-size);
+        line-height: var(--heading-subsection-line-height);
+        letter-spacing: normal;
+      }
+
+      p:last-child {
+        font-size: inherit;
+      }
+    }
   }
 }
 
