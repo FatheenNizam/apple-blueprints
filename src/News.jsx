@@ -2,6 +2,8 @@ import React from "react";
 import { Calendar, CalendarClock, Lightbulb, ShoppingBag, Sparkles, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { AFFILIATE_REL } from "./affiliates";
+import { AMAZON_LABEL, AMAZON_STATEMENT, trackAmazonClick } from "./amazonLink";
 import { getProductDetailPath } from "./catalogView";
 import articles from "./generated/news-articles.js";
 import { imageVariant } from "./imageUrl";
@@ -10,6 +12,7 @@ import { parseBody } from "./newsSections";
 import { NotFound } from "./NotFound";
 import { formatCatalogDate } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
+import { TextWithExternalIcon } from "./ExternalLinkIcon";
 
 const KINDS = {
   advice: { label: "Buying advice", Icon: ShoppingBag },
@@ -71,7 +74,25 @@ function cardLines(product, tone) {
   return [product.price, waiting ? product.upcoming || "No date rumored yet" : ""];
 }
 
-function Tiles({ products, tone }) {
+function AmazonButton({ product }) {
+  return (
+    <a
+      className="news-tile-amazon"
+      href={product.amazon}
+      target="_blank"
+      rel={AFFILIATE_REL}
+      onClick={() => trackAmazonClick({ fields: { slug: product.slug } }, "news")}
+    >
+      <TextWithExternalIcon text={AMAZON_LABEL} />
+      <span className="visually-hidden">
+        {" "}
+        for {product.name} (opens in a new tab)
+      </span>
+    </a>
+  );
+}
+
+function Tiles({ products, tone, shop }) {
   return (
     <ul className="news-tiles">
       {products.map((product) => {
@@ -84,6 +105,7 @@ function Tiles({ products, tone }) {
               {price && <span className="news-tile-price">{price}</span>}
               {note && <span className="news-tile-note">{note}</span>}
             </Link>
+            {shop && product.amazon && <AmazonButton product={product} />}
           </li>
         );
       })}
@@ -126,7 +148,7 @@ function QuickAnswer({ sections }) {
   );
 }
 
-function Section({ id, section, products }) {
+function Section({ id, section, products, shop }) {
   const shown = section.products.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean);
   const families =
     shown.length < GROUP_FROM
@@ -146,14 +168,16 @@ function Section({ id, section, products }) {
         // The text never reorders, and two paragraphs can read the same.
         <p key={index}>{text}</p>
       ))}
+      {/* Said next to the buttons, before the first one. */}
+      {shop && shown.some((product) => product.amazon) && <p className="news-fine">{AMAZON_STATEMENT}</p>}
       {families.length > 0
         ? families.map(([family, members]) => (
             <React.Fragment key={family}>
               <h4>{family}</h4>
-              <Tiles products={members} tone={section.tone} />
+              <Tiles products={members} tone={section.tone} shop={shop} />
             </React.Fragment>
           ))
-        : shown.length > 0 && <Tiles products={shown} tone={section.tone} />}
+        : shown.length > 0 && <Tiles products={shown} tone={section.tone} shop={shop} />}
     </section>
   );
 }
@@ -185,6 +209,8 @@ function NewsIndex() {
 function Article({ article }) {
   const { intro, sections } = parseBody(article.body);
   const pictured = sections.some((section) => section.products.length > 0);
+  // Buy or Wait articles offer Amazon under "Good to buy" only: no buy button next to "wait".
+  const buyOrWait = sections.some(({ tone }) => tone === "wait" || tone === "caution");
   return (
     <article className="section news-page">
       <p className="news-fine">
@@ -198,7 +224,13 @@ function Article({ article }) {
         <p key={index}>{text}</p>
       ))}
       {sections.map((section, index) => (
-        <Section key={index} id={sectionId(index)} section={section} products={article.products} />
+        <Section
+          key={index}
+          id={sectionId(index)}
+          section={section}
+          products={article.products}
+          shop={buyOrWait && section.tone === "buy"}
+        />
       ))}
       {!pictured && article.products.length > 0 && (
         <>

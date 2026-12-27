@@ -4,6 +4,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { getAmazonLink } from "../src/amazonLink.js";
 import { articleKind } from "../src/newsSections.js";
 import { PRODUCT_LINE_GROUPS, getEffectiveProductLine } from "../src/productLineHierarchy.js";
 import { getProductPriceDisplay } from "../src/productPricing.js";
@@ -13,6 +14,10 @@ import { CONTENT_DIR, loadContent } from "./content-store.mjs";
 import { DEALS_PATH } from "./deals-lib.mjs";
 
 const OUT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src", "generated");
+
+const siteData = async (name) => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), "utf8"));
+const affiliates = await siteData("affiliates");
+const amazonData = await siteData("amazon");
 
 const FAMILIES = { iphone: "iPhone", mac: "Mac", ipad: "iPad", watch: "Watch" };
 
@@ -37,12 +42,15 @@ function productCard(product, catalog, deal) {
   const line = getEffectiveProductLine(product);
   const group = PRODUCT_LINE_GROUPS.find(({ subLines }) => subLines.includes(line));
   const cycle = getProductReleaseCycle(product, catalog);
+  // The same link the product page uses; none for products that are not on sale.
+  const amazon = getAmazonLink(product, affiliates, amazonData.products)?.href;
   const next = cycle?.upcomingSuccessor;
   let upcoming = "";
   if (next?.status === "announced") upcoming = "New one announced";
   else if (next?.status === "rumored") upcoming = `New one rumored ${next.friendlyDateLabel}`.trim();
   return {
     ...(deal && { deal: { price: deal.price, percent: Math.round(deal.savingsPercent) } }),
+    ...(amazon && { amazon }),
     rumored: product.fields.status === "rumored",
     slug,
     name,
