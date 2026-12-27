@@ -4593,6 +4593,8 @@ td {
 .compare-source-list .external-text-link {
   display: inline-block;
   min-height: 24px;
+  // Keeps the bullet beside the first line when the link wraps.
+  vertical-align: top;
 }
 
 @media (hover: hover) and (pointer: fine) {
