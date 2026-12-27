@@ -28,6 +28,7 @@ import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
 import { SourcesSection } from "./SourcesSection";
 import { RelatedProducts } from "./RelatedProducts";
+import { RelatedStory } from "./RelatedStory";
 import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getAtAGlanceRows, getProductDateRows, getProductImageSrcSet, getProductImageUrl } from "./productFacts";
 import { imageVariant } from "./imageUrl";
@@ -252,6 +253,8 @@ export function ProductProfile({ product, onDismiss }) {
               </div>
 
               <ReleaseCycleSection product={updatedProduct} />
+
+              <RelatedStory slug={updatedProduct.fields.slug} />
 
               {updatedProduct.fields.features && (
                 <div>

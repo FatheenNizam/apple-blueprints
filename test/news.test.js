@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { makeValidator } from "../scripts/apple-news-bot.mjs";
-import { newsFromContent } from "../scripts/build-news.mjs";
+import { newsFromContent, relatedStories } from "../scripts/build-news.mjs";
 import { CONTENT_DIR, loadContent, toManagementEntry } from "../scripts/content-store.mjs";
 import { draftNews, runDraftNews } from "../scripts/draft-news.mjs";
 import { formatRelativeDate } from "../src/newsDate.js";
@@ -144,4 +144,27 @@ test("the list says how long ago an article was published", () => {
     assert.equal(formatRelativeDate(date, now), expected, date);
   }
   assert.equal(formatRelativeDate("soon", now), "");
+});
+
+test("a product points to current buy or wait advice first, then the newest story about it", () => {
+  const article = (slug, products, tone = "tip") => ({
+    slug,
+    title: slug,
+    date: slug.slice(0, 10),
+    body: [`## [${tone}] Heading`],
+    products: products.map((name) => ({ slug: name })),
+  });
+  const stories = relatedStories([
+    article("2027-01-11-refurbished-deals", ["mac", "watch"], "deal"),
+    article("2027-01-09-time-to-wait", ["phone"], "wait"),
+    article("2027-01-04-refurbished-deals", ["tablet"], "deal"),
+    article("2027-01-01-buy-now-or-wait-january", ["mac", "phone"], "wait"),
+    article("2026-12-26-buy-now-or-wait-december", ["speaker"], "wait"),
+  ]);
+  assert.equal(stories.mac.slug, "2027-01-01-buy-now-or-wait-january");
+  assert.equal(stories.phone.slug, "2027-01-09-time-to-wait");
+  assert.equal(stories.watch.slug, "2027-01-11-refurbished-deals");
+  // Last week's deals and last month's roundup have been replaced, so nothing points to them.
+  assert.equal(stories.tablet, undefined);
+  assert.equal(stories.speaker, undefined);
 });

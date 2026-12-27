@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T08:24:43.210Z",
+  "generatedAt": "2026-12-27T03:37:04.822Z",
   "counts": {
     "products": 163,
     "siteContentItems": 1
@@ -14082,6 +14082,26 @@
           "fields": {
             "title": "Deals",
             "url": "/deals",
+            "showInMenu": true
+          }
+        },
+        {
+          "sys": {
+            "id": "menuNews",
+            "type": "Entry",
+            "createdAt": "2026-12-27T12:00:00.000Z",
+            "updatedAt": "2026-12-27T12:00:00.000Z",
+            "contentType": {
+              "sys": {
+                "type": "Link",
+                "linkType": "ContentType",
+                "id": "menuItem"
+              }
+            }
+          },
+          "fields": {
+            "title": "News",
+            "url": "/news",
             "showInMenu": true
           }
         }

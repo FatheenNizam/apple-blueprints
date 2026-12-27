@@ -148,3 +148,30 @@ test("an article that does not exist says so", async ({ page }) => {
   await expect(page.locator(".news-page")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /not found/i })).toBeVisible();
 });
+
+test("News is in the top menu, on desktop and on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/timeline");
+  const link = page.locator(".navbar-links").getByRole("link", { name: "News" });
+  await link.click();
+  await expect(page).toHaveURL(/\/news$/);
+  await expect(link).toHaveAttribute("aria-current", "page");
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.locator("#navbar-menu").getByRole("link", { name: "News" })).toHaveAttribute("aria-current", "page");
+});
+
+test("a product page leads to a story about it, which opens at the top", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/explore/product/macbook-neo");
+  const box = page.locator(".product-story");
+  await expect(box.getByRole("link", { name: FIRST })).toBeVisible();
+  await box.scrollIntoViewIfNeeded();
+  // Anywhere in the box opens it, not just the words.
+  const { width, height } = await box.boundingBox();
+  await box.click({ position: { x: width - 16, y: height / 2 } });
+  await expect(page.getByRole("heading", { level: 2, name: FIRST })).toBeInViewport();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});

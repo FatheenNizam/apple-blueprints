@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Calendar, Columns2, LayoutGrid, Menu, Search, ShoppingBag, Tag, X as CloseGlyph } from "lucide-react";
+import { Calendar, Columns2, LayoutGrid, Menu, Newspaper, Search, ShoppingBag, Tag, X as CloseGlyph } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   BUYERS_GUIDE_PATH,
@@ -14,6 +14,7 @@ import {
   isExplorePath,
 } from "./catalogView";
 import { DEFAULT_MENU_ITEMS } from "./defaultMenu";
+import { NEWS_PATH } from "./newsData";
 import { getMenuItems } from "./menuItems";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { SiteContentContext } from "./SiteContentContext";
@@ -69,6 +70,10 @@ function isNavItemCurrent(url, pathname) {
     return isDealsPath(pathname);
   }
 
+  if (path === NEWS_PATH) {
+    return pathname === NEWS_PATH || pathname.startsWith(`${NEWS_PATH}/`);
+  }
+
   return pathname === path;
 }
 
@@ -109,6 +114,7 @@ const NAV_ICONS = {
   [COMPARE_PATH]: Columns2,
   [BUYERS_GUIDE_PATH]: ShoppingBag,
   [DEALS_PATH]: Tag,
+  [NEWS_PATH]: Newspaper,
 };
 
 export function NavItemIcon({ url }) {
