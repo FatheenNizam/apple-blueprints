@@ -50,7 +50,8 @@ test("News is reached from the footer, and an article leads to a product and bac
   // The quick answer jumps to its section, and cards carry price and rumor.
   await page.getByRole("navigation", { name: "Quick answer" }).getByRole("button", { name: /Good to buy/ }).click();
   await expect(page.getByRole("heading", { level: 3, name: "Good to buy" })).toBeInViewport();
-  await expect(page.locator(".news-page").getByRole("link", { name: "MacBook Neo" })).toContainText(/From \$\d/);
+  const macbook = page.locator(".news-tiles a:not(.news-tile-amazon)", { hasText: "MacBook Neo" });
+  await expect(macbook).toContainText(/From \$\d/);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
@@ -58,11 +59,40 @@ test("News is reached from the footer, and an article leads to a product and bac
   const share = await page.locator('meta[property="og:image"]').getAttribute("content");
   expect((await page.request.get(new URL(share).pathname)).headers()["content-type"]).toBe("image/jpeg");
 
-  await page.locator(".news-page").getByRole("link", { name: "MacBook Neo" }).click();
+  await macbook.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("heading", { level: 2, name: FIRST })).toBeVisible();
+});
+
+test("Buy or Wait offers Amazon under Good to buy only, with the disclosure", async ({ page, context }) => {
+  await context.route(/amazon\.com/, (route) => route.fulfill({ contentType: "text/html", body: "Amazon" }));
+  await page.goto("/news/2026-12-26-buy-now-or-wait-december");
+  const buttons = page.locator(".news-tile-amazon");
+  await expect(buttons.first()).toBeVisible();
+  expect(await page.locator(".news-tone-buy .news-tile-amazon").count()).toBe(await buttons.count());
+  for (const button of await buttons.all()) {
+    await expect(button).toHaveAttribute("href", /^https:\/\/www\.amazon\.com\/.*tag=blueprints00-20/);
+    await expect(button).toHaveAttribute("rel", /sponsored/);
+  }
+  await expect(page.locator(".news-block.news-tone-buy")).toContainText("As an Amazon Associate I earn from qualifying purchases.");
+
+  await page.evaluate(() => {
+    window.sent = [];
+    window.gtag = (...args) => window.sent.push(args);
+  });
+  const [tab] = await Promise.all([context.waitForEvent("page"), buttons.first().click()]);
+  await tab.close();
+  const [, name, detail] = (await page.evaluate(() => window.sent))[0];
+  expect([name, detail.placement]).toEqual(["amazon_outbound_click", "news"]);
+
+  // Other articles stay as they were.
+  for (const slug of ["apple-by-budget", "refurbished-deals", "coming-soon"]) {
+    await page.goto(`/news/2026-12-26-${slug}`);
+    await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
+    await expect(page.locator(".news-tile-amazon")).toHaveCount(0);
+  }
 });
 
 test("an article that does not exist says so", async ({ page }) => {
