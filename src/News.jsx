@@ -46,8 +46,8 @@ function Banner({ products }) {
   );
 }
 
-// On the list: how long ago, then the kind. An article keeps the full date, which its footnote refers to.
-function Meta({ article, onList }) {
+// How long ago, then the kind.
+function Meta({ article }) {
   const { label, Icon } = KINDS[article.kind];
   const chip = (
     <span className={`news-chip news-chip-${article.kind}`}>
@@ -58,15 +58,13 @@ function Meta({ article, onList }) {
   const date = (
     <span className="news-fine">
       <Calendar aria-hidden="true" focusable="false" />
-      <time dateTime={article.date}>
-        {onList ? formatRelativeDate(article.date) : formatCatalogDate(article.date)}
-      </time>
+      <time dateTime={article.date}>{formatRelativeDate(article.date)}</time>
     </span>
   );
   return (
     <p className="news-meta">
-      {onList ? date : chip}
-      {onList ? chip : date}
+      {date}
+      {chip}
     </p>
   );
 }
@@ -146,26 +144,83 @@ function QuickAnswer({ sections }) {
   // Short verdicts read best; headings are used when several share a colour (budgets, months).
   const distinct = new Set(answers.map(({ tone }) => tone)).size === answers.length;
   return (
-    <nav className="news-answers" aria-label="Quick answer">
-      {answers.map(({ tone, title, products, index }) => (
-        <button key={index} type="button" className={`news-tone-${tone}`} onClick={() => jumpTo(sectionId(index))}>
-          <ToneIcon tone={tone} />
-          <strong>{products.length}</strong>
-          <span>{(distinct && ANSWERS[tone]) || title}</span>
-        </button>
-      ))}
+    <nav className="news-glance" aria-label="Quick answer">
+      <p aria-hidden="true">At a glance</p>
+      <div className="news-answers">
+        {answers.map(({ tone, title, products, index }) => (
+          <button key={index} type="button" className={`news-tone-${tone}`} onClick={() => jumpTo(sectionId(index))}>
+            <ToneIcon tone={tone} />
+            <strong>{products.length}</strong>
+            <span>{(distinct && ANSWERS[tone]) || title}</span>
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }
 
+// "A, B, C and 2 more", each name leading to its product.
+function Names({ products, max = 3 }) {
+  const named = products.slice(0, max);
+  const more = products.length - named.length;
+  return named.map((product, index) => (
+    <React.Fragment key={product.slug}>
+      {index > 0 && (index === named.length - 1 && !more ? " and " : ", ")}
+      <Link to={getProductDetailPath(product.slug)}>{product.name}</Link>
+      {more > 0 && index === named.length - 1 && ` and ${more} more`}
+    </React.Fragment>
+  ));
+}
+
+// A sentence of the story for a section, written from the same facts as its cards.
+function SectionStory({ tone, products }) {
+  if (tone === "deal") {
+    const [best] = products.filter((product) => product.deal).sort((a, b) => b.deal.percent - a.deal.percent);
+    return best ? (
+      <p>
+        The biggest saving in this list is on <Names products={[best]} />, refurbished from $
+        {best.deal.price.toLocaleString("en-US")}, up to {best.deal.percent}% off.
+      </p>
+    ) : null;
+  }
+  if (tone === "soon") {
+    return (
+      <p>
+        On the way: <Names products={products} />.
+      </p>
+    );
+  }
+  if (tone === "buy") {
+    const prices = products.map((product) => Number(product.price?.match(/\$([\d,]+)/)?.[1].replace(/,/g, "")));
+    const lowest = Math.min(...prices.filter(Boolean));
+    return (
+      <p>
+        This includes <Names products={products} />.
+        {Number.isFinite(lowest) && ` Prices start at $${lowest.toLocaleString("en-US")}.`}
+      </p>
+    );
+  }
+  if (tone === "wait" || tone === "caution") {
+    const dates = new Set(products.map((product) => product.upcoming.match(/^New one rumored (.+)$/)?.[1]));
+    const [date] = dates;
+    return (
+      <p>
+        This covers <Names products={products} />.
+        {dates.size === 1 && date && ` ${products.length > 1 ? "New models are" : "A new model is"} rumored for ${date}.`}
+      </p>
+    );
+  }
+  return null;
+}
+
 function Section({ id, section, products, shop }) {
-  const shown = section.products.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean);
-  const families =
-    shown.length < GROUP_FROM
-      ? []
-      : FAMILY_ORDER.map((family) => [family, shown.filter((product) => product.family === family)]).filter(
-          ([, members]) => members.length > 0,
-        );
+  const listed = section.products.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean);
+  // A long list is easier to scan with families kept together. Short lists and deals keep their
+  // order, which can be by price or by saving.
+  const shown =
+    listed.length < GROUP_FROM || section.tone === "deal"
+      ? listed
+      : [...listed].sort((a, b) => FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family));
   return (
     <section id={id} tabIndex={-1} className={`news-block news-tone-${section.tone}`}>
       <h3>
@@ -178,17 +233,53 @@ function Section({ id, section, products, shop }) {
         // The text never reorders, and two paragraphs can read the same.
         <p key={index}>{text}</p>
       ))}
+      {shown.length > 0 && <SectionStory tone={section.tone} products={shown} />}
       {/* Said next to the buttons, before the first one. */}
       {shop && shown.some((product) => product.amazon) && <p className="news-fine">{AMAZON_STATEMENT}</p>}
-      {families.length > 0
-        ? families.map(([family, members]) => (
-            <React.Fragment key={family}>
-              <h4>{family}</h4>
-              <Tiles products={members} tone={section.tone} shop={shop} />
-            </React.Fragment>
-          ))
-        : shown.length > 0 && <Tiles products={shown} tone={section.tone} shop={shop} />}
+      {shown.length > 0 && <Tiles products={shown} tone={section.tone} shop={shop} />}
     </section>
+  );
+}
+
+// The picture at the top of the story, with a caption naming what is in it.
+function LeadPicture({ products }) {
+  const pictured = products.filter((product) => product.image).slice(0, 4);
+  if (!pictured.length) return null;
+  const names = new Intl.ListFormat("en-US").format(pictured.map((product) => product.name));
+  return (
+    <figure className="news-lead">
+      <Banner products={pictured} />
+      <figcaption className="news-fine">{names}</figcaption>
+    </figure>
+  );
+}
+
+function MoreStories({ current }) {
+  const others = stories.filter((story) => story.slug !== current).slice(0, 4);
+  if (!others.length) return null;
+  return (
+    <aside className="news-more" aria-labelledby="news-more-title">
+      <h3 id="news-more-title">More stories</h3>
+      <ul>
+        {others.map((story) => {
+          const image = story.products.find((product) => product.image)?.image;
+          return (
+            <li key={story.slug}>
+              {image && <Picture src={image} />}
+              <div>
+                <Link to={`${NEWS_PATH}/${story.slug}`}>{story.title}</Link>
+                <time className="news-fine" dateTime={story.date}>
+                  {formatRelativeDate(story.date)}
+                </time>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p>
+        <Link to={NEWS_PATH}>All news</Link>
+      </p>
+    </aside>
   );
 }
 
@@ -212,7 +303,7 @@ function NewsIndex() {
           <li key={article.slug}>
             <Banner products={article.products} />
             <div className="news-card-text">
-              <Meta article={article} onList />
+              <Meta article={article} />
               <h3>
                 <Link to={`${NEWS_PATH}/${article.slug}`}>{article.title}</Link>
               </h3>
@@ -230,40 +321,53 @@ function Article({ article }) {
   const pictured = sections.some((section) => section.products.length > 0);
   // Buy or Wait articles offer Amazon under "Good to buy" only: no buy button next to "wait".
   const buyOrWait = isBuyOrWait(sections);
+  const { label, Icon } = KINDS[article.kind];
   return (
-    <article className="section news-page">
-      <p className="news-fine">
-        <Link to={NEWS_PATH}>All news</Link>
-      </p>
-      <Meta article={article} />
-      <h2>{article.title}</h2>
-      <p>{article.summary}</p>
-      <QuickAnswer sections={sections} />
-      {intro.map((text, index) => (
-        <p key={index}>{text}</p>
-      ))}
-      {sections.map((section, index) => (
-        <Section
-          key={index}
-          id={sectionId(index)}
-          section={section}
-          products={article.products}
-          shop={buyOrWait && section.tone === "buy"}
-        />
-      ))}
-      {!pictured && article.products.length > 0 && (
-        <>
-          <h3>In this article</h3>
-          <Tiles products={article.products} />
-        </>
-      )}
-      <p className="news-fine">
-        {article.kind === "deals"
-          ? "Refurbished prices and stock change daily; the cards show what was on offer at the last site update."
-          : "This was true on the date above; product pages show the latest advice and their sources. Rumored dates are not confirmed by Apple."}{" "}
-        See <Link to="/how-we-decide">how we decide</Link>.
-      </p>
-    </article>
+    <div className="section news-page news-article">
+      <article className="news-story">
+        <p className="news-fine">
+          <Link to={NEWS_PATH}>All news</Link>
+        </p>
+        <p className={`news-kicker news-chip-${article.kind}`}>
+          <Icon aria-hidden="true" focusable="false" />
+          {label}
+        </p>
+        <h2>{article.title}</h2>
+        <p className="news-standfirst">{article.summary}</p>
+        <p className="news-byline">
+          By <strong>Apple Blueprints</strong>
+          <span aria-hidden="true">·</span>
+          <time dateTime={article.date}>{formatCatalogDate(article.date)}</time>
+        </p>
+        <LeadPicture products={article.products} />
+        {intro.map((text, index) => (
+          <p key={index}>{text}</p>
+        ))}
+        <QuickAnswer sections={sections} />
+        {sections.map((section, index) => (
+          <Section
+            key={index}
+            id={sectionId(index)}
+            section={section}
+            products={article.products}
+            shop={buyOrWait && section.tone === "buy"}
+          />
+        ))}
+        {!pictured && article.products.length > 0 && (
+          <>
+            <h3>In this article</h3>
+            <Tiles products={article.products} />
+          </>
+        )}
+        <p className="news-fine">
+          {article.kind === "deals"
+            ? "Refurbished prices and stock change daily; the cards show what was on offer at the last site update."
+            : "This was true on the date above; product pages show the latest advice and their sources. Rumored dates are not confirmed by Apple."}{" "}
+          See <Link to="/how-we-decide">how we decide</Link>.
+        </p>
+      </article>
+      <MoreStories current={article.slug} />
+    </div>
   );
 }
 

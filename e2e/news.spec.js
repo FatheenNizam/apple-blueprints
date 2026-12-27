@@ -128,6 +128,21 @@ test("the What's New cards open from anywhere and say how old they are", async (
   }
 });
 
+test("an article reads as a story, with a byline, sentences about its products and more stories", async ({ page }) => {
+  await page.goto("/news/2026-12-26-buy-now-or-wait-december");
+  const story = page.locator(".news-story");
+  await expect(story.locator(".news-byline")).toContainText("By Apple Blueprints");
+  await expect(story.locator(".news-byline time")).toHaveText("December 26, 2026");
+  await expect(story.locator(".news-lead figcaption")).toContainText("MacBook Neo");
+  await expect(page.locator(".news-block.news-tone-wait")).toContainText(/New models are rumored for [A-Z]\w+ \d{4}\./);
+  await expect(page.locator(".news-block.news-tone-buy")).toContainText(/Prices start at \$\d/);
+  const more = page.getByRole("complementary", { name: "More stories" });
+  await expect(more.locator("li")).toHaveCount(3);
+  await more.locator("li").first().click();
+  await expect(page).not.toHaveURL(/buy-now-or-wait/);
+  await expect(page.locator(".news-byline")).toBeVisible();
+});
+
 test("an article that does not exist says so", async ({ page }) => {
   await page.goto("/news/no-such-article");
   await expect(page.locator(".news-page")).toHaveCount(0);
