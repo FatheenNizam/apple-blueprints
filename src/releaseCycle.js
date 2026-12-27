@@ -874,8 +874,17 @@ function compactFooterName(name, productLine) {
   return compact || productLine || name;
 }
 
+// Whole calendar months and years, so list rows never disagree with the Buyer's Guide card.
+function formatFooterAge(cycle, now) {
+  const parts = getCalendarAgeParts(parseCatalogDate(cycle?.latestReleaseDate), startOfUtcDay(now));
+  if (!parts || parts.future || parts.totalMonths < 2) {
+    return formatAgeShort(cycle?.daysSinceRelease);
+  }
+  return parts.totalMonths < 24 ? `${parts.totalMonths} months old` : `${parts.years} years old`;
+}
+
 export function formatBuyGuideFooter(cycle, now = new Date()) {
-  const age = formatAgeShort(cycle?.daysSinceRelease);
+  const age = formatFooterAge(cycle, now);
   const successor = cycle?.upcomingSuccessor;
 
   if (!cycle?.latestProduct && cycle?.daysSinceRelease == null && successor) {
