@@ -100,3 +100,14 @@ test("public brand assets include the default social card, mark, and maskable ic
     assert.equal(existsSync(join(root, relativePath)), true, relativePath);
   }
 });
+
+test("Google Analytics loads on the live site only", async () => {
+  const html = await readFile(new URL("../src/index.html", import.meta.url), "utf8");
+  const pattern = html.match(/if \(!\/(.+?)\/\.test\(location\.hostname\)\) return;/);
+  assert.ok(pattern, "the tag is limited by host name");
+  const live = new RegExp(pattern[1]);
+  for (const host of ["appleblueprints.com", "www.appleblueprints.com"]) assert.ok(live.test(host), host);
+  for (const host of ["127.0.0.1", "localhost", "deploy-preview-102--appleblueprints.netlify.app"]) {
+    assert.ok(!live.test(host), host);
+  }
+});

@@ -18,6 +18,8 @@
       gtag("js", new Date());
       gtag("config", "G-QHG8MF9ZL7");
       window.addEventListener("load", function () {
+        // Only the live site reports visits, so tests and previews stay out of the numbers.
+        if (!/^(www\.)?appleblueprints\.com$/.test(location.hostname)) return;
         var script = document.createElement("script");
         script.async = true;
         script.src = "https://www.googletagmanager.com/gtag/js?id=G-QHG8MF9ZL7";
