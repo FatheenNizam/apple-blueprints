@@ -4506,7 +4506,16 @@ td {
   background: var(--counter-bg);
 }
 
+// Product names head their columns, so they are headings and bold like the others.
+.compare-header-name {
+  max-width: 100%;
+  font-size: var(--heading-card-size);
+  line-height: var(--heading-card-line-height);
+  letter-spacing: var(--heading-card-tracking);
+}
+
 .compare-header-title {
+  display: block;
   max-width: 100%;
   color: var(--text-primary);
   font-size: var(--heading-card-size);
