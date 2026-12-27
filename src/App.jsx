@@ -43,6 +43,7 @@ import { HeroChat, useJokeBesideHeading } from "./HeroChat";
 import { filterBuyGuideGroups, getBuyGuideGroups, getBuyGuideResultCount } from "./releaseCycle";
 import { useScrollRestoration } from "./useScrollRestoration";
 import { PageLocationContext } from "./PageLocationContext";
+import { siteUpdatedAt } from "./freshness";
 
 export function App() {
   const [productsData, setProductsData] = useState(null);
@@ -65,7 +66,7 @@ export function App() {
   useScrollRestoration(pageLocation);
   const jokeBesideHeading = useJokeBesideHeading();
 
-  const { productsByYear, unknownProducts, lastUpdated } = useMemo(
+  const { productsByYear, unknownProducts } = useMemo(
     () => (productsData ? transformProductsData(productsData) : {}),
     [productsData],
   );
@@ -461,7 +462,7 @@ export function App() {
                   </>
                 )}
               </main>
-              <Footer lastUpdated={lastUpdated} />
+              <Footer lastUpdated={siteUpdatedAt} />
               {/* On small screens the homepage joke hides below the footer, as a find for people who scroll that far. */}
               {catalogView === "home" && !isNotFound && !jokeBesideHeading && (
                 <aside className="home-joke section" aria-label="Just for fun">
