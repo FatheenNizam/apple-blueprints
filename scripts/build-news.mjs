@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAmazonLink } from "../src/amazonLink.js";
-import { articleKind, parseBody } from "../src/newsSections.js";
+import { articleKind } from "../src/newsSections.js";
 import { PRODUCT_LINE_GROUPS, getEffectiveProductLine } from "../src/productLineHierarchy.js";
 import { getProductPriceDisplay } from "../src/productPricing.js";
 import { getProductReleaseCycle } from "../src/releaseCycle.js";
@@ -82,30 +82,6 @@ export function newsFromContent(content, deals = []) {
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
-// A new issue of these replaces the last one.
-const SERIES = /^\d{4}-\d{2}-\d{2}-(buy-now-or-wait|refurbished-deals|coming-soon|apple-by-budget)/;
-
-// The one story each product page points to: buy or wait advice when it names the product, otherwise the
-// newest story that does. Expects the newest article first.
-export function relatedStories(articles) {
-  const seen = new Set();
-  const current = articles.filter(({ slug }) => {
-    const series = slug.match(SERIES)?.[1];
-    if (!series) return true;
-    if (seen.has(series)) return false;
-    seen.add(series);
-    return true;
-  });
-  const roundupDate = current.find(({ slug }) => slug.includes("-buy-now-or-wait-"))?.date ?? "";
-  const advises = ({ date, body }) => date >= roundupDate && parseBody(body).sections.some(({ tone }) => tone === "wait" || tone === "caution");
-  const ordered = [...current.filter(advises), ...current.filter((article) => !advises(article))];
-  const stories = {};
-  for (const { slug, title, date, products } of ordered) {
-    for (const product of products) stories[product.slug] ??= { slug, title, date };
-  }
-  return stories;
-}
-
 export async function buildNews({ contentDir = CONTENT_DIR, outDir = OUT_DIR, dealsPath = DEALS_PATH } = {}) {
   const articles = newsFromContent(loadContent(contentDir), await readDeals(dealsPath));
   // The short list is part of the main app (page titles); the full text loads only with the news pages.
@@ -120,7 +96,6 @@ export async function buildNews({ contentDir = CONTENT_DIR, outDir = OUT_DIR, de
   const write = (name, data) => writeFile(resolve(outDir, name), `export default ${JSON.stringify(data, null, 2)};\n`, "utf8");
   await write("news-index.js", index);
   await write("news-articles.js", articles.map(({ socialPost, ...article }) => article));
-  await write("news-related.js", relatedStories(articles));
   console.log(`News wrote ${articles.length} articles.`);
   return articles;
 }

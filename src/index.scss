@@ -3721,56 +3721,6 @@ td {
   color: var(--text-primary);
 }
 
-// A news story about the product, under its buy or wait advice.
-.product-story {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius-navbar);
-  background: var(--month-card-bg);
-
-  > svg {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    color: var(--text-secondary);
-  }
-
-  p {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    margin: 0;
-    font-size: var(--text-sm);
-    line-height: 1.45;
-  }
-
-  span {
-    color: var(--text-secondary);
-    font-size: var(--text-xs);
-  }
-
-  a {
-    color: var(--link);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-
-  &:hover a {
-    text-decoration: underline;
-  }
-}
-
 .related-products-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

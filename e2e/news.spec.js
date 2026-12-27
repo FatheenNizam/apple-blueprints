@@ -161,17 +161,3 @@ test("News is in the top menu, on desktop and on a phone", async ({ page }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.locator("#navbar-menu").getByRole("link", { name: "News" })).toHaveAttribute("aria-current", "page");
 });
-
-test("a product page leads to a story about it, which opens at the top", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/explore/product/macbook-neo");
-  const box = page.locator(".product-story");
-  await expect(box.getByRole("link", { name: FIRST })).toBeVisible();
-  await box.scrollIntoViewIfNeeded();
-  // Anywhere in the box opens it, not just the words.
-  const { width, height } = await box.boundingBox();
-  await box.click({ position: { x: width - 16, y: height / 2 } });
-  await expect(page.getByRole("heading", { level: 2, name: FIRST })).toBeInViewport();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-});
