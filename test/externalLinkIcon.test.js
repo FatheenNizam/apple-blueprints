@@ -6,12 +6,12 @@ import test from "node:test";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-test("Suggest edit renders without an external link icon", async () => {
+test("Report an issue renders without an external link icon", async () => {
   const productProfile = await readFile(join(root, "src/ProductProfile.jsx"), "utf8");
   const footer = await readFile(join(root, "src/Footer.jsx"), "utf8");
   const suggestButton = productProfile.match(/<a[\s\S]*?id="suggest-button"[\s\S]*?<\/a>/)?.[0] ?? "";
 
-  assert.match(suggestButton, /Suggest edit/);
+  assert.match(suggestButton, /<Flag aria-hidden="true" \/>\s*Report an issue/);
   assert.match(suggestButton, /target="_blank"/);
   assert.match(suggestButton, /rel="noopener noreferrer"/);
   assert.doesNotMatch(suggestButton, /ExternalLinkIcon/);

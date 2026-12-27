@@ -1,5 +1,5 @@
 import { CONTACT_EMAIL } from "./contact";
-import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Link2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Flag, Link2, X } from "lucide-react";
 import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
@@ -301,13 +301,14 @@ export function ProductProfile({ product, onDismiss }) {
               <div className="product-profile-meta">
                 {relativeTime && <p className="product-profile-updated">Updated {relativeTime}</p>}
                 <a
-                  href={`mailto:${CONTACT_EMAIL}?subject=Edit%20request:%20${updatedProduct.fields.productName}&body=Please%20provide%20details%20of%20the%20edit%20you%20would%20like%20to%20make.`}
+                  href={getReportIssueLink(updatedProduct)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="external-text-link"
                   id="suggest-button"
                 >
-                  Suggest edit
+                  <Flag aria-hidden="true" />
+                  Report an issue
                 </a>
               </div>
             </div>
@@ -319,6 +320,27 @@ export function ProductProfile({ product, onDismiss }) {
       </div>
     </FocusTrap>
   );
+}
+
+// Opens an email that already names the product and its page, so a reader only has to say what is wrong.
+function getReportIssueLink(product) {
+  const { productName, slug } = product.fields;
+  const body = [
+    "Hi Apple Blueprints,",
+    "",
+    "I found an issue on this page:",
+    `https://appleblueprints.com/product/${slug}`,
+    "",
+    "What's wrong:",
+    "",
+    "",
+    "What it should say (add a source link if you have one):",
+    "",
+    "",
+    "Thanks!",
+  ].join("\r\n");
+
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Issue with ${productName}`)}&body=${encodeURIComponent(body)}`;
 }
 
 function useProductNavigation(product) {

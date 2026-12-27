@@ -40,7 +40,12 @@ test("released product modal keeps catalog context, facts, related products, and
   await expect(dialog.locator("#suggest-button")).toHaveAttribute("target", "_blank");
   await expect(dialog.locator("#suggest-button")).toHaveAttribute("rel", "noopener noreferrer");
   await expect(dialog.locator("#suggest-button .external-link-icon")).toHaveCount(0);
-  await expect(dialog.locator(".product-profile-meta #suggest-button")).toHaveText("Suggest edit");
+  await expect(dialog.locator(".product-profile-meta #suggest-button")).toHaveText("Report an issue");
+  await expect(dialog.locator("#suggest-button svg")).toHaveCount(1);
+  const email = new URL(await dialog.locator("#suggest-button").getAttribute("href"));
+  expect(email.protocol).toBe("mailto:");
+  expect(email.searchParams.get("subject")).toMatch(/^Issue with /);
+  expect(email.searchParams.get("body")).toContain("https://appleblueprints.com/product/");
   await expect(dialog.locator(".product-facts-table")).toContainText("From $1,199");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Announced");
   await expect(dialog.locator(".product-facts-table")).not.toContainText("Released");

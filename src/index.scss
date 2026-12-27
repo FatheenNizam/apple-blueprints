@@ -315,13 +315,16 @@ html {
   outline-offset: 2px;
 }
 
-// Headings are bold by browser default; here they inherit like all other text.
+// Browsers make headings, table headers and <strong> bold; here all text inherits its weight.
 h1,
 h2,
 h3,
 h4,
 h5,
-h6 {
+h6,
+th,
+strong,
+b {
   font-weight: inherit;
 }
 
@@ -3495,6 +3498,8 @@ td {
 }
 
 .generation-nav-arrow {
+  // Without this the icon sits on the text baseline, above the middle of the words.
+  display: inline-flex;
   flex: 0 0 auto;
 }
 
@@ -5120,7 +5125,7 @@ a:focus-visible .external-link-icon {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 16px;
   font-size: var(--text-xs);
 
@@ -5519,8 +5524,9 @@ a:focus-visible .external-link-icon {
   min-height: 24px;
   gap: 4px;
 
-  // Small enough to stay on the heading's line on a phone.
+  // On a phone it sits at the right edge, small enough to share the heading's line.
   @media (max-width: $mobileBreakpoint) {
+    margin-left: auto;
     font-size: var(--text-xs);
   }
 
@@ -5543,6 +5549,11 @@ a:focus-visible .external-link-icon {
   align-self: center;
   margin-left: auto;
   gap: 8px;
+
+  // Phones swipe the row, so the buttons would only take up space.
+  @media (max-width: $mobileBreakpoint) {
+    display: none;
+  }
 }
 
 .home-scroll-button {
