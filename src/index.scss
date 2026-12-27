@@ -1,13 +1,19 @@
 $mobileBreakpoint: 767px;
 $tabletBreakpoint: 1023px;
 
-// Lucide icons follow the text size unless a rule below sets their own.
-:where(svg.lucide) {
+// Lucide and Tabler icons follow the text size unless a rule below sets their own.
+:where(svg.lucide, svg.tabler-icon) {
   flex-shrink: 0;
   width: 1em;
   height: 1em;
   // One line weight across the site.
   stroke-width: 1.75;
+}
+
+// Tabler leaves more margin inside its grid than Lucide, so its devices are scaled up to match.
+:where(svg.tabler-icon) {
+  scale: 1.15;
+  stroke-width: 1.55;
 }
 
 :where(.product-line-icon, .product-item-icon) {
