@@ -8,11 +8,12 @@ import { HeroChat, useJokeBesideHeading } from "./HeroChat";
 import { NavItemIcon } from "./Navbar";
 import { createDefaultDealFilters, filterDeals, sortDeals } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
-import { getComingSoonExploreProducts, getExploreImageSrc, getProductCategoryId } from "./exploreCatalog";
+import { getComingSoonExploreProducts, getProductCategoryId } from "./exploreCatalog";
 import { getProductImageUrl } from "./productFacts";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { buildReleaseCycleIndex, VERDICT_LABELS } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
+import { getTileImage } from "./imageUrl";
 
 const PICK_LIMIT = 4;
 const ROW_LIMIT = 10;
@@ -130,9 +131,12 @@ export function Home({ products, groups, isLoading }) {
         </ProductRow>
       )}
 
-      <p className="home-intro">
-        Want the full history? See every product by year on the <Link to={TIMELINE_PATH}>Timeline</Link>.
-      </p>
+      {/* Added once the lists are in, so it is not pushed down the page as they arrive. */}
+      {!isLoading && (
+        <p className="home-intro">
+          Want the full history? See every product by year on the <Link to={TIMELINE_PATH}>Timeline</Link>.
+        </p>
+      )}
     </div>
   );
 }
@@ -282,7 +286,7 @@ function ProductTile({ to, imageUrl, name, price, verdict, label }) {
   return (
     <Link className="home-tile" to={to}>
       <span className="home-tile-image">
-        {imageUrl && <img src={getExploreImageSrc(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
+        {imageUrl && <img {...getTileImage(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
       </span>
       <span className="home-tile-name">{name.replace(/-/g, "\u2011")}</span>
       {price && <span className="home-tile-price">{price}</span>}

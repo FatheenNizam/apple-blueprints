@@ -20,6 +20,17 @@ $tabletBreakpoint: 1023px;
   font-size: 24px;
 }
 
+// A larger area to tap around a small link, without moving anything on the page.
+@mixin tap-area($top, $sides, $bottom: $top) {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -#{$top} -#{$sides} -#{$bottom};
+  }
+}
+
 // Dark styles apply when the device is dark (Auto), or when the visitor picks Dark.
 // :where() keeps each rule's strength the same as before.
 @mixin dark {
@@ -5461,6 +5472,8 @@ a:focus-visible .external-link-icon {
 }
 
 .home-loading {
+  // Holds the footer below the fold until the lists arrive.
+  min-height: 100vh;
   text-align: center;
   color: var(--text-secondary);
 }
@@ -5651,8 +5664,8 @@ a:focus-visible .external-link-icon {
   height: 120px;
 
   img {
-    max-width: 100%;
-    max-height: 100%;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
   }
 }
@@ -6709,4 +6722,29 @@ img.is-loading {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.home-section-link {
+  @include tap-area(10px, 6px);
+}
+
+.deals-options-button {
+  @include tap-area(12px, 8px);
+}
+
+.deals-secondary-link {
+  @include tap-area(6px, 6px, 12px);
+}
+
+.last-updated-time {
+  @include tap-area(10px, 6px);
+}
+
+.footer-nav-link,
+.footer-brand-link {
+  @include tap-area(5px, 6px);
+}
+
+.compare-header-title {
+  @include tap-area(8px, 0px);
 }

@@ -3,7 +3,7 @@ import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { IMAGE_HEIGHTS, IMAGE_WIDTHS } from "../src/imageUrl.js";
+import { IMAGE_HEIGHTS, IMAGE_WIDTHS, TILE_BOX, TILE_DENSITIES } from "../src/imageUrl.js";
 import { newsFromContent } from "./build-news.mjs";
 import { CONTENT_DIR, loadContent } from "./content-store.mjs";
 import { cardList, renderCard } from "./social-cards.mjs";
@@ -24,6 +24,7 @@ async function prepare({ file }) {
   const sizes = [
     ...IMAGE_HEIGHTS.map((height) => [`${base}-h${height}.webp`, { height }]),
     ...IMAGE_WIDTHS.map((width) => [`${base}-w${width}.webp`, { width }]),
+    ...TILE_DENSITIES.map((d) => [`${base}-tile${d}.webp`, { width: TILE_BOX.width * d, height: TILE_BOX.height * d, fit: "inside" }]),
   ];
   for (const [name, size] of sizes) {
     const cached = join(cache, name);
