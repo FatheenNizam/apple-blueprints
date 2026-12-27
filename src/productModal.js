@@ -396,13 +396,16 @@ export function buildBuyerGuideSummary(cycle, product) {
   const cycleLabel = formatFriendlyCycle(cycle?.typicalCycleDays);
   const sentences = [];
   if (age) {
-    sentences.push(cycleLabel && cycle?.verdict !== "discontinued" ? `Came out ${age}, and this line ${cycleLabel}.` : `Came out ${age}.`);
+    const showCycle = cycleLabel && cycle?.verdict !== "discontinued" && cycle?.kind !== "superseded";
+    sentences.push(showCycle ? `Came out ${age}, and this line ${cycleLabel}.` : `Came out ${age}.`);
   }
   // The next model gets its own row, so the paragraph only explains the verdict.
   const upcoming = cycle?.summary?.upcoming ?? null;
   const reason = upcoming ? cycle.summary.reasonText : cycle?.summary?.text;
-  if (reason) {
-    sentences.push(reason);
+  // "Good time to buy" and "Newer model out" are already the heading; don't say them twice.
+  const repeatsHeading = cycle?.verdict === "buy" && age;
+  if (reason && !repeatsHeading) {
+    sentences.push(reason.replace(/^A newer version is already out\. /, ""));
   }
 
   if (upcoming) {

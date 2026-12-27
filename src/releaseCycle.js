@@ -342,7 +342,7 @@ export function buildReleaseTimeline({ kind, product, cycle, now = new Date() } 
         id: "this-model",
         role: "start",
         style: "solid",
-        caption: "This model",
+        caption: "Released",
         dateLabel: formatCatalogMonthShort(startMs),
         ms: startMs,
       },
@@ -353,7 +353,7 @@ export function buildReleaseTimeline({ kind, product, cycle, now = new Date() } 
         id: "newer-model",
         role: "mid",
         style: "solid",
-        caption: "Newer model out",
+        caption: "Replaced",
         dateLabel: formatCatalogMonthShort(newerMs),
         detail: successorProduct?.fields?.productName ?? cycle.latestProduct?.name ?? "",
         ms: newerMs,
@@ -445,8 +445,8 @@ export function buildReleaseTimeline({ kind, product, cycle, now = new Date() } 
     const estimatedMs = addUtcDays(startMs, cycle.typicalCycleDays);
     if (estimatedMs >= nowMs) {
       nextMs = estimatedMs;
-      nextCaption = "Est. update";
-      nextDateLabel = `Est. ${formatCatalogMonthShort(nextMs)}`;
+      nextCaption = "Estimated";
+      nextDateLabel = formatCatalogMonthShort(nextMs);
       nextDetail = "";
     }
   }

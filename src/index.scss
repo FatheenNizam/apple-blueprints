@@ -2040,17 +2040,10 @@ body::before {
   box-shadow: var(--box-shadow);
 }
 
-.release-cycle-header {
+.release-cycle-intro {
   display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-
-.release-cycle-heading {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .release-cycle-eyebrow {
@@ -2082,57 +2075,12 @@ body::before {
   }
 }
 
-.release-cycle-verdict.verdict-upcoming,
-.release-cycle-metric-value {
+.release-cycle-verdict.verdict-upcoming {
   color: var(--text-primary);
-}
-
-.release-cycle-metric {
-  flex: 0 0 auto;
-  min-width: 0;
-  text-align: right;
-}
-
-.release-cycle-metric .release-cycle-eyebrow,
-.release-cycle-metric-value {
-  white-space: nowrap;
-}
-
-@media (max-width: $mobileBreakpoint) {
-  .release-cycle-header {
-    gap: 6px 10px;
-  }
-
-  .release-cycle-metric .release-cycle-eyebrow {
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 339px) {
-  .release-cycle-header {
-    flex-wrap: wrap;
-  }
-
-  .release-cycle-heading,
-  .release-cycle-metric {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-
-  .release-cycle-metric {
-    text-align: left;
-  }
-}
-
-.release-cycle-metric-value {
-  margin: 0;
-  font-size: var(--text-sm);
 }
 
 .release-cycle-summary {
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
 }
 
 // Sits flat inside the release card, divided by a line rather than boxed.
@@ -2170,11 +2118,6 @@ body::before {
     width: 18px;
     height: 18px;
   }
-
-  + .release-cycle-summary {
-    padding-top: 0;
-    border-top: 0;
-  }
 }
 
 .release-cycle-progress {
@@ -2183,14 +2126,15 @@ body::before {
   gap: 6px;
 }
 
+// The dots and labels line up with the card's text edges; 7px is half a dot.
 .release-timeline {
-  padding: 28px 10px 52px;
+  padding: 30px 0 46px;
 }
 
 .release-timeline-track {
   position: relative;
   height: 2px;
-  margin: 0 8px;
+  margin: 0 7px;
   background-color: var(--counter-bg);
 }
 
@@ -2284,7 +2228,7 @@ body::before {
   top: -12px;
   left: 0;
   width: 1px;
-  height: 12px;
+  height: 6px;
   transform: translateX(-50%);
   background-color: var(--text-secondary);
   opacity: 0.7;
@@ -2331,13 +2275,13 @@ body::before {
 }
 
 .release-timeline-node.is-align-start .release-timeline-label {
-  left: 0;
+  left: -7px;
   align-items: flex-start;
   text-align: left;
 }
 
 .release-timeline-node.is-align-end .release-timeline-label {
-  right: 0;
+  right: -7px;
   left: auto;
   align-items: flex-end;
   transform: translateX(0);
@@ -2396,18 +2340,6 @@ body::before {
 }
 
 @media (max-width: $mobileBreakpoint) {
-  .release-cycle-header {
-    align-items: flex-start;
-  }
-
-  .release-timeline {
-    padding: 30px 12px 54px;
-  }
-
-  .release-timeline-track {
-    margin: 0 10px;
-  }
-
   .release-timeline-label,
   .release-timeline-detail {
     max-width: 112px;

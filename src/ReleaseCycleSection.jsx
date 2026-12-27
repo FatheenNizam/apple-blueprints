@@ -8,8 +8,6 @@ import { getProductReleaseCycle } from "./releaseCycle";
 import { ReleaseTimeline } from "./ReleaseTimeline";
 import {
   buildBuyerGuideSummary,
-  formatProductElapsedDuration,
-  formatProductHeroDate,
   getBuyerGuideHeading,
   shouldShowReleaseCycleCard,
 } from "./productModal";
@@ -27,36 +25,24 @@ export function ReleaseCycleSection({ product }) {
   const showTimeline = Boolean(cycle.timeline?.nodes?.length);
   const heading = getBuyerGuideHeading(cycle, product);
   const summary = buildBuyerGuideSummary(cycle, product);
-  const rightEyebrow = isOutlook ? "Expected" : "Time since release";
-  const rightValue = isOutlook ? formatProductHeroDate(product) : formatProductElapsedDuration(product, cycle);
 
   return (
     <section className={`release-cycle verdict-${cycle.verdict}`} aria-labelledby="release-cycle-heading">
-      <div className="release-cycle-header">
-        <div className="release-cycle-heading">
-          <p className="release-cycle-eyebrow">{isOutlook ? "Release outlook" : "Buyer's Guide"}</p>
-          <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
-            <VerdictIcon verdict={cycle.verdict} />
-            {heading}
-          </h3>
-        </div>
-        {rightValue && (
-          <div className="release-cycle-metric">
-            <p className="release-cycle-eyebrow">{rightEyebrow}</p>
-            <p className="release-cycle-metric-value">{rightValue}</p>
-          </div>
+      <div className="release-cycle-intro">
+        <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
+          <VerdictIcon verdict={cycle.verdict} />
+          {heading}
+        </h3>
+        {summary.text && (
+          <p className="release-cycle-summary">
+            <CycleSummary summary={summary} />
+          </p>
         )}
       </div>
 
       {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={isOutlook ? "upcoming" : cycle.verdict} />}
 
       {summary.upcoming && <NextUp upcoming={summary.upcoming} />}
-
-      {summary.text && (
-        <p className="release-cycle-summary">
-          <CycleSummary summary={summary} />
-        </p>
-      )}
     </section>
   );
 }
