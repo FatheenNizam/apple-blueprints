@@ -140,17 +140,7 @@ export function Footer({ lastUpdated }) {
           </Link>
         </p>
         <p className="footer-credit">
-          © {new Date().getFullYear()} Apple Blueprints. Created by{" "}
-          <a
-            className="external-text-link"
-            href="https://www.fatheennizam.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <TextWithExternalIcon text="Fatheen Nizam" />
-            <span className="visually-hidden"> (opens in a new tab)</span>
-          </a>
-          .
+          © {new Date().getFullYear()} Apple Blueprints.
           {lastUpdated ? (
             <>
               {" "}

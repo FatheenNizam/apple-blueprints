@@ -49,10 +49,8 @@ async function expectFooterContent(page, footer, colorScheme) {
       "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.",
     ),
   ).toBeVisible();
-  await expect(footer.getByRole("link", { name: "Fatheen Nizam" })).toHaveAttribute(
-    "href",
-    "https://www.fatheennizam.com/",
-  );
+  await expect(footer.locator(".footer-credit")).toContainText("Apple Blueprints.");
+  await expect(footer.locator(".footer-credit")).not.toContainText("Created by");
   await expect(footer.getByRole("button", { name: "Back to top" })).toBeVisible();
 
   await expect(footer.getByRole("navigation", { name: "Footer", exact: true })).toHaveCount(0);
