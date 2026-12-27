@@ -9,6 +9,7 @@ import { AMAZON_CONTENT_NOTICE, AMAZON_PRICE_NOTICE, AMAZON_STATEMENT } from "./
 import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import { getMenuItems } from "./menuItems";
 import { SiteContentContext } from "./SiteContentContext";
+import { SOCIAL_ICONS } from "./socialIcons";
 import { darkSourceMedia, useTheme } from "./theme";
 import { ThemeSwitch } from "./ThemeSwitch";
 import logoDark from "./resources/images/logo-dark.png";
@@ -105,6 +106,9 @@ export function Footer({ lastUpdated }) {
             {SOCIAL_LINKS.map(({ name, url }) => (
               <li key={name}>
                 <a href={url} target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={SOCIAL_ICONS[name]} />
+                  </svg>
                   {name}
                   <span className="visually-hidden"> (opens in a new tab)</span>
                 </a>

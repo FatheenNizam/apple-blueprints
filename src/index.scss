@@ -3146,6 +3146,11 @@ td {
   @media (min-width: 1024px) {
     max-width: 28rem;
   }
+
+  // Room for all six social links on one line.
+  @media (min-width: 1200px) {
+    max-width: 36rem;
+  }
 }
 
 .footer-brand-link {
@@ -3203,11 +3208,15 @@ td {
   gap: 4px 16px;
   list-style: none;
 
-  // Two even rows of three on a phone, so no name is left on its own.
-  @media (max-width: $mobileBreakpoint) {
+  // Two even rows of three where one line would not fit, so no name is left on its own.
+  @media (max-width: 1199px) {
     display: grid;
     grid-template-columns: repeat(3, max-content);
-    column-gap: 32px;
+    column-gap: 24px;
+  }
+
+  @media (max-width: 359px) {
+    grid-template-columns: repeat(2, max-content);
   }
 
   a {
@@ -3216,6 +3225,14 @@ td {
     min-height: 28px;
     color: var(--link);
     font-size: var(--text-xs);
+    gap: 6px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: currentColor;
   }
 }
 
