@@ -12,7 +12,7 @@ function watchTarget(img) {
   return img;
 }
 
-function showLoading(img) {
+export function showLoading(img) {
   if (img.complete) {
     return;
   }
