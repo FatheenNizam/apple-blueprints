@@ -6376,6 +6376,13 @@ img.is-loading {
     filter: brightness(1.08);
   }
 
+  .news-tile-amazon .external-link-icon {
+    width: 13px;
+    height: 13px;
+    margin-left: 4px;
+    opacity: 1;
+  }
+
   @media (max-width: $mobileBreakpoint) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;

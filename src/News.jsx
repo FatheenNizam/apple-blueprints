@@ -12,6 +12,7 @@ import { parseBody } from "./newsSections";
 import { NotFound } from "./NotFound";
 import { formatCatalogDate } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
+import { TextWithExternalIcon } from "./ExternalLinkIcon";
 
 const KINDS = {
   advice: { label: "Buying advice", Icon: ShoppingBag },
@@ -82,7 +83,7 @@ function AmazonButton({ product }) {
       rel={AFFILIATE_REL}
       onClick={() => trackAmazonClick({ fields: { slug: product.slug } }, "news")}
     >
-      <span>{AMAZON_LABEL}</span>
+      <TextWithExternalIcon text={AMAZON_LABEL} />
       <span className="visually-hidden">
         {" "}
         for {product.name} (opens in a new tab)
