@@ -95,8 +95,69 @@ test("Buy or Wait offers Amazon under Good to buy only, with the disclosure", as
   }
 });
 
+test("the What's New cards open from anywhere and say how old they are", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-27T12:00:00"));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/news");
+  const cards = page.locator(".news-list > li");
+  // Buy or Wait leads when stories share a date.
+  await expect(cards.first().getByRole("heading", { level: 3 })).toHaveText(FIRST);
+  await expect(cards.first().locator(".news-meta > span").first()).toHaveText("Yesterday");
+  await expect(cards.first().locator(".news-meta > span").nth(1)).toHaveText("Buying advice");
+
+  // The picture, the date, the summary and the empty corner all open the article.
+  for (const [part, position] of [
+    [".news-banner", undefined],
+    [".news-meta time", undefined],
+    [".news-card-text > p:last-child", undefined],
+    [null, "corner"],
+  ]) {
+    const card = cards.nth(1);
+    const title = await card.getByRole("heading", { level: 3 }).innerText();
+    const target = part ? card.locator(part) : card;
+    // A plain mouse click doesn't scroll, so bring the spot into view first.
+    await target.evaluate((node, block) => node.scrollIntoView({ block, behavior: "instant" }), part ? "center" : "end");
+    const box = await target.boundingBox();
+    await page.mouse.click(
+      position === "corner" ? box.x + box.width - 24 : box.x + box.width / 2,
+      position === "corner" ? box.y + box.height - 24 : box.y + box.height / 2,
+    );
+    await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+    await page.goBack();
+    await expect(cards.first()).toBeVisible();
+  }
+});
+
+test("an article reads as a story, with a byline, sentences about its products and more stories", async ({ page }) => {
+  await page.goto("/news/2026-12-26-buy-now-or-wait-december");
+  const story = page.locator(".news-story");
+  await expect(story.locator(".news-byline")).toContainText("By Apple Blueprints");
+  await expect(story.locator(".news-byline time")).toHaveText("December 26, 2026");
+  await expect(story.locator(".news-lead figcaption")).toContainText("MacBook Neo");
+  await expect(page.locator(".news-block.news-tone-wait")).toContainText(/New models are rumored for [A-Z]\w+ \d{4}\./);
+  await expect(page.locator(".news-block.news-tone-buy")).toContainText(/Prices start at \$\d/);
+  const more = page.getByRole("complementary", { name: "More stories" });
+  await expect(more.locator("li")).toHaveCount(3);
+  await more.locator("li").first().click();
+  await expect(page).not.toHaveURL(/buy-now-or-wait/);
+  await expect(page.locator(".news-byline")).toBeVisible();
+});
+
 test("an article that does not exist says so", async ({ page }) => {
   await page.goto("/news/no-such-article");
   await expect(page.locator(".news-page")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /not found/i })).toBeVisible();
+});
+
+test("News is in the top menu, on desktop and on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/timeline");
+  const link = page.locator(".navbar-links").getByRole("link", { name: "News" });
+  await link.click();
+  await expect(page).toHaveURL(/\/news$/);
+  await expect(link).toHaveAttribute("aria-current", "page");
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.locator("#navbar-menu").getByRole("link", { name: "News" })).toHaveAttribute("aria-current", "page");
 });

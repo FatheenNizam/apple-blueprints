@@ -208,20 +208,23 @@ export function ProductProfile({ product, onDismiss }) {
                       {heroDate ? ` Expected window: ${heroDate}.` : ""}
                     </p>
                   )}
-                  <div className="product-hero-actions">
-                    {amazon && (
+                  {amazon && (
+                    <div className="product-amazon">
                       <a
-                        className="product-hero-action is-amazon"
+                        className="product-amazon-link"
                         href={amazon.href}
                         target="_blank"
                         rel={amazon.rel}
                         onClick={() => trackAmazonClick(updatedProduct, "product")}
                       >
-                        <ExternalLink aria-hidden="true" />
                         <span>{AMAZON_LABEL}</span>
+                        <ExternalLink aria-hidden="true" />
                         <span className="visually-hidden"> (opens in a new tab)</span>
                       </a>
-                    )}
+                      <p className="product-amazon-note">{AMAZON_STATEMENT}</p>
+                    </div>
+                  )}
+                  <div className="product-hero-actions">
                     <button type="button" className="product-hero-action" onClick={handleCopyLink}>
                       {copyState === "copied" ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
                       <span>{copyState === "copied" ? "Copied" : "Copy link"}</span>
@@ -235,7 +238,6 @@ export function ProductProfile({ product, onDismiss }) {
                       {copyState === "error" ? "Unable to copy product link" : ""}
                     </span>
                   </div>
-                  {amazon && <p className="product-amazon-note">{AMAZON_STATEMENT}</p>}
                 </div>
                 {imageUrl && (
                   <div
