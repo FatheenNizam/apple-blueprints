@@ -51,7 +51,7 @@ async function expectFooterContent(page, footer, colorScheme) {
   ).toBeVisible();
   await expect(footer.locator(".footer-credit")).toContainText("Apple Blueprints.");
   await expect(footer.locator(".footer-credit")).not.toContainText("Created by");
-  await expect(footer.getByRole("button", { name: "Back to top" })).toBeVisible();
+  await expect(footer.getByRole("button", { name: "Back to top" })).toHaveCount(0);
 
   await expect(footer.getByRole("navigation", { name: "Footer", exact: true })).toHaveCount(0);
   const catalogNav = footer.getByRole("navigation", { name: "Catalog", exact: true });
@@ -74,15 +74,12 @@ async function expectFooterContent(page, footer, colorScheme) {
 async function expectFooterLayout(footer, viewport) {
   const logoBox = await footer.locator(".footer-logo").boundingBox();
   const taglineBox = await footer.locator(".footer-tagline").boundingBox();
-  const backBox = await footer.getByRole("button", { name: "Back to top" }).boundingBox();
   const catalogBox = await footer.getByRole("navigation", { name: "Catalog", exact: true }).boundingBox();
   const extraBox = await footer.getByRole("navigation", { name: "Footer links", exact: true }).boundingBox();
   const groups = footer.locator(".footer-link-groups");
 
   expect(taglineBox.y).toBeGreaterThanOrEqual(logoBox.y + logoBox.height - 2);
   expect(Math.abs(taglineBox.x - logoBox.x)).toBeLessThanOrEqual(2);
-  expect(backBox.x).toBeGreaterThan(logoBox.x + logoBox.width);
-  expect(Math.abs(backBox.y - logoBox.y)).toBeLessThanOrEqual(12);
 
   const columns = await groups.evaluate(
     (element) => getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length,
@@ -100,7 +97,6 @@ async function expectFooterLayout(footer, viewport) {
 
   if (viewport.name === "desktop") {
     expect(catalogBox.x).toBeGreaterThan(logoBox.x + logoBox.width);
-    expect(backBox.x).toBeGreaterThan(extraBox.x + extraBox.width - 4);
   } else {
     expect(catalogBox.y).toBeGreaterThan(taglineBox.y + taglineBox.height - 2);
   }
@@ -142,14 +138,3 @@ for (const viewport of viewports) {
     });
   }
 }
-
-test("back to top returns to the start of the page", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/timeline");
-  await page.locator("#navbar").waitFor();
-  await scrollFooterIntoView(page);
-  await page.getByRole("button", { name: "Back to top" }).click();
-  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2);
-  await expect(page.locator("#site-title")).toBeFocused();
-});

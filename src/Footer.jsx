@@ -1,5 +1,4 @@
 import React, { useContext, useState } from "react";
-import { ArrowUp } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { format, formatDistanceToNow } from "date-fns";
 import { CONTACT_EMAIL } from "./contact";
@@ -30,10 +29,6 @@ function BrandLogo() {
       <img className="footer-logo" src={logoLight} alt="Apple Blueprints" width="600" height="112" decoding="async" />
     </picture>
   );
-}
-
-function BackToTopIcon() {
-  return <ArrowUp className="footer-back-to-top-icon" aria-hidden="true" />;
 }
 
 export function Footer({ lastUpdated }) {
@@ -74,10 +69,6 @@ export function Footer({ lastUpdated }) {
           </Link>
           <p className="footer-tagline">{TAGLINE}</p>
         </div>
-        <button type="button" className="footer-back-to-top" onClick={scrollToTop}>
-          Back to top
-          <BackToTopIcon />
-        </button>
         <div className="footer-link-groups">
           <nav className="footer-nav footer-catalog-nav" aria-label="Catalog">
             <p className="footer-nav-heading">Pages</p>
