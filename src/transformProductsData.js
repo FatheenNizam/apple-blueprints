@@ -53,10 +53,5 @@ export function transformProductsData(data) {
     )
   );
 
-  const lastUpdated = data.items
-    .map((item) => new Date(item.sys.updatedAt))
-    .sort((a, b) => a.getTime() - b.getTime())
-    .pop();
-
-  return { productsByYear, unknownProducts, lastUpdated };
+  return { productsByYear, unknownProducts };
 }

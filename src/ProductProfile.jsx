@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL } from "./contact";
 import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Flag, Link2, X } from "lucide-react";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import FocusTrap from "focus-trap-react";
@@ -29,11 +29,14 @@ import { GenerationNav } from "./GenerationNav";
 import { SourcesSection } from "./SourcesSection";
 import { RelatedProducts } from "./RelatedProducts";
 import { useFocusOnUpdate } from "./useFocusOnUpdate";
-import { getAtAGlanceRows, getProductDateRows, getProductImageSrcSet, getProductImageUrl } from "./productFacts";
-import { imageVariant } from "./imageUrl";
+import { getAtAGlanceRows, getProductDateRows, getProductImageUrl } from "./productFacts";
+import { getPopupImage, isPopupImageReady, keepOnlyPopupImages, preloadPopupImages } from "./popupImages";
+import { showLoading } from "./eagerImages";
+import { getProductUpdatedAt } from "./freshness";
 
 export function ProductProfile({ product, onDismiss }) {
-  const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
+  const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug, nextProduct, previousProduct } =
+    useProductNavigation(product);
   const updatedProduct = product;
   const catalogProducts = useContext(CatalogContext);
   const productLine = getEffectiveProductLine(updatedProduct);
@@ -45,12 +48,12 @@ export function ProductProfile({ product, onDismiss }) {
   const heroDateLabel = formatProductHeroDateLabel(updatedProduct);
   const priceLabel = isRumored ? "" : formatProductDetailPrice(updatedProduct);
   const imageUrl = getProductImageUrl(updatedProduct);
+  const imageRef = usePopupImage(imageUrl, getProductImageUrl(nextProduct), getProductImageUrl(previousProduct));
   const amazon = getAmazonLink(updatedProduct, affiliates, amazonData.products);
   const glanceRows = getAtAGlanceRows(updatedProduct, catalogProducts);
   const dateRows = getProductDateRows(updatedProduct);
-  const relativeTime = updatedProduct?.sys?.updatedAt
-    ? formatDistanceToNow(new Date(updatedProduct.sys.updatedAt), { addSuffix: true })
-    : "";
+  const updatedAt = getProductUpdatedAt(updatedProduct?.fields.slug);
+  const relativeTime = updatedAt ? formatDistanceToNow(updatedAt, { addSuffix: true }) : "";
   const [copyState, setCopyState] = useState("idle");
   const focusRef = useFocusOnUpdate();
   const [isFocusTrapActive, setIsFocusTrapActive] = useState(false);
@@ -244,9 +247,11 @@ export function ProductProfile({ product, onDismiss }) {
                     className="product-hero-media"
                   >
                     <img
+                      ref={imageRef}
                       className="product-image"
-                      src={imageVariant(imageUrl, { h: 300 })}
-                      srcSet={getProductImageSrcSet(imageUrl)}
+                      {...getPopupImage(imageUrl)}
+                      decoding={isPopupImageReady(imageUrl) ? "sync" : "async"}
+                      fetchpriority="high"
                       alt={`${updatedProduct.fields.productName} product image`}
                     />
                   </div>
@@ -322,6 +327,37 @@ export function ProductProfile({ product, onDismiss }) {
   );
 }
 
+// The open product's picture comes first; its neighbours are fetched once it has arrived.
+function usePopupImage(url, nextUrl, previousUrl) {
+  const ref = useRef(null);
+  const [settled, setSettled] = useState(false);
+
+  useLayoutEffect(() => {
+    const img = ref.current;
+    if (!img || img.complete) {
+      setSettled(true);
+      return undefined;
+    }
+    showLoading(img);
+    const done = () => setSettled(true);
+    img.addEventListener("load", done);
+    img.addEventListener("error", done);
+    return () => {
+      img.removeEventListener("load", done);
+      img.removeEventListener("error", done);
+    };
+  }, [url]);
+
+  useEffect(() => {
+    keepOnlyPopupImages([url, nextUrl, previousUrl]);
+    if (settled) {
+      preloadPopupImages([nextUrl, previousUrl]);
+    }
+  }, [settled, url, nextUrl, previousUrl]);
+
+  return ref;
+}
+
 // Opens an email that already names the product and its page, so a reader only has to say what is wrong.
 function getReportIssueLink(product) {
   const { productName, slug } = product.fields;
@@ -345,6 +381,7 @@ function getReportIssueLink(product) {
 
 function useProductNavigation(product) {
   const location = useLocation();
+  const catalogProducts = useContext(CatalogContext);
   const productsData = useContext(ProductsDataContext);
   const productFilters = useContext(ProductFiltersContext);
   const allProducts = productsData?.flatMap((year) => year.months.flatMap((month) => month.products)) ?? [];
@@ -372,5 +409,17 @@ function useProductNavigation(product) {
     }
   };
 
-  return { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug };
+  const findProduct = (slug) =>
+    slug &&
+    (catalogProducts?.find((item) => item.fields.slug === slug) ??
+      navigationProducts.find((item) => item.fields.slug === slug));
+
+  return {
+    goToNextProduct,
+    goToPreviousProduct,
+    nextProductSlug,
+    previousProductSlug,
+    nextProduct: findProduct(nextProductSlug),
+    previousProduct: findProduct(previousProductSlug),
+  };
 }
