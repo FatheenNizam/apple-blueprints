@@ -2040,37 +2040,26 @@ body::before {
   box-shadow: var(--box-shadow);
 }
 
-// Labels on the first row and values on the second, so the two columns line up.
+// Two stacked columns, so each value sits close under its own label.
 .release-cycle-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  column-gap: 12px;
-  row-gap: 4px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.release-cycle-guide-label,
-.release-cycle-verdict {
-  grid-column: 1;
+.release-cycle-heading {
   min-width: 0;
 }
 
-.release-cycle-metric-label,
-.release-cycle-metric-value {
-  grid-column: 2;
-  justify-self: end;
+.release-cycle-metric {
+  flex: 0 0 auto;
   text-align: right;
   white-space: nowrap;
 }
 
-.release-cycle-guide-label,
-.release-cycle-metric-label {
-  grid-row: 1;
-}
-
-.release-cycle-verdict,
-.release-cycle-metric-value {
-  grid-row: 2;
+.release-cycle-header .release-cycle-eyebrow {
+  margin-bottom: 4px;
 }
 
 .release-cycle-eyebrow {
@@ -2082,7 +2071,7 @@ body::before {
     display: inline-block;
     width: 1.15em;
     height: 1.15em;
-    margin-right: 6px;
+    margin: -0.2em 6px -0.2em 0;
     vertical-align: -0.18em;
   }
 }
@@ -2118,12 +2107,13 @@ body::before {
   margin: 0;
   color: var(--text-primary);
   font-size: var(--text-sm);
+  line-height: normal;
 }
 
 // Keeps the verdict on one line on common phone widths.
 @media (max-width: 399px) {
   .release-cycle-header {
-    column-gap: 10px;
+    gap: 10px;
   }
 
   .release-cycle-header .release-cycle-eyebrow {
@@ -2136,15 +2126,13 @@ body::before {
 }
 
 @media (max-width: 339px) {
-  .release-cycle-header > * {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-    text-align: left;
+  .release-cycle-header {
+    flex-direction: column;
+    gap: 8px;
   }
 
-  .release-cycle-header .release-cycle-metric-label {
-    margin-top: 4px;
+  .release-cycle-metric {
+    text-align: left;
   }
 }
 
@@ -2500,8 +2488,12 @@ body::before {
   height: 1.1em;
 }
 
+.release-cycle-verdict-end {
+  white-space: nowrap;
+}
+
 .release-cycle-verdict .verdict-icon {
-  margin-right: 0.3em;
+  margin-left: 0.3em;
   vertical-align: -0.15em;
 }
 
