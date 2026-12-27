@@ -361,9 +361,11 @@ function CompareHeaderCard({ product, model }) {
       ) : (
         <div className="compare-header-image is-empty" aria-hidden="true" />
       )}
-      <Link className="compare-header-title" to={detailPath}>
-        {model.name}
-      </Link>
+      <h3 className="compare-header-name">
+        <Link className="compare-header-title" to={detailPath}>
+          {model.name}
+        </Link>
+      </h3>
       {model.priceLabel ? <p className="compare-header-price">{model.priceLabel}</p> : null}
     </div>
   );
