@@ -87,7 +87,7 @@ for (const colorScheme of ["light", "dark"]) {
       );
       await expect(superseded.locator(".product-availability-pills")).not.toContainText("Previous model");
       await expect(superseded.getByRole("heading", { name: "Newer model out" })).toBeVisible();
-      await expect(superseded.locator(".release-cycle-summary")).toContainText("Came out 2 years, 3 months ago");
+      await expect(superseded.locator(".release-cycle-metric-value")).toHaveText("2 years, 3 months");
       await expect(superseded.locator(".product-facts-table")).toContainText("Available · Older gen");
       await expect(superseded.locator(".product-facts-table")).not.toContainText("Available · Latest model");
       await expect(superseded.getByRole("button", { name: "Copy link" })).toBeVisible();
@@ -127,7 +127,7 @@ for (const colorScheme of ["light", "dark"]) {
       await expect(latest.locator(".product-availability-badge").nth(1)).toContainText("Latest model");
       await expect(latest.locator(".product-availability-badge").nth(1)).toHaveClass(/is-latest/);
       await expect(latest.getByRole("heading", { name: "Newer model out" })).toHaveCount(0);
-      await expect(latest.locator(".release-cycle-summary")).toContainText("Came out 1 year, 3 months ago");
+      await expect(latest.locator(".release-cycle-metric-value")).toHaveText("1 year, 3 months");
       await expectTimelineLabelsFit(page);
       await expectNoHorizontalOverflow(page);
       await expectNoAxeViolations(page);
@@ -150,7 +150,7 @@ for (const colorScheme of ["light", "dark"]) {
       const older = page.getByRole("dialog");
       await expect(older.locator(".product-availability-badge")).toContainText("Discontinued");
       await expect(older.getByRole("heading", { name: "Newer model out" })).toBeVisible();
-      await expect(older.locator(".release-cycle-summary")).toContainText("Came out 3 years, 3 months ago");
+      await expect(older.locator(".release-cycle-metric-value")).toHaveText("3 years, 3 months");
       await expect(older.locator(".release-timeline-detail, .release-timeline")).toContainText("Sep 2024");
       await expectTimelineLabelsFit(page);
       await expectNoHorizontalOverflow(page);

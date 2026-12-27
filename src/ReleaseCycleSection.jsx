@@ -1,5 +1,5 @@
 import React, { useContext, useMemo } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ShoppingBag } from "lucide-react";
 import { VerdictIcon } from "./VerdictIcon";
 import { Link, useLocation } from "react-router-dom";
 import { getProductDetailPath } from "./catalogView";
@@ -7,8 +7,10 @@ import { CatalogContext } from "./CatalogContext";
 import { getProductReleaseCycle } from "./releaseCycle";
 import { ReleaseTimeline } from "./ReleaseTimeline";
 import {
-  buildBuyerGuideSummary,
+  formatProductElapsedDuration,
+  formatProductHeroDate,
   getBuyerGuideHeading,
+  getBuyerGuideRelated,
   shouldShowReleaseCycleCard,
 } from "./productModal";
 
@@ -24,39 +26,46 @@ export function ReleaseCycleSection({ product }) {
   const isOutlook = status === "rumored" || status === "announced";
   const showTimeline = Boolean(cycle.timeline?.nodes?.length);
   const heading = getBuyerGuideHeading(cycle, product);
-  const summary = buildBuyerGuideSummary(cycle, product);
+  const related = getBuyerGuideRelated(cycle, product);
+  const rightEyebrow = isOutlook ? "Expected" : "Time since release";
+  const rightValue = isOutlook ? formatProductHeroDate(product) : formatProductElapsedDuration(product, cycle);
 
   return (
     <section className={`release-cycle verdict-${cycle.verdict}`} aria-labelledby="release-cycle-heading">
-      <div className="release-cycle-intro">
-        <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
-          <VerdictIcon verdict={cycle.verdict} />
-          {heading}
-        </h3>
-        {summary.text && (
-          <p className="release-cycle-summary">
-            <CycleSummary summary={summary} />
+      <div className="release-cycle-header">
+        <div className="release-cycle-heading">
+          <p className="release-cycle-eyebrow">
+            <ShoppingBag aria-hidden="true" focusable="false" />
+            {isOutlook ? "Release outlook" : "Buyer's Guide"}
           </p>
+          <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
+            <VerdictIcon verdict={cycle.verdict} />
+            {heading}
+          </h3>
+        </div>
+        {rightValue && (
+          <div className="release-cycle-metric">
+            <p className="release-cycle-eyebrow">{rightEyebrow}</p>
+            <p className="release-cycle-metric-value">{rightValue}</p>
+          </div>
         )}
       </div>
 
       {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={isOutlook ? "upcoming" : cycle.verdict} />}
 
-      {summary.upcoming && <NextUp upcoming={summary.upcoming} />}
+      {related && <RelatedModels related={related} />}
     </section>
   );
 }
 
-function NextUp({ upcoming }) {
+function RelatedModels({ related }) {
   const location = useLocation();
-  // The timeline just above already shows the rumored or announced date.
-  const { products } = upcoming;
 
   return (
     <div className="next-up">
-      <p className="release-cycle-eyebrow">{products.length > 1 ? "Upcoming models" : "Upcoming model"}</p>
+      <p className="release-cycle-eyebrow">{related.label}</p>
       <ul>
-        {products.map((item) => (
+        {related.products.map((item) => (
           <li key={item.slug || item.name}>
             {item.slug ? (
               <Link to={getProductDetailPath(item.slug, location.pathname)}>
@@ -70,26 +79,5 @@ function NextUp({ upcoming }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-function CycleSummary({ summary }) {
-  const location = useLocation();
-
-  if (!summary?.text) {
-    return null;
-  }
-
-  if (!summary.linkProduct?.slug || !summary.linkLabel || !summary.text.includes(summary.linkLabel)) {
-    return summary.text;
-  }
-
-  const [before, after] = summary.text.split(summary.linkLabel);
-  return (
-    <>
-      {before}
-      <Link to={getProductDetailPath(summary.linkProduct.slug, location.pathname)}>{summary.linkLabel}</Link>
-      {after}
-    </>
   );
 }
