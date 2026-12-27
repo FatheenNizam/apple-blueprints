@@ -249,7 +249,7 @@ export function draftNews({ products, deals = [], state, now = new Date() }) {
       ["budget", () => budgetArticle(today, advice)],
     ].map(([key, make]) => (state[key] === month ? null : make()));
     // Deals are weekly: on the first run of the week.
-    const weekly = state.deals === week ? null : dealsArticle(today, products, deals);
+    const weekly = state.deals >= week ? null : dealsArticle(today, products, deals);
     drafts.push(...[...monthly, weekly].filter(Boolean));
   }
 
@@ -260,7 +260,7 @@ export function draftNews({ products, deals = [], state, now = new Date() }) {
       roundup: month,
       soon: month,
       budget: month,
-      deals: week,
+      deals: state?.deals > week ? state.deals : week,
       announced: [...new Set([...(state?.announced ?? []), ...recent.map((p) => p.fields.slug)])].sort(),
       advice: Object.fromEntries([...advice].map(([slug, { cycle }]) => [slug, cycle.verdict]).sort()),
     },

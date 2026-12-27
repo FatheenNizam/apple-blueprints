@@ -32,6 +32,7 @@ import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getAtAGlanceRows, getProductDateRows, getProductImageUrl } from "./productFacts";
 import { getPopupImage, isPopupImageReady, keepOnlyPopupImages, preloadPopupImages } from "./popupImages";
 import { showLoading } from "./eagerImages";
+import { getProductUpdatedAt } from "./freshness";
 
 export function ProductProfile({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug, nextProduct, previousProduct } =
@@ -51,9 +52,8 @@ export function ProductProfile({ product, onDismiss }) {
   const amazon = getAmazonLink(updatedProduct, affiliates, amazonData.products);
   const glanceRows = getAtAGlanceRows(updatedProduct, catalogProducts);
   const dateRows = getProductDateRows(updatedProduct);
-  const relativeTime = updatedProduct?.sys?.updatedAt
-    ? formatDistanceToNow(new Date(updatedProduct.sys.updatedAt), { addSuffix: true })
-    : "";
+  const updatedAt = getProductUpdatedAt(updatedProduct?.fields.slug);
+  const relativeTime = updatedAt ? formatDistanceToNow(updatedAt, { addSuffix: true }) : "";
   const [copyState, setCopyState] = useState("idle");
   const focusRef = useFocusOnUpdate();
   const [isFocusTrapActive, setIsFocusTrapActive] = useState(false);
