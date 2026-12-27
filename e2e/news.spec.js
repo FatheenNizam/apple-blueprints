@@ -38,7 +38,7 @@ for (const colorScheme of ["light", "dark"]) {
 
 test("News is reached from the footer, and an article leads to a product and back", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#footer").getByRole("link", { name: "What's new" }).click();
+  await page.locator("#footer").getByRole("link", { name: "News", exact: true }).click();
   await page.locator(".news-page").getByRole("link", { name: FIRST }).click();
   await expect(page).toHaveURL(/\/news\/2026-12-26-buy-now-or-wait-december$/);
   await expect(page).toHaveTitle(`${FIRST} | Apple Blueprints`);

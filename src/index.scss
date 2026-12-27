@@ -3153,29 +3153,18 @@ td {
 
 .footer-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "brand back"
-    "groups groups";
-  column-gap: 16px;
-  row-gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(240px, max-content) minmax(0, 1fr) auto;
-    grid-template-areas: "brand groups back";
-    column-gap: 40px;
-    row-gap: 0;
-  }
-
-  @media (min-width: 1100px) {
-    column-gap: 56px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 40px;
   }
 }
 
 .footer-brand {
   display: flex;
-  grid-area: brand;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
@@ -3234,13 +3223,54 @@ td {
   }
 }
 
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  gap: 4px 16px;
+  list-style: none;
+
+  // Two even rows of three on a phone, so no name is left on its own.
+  @media (max-width: $mobileBreakpoint) {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    column-gap: 32px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--link);
+    font-weight: 500;
+    font-size: var(--text-xs);
+  }
+}
+
+.footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  gap: 10px 16px;
+  border-top: 1px solid var(--border);
+
+  .theme-switch {
+    flex: 1 1 180px;
+    min-width: 180px;
+    max-width: 222px;
+    margin-bottom: 0;
+  }
+}
+
 .footer-back-to-top {
   display: inline-flex;
-  grid-area: back;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  justify-self: end;
+  margin-left: auto;
   min-height: 40px;
   padding: 8px 12px;
   gap: 6px;
@@ -3280,20 +3310,22 @@ td {
 
 .footer-link-groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
-  row-gap: 20px;
-  grid-area: groups;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  padding-top: 18px;
+  gap: 20px 12px;
   align-items: start;
+  border-top: 1px solid var(--border);
 
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(2, minmax(7.5rem, max-content));
-    column-gap: 48px;
-    justify-self: center;
+  // The narrowest phones have room for two columns.
+  @media (max-width: 359px) {
+    grid-template-columns: repeat(2, auto);
   }
 
-  @media (min-width: 1100px) {
-    column-gap: 56px;
+  @media (min-width: 1024px) {
+    column-gap: 72px;
+    padding-top: 0;
+    border-top: 0;
   }
 }
 
@@ -3341,16 +3373,19 @@ td {
 .footer-legal {
   display: flex;
   flex-direction: column;
-  padding-top: 18px;
-  gap: 8px;
-  border-top: 1px solid var(--border);
+  gap: 6px;
 }
 
 .footer-disclaimer,
 .footer-credit {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--text-xs);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.footer-nowrap {
+  white-space: nowrap;
 }
 
 .footer-credit a {
@@ -5499,8 +5534,11 @@ a:focus-visible .external-link-icon {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
   gap: 8px 16px;
+
+  @media (max-width: $mobileBreakpoint) {
+    column-gap: 10px;
+  }
 
   h2 {
     font-size: var(--heading-section-size);
@@ -5514,26 +5552,35 @@ a:focus-visible .external-link-icon {
   font-weight: 600;
 }
 
+.home-section-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  gap: 4px;
+
+  // Small enough to stay on the heading's line on a phone.
+  @media (max-width: $mobileBreakpoint) {
+    font-size: var(--text-xs);
+  }
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+}
+
 .home-intro {
   color: var(--text-secondary);
   font-size: var(--text-sm);
   line-height: 1.5;
 }
 
-.home-section-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  // Phones: the link sits on the left and the arrows on the right.
-  @media (max-width: $mobileBreakpoint) {
-    flex-basis: 100%;
-  }
-}
-
+// The arrows stay at the far end of the row, level with the heading.
 .home-scroll-buttons {
   display: flex;
+  align-self: center;
+  margin-left: auto;
   gap: 8px;
 }
 
@@ -5765,11 +5812,6 @@ a:focus-visible .external-link-icon {
 
   h2 {
     margin: 0;
-  }
-
-  .home-section-actions {
-    justify-content: flex-end;
-    margin-left: auto;
   }
 
   .home-row {
