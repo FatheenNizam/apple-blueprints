@@ -120,7 +120,7 @@ const NAV_ICONS = {
 export function NavItemIcon({ url }) {
   const Icon = NAV_ICONS[String(url || "").split(/[?#]/)[0]];
 
-  return Icon ? <Icon className="navbar-link-icon" strokeWidth={1.8} aria-hidden="true" /> : null;
+  return Icon ? <Icon className="navbar-link-icon" aria-hidden="true" /> : null;
 }
 
 export function Navbar() {

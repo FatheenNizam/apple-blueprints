@@ -6,6 +6,8 @@ $tabletBreakpoint: 1023px;
   flex-shrink: 0;
   width: 1em;
   height: 1em;
+  // One line weight across the site.
+  stroke-width: 1.75;
 }
 
 :where(.product-line-icon, .product-item-icon) {
@@ -617,7 +619,7 @@ body::before {
   overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.8;
@@ -4374,7 +4376,7 @@ td {
   height: 8px;
   fill: none;
   stroke: var(--apple-system-blue);
-  stroke-width: 1.6;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -4984,7 +4986,7 @@ td {
   overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.1;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
   vertical-align: -0.15em;

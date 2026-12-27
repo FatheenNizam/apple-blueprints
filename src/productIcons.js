@@ -17,10 +17,12 @@ assignIcons(
 );
 assignIcons(productIcons, ["Apple Watch", "Apple Watch Series", "Apple Watch SE", "Apple Watch Ultra"], "watch");
 assignIcons(productIcons, ["Siri Remote"], "remote");
-assignIcons(productIcons, ["AirPods", "AirPods Pro", "AirPods Max"], "headphones");
-assignIcons(productIcons, ["iMac"], "monitor");
-assignIcons(productIcons, ["Mac mini", "Mac Pro", "Mac Studio"], "hard-drive");
-assignIcons(productIcons, ["Apple TV 4K", "Apple TV HD"], "tv");
+assignIcons(productIcons, ["AirPods", "AirPods Pro"], "earbuds");
+assignIcons(productIcons, ["AirPods Max"], "headphones");
+assignIcons(productIcons, ["iMac"], "imac");
+assignIcons(productIcons, ["Mac mini", "Mac Studio"], "mac-box");
+assignIcons(productIcons, ["Mac Pro"], "mac-tower");
+assignIcons(productIcons, ["Apple TV 4K", "Apple TV HD"], "tv-box");
 assignIcons(productIcons, ["HomePod", "HomePod mini", "Apple HomeView"], "speaker");
 assignIcons(productIcons, ["Accessory"], "sparkles");
 assignIcons(

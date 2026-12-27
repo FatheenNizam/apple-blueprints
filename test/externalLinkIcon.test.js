@@ -20,7 +20,7 @@ test("Report an issue renders without an external link icon", async () => {
   assert.match(footer, /opensNewTab && !isSuggestEdit/);
 });
 
-test("external link icon uses a heavier 24x24 stroke and larger shared size", async () => {
+test("external link icon uses the shared line weight and larger shared size", async () => {
   const icon = await readFile(join(root, "src/ExternalLinkIcon.jsx"), "utf8");
   const styles = await readFile(join(root, "src/index.scss"), "utf8");
   const iconRule = styles.match(/\.external-link-icon \{[\s\S]*?\n\}/)?.[0] ?? "";
@@ -29,7 +29,7 @@ test("external link icon uses a heavier 24x24 stroke and larger shared size", as
   assert.match(icon, /aria-hidden="true"/);
   assert.match(iconRule, /width: 15px/);
   assert.match(iconRule, /height: 15px/);
-  assert.match(iconRule, /stroke-width: 2\.1/);
+  assert.match(iconRule, /stroke-width: 1\.75/);
   assert.match(iconRule, /stroke-linecap: round/);
   assert.doesNotMatch(styles, /\.source-link-icon \{\s*width: 13px/);
   assert.doesNotMatch(styles, /\.product-hero-action \.external-link-icon/);

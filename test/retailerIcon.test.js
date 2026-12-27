@@ -6,12 +6,11 @@ import test from "node:test";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-test("retailer icon registry covers every configured store", async () => {
-  const retailers = JSON.parse(await readFile(join(root, "src/data/retailers.json"), "utf8"));
+test("stores share one plain icon and none of their logos are drawn", async () => {
   const source = await readFile(join(root, "src/RetailerIcon.jsx"), "utf8");
-  for (const retailer of retailers.retailers) {
-    assert.match(source, new RegExp(`"${retailer.retailerId}"`));
-  }
+  assert.match(source, /<Store /);
+  assert.match(source, /retailerId === "amazon-us"\) return null/);
+  assert.doesNotMatch(source, /<path|<svg/);
 });
 
 test("deal cards no longer render availability or Buyer's Guide badges", async () => {
