@@ -141,7 +141,7 @@ $tabletBreakpoint: 1023px;
   --navbar-icon-color: #1d1d1f;
   --navbar-link-color: #1d1d1f;
   --navbar-dropdown-surface: rgba(255, 255, 255, 0.96);
-  --header-letter-spacing: -1px;
+  --header-letter-spacing: normal;
   --product-list-letter-spacing: -0.5px;
   --box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
   --card-hover-bg: color-mix(in srgb, var(--month-card-bg) 95%, var(--text-primary));
@@ -159,10 +159,10 @@ $tabletBreakpoint: 1023px;
   --text-xs: 14px;
   --heading-page-size: 42px;
   --heading-page-line-height: 1.12;
-  --heading-page-tracking: -0.028em;
+  --heading-page-tracking: normal;
   --heading-section-size: 28px;
   --heading-section-line-height: 1.15;
-  --heading-section-tracking: -0.02em;
+  --heading-section-tracking: normal;
   // One size per heading level: page title, section, subsection, card title.
   --heading-year-size: var(--heading-page-size);
   --heading-year-line-height: var(--heading-page-line-height);
@@ -173,13 +173,13 @@ $tabletBreakpoint: 1023px;
   --heading-category-icon-size: 28px;
   --heading-subsection-size: 22px;
   --heading-subsection-line-height: 1.2;
-  --heading-subsection-tracking: -0.02em;
+  --heading-subsection-tracking: normal;
   --heading-modal-size: var(--heading-section-size);
   --heading-modal-line-height: var(--heading-section-line-height);
   --heading-modal-tracking: var(--heading-section-tracking);
   --heading-card-size: 18px;
   --heading-card-line-height: 1.3;
-  --heading-card-tracking: -0.015em;
+  --heading-card-tracking: normal;
 }
 
 @media (max-width: $mobileBreakpoint) {
@@ -194,7 +194,6 @@ $tabletBreakpoint: 1023px;
     --text-sm: 15px;
     --text-xs: 13px;
     --heading-page-size: 32px;
-    --heading-page-tracking: -0.025em;
     --heading-section-size: 24px;
     --heading-category-icon-size: 24px;
     --heading-subsection-size: 20px;
@@ -334,7 +333,7 @@ html {
   outline-offset: 2px;
 }
 
-// Browsers make table headers and <strong> bold; here they inherit like other text. Headings stay bold.
+// Browsers make table headers and <strong> bold; here they inherit like other text. Headings are semi-bold.
 th,
 strong,
 b {
@@ -350,6 +349,7 @@ h4 {
   color: inherit;
   line-height: var(--heading-section-line-height);
   font-family: var(--font-heading);
+  font-weight: 600;
   letter-spacing: var(--heading-section-tracking);
 }
 
