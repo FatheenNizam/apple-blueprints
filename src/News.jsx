@@ -102,7 +102,7 @@ function AmazonButton({ product }) {
 
 function Tiles({ products, tone, shop }) {
   return (
-    <ul className="news-tiles">
+    <ul className={shop ? "news-tiles news-tiles-shop" : "news-tiles"}>
       {products.map((product) => {
         const [price, note] = cardLines(product, tone);
         return (
@@ -234,7 +234,7 @@ function Section({ id, section, products, shop }) {
         <p key={index}>{text}</p>
       ))}
       {shown.length > 0 && <SectionStory tone={section.tone} products={shown} />}
-      {/* Said next to the buttons, before the first one. */}
+      {/* Said next to the Amazon links, before the first one. */}
       {shop && shown.some((product) => product.amazon) && <p className="news-fine">{AMAZON_STATEMENT}</p>}
       {shown.length > 0 && <Tiles products={shown} tone={section.tone} shop={shop} />}
     </section>

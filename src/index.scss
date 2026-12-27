@@ -6291,29 +6291,26 @@ img.is-loading {
   }
 }
 
+// The products in a story read as a list with thin rules between rows, not as cards or buttons.
 .news-page .news-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-  gap: 8px;
+  column-gap: 24px;
   padding: 0;
   list-style: none;
 
   li {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--tone, var(--border));
-    border-radius: var(--border-radius-navbar);
-    background: var(--month-card-bg);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
   }
 
   // The picture sits beside the words, which stay centred on it.
   a:not(.news-tile-amazon) {
     position: relative;
-    flex: 1 1 170px;
+    align-self: stretch;
     min-width: 0;
     min-height: 56px;
     display: flex;
@@ -6357,52 +6354,47 @@ img.is-loading {
     color: var(--tone);
   }
 
+  // A plain text link under the price, still tall enough to tap.
   .news-tile-amazon {
-    flex: 1 0 96px;
-    max-width: 112px;
-    display: flex;
-    justify-content: center;
+    display: inline-flex;
     align-items: center;
-    box-sizing: border-box;
-    min-height: 44px;
-    padding: 6px 8px;
-    border-radius: var(--border-radius-navbar);
-    background: var(--apple-system-blue);
-    color: #ffffff;
+    min-height: 32px;
+    position: relative;
+    margin: -10px 0 0 70px;
+    color: var(--link);
     font-size: var(--text-xs);
-    font-weight: 600;
-    line-height: 1.25;
-    text-align: center;
-    text-decoration: none;
-    text-wrap: balance;
-  }
-
-  .news-tile-amazon:hover,
-  .news-tile-amazon:focus-visible {
-    color: #ffffff;
-    filter: brightness(1.08);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .news-tile-amazon .external-link-icon {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
     margin-left: 4px;
     opacity: 1;
   }
-
-  // Room is tight on a phone: the button gets its own line when it has to.
-  @media (max-width: $mobileBreakpoint) {
-    .news-tile-amazon {
-      max-width: none;
-    }
-  }
 }
 
-@include dark {
-  .news-page .news-tiles .news-tile-amazon,
-  .news-page .news-tiles .news-tile-amazon:hover,
-  .news-page .news-tiles .news-tile-amazon:focus-visible {
-    color: #0a1016;
+// With room to spare, each product is one row with its Amazon link at the end.
+.news-page .news-tiles.news-tiles-shop {
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: ($mobileBreakpoint + 1px)) {
+    li {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+
+    a:not(.news-tile-amazon) {
+      align-self: center;
+      flex: 1;
+    }
+
+    .news-tile-amazon {
+      flex: none;
+      margin: 0;
+    }
   }
 }
 
