@@ -20,7 +20,7 @@ async function expectNavIcons(locator, size) {
     const icon = icons.nth(index);
     await expect(icon).toHaveAttribute("aria-hidden", "true");
     await expect(icon).toHaveAttribute("viewBox", "0 0 24 24");
-    await expect(icon).toHaveAttribute("stroke-width", "1.8");
+    await expect(icon).toHaveCSS("stroke-width", "1.75px");
     const box = await icon.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(size - 0.5);
     expect(box.width).toBeLessThanOrEqual(size + 0.5);

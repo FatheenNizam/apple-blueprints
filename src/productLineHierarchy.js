@@ -61,7 +61,7 @@ export const PRODUCT_LINE_GROUPS = [
   {
     id: "accessories",
     label: "Accessories",
-    iconProductLine: "AirTag",
+    iconProductLine: "Magic Mouse",
     subLines: [
       "AirTag",
       "Charging",

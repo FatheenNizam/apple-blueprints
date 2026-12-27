@@ -57,7 +57,7 @@ test("main product line icons reuse the timeline Material Symbols", () => {
     vision: "Apple Vision Pro",
     home: "HomePod",
     displays: "Studio Display",
-    accessories: "AirTag",
+    accessories: "Magic Mouse",
   };
 
   PRODUCT_LINE_GROUPS.forEach((group) => {
@@ -65,7 +65,10 @@ test("main product line icons reuse the timeline Material Symbols", () => {
     assert.ok(productIcons[group.iconProductLine], `${group.label} should reuse a timeline product icon`);
   });
 
-  assert.equal(productIcons.AirPods, "headphones");
+  assert.equal(productIcons.AirPods, "earbuds");
+  assert.equal(productIcons["AirPods Max"], "headphones");
+  assert.equal(productIcons["Mac mini"], "mac-box");
+  assert.equal(productIcons["Mac Pro"], "mac-tower");
   assert.equal(productIcons["Apple Vision Pro"], "goggles");
   assert.equal(productIcons.iPhone, "smartphone");
   assert.equal(productIcons["MacBook Air"], "laptop");

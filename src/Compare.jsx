@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   BadgeCheck,
   BatteryFull,
-  Cable,
   Camera,
   ChevronDown,
   Cpu,
@@ -15,6 +14,7 @@ import {
   Sparkles,
   Tag,
   Volume2,
+  Wifi,
 } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -52,7 +52,7 @@ const ROW_ICONS = {
   camera: Camera,
   battery: BatteryFull,
   storage: HardDrive,
-  connectivity: Cable,
+  connectivity: Wifi,
   design: Ruler,
   biometrics: Fingerprint,
   audio: Volume2,
