@@ -31,6 +31,7 @@ import { RelatedProducts } from "./RelatedProducts";
 import { useFocusOnUpdate } from "./useFocusOnUpdate";
 import { getAtAGlanceRows, getProductDateRows, getProductImageSrcSet, getProductImageUrl } from "./productFacts";
 import { imageVariant } from "./imageUrl";
+import { getProductUpdatedAt } from "./freshness";
 
 export function ProductProfile({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug } = useProductNavigation(product);
@@ -48,9 +49,8 @@ export function ProductProfile({ product, onDismiss }) {
   const amazon = getAmazonLink(updatedProduct, affiliates, amazonData.products);
   const glanceRows = getAtAGlanceRows(updatedProduct, catalogProducts);
   const dateRows = getProductDateRows(updatedProduct);
-  const relativeTime = updatedProduct?.sys?.updatedAt
-    ? formatDistanceToNow(new Date(updatedProduct.sys.updatedAt), { addSuffix: true })
-    : "";
+  const updatedAt = getProductUpdatedAt(updatedProduct?.fields.slug);
+  const relativeTime = updatedAt ? formatDistanceToNow(updatedAt, { addSuffix: true }) : "";
   const [copyState, setCopyState] = useState("idle");
   const focusRef = useFocusOnUpdate();
   const [isFocusTrapActive, setIsFocusTrapActive] = useState(false);
