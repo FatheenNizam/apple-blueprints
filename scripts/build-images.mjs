@@ -1,5 +1,5 @@
 // Prepares the product pictures from content/media into public/media (not committed).
-import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -36,6 +36,10 @@ async function prepare({ file }) {
 const list = Object.values(assets);
 for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(prepare));
 console.log(`Prepared ${list.length} pictures.`);
+
+// Ready-made social pictures, served unchanged from /media.
+const ready = join(CONTENT_DIR, "social-pictures");
+for (const file of await readdir(ready)) if (file.endsWith(".jpg")) await copyFile(join(ready, file), join(out, file));
 
 // The picture shown when an article is shared: its first products side by side on a soft colour.
 const background = Buffer.from(
