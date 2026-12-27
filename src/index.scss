@@ -6581,6 +6581,11 @@ img.is-loading {
   h3 {
     margin: 0;
   }
+
+  // The summary sits back from the headline.
+  h3 + p {
+    color: var(--text-secondary);
+  }
 }
 
 .news-page.news-article {
