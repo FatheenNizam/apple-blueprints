@@ -315,6 +315,16 @@ html {
   outline-offset: 2px;
 }
 
+// Headings are bold by browser default; here they inherit like all other text.
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: inherit;
+}
+
 h1,
 h2,
 h3,
