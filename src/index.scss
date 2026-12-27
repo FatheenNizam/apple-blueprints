@@ -2040,22 +2040,37 @@ body::before {
   box-shadow: var(--box-shadow);
 }
 
-// Two columns that share rows, so the labels line up and so do the values under them.
+// Labels on the first row and values on the second, so the two columns line up.
 .release-cycle-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
+  align-items: baseline;
   column-gap: 12px;
   row-gap: 4px;
 }
 
-.release-cycle-heading,
-.release-cycle-metric {
-  display: grid;
-  grid-row: span 2;
-  grid-template-rows: subgrid;
-  align-items: baseline;
+.release-cycle-guide-label,
+.release-cycle-verdict {
+  grid-column: 1;
   min-width: 0;
+}
+
+.release-cycle-metric-label,
+.release-cycle-metric-value {
+  grid-column: 2;
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.release-cycle-guide-label,
+.release-cycle-metric-label {
+  grid-row: 1;
+}
+
+.release-cycle-verdict,
+.release-cycle-metric-value {
+  grid-row: 2;
 }
 
 .release-cycle-eyebrow {
@@ -2099,16 +2114,6 @@ body::before {
   color: var(--text-primary);
 }
 
-.release-cycle-metric {
-  justify-items: end;
-  text-align: right;
-}
-
-.release-cycle-metric .release-cycle-eyebrow,
-.release-cycle-metric-value {
-  white-space: nowrap;
-}
-
 .release-cycle-metric-value {
   margin: 0;
   color: var(--text-primary);
@@ -2131,15 +2136,15 @@ body::before {
 }
 
 @media (max-width: 339px) {
-  .release-cycle-header {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .release-cycle-header > * {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    text-align: left;
   }
 
-  .release-cycle-metric {
-    justify-items: start;
-    text-align: left;
+  .release-cycle-header .release-cycle-metric-label {
+    margin-top: 4px;
   }
 }
 

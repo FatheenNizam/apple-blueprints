@@ -33,24 +33,21 @@ export function ReleaseCycleSection({ product }) {
   return (
     <section className={`release-cycle verdict-${cycle.verdict}`} aria-labelledby="release-cycle-heading">
       <div className="release-cycle-header">
-        <div className="release-cycle-heading">
-          <p className="release-cycle-eyebrow">
-            <ShoppingBag aria-hidden="true" focusable="false" />
-            {isOutlook ? "Release outlook" : "Buyer's Guide"}
-          </p>
-          <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
-            <VerdictIcon verdict={cycle.verdict} />
-            {heading}
-          </h3>
-        </div>
+        <p className="release-cycle-eyebrow release-cycle-guide-label">
+          <ShoppingBag aria-hidden="true" focusable="false" />
+          {isOutlook ? "Release outlook" : "Buyer's Guide"}
+        </p>
+        <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
+          <VerdictIcon verdict={cycle.verdict} />
+          {heading}
+        </h3>
         {rightValue && (
-          <div className="release-cycle-metric">
-            <p className="release-cycle-eyebrow">{rightEyebrow}</p>
+          <>
+            <p className="release-cycle-eyebrow release-cycle-metric-label">{rightEyebrow}</p>
             <p className="release-cycle-metric-value">{rightValue}</p>
-          </div>
+          </>
         )}
       </div>
-
       {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={isOutlook ? "upcoming" : cycle.verdict} />}
 
       {related && <RelatedModels related={related} />}
