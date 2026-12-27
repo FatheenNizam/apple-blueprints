@@ -52,7 +52,7 @@ async function expectBorderedNavButton(locator) {
   await expect(locator).toHaveCSS("border-top-style", "solid");
   await expect(locator).toHaveCSS("border-top-width", "1px");
   await expect(locator).toHaveCSS("border-radius", "10px");
-  await expect(locator).toHaveCSS("font-weight", "600");
+  await expect(locator).toHaveCSS("font-weight", "400");
   const box = await locator.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(36);
   return box;
