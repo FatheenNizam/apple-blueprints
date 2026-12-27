@@ -55,11 +55,12 @@ test("compare picker labels truncate with an ellipsis", async () => {
   assert.match(chevron, /flex-shrink:\s*0/);
 });
 
-test("text inherits its font weight and uses the system font", async () => {
+test("headings stay bold, other text inherits, and the site uses the system font", async () => {
   const scss = await readFile(join(root, "src/index.scss"), "utf8");
 
   assert.doesNotMatch(scss, /font-weight:(?!\s*inherit;)/);
-  assert.match(scss, /h6,\nth,\nstrong,\nb \{\s*font-weight: inherit;/);
+  assert.match(scss, /\nth,\nstrong,\nb \{\s*font-weight: inherit;/);
+  assert.doesNotMatch(scss, /h[1-6],\nth,/);
   assert.match(scss, /--font-body:\s*system-ui, sans-serif/);
   assert.match(scss, /--font-heading:\s*system-ui, sans-serif/);
 });

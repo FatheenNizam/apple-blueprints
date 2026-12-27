@@ -315,13 +315,7 @@ html {
   outline-offset: 2px;
 }
 
-// Browsers make headings, table headers and <strong> bold; here all text inherits its weight.
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
+// Browsers make table headers and <strong> bold; here they inherit like other text. Headings stay bold.
 th,
 strong,
 b {
