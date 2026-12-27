@@ -2099,6 +2099,17 @@ body::before {
   }
 }
 
+// A darker orange than the timeline in light mode, so the words stay easy to read.
+.release-cycle-verdict.verdict-caution {
+  color: #a04a00;
+}
+
+@include dark {
+  .release-cycle-verdict.verdict-caution {
+    color: var(--apple-system-orange);
+  }
+}
+
 .release-cycle-verdict.verdict-upcoming {
   color: var(--text-primary);
 }

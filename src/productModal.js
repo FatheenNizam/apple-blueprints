@@ -353,7 +353,7 @@ export function getBuyerGuideHeading(cycle, product) {
     return "Good time to buy";
   }
   if (cycle?.verdict === "mid-cycle") {
-    return "Neutral";
+    return "Still a good pick";
   }
   if (cycle?.verdict === "caution") {
     return "Maybe wait";
