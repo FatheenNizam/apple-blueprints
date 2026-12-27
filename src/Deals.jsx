@@ -37,6 +37,7 @@ import { ProductRow } from "./Home";
 import { getProductImageUrl } from "./productFacts";
 import { RetailerIcon } from "./RetailerIcon";
 import { buildReleaseCycleIndex } from "./releaseCycle";
+import { getTileImage } from "./imageUrl";
 
 function conditionLabel(condition) {
   return DEAL_CONDITIONS.find((item) => item.id === condition)?.label || condition;
@@ -442,7 +443,7 @@ function BestDiscount({ deal, product, retailer, affiliates }) {
       onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
     >
       <span className="home-tile-image">
-        {imageUrl && <img src={getExploreImageSrc(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
+        {imageUrl && <img {...getTileImage(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
       </span>
       <span className="home-tile-name">{name.replace(/-/g, "\u2011")}</span>
       <span className="home-tile-price">

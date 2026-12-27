@@ -28,19 +28,26 @@ const FAMILY_ORDER = ["iPhone", "Mac", "iPad", "Watch", "More"];
 // A long list of products is easier to scan under family names.
 const GROUP_FROM = 7;
 
+// Heights to fetch for 1x, 2x and 3x screens, matched to how tall the picture is drawn.
+const TINY_PICTURE = [88, 180, 180]; // 56px thumbnails
+const SMALL_PICTURE = [180, 220, 300]; // up to 96px tall
+const MEDIUM_PICTURE = [180, 300, 360]; // 140px
+const LARGE_PICTURE = [220, 360, 720]; // 180px
+
 // Decorative: the names are written next to or below the pictures.
-function Picture({ src }) {
-  return <img src={imageVariant(src, { h: 180 })} srcSet={`${imageVariant(src, { h: 360 })} 2x`} alt="" />;
+function Picture({ src, heights = SMALL_PICTURE }) {
+  const [one, two, three] = heights.map((h) => imageVariant(src, { h }));
+  return <img src={one} srcSet={`${two} 2x, ${three} 3x`} alt="" />;
 }
 
 // The banner at the top of a card: the first few products in the article.
-function Banner({ products }) {
+function Banner({ products, heights }) {
   const pictured = products.filter((product) => product.image).slice(0, 4);
   if (!pictured.length) return null;
   return (
     <div className="news-banner">
       {pictured.map((product) => (
-        <Picture key={product.slug} src={product.image} />
+        <Picture key={product.slug} src={product.image} heights={heights} />
       ))}
     </div>
   );
@@ -108,7 +115,7 @@ function Tiles({ products, tone, shop }) {
         return (
           <li key={product.slug}>
             <Link to={getProductDetailPath(product.slug)}>
-              {product.image && <Picture src={product.image} />}
+              {product.image && <Picture src={product.image} heights={TINY_PICTURE} />}
               <span className="news-tile-name">{product.name}</span>
               {price && <span className="news-tile-price">{price}</span>}
               {note && <span className="news-tile-note">{note}</span>}
@@ -248,7 +255,7 @@ function LeadPicture({ products }) {
   const names = new Intl.ListFormat("en-US").format(pictured.map((product) => product.name));
   return (
     <figure className="news-lead">
-      <Banner products={pictured} />
+      <Banner products={pictured} heights={MEDIUM_PICTURE} />
       <figcaption className="news-fine">{names}</figcaption>
     </figure>
   );
@@ -265,7 +272,7 @@ function MoreStories({ current }) {
           const image = story.products.find((product) => product.image)?.image;
           return (
             <li key={story.slug}>
-              {image && <Picture src={image} />}
+              {image && <Picture src={image} heights={TINY_PICTURE} />}
               <div>
                 <Link to={`${NEWS_PATH}/${story.slug}`}>{story.title}</Link>
                 <time className="news-fine" dateTime={story.date}>
@@ -299,9 +306,9 @@ function NewsIndex() {
       </header>
       {stories.length === 0 && <p>No articles yet.</p>}
       <ul className="news-list">
-        {stories.map((article) => (
+        {stories.map((article, index) => (
           <li key={article.slug}>
-            <Banner products={article.products} />
+            <Banner products={article.products} heights={index === 0 ? LARGE_PICTURE : SMALL_PICTURE} />
             <div className="news-card-text">
               <Meta article={article} />
               <h3>

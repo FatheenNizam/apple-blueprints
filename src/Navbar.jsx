@@ -18,8 +18,8 @@ import { NEWS_PATH } from "./newsData";
 import { getMenuItems } from "./menuItems";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { SiteContentContext } from "./SiteContentContext";
-import logoDark from "./resources/images/logo-dark.png";
-import logoLight from "./resources/images/logo-light.png";
+import logoDark from "./resources/images/logo-dark.webp";
+import logoLight from "./resources/images/logo-light.webp";
 import { darkSourceMedia, useTheme } from "./theme";
 import { PageLocationContext } from "./PageLocationContext";
 

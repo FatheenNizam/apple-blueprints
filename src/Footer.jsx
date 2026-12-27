@@ -11,8 +11,8 @@ import { SiteContentContext } from "./SiteContentContext";
 import { SOCIAL_ICONS } from "./socialIcons";
 import { darkSourceMedia, useTheme } from "./theme";
 import { ThemeSwitch } from "./ThemeSwitch";
-import logoDark from "./resources/images/logo-dark.png";
-import logoLight from "./resources/images/logo-light.png";
+import logoDark from "./resources/images/logo-dark.webp";
+import logoLight from "./resources/images/logo-light.webp";
 
 const TAGLINE = "Know when to buy your next Apple product.";
 const DISCLAIMER =
