@@ -367,7 +367,7 @@ test("release timeline spans release, today, and the next rumored or estimated u
   const superseded = getProductReleaseCycle(older, [older, latest], NOW);
   assert.deepEqual(
     superseded.timeline.nodes.map((node) => node.caption),
-    ["This model", "Newer model out", "Today"],
+    ["Released", "Replaced", "Today"],
   );
 
   const rumored = getProductReleaseCycle(neoSuccessor, [neo, neoSuccessor], NOW);
@@ -387,9 +387,9 @@ test("release timeline spans release, today, and the next rumored or estimated u
     },
     now: NOW,
   });
-  const estimatedNode = estimated.nodes.find((node) => node.caption === "Est. update");
+  const estimatedNode = estimated.nodes.find((node) => node.caption === "Estimated");
   assert.ok(estimatedNode);
-  assert.match(estimatedNode.dateLabel, /^Est\. /);
+  assert.match(estimatedNode.dateLabel, /^[A-Z][a-z]{2} \d{4}$/);
 });
 
 test("iPhone Duo is tracked as its own foldable line, so base iPhone stays on the numbered models", () => {
@@ -609,7 +609,7 @@ test("superseded timelines point at the immediate successor and keep ordered per
   assert.equal(cycle.timeline.nodes.find((node) => node.id === "newer-model").dateLabel, "Sep 2024");
   assert.deepEqual(
     cycle.timeline.nodes.map((node) => node.caption),
-    ["This model", "Newer model out", "Today"],
+    ["Released", "Replaced", "Today"],
   );
   assert.ok(percents.every((percent) => percent >= 0 && percent <= 100));
   assert.ok(percents.every((percent, index) => index === 0 || percent >= percents[index - 1]));

@@ -1,6 +1,5 @@
 import {
   formatFriendlyAge,
-  formatFriendlyCycle,
   formatProductReleaseAge,
   getProductDateValue,
   parseCatalogDate,
@@ -365,53 +364,19 @@ export function getBuyerGuideHeading(cycle, product) {
   return cycle?.verdictLabel || "";
 }
 
-export function buildBuyerGuideSummary(cycle, product) {
-  const status = product?.fields?.status;
-  if (status === "rumored" || status === "announced") {
-    const current = cycle?.latestProduct;
-    if (!current?.name) {
-      return {
-        text: `${product.fields.productName} is the first model we are tracking in this lineup. It has not been confirmed.`,
-        linkProduct: null,
-        linkLabel: null,
-      };
-    }
-
-    const age = formatElapsedDuration(cycle.daysSinceRelease);
-    const ageText = age ? `${age} old` : "already out";
-    return {
-      text: `The current ${current.name} is ${ageText}. The next model has not been confirmed.`,
-      linkProduct: current,
-      linkLabel: current.name,
-    };
-  }
-
-  const age = cycle?.releaseAgeLabel
-    ? cycle.releaseAgeLabel === "Today"
-      ? "today"
-      : cycle.releaseAgeLabel === "1 day"
-        ? "yesterday"
-        : `${cycle.releaseAgeLabel} ago`
-    : formatFriendlyAge(cycle?.daysSinceRelease);
-  const cycleLabel = formatFriendlyCycle(cycle?.typicalCycleDays);
-  const sentences = [];
-  if (age) {
-    sentences.push(cycleLabel && cycle?.verdict !== "discontinued" ? `Came out ${age}, and this line ${cycleLabel}.` : `Came out ${age}.`);
-  }
-  // The next model gets its own row, so the paragraph only explains the verdict.
-  const upcoming = cycle?.summary?.upcoming ?? null;
-  const reason = upcoming ? cycle.summary.reasonText : cycle?.summary?.text;
-  if (reason) {
-    sentences.push(reason);
-  }
-
+// The card has no description, so a model it points to gets a row of its own.
+export function getBuyerGuideRelated(cycle, product) {
+  const upcoming = cycle?.summary?.upcoming;
   if (upcoming) {
-    return { text: sentences.join(" "), linkProduct: null, linkLabel: null, upcoming };
+    return { label: upcoming.products.length > 1 ? "Upcoming models" : "Upcoming model", products: upcoming.products };
   }
 
-  return {
-    text: sentences.join(" "),
-    linkProduct: cycle?.summary?.linkProduct ?? null,
-    linkLabel: cycle?.summary?.linkLabel ?? null,
-  };
+  const linkProduct = cycle?.summary?.linkProduct;
+  if (!linkProduct) {
+    return null;
+  }
+
+  const status = product?.fields?.status;
+  const label = status === "announced" ? "Current model" : cycle.kind === "superseded" ? "Newer model" : "Replaced by";
+  return { label, products: [linkProduct] };
 }
