@@ -153,6 +153,13 @@ for (const width of [320, 390, 768]) {
         }
         await touch("touchEnd");
         await expect.poll(() => scrollLeft(row)).toBeGreaterThan(0);
+        const arrows = root.getByRole("button", { name: /products:/ });
+        await expect(arrows).toHaveCount(width < 768 ? 0 : 2);
+        if (width < 768) {
+          const heading = await root.locator(".home-section-heading").boundingBox();
+          const link = await root.locator(".home-section-link").boundingBox();
+          expect(Math.abs(heading.x + heading.width - (link.x + link.width))).toBeLessThanOrEqual(1);
+        }
         for (const button of await root.getByRole("button").all()) {
           const size = await button.boundingBox();
           expect(size.width).toBeGreaterThanOrEqual(44);

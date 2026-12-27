@@ -130,8 +130,8 @@ $tabletBreakpoint: 1023px;
   --card-hover-shadow: 0 6px 16px rgba(15, 23, 32, 0.07), 0 1px 2px rgba(15, 23, 32, 0.04);
   --control-hover-bg: color-mix(in srgb, var(--month-card-bg) 93%, var(--apple-system-blue));
   --control-selected-bg: color-mix(in srgb, var(--month-card-bg) 88%, var(--apple-system-blue));
-  --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-heading: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: system-ui, sans-serif;
+  --font-heading: system-ui, sans-serif;
   --text-xxl: 64px;
   --text-xl: 48px;
   --text-lg: 28px;
@@ -141,33 +141,26 @@ $tabletBreakpoint: 1023px;
   --heading-page-size: 42px;
   --heading-page-line-height: 1.12;
   --heading-page-tracking: -0.028em;
-  --heading-page-weight: 700;
   --heading-section-size: 28px;
   --heading-section-line-height: 1.15;
   --heading-section-tracking: -0.02em;
-  --heading-section-weight: 600;
   // One size per heading level: page title, section, subsection, card title.
   --heading-year-size: var(--heading-page-size);
   --heading-year-line-height: var(--heading-page-line-height);
   --heading-year-tracking: var(--heading-page-tracking);
-  --heading-year-weight: var(--heading-page-weight);
   --heading-category-size: var(--heading-section-size);
   --heading-category-line-height: var(--heading-section-line-height);
   --heading-category-tracking: var(--heading-section-tracking);
-  --heading-category-weight: var(--heading-section-weight);
   --heading-category-icon-size: 28px;
   --heading-subsection-size: 22px;
   --heading-subsection-line-height: 1.2;
   --heading-subsection-tracking: -0.02em;
-  --heading-subsection-weight: 600;
   --heading-modal-size: var(--heading-section-size);
   --heading-modal-line-height: var(--heading-section-line-height);
   --heading-modal-tracking: var(--heading-section-tracking);
-  --heading-modal-weight: var(--heading-section-weight);
   --heading-card-size: 18px;
   --heading-card-line-height: 1.3;
   --heading-card-tracking: -0.015em;
-  --heading-card-weight: 600;
 }
 
 @media (max-width: $mobileBreakpoint) {
@@ -312,7 +305,6 @@ html {
   border-radius: var(--border-radius-button);
   background: var(--month-card-bg);
   color: var(--text-primary);
-  font-weight: 600;
   text-decoration: none;
 }
 
@@ -323,6 +315,19 @@ html {
   outline-offset: 2px;
 }
 
+// Browsers make headings, table headers and <strong> bold; here all text inherits its weight.
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+th,
+strong,
+b {
+  font-weight: inherit;
+}
+
 h1,
 h2,
 h3,
@@ -330,7 +335,6 @@ h4 {
   margin: 0;
   padding: 0;
   color: inherit;
-  font-weight: var(--heading-section-weight);
   line-height: var(--heading-section-line-height);
   font-family: var(--font-heading);
   letter-spacing: var(--heading-section-tracking);
@@ -433,7 +437,6 @@ body::before {
   justify-self: start;
   min-width: 0;
   margin: 0;
-  font-weight: 600;
   font-size: 1rem;
   line-height: 0;
   letter-spacing: normal;
@@ -506,7 +509,6 @@ body::before {
 .navbar-link,
 .navbar-dropdown-link {
   color: var(--navbar-link-color);
-  font-weight: 500;
   text-decoration: none;
 
   &:hover {
@@ -816,7 +818,6 @@ body::before {
   border-radius: 9999px;
   background-color: var(--apple-system-blue);
   color: white;
-  font-weight: 600;
   font-size: 11px;
   line-height: 1;
 
@@ -1029,7 +1030,6 @@ body::before {
   border-bottom: 1px solid var(--border);
 
   h2 {
-    font-weight: 600;
     font-size: var(--text-base);
     letter-spacing: var(--header-letter-spacing);
   }
@@ -1062,7 +1062,6 @@ body::before {
 
   h3 {
     color: var(--text-secondary);
-    font-weight: 500;
     font-size: var(--text-xs);
     font-family: var(--font-body);
   }
@@ -1203,7 +1202,6 @@ body::before {
 .filter-empty-state-title {
   margin: 0;
   color: var(--text-primary);
-  font-weight: var(--heading-subsection-weight);
   font-size: var(--heading-subsection-size);
   line-height: var(--heading-subsection-line-height);
   font-family: var(--font-heading);
@@ -1327,7 +1325,6 @@ body::before {
 
 .year-label-text {
   color: var(--text-primary);
-  font-weight: var(--heading-year-weight);
   font-size: var(--heading-year-size);
   line-height: var(--heading-year-line-height);
   font-family: var(--font-heading);
@@ -1376,7 +1373,6 @@ body::before {
 }
 
 .month-label {
-  font-weight: var(--heading-subsection-weight);
   font-size: var(--heading-subsection-size);
   line-height: var(--heading-subsection-line-height);
   font-family: var(--font-heading);
@@ -1472,7 +1468,6 @@ body::before {
 
 .buy-guide-price {
   color: var(--text-secondary);
-  font-weight: 400;
   font-size: 13px;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -1695,7 +1690,6 @@ body::before {
   padding: 4px 8px;
   gap: 6px;
   border-radius: 999px;
-  font-weight: 400;
   font-size: var(--text-xs);
   &.released-product {
     background-color: var(--released-product-bg);
@@ -1738,7 +1732,6 @@ body::before {
   padding: 4px 8px;
   gap: 6px;
   border-radius: 999px;
-  font-weight: 500;
   font-size: var(--text-xs);
   line-height: 1.3;
   white-space: nowrap;
@@ -1771,7 +1764,6 @@ body::before {
 .product-name {
   max-width: 100%;
   margin: 0;
-  font-weight: var(--heading-modal-weight);
   font-size: var(--heading-modal-size);
   line-height: var(--heading-modal-line-height);
   font-family: var(--font-heading);
@@ -1836,7 +1828,6 @@ body::before {
 
 .product-hero-price {
   color: var(--text-primary);
-  font-weight: 600;
   font-size: var(--text-xs);
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -1880,7 +1871,6 @@ body::before {
   border-radius: 999px;
   background: transparent;
   color: var(--text-primary);
-  font-weight: 500;
   font-size: var(--text-xs);
   line-height: 1;
   font-family: var(--font-body);
@@ -2021,7 +2011,6 @@ body::before {
 
 .product-header {
   margin: 0;
-  font-weight: var(--heading-subsection-weight);
   font-size: var(--heading-subsection-size);
   line-height: var(--heading-subsection-line-height);
   letter-spacing: var(--heading-subsection-tracking);
@@ -2059,7 +2048,6 @@ body::before {
 
 .release-cycle-verdict {
   margin: 0;
-  font-weight: var(--heading-subsection-weight);
   font-size: var(--heading-subsection-size);
   line-height: var(--heading-subsection-line-height);
   letter-spacing: var(--heading-subsection-tracking);
@@ -2125,7 +2113,6 @@ body::before {
 
 .release-cycle-metric-value {
   margin: 0;
-  font-weight: 600;
   font-size: var(--text-sm);
 }
 
@@ -2156,7 +2143,6 @@ body::before {
     gap: 2px;
     min-height: 36px;
     color: var(--link);
-    font-weight: 600;
     font-size: var(--text-base);
     text-decoration: none;
   }
@@ -2310,7 +2296,6 @@ body::before {
 
 .release-timeline-date {
   color: var(--text-primary);
-  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -2322,7 +2307,6 @@ body::before {
   border-radius: 9999px;
   background-color: var(--month-card-bg);
   color: var(--text-primary);
-  font-weight: 600;
 }
 
 .release-timeline-label.is-staggered {
@@ -2639,7 +2623,6 @@ body::before {
 }
 
 .buy-guide-intro h2 {
-  font-weight: var(--heading-page-weight);
   font-size: var(--heading-page-size);
   line-height: var(--heading-page-line-height);
   letter-spacing: var(--heading-page-tracking);
@@ -2710,7 +2693,6 @@ body::before {
   align-items: center;
   min-width: 0;
   gap: 10px;
-  font-weight: var(--heading-category-weight);
   font-size: var(--heading-category-size);
   line-height: var(--heading-category-line-height);
   font-family: var(--font-heading);
@@ -2856,7 +2838,6 @@ body::before {
   max-width: 100%;
   margin: 0;
   color: var(--text-primary);
-  font-weight: 600;
   font-size: var(--text-base);
   text-align: left;
   white-space: normal;
@@ -2919,7 +2900,6 @@ body::before {
 .product-sources li {
   margin: 12px 0 0;
   color: var(--text-primary);
-  font-weight: 400;
   font-size: var(--text-sm);
   list-style: none;
 }
@@ -2932,7 +2912,6 @@ body::before {
 
 .whats-new h3 {
   margin: 0;
-  font-weight: var(--heading-subsection-weight);
   font-size: var(--heading-subsection-size);
   line-height: var(--heading-subsection-line-height);
   letter-spacing: var(--heading-subsection-tracking);
@@ -2974,7 +2953,6 @@ body::before {
 .whats-new-copy {
   min-width: 0;
   color: var(--text-primary);
-  font-weight: 400;
   font-size: var(--text-sm);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -3001,13 +2979,11 @@ body::before {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
-  font-weight: 600;
   font-size: var(--text-sm);
 }
 
 .product-sources-count {
   color: var(--text-secondary);
-  font-weight: 400;
   font-size: var(--text-xs);
 }
 
@@ -3083,7 +3059,6 @@ body::before {
 .source-link {
   display: inline;
   color: var(--link);
-  font-weight: 400;
   font-size: var(--text-sm);
   text-decoration: none;
 
@@ -3153,29 +3128,18 @@ td {
 
 .footer-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "brand back"
-    "groups groups";
-  column-gap: 16px;
-  row-gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(240px, max-content) minmax(0, 1fr) auto;
-    grid-template-areas: "brand groups back";
-    column-gap: 40px;
-    row-gap: 0;
-  }
-
-  @media (min-width: 1100px) {
-    column-gap: 56px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 40px;
   }
 }
 
 .footer-brand {
   display: flex;
-  grid-area: brand;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
@@ -3184,6 +3148,11 @@ td {
 
   @media (min-width: 1024px) {
     max-width: 28rem;
+  }
+
+  // Room for all six social links on one line.
+  @media (min-width: 1200px) {
+    max-width: 36rem;
   }
 }
 
@@ -3234,66 +3203,77 @@ td {
   }
 }
 
-.footer-back-to-top {
-  display: inline-flex;
-  grid-area: back;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  justify-self: end;
-  min-height: 40px;
-  padding: 8px 12px;
-  gap: 6px;
-  border: 1px solid var(--navbar-icon-border);
-  border-radius: var(--border-radius-navbar);
-  background-color: var(--navbar-icon-bg);
-  color: var(--text-primary);
-  font-weight: 500;
-  font-size: var(--text-xs);
-  white-space: nowrap;
-  transition:
-    background-color var(--transition-time) ease,
-    border-color var(--transition-time) ease;
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  // The tap area is wider than the icon, so the first icon still lines up with the text above.
+  margin-left: -12px;
+  padding: 0;
+  list-style: none;
 
-  @media (min-width: ($mobileBreakpoint + 1px)) {
-    min-height: 44px;
-    padding: 8px 14px;
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--border-radius);
+    color: var(--link);
+
+    // The narrowest phones: slimmer tap areas keep all six on one line.
+    @media (max-width: 359px) {
+      width: 40px;
+    }
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background-color: var(--navbar-icon-bg-hover);
-    }
+  a:hover {
+    background: color-mix(in srgb, var(--link) 12%, transparent);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: currentColor;
   }
 }
 
-.footer-back-to-top-icon {
-  width: 16px;
-  height: 16px;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+
+  .theme-switch {
+    flex: 1 1 172px;
+    min-width: 172px;
+    max-width: 222px;
+    margin-bottom: 0;
+  }
 }
 
 .footer-link-groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
-  row-gap: 20px;
-  grid-area: groups;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  padding-top: 18px;
+  gap: 20px 12px;
   align-items: start;
+  border-top: 1px solid var(--border);
 
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(2, minmax(7.5rem, max-content));
-    column-gap: 48px;
-    justify-self: center;
+  // The narrowest phones have room for two columns.
+  @media (max-width: 359px) {
+    grid-template-columns: repeat(2, auto);
   }
 
-  @media (min-width: 1100px) {
-    column-gap: 56px;
+  @media (min-width: 1024px) {
+    column-gap: 72px;
+    padding-top: 0;
+    border-top: 0;
   }
 }
 
@@ -3308,7 +3288,6 @@ td {
 .footer-nav-heading {
   margin: 0 0 1px;
   color: var(--text-secondary);
-  font-weight: 600;
   font-size: 12px;
   line-height: 1.3;
   letter-spacing: 0.01em;
@@ -3321,7 +3300,6 @@ td {
   min-height: 24px;
   gap: 6px;
   color: var(--text-primary);
-  font-weight: 500;
   font-size: var(--text-xs);
   line-height: 1.35;
   text-decoration: none;
@@ -3341,16 +3319,19 @@ td {
 .footer-legal {
   display: flex;
   flex-direction: column;
-  padding-top: 18px;
-  gap: 8px;
-  border-top: 1px solid var(--border);
+  gap: 6px;
 }
 
 .footer-disclaimer,
 .footer-credit {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--text-xs);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.footer-nowrap {
+  white-space: nowrap;
 }
 
 .footer-credit a {
@@ -3465,7 +3446,6 @@ td {
   border-radius: 10px;
   background: var(--month-card-bg);
   color: var(--text-primary);
-  font-weight: 600;
   font-size: var(--text-xs);
   text-decoration: none;
   white-space: nowrap;
@@ -3476,6 +3456,8 @@ td {
 }
 
 .generation-nav-arrow {
+  // Without this the icon sits on the text baseline, above the middle of the words.
+  display: inline-flex;
   flex: 0 0 auto;
 }
 
@@ -3611,14 +3593,12 @@ td {
 .not-found-kicker {
   margin: 0 0 8px;
   color: var(--text-secondary);
-  font-weight: 600;
   font-size: var(--text-sm);
   letter-spacing: 0.08em;
 }
 
 .not-found-card h2 {
   margin: 0 0 12px;
-  font-weight: var(--heading-page-weight);
   font-size: var(--heading-page-size);
   line-height: var(--heading-page-line-height);
   letter-spacing: var(--heading-page-tracking);
@@ -3648,7 +3628,6 @@ td {
   border-radius: var(--border-radius-navbar);
   background-color: var(--apple-system-blue);
   color: #fff;
-  font-weight: 600;
   text-decoration: none;
 }
 
@@ -3689,7 +3668,6 @@ td {
 .related-products h2,
 .related-products h3 {
   margin: 0 0 12px;
-  font-weight: var(--heading-subsection-weight);
   font-size: var(--heading-subsection-size);
   line-height: var(--heading-subsection-line-height);
   letter-spacing: var(--heading-subsection-tracking);
@@ -3713,7 +3691,6 @@ td {
 .product-dates-table th {
   width: 38%;
   color: var(--text-secondary);
-  font-weight: 500;
 }
 
 .product-facts-table td,
@@ -3780,7 +3757,6 @@ td {
 
 .related-product-name {
   color: var(--text-primary);
-  font-weight: 600;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
@@ -3848,7 +3824,6 @@ td {
 .explore-section h3,
 .explore-page .explore-section-heading h3 {
   margin: 0;
-  font-weight: var(--heading-section-weight);
   font-size: var(--heading-section-size);
   line-height: var(--heading-section-line-height);
   letter-spacing: var(--heading-section-tracking);
@@ -3945,7 +3920,6 @@ td {
 
 .explore-category-label {
   color: var(--text-primary);
-  font-weight: 600;
   font-size: var(--text-sm);
 }
 
@@ -3976,7 +3950,6 @@ td {
   min-width: 0;
   margin: 0;
   gap: 10px;
-  font-weight: var(--heading-category-weight);
   font-size: var(--heading-category-size);
   line-height: var(--heading-category-line-height);
   letter-spacing: var(--heading-category-tracking);
@@ -4069,7 +4042,6 @@ td {
 
 .explore-product-name {
   color: var(--text-primary);
-  font-weight: 600;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
@@ -4197,7 +4169,6 @@ td {
 
 .explore-quick-link-title {
   color: var(--text-primary);
-  font-weight: var(--heading-card-weight);
   font-size: var(--heading-card-size);
   line-height: var(--heading-card-line-height);
   letter-spacing: var(--heading-card-tracking);
@@ -4257,7 +4228,6 @@ td {
   border-radius: 999px;
   background: var(--month-card-bg);
   color: var(--text-primary);
-  font-weight: 500;
   font-size: var(--text-xs);
   cursor: pointer;
 }
@@ -4278,7 +4248,6 @@ td {
   border-radius: 999px;
   background: var(--month-card-bg);
   color: var(--text-primary);
-  font-weight: 500;
   font-size: var(--text-xs);
   cursor: pointer;
 }
@@ -4347,15 +4316,25 @@ td {
 }
 
 .compare-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
-  font-weight: var(--heading-subsection-weight);
   font-size: var(--heading-subsection-size);
   line-height: var(--heading-subsection-line-height);
   font-family: var(--font-heading);
   letter-spacing: var(--heading-subsection-tracking);
+
+  svg {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    color: var(--text-secondary);
+    stroke-width: 1.75;
+  }
 }
 
 .compare-slot {
@@ -4517,7 +4496,6 @@ td {
 .compare-header-title {
   max-width: 100%;
   color: var(--text-primary);
-  font-weight: var(--heading-card-weight);
   font-size: var(--heading-card-size);
   line-height: var(--heading-card-line-height);
   font-family: var(--font-heading);
@@ -4529,7 +4507,6 @@ td {
 .compare-header-price {
   margin: 0;
   color: var(--text-primary);
-  font-weight: 400;
   font-size: var(--text-sm);
 }
 
@@ -4574,6 +4551,8 @@ td {
 .compare-source-list .external-text-link {
   display: inline-block;
   min-height: 24px;
+  // Keeps the bullet beside the first line when the link wraps.
+  vertical-align: top;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4728,7 +4707,6 @@ td {
 .deals-filter-panel legend {
   margin-bottom: 8px;
   color: var(--text-primary);
-  font-weight: 600;
   font-size: var(--text-sm);
 }
 
@@ -4844,7 +4822,6 @@ td {
   min-height: var(--heading-card-line-height);
   margin: 0;
   color: var(--text-primary);
-  font-weight: 700;
   font-size: var(--heading-card-size);
   line-height: var(--heading-card-line-height);
   letter-spacing: var(--heading-card-tracking);
@@ -4885,7 +4862,6 @@ td {
 }
 
 .deals-current-amount {
-  font-weight: 700;
   font-size: 24px;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -4912,7 +4888,6 @@ td {
   margin-left: 0.25rem;
   background-color: #b42318;
   color: #ffffff;
-  font-weight: 600;
 }
 
 .deals-condition-pill {
@@ -4990,7 +4965,6 @@ td {
   border-radius: 999px;
   background: var(--apple-system-blue);
   color: #ffffff;
-  font-weight: 600;
   font-size: var(--text-xs);
   line-height: 1.3;
   text-align: center;
@@ -5107,7 +5081,6 @@ a:focus-visible .external-link-icon {
   min-height: 32px;
   gap: 6px;
   color: var(--link);
-  font-weight: 500;
   font-size: var(--text-sm);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -5123,7 +5096,7 @@ a:focus-visible .external-link-icon {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 16px;
   font-size: var(--text-xs);
 
@@ -5157,7 +5130,6 @@ a:focus-visible .external-link-icon {
   display: inline-block;
   line-height: 23px;
   font-size: 1rem;
-  font-weight: 600;
 }
 
 .privacy-page {
@@ -5169,7 +5141,6 @@ a:focus-visible .external-link-icon {
 }
 
 .privacy-page h2 {
-  font-weight: var(--heading-page-weight);
   font-size: var(--heading-page-size);
   line-height: var(--heading-page-line-height);
   letter-spacing: var(--heading-page-tracking);
@@ -5237,7 +5208,6 @@ a:focus-visible .external-link-icon {
 .home-kicker {
   color: var(--link);
   font-size: var(--text-xs);
-  font-weight: 600;
 }
 
 // On wide screens the joke sits either side of the heading, staggered like a chat: the first text higher on
@@ -5398,7 +5368,6 @@ a:focus-visible .external-link-icon {
   background: #0066d6; // fixed, so white text keeps its contrast in dark mode
   color: #fff;
   font-size: var(--text-sm);
-  font-weight: 600;
   text-decoration: none;
 
   &.is-secondary {
@@ -5453,7 +5422,6 @@ a:focus-visible .external-link-icon {
     background: var(--month-card-bg);
     color: var(--text-primary);
     font-size: var(--text-xs);
-    font-weight: 600;
     text-align: center;
     text-decoration: none;
 
@@ -5499,8 +5467,11 @@ a:focus-visible .external-link-icon {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
   gap: 8px 16px;
+
+  @media (max-width: $mobileBreakpoint) {
+    column-gap: 10px;
+  }
 
   h2 {
     font-size: var(--heading-section-size);
@@ -5511,7 +5482,30 @@ a:focus-visible .external-link-icon {
 .home-section-link,
 .home-intro a {
   color: var(--link);
-  font-weight: 600;
+}
+
+// Inside a sentence, colour alone does not mark a link.
+.home-intro a {
+  text-decoration: underline;
+}
+
+.home-section-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  gap: 4px;
+
+  // On a phone it sits at the right edge, small enough to share the heading's line.
+  @media (max-width: $mobileBreakpoint) {
+    margin-left: auto;
+    font-size: var(--text-xs);
+  }
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .home-intro {
@@ -5520,21 +5514,17 @@ a:focus-visible .external-link-icon {
   line-height: 1.5;
 }
 
-.home-section-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  // Phones: the link sits on the left and the arrows on the right.
-  @media (max-width: $mobileBreakpoint) {
-    flex-basis: 100%;
-  }
-}
-
+// The arrows stay at the far end of the row, level with the heading.
 .home-scroll-buttons {
   display: flex;
+  align-self: center;
+  margin-left: auto;
   gap: 8px;
+
+  // Phones swipe the row, so the buttons would only take up space.
+  @media (max-width: $mobileBreakpoint) {
+    display: none;
+  }
 }
 
 .home-scroll-button {
@@ -5661,7 +5651,6 @@ a:focus-visible .external-link-icon {
 
 .home-tile-name {
   font-size: var(--text-sm);
-  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -5676,7 +5665,6 @@ a:focus-visible .external-link-icon {
     min-height: 32px;
     color: var(--link);
     font-size: var(--text-sm);
-    font-weight: 600;
     line-height: 32px;
     cursor: pointer;
 
@@ -5765,11 +5753,6 @@ a:focus-visible .external-link-icon {
 
   h2 {
     margin: 0;
-  }
-
-  .home-section-actions {
-    justify-content: flex-end;
-    margin-left: auto;
   }
 
   .home-row {
@@ -5912,7 +5895,7 @@ a:focus-visible .external-link-icon {
   }
 }
 
-// Auto / Light / Dark switch in the footer. Border matches the Back to top button.
+// Auto / Light / Dark switch in the footer. Border matches the navbar buttons.
 .theme-switch {
   --segment-inset: 2px;
   box-sizing: border-box;
@@ -6029,7 +6012,6 @@ img.is-loading {
   }
 
   h2 {
-    font-weight: var(--heading-page-weight);
     font-size: var(--heading-page-size);
     line-height: var(--heading-page-line-height);
     letter-spacing: var(--heading-page-tracking);
@@ -6150,7 +6132,6 @@ img.is-loading {
   background: color-mix(in srgb, var(--tone) 8%, transparent);
   color: var(--tone);
   font-size: var(--text-sm);
-  font-weight: 600;
 }
 
 .news-banner {
@@ -6226,7 +6207,6 @@ img.is-loading {
 
   > p {
     font-size: var(--text-sm);
-    font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -6238,16 +6218,19 @@ img.is-loading {
   grid-auto-flow: column;
   gap: 10px;
 
+  // Each answer reads as one line: icon, number, then what it means.
   button {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 14px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 14px;
     border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--border));
     border-radius: var(--border-radius);
     background: color-mix(in srgb, var(--tone) 7%, var(--month-card-bg));
     color: var(--text-primary);
     font: inherit;
+    line-height: 1.3;
     cursor: pointer;
   }
 
@@ -6257,27 +6240,37 @@ img.is-loading {
   }
 
   svg {
-    width: 22px;
-    height: 22px;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
     color: var(--tone);
   }
 
   strong {
     color: var(--tone);
-    font-size: 28px;
-    line-height: 1.1;
+    font-size: 1.375rem;
   }
 
-  span {
-    font-size: var(--text-sm);
-    font-weight: 600;
+  /* Four or more (months) go two to a row, so the words fit on one line. */
+  &:has(button:nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Four or more (months) go two to a row on a phone, so the words fit. */
+  /* On a phone the answers are a short list, one under the other. */
   @media (max-width: $mobileBreakpoint) {
+    grid-auto-flow: row;
+    gap: 8px;
+
+    &,
     &:has(button:nth-child(4)) {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    button {
+      justify-content: flex-start;
+      min-height: 44px;
+      padding: 10px 14px;
     }
   }
 }
@@ -6328,9 +6321,6 @@ img.is-loading {
     transform: translateY(-50%);
   }
 
-  .news-tile-name {
-    font-weight: 600;
-  }
 
   .news-tile-price,
   .news-tile-note {
@@ -6576,6 +6566,11 @@ img.is-loading {
   h3 {
     margin: 0;
   }
+
+  // The summary sits back from the headline.
+  h3 + p {
+    color: var(--text-secondary);
+  }
 }
 
 .news-page.news-article {
@@ -6610,7 +6605,6 @@ img.is-loading {
   gap: 6px;
   color: var(--tone);
   font-size: var(--text-sm);
-  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -6677,7 +6671,6 @@ img.is-loading {
     a {
       color: var(--text-primary);
       font-size: var(--text-sm);
-      font-weight: 600;
       line-height: 1.4;
 
       // The whole row opens the story.

@@ -55,12 +55,7 @@ export function HowWeDecide() {
 
       <h3>Who is behind it</h3>
       <p>
-        Apple Blueprints was created by{" "}
-        <a className="external-text-link" href="https://www.fatheennizam.com/" target="_blank" rel="noopener noreferrer">
-          Fatheen Nizam
-          <span className="visually-hidden"> (opens in a new tab)</span>
-        </a>
-        . It is independent and not affiliated with or endorsed by Apple.
+        Apple Blueprints is an independent site. It is not affiliated with or endorsed by Apple.
       </p>
       <p>
         Spotted a mistake? Email{" "}

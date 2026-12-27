@@ -28,7 +28,8 @@ async function scrollFooterIntoView(page) {
   return footer;
 }
 
-const CATALOG_LINK_ORDER = MENU_ORDER;
+const SHOP_LINKS = ["Buyer's Guide", "Compare", "Deals"];
+const BROWSE_LINKS = MENU_ORDER.filter((title) => !SHOP_LINKS.includes(title));
 
 async function expectFooterContent(page, footer, colorScheme) {
   await expect(page.locator("footer#footer")).toHaveCount(1);
@@ -43,68 +44,66 @@ async function expectFooterContent(page, footer, colorScheme) {
   const currentSrc = await logo.evaluate((image) => image.currentSrc);
   expect(currentSrc).toContain(colorScheme === "dark" ? "logo-dark" : "logo-light");
 
-  await expect(brand.getByText("Tracking rumored, announced, and released Apple hardware.")).toBeVisible();
+  await expect(brand.getByText("Know when to buy your next Apple product.")).toBeVisible();
   await expect(
     footer.getByText(
       "Apple Blueprints is an independent project not affiliated with Apple Inc. Apple and product names are trademarks of Apple Inc.",
     ),
   ).toBeVisible();
-  await expect(footer.getByRole("link", { name: "Fatheen Nizam" })).toHaveAttribute(
-    "href",
-    "https://www.fatheennizam.com/",
-  );
-  await expect(footer.getByRole("button", { name: "Back to top" })).toBeVisible();
+  await expect(footer.locator(".footer-credit")).toContainText("Apple Blueprints.");
+  await expect(footer.locator(".footer-credit")).not.toContainText("Created by");
+  await expect(footer.getByRole("button", { name: "Back to top" })).toHaveCount(0);
 
-  await expect(footer.getByRole("navigation", { name: "Footer", exact: true })).toHaveCount(0);
-  const catalogNav = footer.getByRole("navigation", { name: "Catalog", exact: true });
-  await expect(catalogNav.locator(".footer-nav-heading")).toHaveText("Pages");
-  await expect(catalogNav.getByRole("link")).toHaveText(CATALOG_LINK_ORDER);
+  const social = brand.getByRole("list", { name: "Follow Apple Blueprints" }).getByRole("link");
+  await expect(social).toHaveCount(6);
+  for (const link of await social.all()) {
+    await expect(link).toHaveAttribute("href", /^https:\/\//);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
 
-  const extraNav = footer.getByRole("navigation", { name: "Footer links", exact: true });
-  await expect(extraNav).toHaveCount(1);
-  await expect(extraNav.locator(".footer-nav-heading")).toHaveText("Connect");
-  await expect(extraNav.getByRole("link", { name: "Suggest edit" })).toBeVisible();
-  await expect(extraNav.getByRole("link", { name: "Suggest edit" }).locator(".external-link-icon")).toHaveCount(0);
-  await expect(extraNav.getByRole("link", { name: /Follow/ })).toBeVisible();
-  await expect(extraNav.getByRole("link", { name: /Donate/ })).toBeVisible();
-  await expect(extraNav.getByRole("link", { name: /Follow/ })).toHaveAttribute("target", "_blank");
-  await expect(extraNav.getByRole("link", { name: /Follow/ })).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(extraNav.getByRole("link", { name: /Donate/ })).toHaveAttribute("target", "_blank");
-  await expect(extraNav.getByRole("link", { name: /Donate/ })).toHaveAttribute("rel", "noopener noreferrer");
+  const nav = (name) => footer.getByRole("navigation", { name, exact: true });
+  await expect(nav("Shop").getByRole("link")).toHaveText(SHOP_LINKS);
+  await expect(nav("Browse").getByRole("link")).toHaveText(BROWSE_LINKS);
+  const about = nav("About");
+  await expect(about.getByRole("link")).toHaveText([/How we decide/, /Suggest edit/, /Donate/, /Privacy Policy/]);
+  await expect(about.getByRole("link", { name: "Suggest edit" }).locator(".external-link-icon")).toHaveCount(0);
+  await expect(about.getByRole("link", { name: /Donate/ })).toHaveAttribute("target", "_blank");
+  await expect(about.getByRole("link", { name: /Donate/ })).toHaveAttribute("rel", "noopener noreferrer");
 }
 
 async function expectFooterLayout(footer, viewport) {
   const logoBox = await footer.locator(".footer-logo").boundingBox();
   const taglineBox = await footer.locator(".footer-tagline").boundingBox();
-  const backBox = await footer.getByRole("button", { name: "Back to top" }).boundingBox();
-  const catalogBox = await footer.getByRole("navigation", { name: "Catalog", exact: true }).boundingBox();
-  const extraBox = await footer.getByRole("navigation", { name: "Footer links", exact: true }).boundingBox();
-  const groups = footer.locator(".footer-link-groups");
+  const socialBox = await footer.locator(".footer-social").boundingBox();
+  const groupsBox = await footer.locator(".footer-link-groups").boundingBox();
+  const themeBox = await footer.locator(".theme-switch").boundingBox();
 
   expect(taglineBox.y).toBeGreaterThanOrEqual(logoBox.y + logoBox.height - 2);
   expect(Math.abs(taglineBox.x - logoBox.x)).toBeLessThanOrEqual(2);
-  expect(backBox.x).toBeGreaterThan(logoBox.x + logoBox.width);
-  expect(Math.abs(backBox.y - logoBox.y)).toBeLessThanOrEqual(12);
+  expect(socialBox.y).toBeGreaterThanOrEqual(taglineBox.y + taglineBox.height - 2);
 
-  const columns = await groups.evaluate(
-    (element) => getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length,
-  );
-  expect(columns).toBe(2);
-  expect(extraBox.x).toBeGreaterThan(catalogBox.x + catalogBox.width - 4);
-  expect(Math.abs(catalogBox.y - extraBox.y)).toBeLessThanOrEqual(2);
+  // Three columns of links, level with each other.
+  const boxes = [];
+  for (const name of ["Shop", "Browse", "About"]) {
+    boxes.push(await footer.getByRole("navigation", { name, exact: true }).boundingBox());
+  }
+  for (let index = 1; index < boxes.length; index += 1) {
+    expect(boxes[index].x).toBeGreaterThanOrEqual(boxes[index - 1].x + boxes[index - 1].width);
+    expect(Math.abs(boxes[index].y - boxes[0].y)).toBeLessThanOrEqual(2);
+  }
 
-  const catalogLinks = footer.getByRole("navigation", { name: "Catalog", exact: true }).getByRole("link");
-  const firstLink = await catalogLinks.nth(0).boundingBox();
-  const secondLink = await catalogLinks.nth(1).boundingBox();
+  const shopLinks = footer.getByRole("navigation", { name: "Shop", exact: true }).getByRole("link");
+  const firstLink = await shopLinks.nth(0).boundingBox();
+  const secondLink = await shopLinks.nth(1).boundingBox();
   const linkGap = secondLink.y - (firstLink.y + firstLink.height);
   expect(linkGap).toBeGreaterThanOrEqual(8);
   expect(linkGap).toBeLessThanOrEqual(14);
 
   if (viewport.name === "desktop") {
-    expect(catalogBox.x).toBeGreaterThan(logoBox.x + logoBox.width);
-    expect(backBox.x).toBeGreaterThan(extraBox.x + extraBox.width - 4);
+    expect(groupsBox.x).toBeGreaterThan(logoBox.x + logoBox.width);
   } else {
-    expect(catalogBox.y).toBeGreaterThan(taglineBox.y + taglineBox.height - 2);
+    expect(groupsBox.y).toBeGreaterThan(socialBox.y + socialBox.height - 2);
   }
 }
 
@@ -144,14 +143,3 @@ for (const viewport of viewports) {
     });
   }
 }
-
-test("back to top returns to the start of the page", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/timeline");
-  await page.locator("#navbar").waitFor();
-  await scrollFooterIntoView(page);
-  await page.getByRole("button", { name: "Back to top" }).click();
-  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2);
-  await expect(page.locator("#site-title")).toBeFocused();
-});

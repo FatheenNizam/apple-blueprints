@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { BUYERS_GUIDE_PATH, DEALS_PATH, EXPLORE_PATH, TIMELINE_PATH, getProductDetailPath } from "./catalogView";
 import { DealCard } from "./Deals";
@@ -160,16 +160,13 @@ function SectionHeading({ id, title, to, linkLabel, children }) {
   return (
     <div className="home-section-heading">
       <h2 id={id}>{title}</h2>
-      {(to || children) && (
-        <div className="home-section-actions">
-          {to && (
-            <Link className="home-section-link" to={to}>
-              {linkLabel}
-            </Link>
-          )}
-          {children}
-        </div>
+      {to && (
+        <Link className="home-section-link" to={to}>
+          {linkLabel}
+          <ArrowRight aria-hidden="true" />
+        </Link>
       )}
+      {children}
     </div>
   );
 }

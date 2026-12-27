@@ -15,7 +15,7 @@ export function Privacy() {
   return (
     <div className="section privacy-page">
       <h2>Privacy Policy</h2>
-      <p>Last updated December 23, 2026.</p>
+      <p>Last updated December 27, 2026.</p>
       <p>
         Apple Blueprints has no accounts and no sign-up forms, and does not ask for your name or payment details. This
         page explains what is collected when you visit.
@@ -40,9 +40,8 @@ export function Privacy() {
 
       <h3>Services that run the site</h3>
       <p>
-        The site is hosted by Netlify, and Google Fonts for
-        type. These services receive technical details, such as your IP address and browser type, when your
-        browser loads files from them. Stores and other websites we link to have their own privacy policies.
+        The site is hosted by Netlify, which receives technical details, such as your IP address and browser type,
+        when your browser loads files from it. Stores and other websites we link to have their own privacy policies.
       </p>
 
       <h3>Children</h3>
