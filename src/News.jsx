@@ -335,7 +335,9 @@ function Article({ article }) {
         <h2>{article.title}</h2>
         <p className="news-standfirst">{article.summary}</p>
         <p className="news-byline">
-          By <strong>Apple Blueprints</strong>
+          <span>
+            By <strong>Apple Blueprints</strong>
+          </span>
           <span aria-hidden="true">·</span>
           <time dateTime={article.date}>{formatCatalogDate(article.date)}</time>
         </p>
