@@ -4,7 +4,7 @@ import { ProductLineIcon } from "./ProductLineIcon";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { ActiveFilterStrip, FilterEmptyState, SearchFilterToolbar } from "./ProductFilters";
 import { ReleaseTimeline } from "./ReleaseTimeline";
-import { getProductReleaseCycle, shouldShowBuyGuideSubline } from "./releaseCycle";
+import { getProductReleaseCycle } from "./releaseCycle";
 import { getProductDetailPath } from "./catalogView";
 import { CatalogContext } from "./CatalogContext";
 import { getBuyGuideCardPills, getProductStatusBadge } from "./productModal";
@@ -105,7 +105,6 @@ function BuyGuideRow({ cycle }) {
     getProductReleaseCycle(featuredProduct, catalogProducts),
   );
   const availabilityPills = getBuyGuideCardPills(availabilityBadge);
-  const showSubline = shouldShowBuyGuideSubline(featured.name, cycle.productLine);
   const priceLabel = featured.priceLabel || "";
 
   return (
@@ -115,11 +114,10 @@ function BuyGuideRow({ cycle }) {
           <BuyGuideThumbnail src={featured.imageUrl} />
           <div className="buy-guide-row-copy">
             <p className="buy-guide-model">{featured.name.replace(/-/g, "\u2011")}</p>
-            {showSubline && <p className="buy-guide-subline">{cycle.productLine}</p>}
+            {priceLabel && <span className="buy-guide-price">{priceLabel}</span>}
           </div>
         </div>
         <div className="buy-guide-guidance">
-          {priceLabel && <span className="buy-guide-price">{priceLabel}</span>}
           {availabilityPills.length > 0 && (
             <ProductAvailabilityPills pills={availabilityPills} label={availabilityBadge.label} />
           )}
