@@ -4579,6 +4579,19 @@ td {
   gap: 8px;
 }
 
+.deals-updated-daily {
+  white-space: nowrap;
+}
+
+.deals-updated-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--apple-system-green);
+}
+
 .deals-updated,
 .deals-disclosure,
 .deals-loading,
@@ -4848,14 +4861,6 @@ td {
   gap: 6px;
 }
 
-.retailer-icon {
-  display: block;
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  color: currentColor;
-}
-
 .deals-card-actions {
   display: flex;
   flex-direction: column;
@@ -4895,12 +4900,13 @@ td {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 44px;
-  padding: 11px 18px;
+  min-height: 36px;
+  padding: 6px 14px;
   gap: 8px;
+  border: 1px solid var(--link);
   border-radius: 999px;
-  background: var(--apple-system-blue);
-  color: #ffffff;
+  background: transparent;
+  color: var(--link);
   font-size: var(--text-xs);
   line-height: 1.3;
   text-align: center;
@@ -4909,6 +4915,7 @@ td {
 }
 
 .deals-cta:hover {
+  background: color-mix(in srgb, var(--link) 12%, transparent);
   text-decoration: none;
 }
 
@@ -4999,10 +5006,6 @@ a:focus-visible .external-link-icon {
 }
 
 @include dark {
-  .deals-cta {
-    color: #0a1016;
-  }
-
   .deals-savings-badge {
     background-color: #c01818;
     color: #ffffff;
@@ -5708,21 +5711,37 @@ a:focus-visible .external-link-icon {
     flex: 0 0 220px;
   }
 
-  // The saving and the way out to the store share the bottom line, or stack on narrow tiles.
-  .deals-best-footer {
+  // The saving sits beside the price; the way out to the store has the bottom left corner.
+  .deals-best-price {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: auto;
+    gap: 6px 8px;
   }
 
   .deals-savings-badge {
     margin: 0;
   }
 
+  // Phones: a slightly wider tile and smaller pill, so both fit on one line.
+  @media (max-width: $mobileBreakpoint) {
+    .home-row > li:nth-child(n):nth-child(n) {
+      flex-basis: max(45%, 164px);
+    }
+
+    .deals-best-price {
+      column-gap: 6px;
+    }
+
+    .deals-savings-badge {
+      padding: 2px 6px;
+      font-size: 11px;
+    }
+  }
+
   .deals-best-link {
+    align-self: flex-start;
+    margin-top: auto;
     color: var(--link);
     font-size: var(--text-xs);
     white-space: nowrap;

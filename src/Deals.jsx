@@ -35,9 +35,10 @@ import {
 } from "./exploreCatalog";
 import { ProductRow } from "./Home";
 import { getProductImageUrl } from "./productFacts";
-import { RetailerIcon } from "./RetailerIcon";
 import { buildReleaseCycleIndex } from "./releaseCycle";
 import { getTileImage } from "./imageUrl";
+
+const DAILY_LIMIT_MS = 36 * 60 * 60 * 1000;
 
 function conditionLabel(condition) {
   return DEAL_CONDITIONS.find((item) => item.id === condition)?.label || condition;
@@ -147,6 +148,13 @@ export function Deals({ products }) {
         </div>
         {lastUpdated && (
           <p className="deals-updated">
+            {/* Only claimed while the daily check is really arriving; the site's health check uses the same limit. */}
+            {Date.now() - lastUpdated.getTime() <= DAILY_LIMIT_MS && (
+              <span className="deals-updated-daily">
+                <span className="deals-updated-dot" aria-hidden="true" />
+                Updated daily<span aria-hidden="true"> ·</span>
+              </span>
+            )}{" "}
             Last checked{" "}
             <time dateTime={snapshot.generatedAt} title={format(lastUpdated, "MMMM d, yyyy, h:mm a")}>
               {formatDistanceToNow(lastUpdated, { addSuffix: true })}
@@ -446,12 +454,12 @@ function BestDiscount({ deal, product, retailer, affiliates }) {
         {imageUrl && <img {...getTileImage(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
       </span>
       <span className="home-tile-name">{name.replace(/-/g, "\u2011")}</span>
-      <span className="home-tile-price">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
-      <span className="deals-best-footer">
+      <span className="deals-best-price">
+        <span className="home-tile-price">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
         <span className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</span>
-        <span className="deals-best-link">
-          <TextWithExternalIcon text={`View at ${getRetailerShortName(retailer)}`} />
-        </span>
+      </span>
+      <span className="deals-best-link">
+        <TextWithExternalIcon text={`View at ${getRetailerShortName(retailer)}`} />
       </span>
       <span className="visually-hidden"> (opens in a new tab)</span>
     </a>
@@ -613,7 +621,6 @@ export function DealCard({
           </div>
           <p className="deals-card-meta">
             <span className="deals-retailer">
-              <RetailerIcon retailerId={deal.retailerId} />
               <span>{retailerName}</span>
             </span>
             {showCondition ? <span className="deals-condition-pill">{conditionLabel(deal.condition)}</span> : null}
@@ -626,8 +633,8 @@ export function DealCard({
               rel={outbound.rel}
               onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
             >
-              <TextWithExternalIcon text={`View deal at ${retailerShortName}`} />
-              <span className="visually-hidden"> (opens in a new tab)</span>
+              <TextWithExternalIcon text="View deal" />
+              <span className="visually-hidden">{` at ${retailerShortName} (opens in a new tab)`}</span>
             </a>
             {fromAmazon && verified && (
               <p className="deals-price-asof">
@@ -700,7 +707,6 @@ function AmazonCard({ product, link, retailer, pathname, search }) {
           </div>
           <p className="deals-card-meta">
             <span className="deals-retailer">
-              <RetailerIcon retailerId="amazon-us" />
               <span>{retailer?.displayName || "Amazon"}</span>
             </span>
           </p>
