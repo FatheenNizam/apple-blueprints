@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
 import { CONTENT_DIR, loadContent } from "../scripts/content-store.mjs";
-import { postDue, problems, trackedUrl } from "../scripts/post-social.mjs";
+import { postDue, problems, routes, trackedUrl } from "../scripts/post-social.mjs";
 import { cardList, renderCard } from "../scripts/social-cards.mjs";
 
 const slug = "2026-12-26-buy-now-or-wait-december";
@@ -220,4 +220,16 @@ test("Instagram is not sent to Buffer when the picture is not live", async (t) =
   assert.equal(read(file)[0].status, "failed");
   assert.match(read(file)[0].note, /is not live/);
   assert.equal(sent.length, 0);
+});
+
+test("--check lists each approved post's Buffer channel and Instagram picture, without any key", () => {
+  const [facebook, instagram, x, bluesky, ...rest] = routes(
+    [post("facebook"), post("instagram"), post("x"), post("bluesky"), post("threads", { status: "failed" })],
+    { ...env, BUFFER_FACEBOOK_CHANNEL_ID: "" },
+  );
+  assert.match(facebook, /Buffer channel NOT SET \(BUFFER_FACEBOOK_CHANNEL_ID\) \| link .*utm_source=facebook/);
+  assert.match(instagram, /Buffer channel 6 \| picture https:\/\/appleblueprints\.com\/media\/social-.+\.jpg$/);
+  assert.match(x, /Buffer channel 4 \| link /);
+  assert.match(bluesky, /\| direct \| link /);
+  assert.equal(rest.length, 0);
 });

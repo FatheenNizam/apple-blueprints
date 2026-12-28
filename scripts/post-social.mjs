@@ -150,11 +150,23 @@ async function postInstagram(post, article, env, options) {
 export const NETWORKS = {
   bluesky: { limit: 300, keys: ["BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"], post: postBluesky },
   threads: { limit: 500, keys: ["THREADS_USER_ID", "THREADS_TOKEN"], post: postThreads },
-  facebook: { limit: 2000, keys: ["BUFFER_API_KEY", "BUFFER_FACEBOOK_CHANNEL_ID"], post: postFacebook },
-  instagram: { limit: 2200, keys: ["BUFFER_API_KEY", "BUFFER_INSTAGRAM_CHANNEL_ID"], post: postInstagram },
+  facebook: { limit: 2000, keys: ["BUFFER_API_KEY", "BUFFER_FACEBOOK_CHANNEL_ID"], channel: "BUFFER_FACEBOOK_CHANNEL_ID", post: postFacebook },
+  instagram: { limit: 2200, keys: ["BUFFER_API_KEY", "BUFFER_INSTAGRAM_CHANNEL_ID"], channel: "BUFFER_INSTAGRAM_CHANNEL_ID", post: postInstagram },
   // 280, less the link (X counts it as 23) and the blank line before it.
-  x: { limit: 255, keys: ["BUFFER_API_KEY", "BUFFER_X_CHANNEL_ID"], post: postX },
+  x: { limit: 255, keys: ["BUFFER_API_KEY", "BUFFER_X_CHANNEL_ID"], channel: "BUFFER_X_CHANNEL_ID", post: postX },
 };
+
+// For --check: where every approved post would go and what it would carry, due or not. Channel ids are not secret.
+export function routes(posts, env = process.env) {
+  return posts
+    .filter((post) => post.status === "approved")
+    .map((post) => {
+      const { channel } = NETWORKS[post.platform];
+      const route = channel ? `Buffer channel ${env[channel] || `NOT SET (${channel})`}` : "direct";
+      const carries = post.platform === "instagram" ? `picture ${picture(`social-${post.card}`)}` : `link ${trackedUrl(post)}`;
+      return `${post.id} | ${post.at} | ${route} | ${carries}`;
+    });
+}
 
 export function problems(posts, { contentDir = CONTENT_DIR } = {}) {
   const content = loadContent(contentDir);
@@ -260,5 +272,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [file, flag] = process.argv.slice(2);
   const report = await postDue(file, { check: flag === "--check" });
   console.log(report.length ? report.map(({ id, outcome }) => `${id} -> ${outcome}`).join("\n") : "Nothing is due.");
+  if (flag === "--check") console.log(`\nStill to send:\n${routes(JSON.parse(fs.readFileSync(file, "utf8")).posts).join("\n")}`);
   if (report.some(({ outcome }) => /^(failed|stopped)/.test(outcome))) process.exitCode = 1;
 }
