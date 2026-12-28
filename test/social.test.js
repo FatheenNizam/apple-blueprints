@@ -39,6 +39,10 @@ async function calendar(posts) {
 }
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8")).posts;
 
+// Buffer from 2027-04-14: a picture is attached by the id of an upload, a link to it is refused.
+const created = ({ assets }) =>
+  assets.every((asset) => asset.image?.id && !asset.image.url) ? { post: { id: "p1" } } : { message: "Attach the asset by id" };
+
 function network(t, { fail } = {}) {
   const sent = [];
   t.mock.method(globalThis, "fetch", async (url, options = {}) => {
@@ -47,9 +51,11 @@ function network(t, { fail } = {}) {
     if (fail && address.includes(fail)) return Response.json({ error: { message: "refused" } }, { status: 400 });
     if (address.endsWith(".jpg")) return new Response(new Uint8Array(10), { headers: { "content-type": "image/jpeg" } });
     if (address.endsWith("uploadBlob")) return Response.json({ blob: { ref: "picture" } });
+    if (address === "https://uploads.buffer.com/uploads/url") return Response.json({ id: "asset1", status: "ready" });
     if (address.startsWith("https://api.buffer.com")) {
-      const { query } = JSON.parse(options.body);
-      if (query.startsWith("mutation")) return Response.json({ data: { createPost: { post: { id: "p1" } } } });
+      const { query, variables } = JSON.parse(options.body);
+      if (query.includes("channel(")) return Response.json({ data: { channel: { organizationId: "org1" } } });
+      if (query.startsWith("mutation")) return Response.json({ data: { createPost: created(variables.input) } });
       return Response.json({ data: { post: { status: "sent", error: null } } });
     }
     return Response.json({ id: "1", accessJwt: "token", did: "did:example", uri: "at://post" });
@@ -77,7 +83,11 @@ test("each platform gets the tracked link, and an approved post goes out only on
   assert.deepEqual(facebook.assets, []);
   assert.deepEqual(facebook.metadata.facebook, { type: "post", linkAttachment: { url: trackedUrl(post("facebook")) } });
   assert.equal(instagram.text, "Hello");
-  assert.match(instagram.assets[0].image.url, /\/media\/social-.+\.jpg$/);
+  assert.deepEqual(instagram.assets, [{ image: { id: "asset1" } }]);
+  const upload = sent.find(({ url }) => url === "https://uploads.buffer.com/uploads/url");
+  const { url, metadata } = JSON.parse(upload.body);
+  assert.match(url, /\/media\/social-.+\.jpg$/);
+  assert.deepEqual(metadata, { filename: url.split("/").pop(), organizationId: "org1" });
   assert.deepEqual(instagram.metadata.instagram, { type: "post", shouldShareToFeed: true });
   assert.ok(created.every((input) => input.mode === "shareNow" && input.schedulingType === "automatic" && input.needsApproval === false));
   assert.ok(!sent.some(({ url }) => url.includes("graph.facebook.com")));
@@ -136,17 +146,20 @@ test("social pictures are upright Instagram JPEGs", async () => {
   assert.deepEqual([width, height, format], [1080, 1350, "jpeg"]);
 });
 
-function buffer(t, status, { refuse, picture = "image/jpeg", dropped } = {}) {
+function buffer(t, status, { refuse, picture = "image/jpeg", dropped, upload = () => Response.json({ id: "asset1", status: "ready" }), asset } = {}) {
   const sent = [];
   t.mock.method(globalThis, "fetch", async (url, options = {}) => {
     const address = String(url);
     if (address.endsWith(".jpg")) return new Response("x", { headers: { "content-type": picture } });
+    if (address === "https://uploads.buffer.com/uploads/url") return upload();
     if (!address.startsWith("https://api.buffer.com")) return new Response("page");
     const { query, variables } = JSON.parse(options.body);
     sent.push({ query, variables });
+    if (query.includes("channel(")) return Response.json({ data: { channel: { organizationId: "org1" } } });
+    if (query.includes("assets(")) return Response.json({ data: { assets: { edges: [{ node: { id: "asset1", status: asset } }] } } });
     if (query.startsWith("mutation")) {
       if (dropped) throw new TypeError("fetch failed");
-      return Response.json({ data: { createPost: refuse ? { message: refuse } : { post: { id: "p1" } } } });
+      return Response.json({ data: { createPost: refuse ? { message: refuse } : created(variables.input) } });
     }
     return Response.json({ data: { post: { status, error: status === "error" ? { message: "X said no" } : null } } });
   });
@@ -220,6 +233,34 @@ test("Instagram is not sent to Buffer when the picture is not live", async (t) =
   assert.equal(read(file)[0].status, "failed");
   assert.match(read(file)[0].note, /is not live/);
   assert.equal(sent.length, 0);
+});
+
+test("Instagram: a failed or unfinished picture upload creates no post", async (t) => {
+  const processing = () => Response.json({ id: "asset1", status: "processing" }, { status: 202 });
+  for (const [options, why] of [
+    [{ upload: () => Response.json({ error: "forbidden" }, { status: 403 }) }, /upload failed, nothing was posted .*403.*assets:write/],
+    [{ upload: () => { throw new TypeError("fetch failed"); } }, /upload failed, nothing was posted \(fetch failed\)/],
+    [{ upload: () => Response.json({}) }, /did not take the picture/],
+    [{ upload: processing, asset: "processing" }, /did not take the picture.*processing/],
+    [{ upload: processing, asset: "failed" }, /did not take the picture.*failed/],
+  ]) {
+    const sent = buffer(t, "sent", options);
+    const file = await calendar([post("instagram")]);
+    await run(file);
+    assert.equal(read(file)[0].status, "failed");
+    assert.match(read(file)[0].note, why);
+    assert.equal(read(file)[0].bufferId, undefined);
+    assert.equal(mutations(sent), 0);
+    t.mock.restoreAll();
+  }
+});
+
+test("Instagram waits for a slow upload, then posts it by id", async (t) => {
+  const sent = buffer(t, "sent", { upload: () => Response.json({ id: "asset1", status: "processing" }, { status: 202 }), asset: "ready" });
+  const file = await calendar([post("instagram")]);
+  await run(file);
+  assert.equal(read(file)[0].status, "posted");
+  assert.deepEqual(sent.find(({ query }) => query.startsWith("mutation")).variables.input.assets, [{ image: { id: "asset1" } }]);
 });
 
 test("--check lists each approved post's Buffer channel and Instagram picture, without any key", () => {

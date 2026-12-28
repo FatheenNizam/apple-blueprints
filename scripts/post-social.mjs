@@ -91,6 +91,28 @@ async function buffer(query, variables, env) {
   return data.data;
 }
 
+// Stores a public picture in Buffer and returns its id. Buffer removes picture links from posts on 2027-04-14.
+// Every failure here happens before a post is created.
+async function bufferUpload(url, channelId, env, { wait }) {
+  const { channel } = await buffer("query($input: ChannelInput!) { channel(input: $input) { organizationId } }", { input: { id: channelId } }, env);
+  const { organizationId } = channel;
+  let asset = await call("https://uploads.buffer.com/uploads/url", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.BUFFER_API_KEY}`, Prefer: "wait=30" },
+    body: JSON.stringify({ url, metadata: { filename: url.split("/").pop(), organizationId } }),
+  }).catch((error) => {
+    throw new Error(`Picture upload failed, nothing was posted (${error.message}). The Buffer key needs assets:read and assets:write`);
+  });
+  for (let attempt = 0; asset.status === "processing" && attempt < 6; attempt += 1) {
+    await wait(5_000);
+    const query = "query($input: AssetsInput!) { assets(input: $input) { edges { node { id status } } } }";
+    const { assets } = await buffer(query, { input: { organizationId, ids: [asset.id] } }, env);
+    asset = assets.edges[0]?.node ?? asset;
+  }
+  if (!asset.id || asset.status !== "ready") throw new Error(`Buffer did not take the picture, nothing was posted (${asset.status ?? "no status"})`);
+  return asset.id;
+}
+
 // Has Buffer publish one post at once, then waits for the network's answer.
 // `accepted` saves Buffer's post id straight away, so a later error can never lead to a second copy.
 async function bufferShare(channel, name, env, { wait, accepted, pause = 5_000 }) {
@@ -138,10 +160,11 @@ async function postInstagram(post, article, env, options) {
   const image = picture(`social-${post.card}`);
   const check = await fetch(image);
   if (!check.ok || check.headers.get("content-type") !== "image/jpeg") throw new Error(`The picture ${image} is not live.`);
+  const id = await bufferUpload(image, env.BUFFER_INSTAGRAM_CHANNEL_ID, env, options);
   const channel = {
     channelId: env.BUFFER_INSTAGRAM_CHANNEL_ID,
     text: post.text,
-    assets: [{ image: { url: image } }],
+    assets: [{ image: { id } }],
     metadata: { instagram: { type: "post", shouldShareToFeed: true } },
   };
   return bufferShare(channel, "Instagram", env, { ...options, pause: 10_000 });
