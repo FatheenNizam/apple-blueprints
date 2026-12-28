@@ -55,7 +55,7 @@ for social media and the feed.
 ## Social posts
 Posts are planned in a private calendar file that is not in this repository. `node scripts/post-social.mjs
 <calendar.json>` sends only the entries marked `approved` whose time has come, once, with a tracking link per
-platform (Bluesky, Threads, Facebook, Instagram, and X through Buffer). `--check` shows what would go out without sending.
+platform (Bluesky and Threads directly; X, Facebook and Instagram through Buffer). `--check` shows what would go out without sending.
 
 Instagram pictures (1080x1350) are made at build time as `/media/social-<id>.jpg`: one for every published article,
 plus the ones listed under `cards` in `content/social.json`. Fonts are in `assets/fonts` (SIL Open Font License).

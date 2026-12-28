@@ -15,11 +15,10 @@ const env = {
   BLUESKY_APP_PASSWORD: "example",
   THREADS_USER_ID: "1",
   THREADS_TOKEN: "example",
-  FACEBOOK_PAGE_ID: "2",
-  FACEBOOK_PAGE_TOKEN: "example",
-  INSTAGRAM_ID: "3",
   BUFFER_API_KEY: "example",
   BUFFER_X_CHANNEL_ID: "4",
+  BUFFER_FACEBOOK_CHANNEL_ID: "5",
+  BUFFER_INSTAGRAM_CHANNEL_ID: "6",
 };
 const now = new Date("2027-01-05T17:00:00Z");
 const post = (platform, extra = {}) => ({
@@ -48,7 +47,11 @@ function network(t, { fail } = {}) {
     if (fail && address.includes(fail)) return Response.json({ error: { message: "refused" } }, { status: 400 });
     if (address.endsWith(".jpg")) return new Response(new Uint8Array(10), { headers: { "content-type": "image/jpeg" } });
     if (address.endsWith("uploadBlob")) return Response.json({ blob: { ref: "picture" } });
-    if (address.includes("fields=status_code")) return Response.json({ status_code: "FINISHED" });
+    if (address.startsWith("https://api.buffer.com")) {
+      const { query } = JSON.parse(options.body);
+      if (query.startsWith("mutation")) return Response.json({ data: { createPost: { post: { id: "p1" } } } });
+      return Response.json({ data: { post: { status: "sent", error: null } } });
+    }
     return Response.json({ id: "1", accessJwt: "token", did: "did:example", uri: "at://post" });
   });
   return sent;
@@ -63,9 +66,21 @@ test("each platform gets the tracked link, and an approved post goes out only on
   const record = JSON.parse(sent.find(({ url }) => url.endsWith("createRecord")).body).record;
   assert.equal(record.embed.external.uri, trackedUrl(post("bluesky")));
   assert.deepEqual(record.embed.external.thumb, { ref: "picture" });
-  assert.match(sent.find(({ url }) => url.endsWith("/2/feed")).body.get("link"), /utm_source=facebook&utm_medium=social/);
-  assert.match(sent.find(({ url }) => url.endsWith("/3/media")).body.get("image_url"), /\/media\/social-.+\.jpg$/);
-  assert.ok(sent.some(({ url }) => url.endsWith("/3/media_publish")));
+  const created = sent
+    .filter(({ url }) => url.startsWith("https://api.buffer.com"))
+    .map(({ body }) => JSON.parse(body))
+    .filter(({ query }) => query.startsWith("mutation"))
+    .map(({ variables }) => variables.input);
+  assert.deepEqual(created.map((input) => input.channelId), ["5", "6"]);
+  const [facebook, instagram] = created;
+  assert.equal(facebook.text, "Hello");
+  assert.deepEqual(facebook.assets, []);
+  assert.deepEqual(facebook.metadata.facebook, { type: "post", linkAttachment: { url: trackedUrl(post("facebook")) } });
+  assert.equal(instagram.text, "Hello");
+  assert.match(instagram.assets[0].image.url, /\/media\/social-.+\.jpg$/);
+  assert.deepEqual(instagram.metadata.instagram, { type: "post", shouldShareToFeed: true });
+  assert.ok(created.every((input) => input.mode === "shareNow" && input.schedulingType === "automatic" && input.needsApproval === false));
+  assert.ok(!sent.some(({ url }) => url.includes("graph.facebook.com")));
   const count = sent.length;
   await run(file);
   assert.equal(sent.length, count);
@@ -84,7 +99,7 @@ test("drafts, future posts and very late posts are never sent", async (t) => {
 });
 
 test("a refused post is marked failed and not retried", async (t) => {
-  const sent = network(t, { fail: "/2/feed" });
+  const sent = network(t, { fail: "api.buffer.com" });
   const file = await calendar([post("facebook")]);
   await run(file);
   assert.equal(read(file)[0].status, "failed");
@@ -121,13 +136,18 @@ test("social pictures are upright Instagram JPEGs", async () => {
   assert.deepEqual([width, height, format], [1080, 1350, "jpeg"]);
 });
 
-function buffer(t, status) {
+function buffer(t, status, { refuse, picture = "image/jpeg", dropped } = {}) {
   const sent = [];
   t.mock.method(globalThis, "fetch", async (url, options = {}) => {
-    if (!String(url).startsWith("https://api.buffer.com")) return new Response("page");
+    const address = String(url);
+    if (address.endsWith(".jpg")) return new Response("x", { headers: { "content-type": picture } });
+    if (!address.startsWith("https://api.buffer.com")) return new Response("page");
     const { query, variables } = JSON.parse(options.body);
     sent.push({ query, variables });
-    if (query.startsWith("mutation")) return Response.json({ data: { createPost: { post: { id: "p1" } } } });
+    if (query.startsWith("mutation")) {
+      if (dropped) throw new TypeError("fetch failed");
+      return Response.json({ data: { createPost: refuse ? { message: refuse } : { post: { id: "p1" } } } });
+    }
     return Response.json({ data: { post: { status, error: status === "error" ? { message: "X said no" } : null } } });
   });
   return sent;
@@ -148,4 +168,56 @@ test("an X post that Buffer could not send is marked failed", async (t) => {
   await run(file);
   assert.equal(read(file)[0].status, "failed");
   assert.match(read(file)[0].note, /X said no/);
+});
+
+const mutations = (sent) => sent.filter(({ query }) => query.startsWith("mutation")).length;
+
+for (const platform of ["facebook", "instagram"]) {
+  test(`${platform}: a refusal or network error from Buffer is marked failed and never sent again`, async (t) => {
+    for (const [status, options, why] of [
+      ["error", {}, /X said no/],
+      ["sent", { refuse: "Channel is locked" }, /Channel is locked/],
+      ["sent", { dropped: true }, /fetch failed\. Check Buffer before approving/],
+    ]) {
+      const sent = buffer(t, status, options);
+      const file = await calendar([post(platform)]);
+      await run(file);
+      await run(file);
+      assert.equal(read(file)[0].status, "failed");
+      assert.match(read(file)[0].note, why);
+      assert.equal(mutations(sent), 1);
+      t.mock.restoreAll();
+    }
+  });
+
+  test(`${platform}: once Buffer accepted a post it is not created again, even if approved again`, async (t) => {
+    const sent = buffer(t, "sending");
+    const file = await calendar([post(platform)]);
+    await run(file);
+    assert.equal(read(file)[0].status, "failed");
+    assert.match(read(file)[0].note, /still sending post p1/);
+    assert.equal(read(file)[0].bufferId, "p1");
+    fs.writeFileSync(file, JSON.stringify({ posts: [{ ...read(file)[0], status: "approved" }] }));
+    const [{ outcome }] = await run(file);
+    assert.match(outcome, /^not sent: Buffer already has it as p1/);
+    assert.equal(mutations(sent), 1);
+  });
+
+  test(`${platform}: waits until its Buffer channel is set`, async (t) => {
+    const sent = buffer(t, "sent");
+    const file = await calendar([post(platform)]);
+    const [{ outcome }] = await run(file, { env: { BUFFER_API_KEY: "example" } });
+    assert.equal(outcome, `waiting: ${platform} is not connected`);
+    assert.equal(read(file)[0].status, "approved");
+    assert.equal(sent.length, 0);
+  });
+}
+
+test("Instagram is not sent to Buffer when the picture is not live", async (t) => {
+  const sent = buffer(t, "sent", { picture: "text/html" });
+  const file = await calendar([post("instagram")]);
+  await run(file);
+  assert.equal(read(file)[0].status, "failed");
+  assert.match(read(file)[0].note, /is not live/);
+  assert.equal(sent.length, 0);
 });

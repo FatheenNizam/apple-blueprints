@@ -11,7 +11,6 @@ import { CONTENT_DIR, loadContent } from "./content-store.mjs";
 import { cardList } from "./social-cards.mjs";
 
 const SITE = "https://appleblueprints.com";
-const GRAPH = "https://graph.facebook.com/v27.0";
 // A post this late is dropped instead of sent, so a pause never ends in a burst.
 const LATEST_MS = 12 * 60 * 60 * 1000;
 
@@ -81,28 +80,7 @@ async function postThreads(post, article, env, { wait }) {
   return (await call(`${base}/threads_publish`, form({ creation_id: container.id, access_token: env.THREADS_TOKEN }))).id;
 }
 
-async function postFacebook(post, article, env) {
-  const fields = { message: post.text, link: trackedUrl(post), access_token: env.FACEBOOK_PAGE_TOKEN };
-  return (await call(`${GRAPH}/${env.FACEBOOK_PAGE_ID}/feed`, form(fields))).id;
-}
-
-// Instagram takes a public JPEG: it makes a container first, then publishes it once ready.
-async function postInstagram(post, article, env, { wait }) {
-  const image = picture(`social-${post.card}`);
-  const check = await fetch(image);
-  if (!check.ok || check.headers.get("content-type") !== "image/jpeg") throw new Error(`The picture ${image} is not live.`);
-  const token = env.FACEBOOK_PAGE_TOKEN;
-  const container = await call(`${GRAPH}/${env.INSTAGRAM_ID}/media`, form({ image_url: image, caption: post.text, access_token: token }));
-  for (let attempt = 0; ; attempt += 1) {
-    const { status_code: status } = await call(`${GRAPH}/${container.id}?${new URLSearchParams({ fields: "status_code", access_token: token })}`);
-    if (status === "FINISHED") break;
-    if (status === "ERROR" || status === "EXPIRED" || attempt >= 30) throw new Error(`Instagram did not accept the picture (${status}).`);
-    await wait(10_000);
-  }
-  return (await call(`${GRAPH}/${env.INSTAGRAM_ID}/media_publish`, form({ creation_id: container.id, access_token: token }))).id;
-}
-
-// X goes through Buffer, which has its own approved connection to X.
+// X, Facebook and Instagram go through Buffer, which has its own approved connection to each.
 async function buffer(query, variables, env) {
   const data = await call("https://api.buffer.com", {
     method: "POST",
@@ -113,37 +91,67 @@ async function buffer(query, variables, env) {
   return data.data;
 }
 
-async function postX(post, article, env, { wait }) {
-  const input = {
-    channelId: env.BUFFER_X_CHANNEL_ID,
-    text: `${post.text}\n\n${trackedUrl(post)}`,
-    schedulingType: "automatic",
-    mode: "shareNow",
-    assets: [],
-    needsApproval: false,
-  };
+// Has Buffer publish one post at once, then waits for the network's answer.
+// `accepted` saves Buffer's post id straight away, so a later error can never lead to a second copy.
+async function bufferShare(channel, name, env, { wait, accepted, pause = 5_000 }) {
+  const input = { ...channel, schedulingType: "automatic", mode: "shareNow", needsApproval: false };
   const { createPost } = await buffer(
     "mutation($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }",
     { input },
     env,
-  );
+  ).catch((error) => {
+    // No answer does not prove that nothing went out.
+    throw accepted ? new Error(`${error.message}. Check Buffer before approving this post again`) : error;
+  });
   if (!createPost.post) throw new Error(`Buffer: ${createPost.message}`);
   const { id } = createPost.post;
-  // Buffer accepting it is not the same as X showing it, so wait for the result.
+  accepted?.(id);
+  // Buffer accepting it is not the same as the network showing it, so wait for the result.
   for (let attempt = 0; attempt < 24; attempt += 1) {
     const { post: sent } = await buffer("query($input: PostInput!) { post(input: $input) { status error { message } } }", { input: { id } }, env);
     if (sent.status === "sent") return id;
-    if (sent.status === "error") throw new Error(`Buffer could not post to X: ${sent.error?.message ?? "no detail"}`);
-    await wait(5_000);
+    if (sent.status === "error") throw new Error(`Buffer could not post to ${name}: ${sent.error?.message ?? "no detail"}`);
+    await wait(pause);
   }
   throw new Error(`Buffer is still sending post ${id}: check it in Buffer, it is not retried`);
+}
+
+async function postX(post, article, env, { wait }) {
+  const text = `${post.text}\n\n${trackedUrl(post)}`;
+  return bufferShare({ channelId: env.BUFFER_X_CHANNEL_ID, text, assets: [] }, "X", env, { wait });
+}
+
+// A link post, as before: Facebook builds the preview from the page. Buffer refuses a link plus pictures.
+async function postFacebook(post, article, env, options) {
+  const channel = {
+    channelId: env.BUFFER_FACEBOOK_CHANNEL_ID,
+    text: post.text,
+    assets: [],
+    metadata: { facebook: { type: "post", linkAttachment: { url: trackedUrl(post) } } },
+  };
+  // Slower checks keep within Buffer's daily request limit.
+  return bufferShare(channel, "Facebook", env, { ...options, pause: 10_000 });
+}
+
+// Instagram takes a public JPEG and shows it in the feed, with the text as the caption.
+async function postInstagram(post, article, env, options) {
+  const image = picture(`social-${post.card}`);
+  const check = await fetch(image);
+  if (!check.ok || check.headers.get("content-type") !== "image/jpeg") throw new Error(`The picture ${image} is not live.`);
+  const channel = {
+    channelId: env.BUFFER_INSTAGRAM_CHANNEL_ID,
+    text: post.text,
+    assets: [{ image: { url: image } }],
+    metadata: { instagram: { type: "post", shouldShareToFeed: true } },
+  };
+  return bufferShare(channel, "Instagram", env, { ...options, pause: 10_000 });
 }
 
 export const NETWORKS = {
   bluesky: { limit: 300, keys: ["BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"], post: postBluesky },
   threads: { limit: 500, keys: ["THREADS_USER_ID", "THREADS_TOKEN"], post: postThreads },
-  facebook: { limit: 2000, keys: ["FACEBOOK_PAGE_ID", "FACEBOOK_PAGE_TOKEN"], post: postFacebook },
-  instagram: { limit: 2200, keys: ["INSTAGRAM_ID", "FACEBOOK_PAGE_TOKEN"], post: postInstagram },
+  facebook: { limit: 2000, keys: ["BUFFER_API_KEY", "BUFFER_FACEBOOK_CHANNEL_ID"], post: postFacebook },
+  instagram: { limit: 2200, keys: ["BUFFER_API_KEY", "BUFFER_INSTAGRAM_CHANNEL_ID"], post: postInstagram },
   // 280, less the link (X counts it as 23) and the blank line before it.
   x: { limit: 255, keys: ["BUFFER_API_KEY", "BUFFER_X_CHANNEL_ID"], post: postX },
 };
@@ -205,6 +213,10 @@ export async function postDue(file, { contentDir = CONTENT_DIR, dealsPath, env =
         continue;
       }
       const network = NETWORKS[post.platform];
+      if (post.bufferId) {
+        note(post, `not sent: Buffer already has it as ${post.bufferId}, check it there`);
+        continue;
+      }
       if (used.has(post.platform)) continue;
       if (!network.keys.every((key) => env[key])) {
         note(post, `waiting: ${post.platform} is not connected`);
@@ -227,7 +239,11 @@ export async function postDue(file, { contentDir = CONTENT_DIR, dealsPath, env =
       }
       mark(post, "sending");
       try {
-        post.result = await network.post(post, articles.get(post.article), env, { wait });
+        const accepted = (id) => {
+          post.bufferId = id;
+          save();
+        };
+        post.result = await network.post(post, articles.get(post.article), env, { wait, accepted });
         post.postedAt = new Date().toISOString();
         mark(post, "posted");
       } catch (error) {
