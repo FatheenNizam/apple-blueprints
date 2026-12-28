@@ -36,4 +36,14 @@ test("the Amazon price check comes back without a current deal", async ({ page }
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("link", { name: /Check price on Amazon/ })).toBeVisible();
   await expect(dialog.locator(".product-deal")).toHaveCount(0);
+  // Boxed like a deal, and the whole box opens the link.
+  const box = dialog.locator(".product-amazon");
+  await expect(box).toHaveCSS("border-top-width", "1px");
+  await expect(box).toHaveCSS("border-top-left-radius", "12px");
+  await box.scrollIntoViewIfNeeded();
+  const hit = await box.locator(".product-amazon-note").evaluate((note) => {
+    const rect = note.getBoundingClientRect();
+    return document.elementFromPoint(rect.x + 4, rect.y + rect.height / 2)?.className;
+  });
+  expect(hit).toBe("product-amazon-link");
 });
