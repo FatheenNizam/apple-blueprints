@@ -637,3 +637,13 @@ test("discontinued lines get no buying advice and point to their replacement", (
   assert.deepEqual(guideLines, ["iPhone e"]);
   assert.equal(cycle.summary.text, "Apple no longer sells this model. Look at the iPhone 17e instead.");
 });
+
+test("list rows count the same whole months and years as the Buyer's Guide card", () => {
+  const now = new Date("2026-12-27T12:00:00Z");
+  const age = (latestReleaseDate) =>
+    formatBuyGuideFooter({ latestReleaseDate, daysSinceRelease: 999, productLine: "iPad Air" }, now);
+
+  assert.match(age("2026-03-11T00:00:00Z"), /^9 months old/);
+  assert.match(age("2025-09-19T00:00:00Z"), /^15 months old/);
+  assert.match(age("2024-05-15T00:00:00Z"), /^2 years old/);
+});

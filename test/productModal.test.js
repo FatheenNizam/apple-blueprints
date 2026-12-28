@@ -342,7 +342,7 @@ test("Buyer's Guide stays on released products and is omitted for rumored produc
   assert.equal(shouldShowReleaseCycleCard({ fields: { status: "announced" } }), true);
   assert.equal(shouldShowReleaseCycleCard({ fields: { status: "rumored" } }), false);
   assert.equal(getBuyerGuideHeading({ verdict: "buy" }, { fields: { status: "released" } }), "Good time to buy");
-  assert.equal(getBuyerGuideHeading({ verdict: "mid-cycle" }, { fields: { status: "released" } }), "Neutral");
+  assert.equal(getBuyerGuideHeading({ verdict: "mid-cycle" }, { fields: { status: "released" } }), "Still a good pick");
   assert.equal(formatElapsedDuration(90), "3 months");
   assert.equal(getBuyerGuideHeading({}, { fields: { status: "announced" } }), "Announced");
 });

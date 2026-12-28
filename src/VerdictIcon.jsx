@@ -1,9 +1,9 @@
 import React from "react";
-import { Calendar, Check, CircleArrowUp, Clock, Hourglass, Minus } from "lucide-react";
+import { Calendar, Check, CircleArrowUp, Clock, Hourglass, ThumbsUp } from "lucide-react";
 
 const ICONS = {
   buy: Check,
-  "mid-cycle": Minus,
+  "mid-cycle": ThumbsUp,
   caution: Clock,
   wait: Hourglass,
   superseded: CircleArrowUp,

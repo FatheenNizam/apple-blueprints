@@ -2040,26 +2040,13 @@ body::before {
   box-shadow: var(--box-shadow);
 }
 
-// Two stacked columns, so each value sits close under its own label.
+// Title and verdict share one line; the verdict drops below only on the narrowest phones.
 .release-cycle-header {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-}
-
-.release-cycle-heading {
-  min-width: 0;
-}
-
-.release-cycle-metric {
-  flex: 0 0 auto;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.release-cycle-header .release-cycle-eyebrow {
-  margin-bottom: 4px;
+  gap: 8px 12px;
 }
 
 .release-cycle-eyebrow {
@@ -2076,64 +2063,29 @@ body::before {
   }
 }
 
+// The verdict leads; the section name sits quietly beside it.
+.release-cycle-header .release-cycle-eyebrow {
+  display: flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  line-height: 1;
+
+  svg {
+    margin: 0 6px 0 0;
+  }
+}
+
+// The verdict wears the same badge as the product lists, one text size up.
 .release-cycle-verdict {
   margin: 0;
-  font-size: var(--heading-subsection-size);
-  line-height: var(--heading-subsection-line-height);
-  letter-spacing: var(--heading-subsection-tracking);
-}
-
-.release-cycle-verdict.verdict-buy {
-  color: var(--apple-system-green);
-}
-
-.release-cycle-verdict.verdict-wait,
-.release-cycle-verdict.verdict-superseded {
-  color: #b42318;
-}
-
-@include dark {
-  .release-cycle-verdict.verdict-wait,
-  .release-cycle-verdict.verdict-superseded {
-    color: var(--apple-system-red);
-  }
-}
-
-.release-cycle-verdict.verdict-upcoming {
-  color: var(--text-primary);
-}
-
-.release-cycle-metric-value {
-  margin: 0;
-  color: var(--text-primary);
   font-size: var(--text-sm);
-  line-height: normal;
+  line-height: 1.2;
 }
 
-// Keeps the verdict on one line on common phone widths.
-@media (max-width: 399px) {
-  .release-cycle-header {
-    gap: 10px;
-  }
-
-  .release-cycle-header .release-cycle-eyebrow {
-    font-size: 12px;
-  }
-
-  .release-cycle-verdict {
-    font-size: 1.125rem;
-  }
-}
-
-@media (max-width: 339px) {
-  .release-cycle-header {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .release-cycle-metric {
-    text-align: left;
-  }
+.release-cycle-age {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 
 // Sits flat inside the release card, divided by a line rather than boxed.
@@ -2488,13 +2440,10 @@ body::before {
   height: 1.1em;
 }
 
-.release-cycle-verdict-end {
-  white-space: nowrap;
-}
-
-.release-cycle-verdict .verdict-icon {
-  margin-left: 0.3em;
-  vertical-align: -0.15em;
+.release-cycle-verdict .verdict-pill {
+  padding: 5px 10px;
+  font-size: inherit;
+  gap: 6px;
 }
 
 .verdict-pill.verdict-buy {
@@ -2504,7 +2453,8 @@ body::before {
 
 .verdict-pill.verdict-mid-cycle,
 .verdict-pill.verdict-upcoming,
-.verdict-pill.verdict-rumored {
+.verdict-pill.verdict-rumored,
+.verdict-pill.verdict-discontinued {
   background-color: var(--rumored-product-bg);
   color: var(--rumored-product-text-color);
 }

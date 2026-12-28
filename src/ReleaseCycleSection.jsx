@@ -27,35 +27,32 @@ export function ReleaseCycleSection({ product }) {
   const showTimeline = Boolean(cycle.timeline?.nodes?.length);
   const heading = getBuyerGuideHeading(cycle, product);
   const related = getBuyerGuideRelated(cycle, product);
-  // The icon follows the verdict; keeping it with the last word stops it wrapping onto a line of its own.
-  const lastSpace = heading.lastIndexOf(" ") + 1;
-  const rightEyebrow = isOutlook ? "Expected" : "Time since release";
-  const rightValue = isOutlook ? formatProductHeroDate(product) : formatProductElapsedDuration(product, cycle);
+  const age = isOutlook ? formatProductHeroDate(product) : formatProductElapsedDuration(product, cycle);
+  const isOutToday = !isOutlook && age === "Today";
 
   return (
     <section className={`release-cycle verdict-${cycle.verdict}`} aria-labelledby="release-cycle-heading">
       <div className="release-cycle-header">
-        <div className="release-cycle-heading">
-          <p className="release-cycle-eyebrow">
-            <ShoppingBag aria-hidden="true" focusable="false" />
-            {isOutlook ? "Release outlook" : "Buyer's Guide"}
-          </p>
-          <h3 id="release-cycle-heading" className={`release-cycle-verdict verdict-${cycle.verdict}`}>
-            {heading.slice(0, lastSpace)}
-            <span className="release-cycle-verdict-end">
-              {heading.slice(lastSpace)}
-              <VerdictIcon verdict={cycle.verdict} />
-            </span>
-          </h3>
-        </div>
-        {rightValue && (
-          <div className="release-cycle-metric">
-            <p className="release-cycle-eyebrow">{rightEyebrow}</p>
-            <p className="release-cycle-metric-value">{rightValue}</p>
-          </div>
-        )}
+        <h3 id="release-cycle-heading" className="release-cycle-verdict">
+          <span className={`verdict-pill verdict-${cycle.verdict}`}>
+            <VerdictIcon verdict={cycle.verdict} />
+            {heading}
+          </span>
+        </h3>
+        <p className="release-cycle-eyebrow">
+          <ShoppingBag aria-hidden="true" focusable="false" />
+          {isOutlook ? "Release outlook" : "Buyer's Guide"}
+        </p>
       </div>
       {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={isOutlook ? "upcoming" : cycle.verdict} />}
+      {age && (
+        <p className="release-cycle-age">
+          {isOutlook && "Expected "}
+          {isOutToday && "Released "}
+          <span className="release-cycle-age-value">{isOutToday ? "today" : age}</span>
+          {!isOutlook && !isOutToday && " since release"}
+        </p>
+      )}
 
       {related && <RelatedModels related={related} />}
     </section>
