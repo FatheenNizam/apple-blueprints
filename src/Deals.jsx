@@ -35,7 +35,6 @@ import {
 } from "./exploreCatalog";
 import { ProductRow } from "./Home";
 import { getProductImageUrl } from "./productFacts";
-import { RetailerIcon } from "./RetailerIcon";
 import { buildReleaseCycleIndex } from "./releaseCycle";
 import { getTileImage } from "./imageUrl";
 
@@ -622,7 +621,6 @@ export function DealCard({
           </div>
           <p className="deals-card-meta">
             <span className="deals-retailer">
-              <RetailerIcon retailerId={deal.retailerId} />
               <span>{retailerName}</span>
             </span>
             {showCondition ? <span className="deals-condition-pill">{conditionLabel(deal.condition)}</span> : null}
@@ -709,7 +707,6 @@ function AmazonCard({ product, link, retailer, pathname, search }) {
           </div>
           <p className="deals-card-meta">
             <span className="deals-retailer">
-              <RetailerIcon retailerId="amazon-us" />
               <span>{retailer?.displayName || "Amazon"}</span>
             </span>
           </p>

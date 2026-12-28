@@ -84,7 +84,7 @@ test("deals page lists verified offers, filters, and product modal links", async
   expect(originalToSavingsGap).toBeLessThanOrEqual(10.5);
   expect(Math.abs(currentPriceBox.y - originalPriceBox.y)).toBeLessThanOrEqual(8);
   expect(Math.abs(originalPriceBox.y - savingsBox.y)).toBeLessThanOrEqual(8);
-  await expect(page.locator(".deals-card:has(.deals-reference-price)").first().locator(".retailer-icon")).toBeVisible();
+  await expect(page.locator(".deals-card:has(.deals-reference-price)").first().locator(".deals-retailer svg")).toHaveCount(0);
   await expect(page.locator(".deals-card:has(.deals-reference-price)").first().locator(".deals-retailer")).toContainText("Apple Certified Refurbished");
   await expect(page.locator(".deals-card:has(.deals-reference-price)").first().locator(".deals-condition-pill")).toHaveCount(0);
   await expect(page.locator(".deals-card .product-availability-pills")).toHaveCount(0);
