@@ -11,8 +11,8 @@ export function pickCardDeals(deals = []) {
     if (deal.status !== "active" || !deal.inStock || !(deal.savingsAmount > 0) || !deal.directUrl) continue;
     const best = picked[deal.productSlug];
     if (best && best.currentPrice <= deal.currentPrice) continue;
-    const { dealId, productSlug, retailerId, condition, currency, currentPrice, savingsAmount, directUrl, verifiedAt } =
-      deal;
+    const { dealId, productSlug, retailerId, condition, currency, currentPrice, referencePrice, savingsAmount } = deal;
+    const { directUrl, verifiedAt } = deal;
     picked[productSlug] = {
       dealId,
       productSlug,
@@ -20,6 +20,7 @@ export function pickCardDeals(deals = []) {
       condition,
       currency,
       currentPrice,
+      referencePrice,
       savingsAmount,
       directUrl,
       verifiedAt,

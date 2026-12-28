@@ -26,9 +26,16 @@ export function CardDeal({ deal }) {
   return (
     <a className="product-deal" href={outbound.href} target="_blank" rel={outbound.rel} onClick={trackClick}>
       <span className="product-deal-copy">
+        {/* The same price row as the Deals page: price, crossed-out price, saving. */}
         <span className="product-deal-price">
-          {formatDealPrice(deal.currentPrice, deal.currency)} ·{" "}
-          <span className="product-deal-save">Save {formatDealPrice(deal.savingsAmount, deal.currency)}</span>
+          <span className="deals-current-amount">{formatDealPrice(deal.currentPrice, deal.currency)}</span>
+          <del className="deals-reference-price">
+            <span className="visually-hidden">
+              Original price {formatDealPrice(deal.referencePrice, deal.currency)}
+            </span>
+            <span aria-hidden="true">{formatDealPrice(deal.referencePrice, deal.currency)}</span>
+          </del>
+          <span className="deals-savings-badge">Save {formatDealPrice(deal.savingsAmount, deal.currency)}</span>
         </span>
         <span className="product-deal-store">{showCondition ? `${store} · ${condition}` : store}</span>
       </span>

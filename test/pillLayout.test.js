@@ -62,9 +62,8 @@ test("headings are semi-bold, other text inherits, and the site uses the system 
   assert.doesNotMatch(scss, /font-weight:(?!\s*(inherit|500|600);)/);
   assert.equal(scss.match(/font-weight:\s*500;/g).length, 1);
   assert.match(scss, /\n\.verdict-pill \{[^}]*font-weight: 500;/);
-  // Headings, the labels of an article's TL;DR, and the price in a product card's deal box.
-  assert.equal(scss.match(/font-weight:\s*600;/g).length, 3);
-  assert.match(scss, /\.product-deal-price \{[^}]*font-weight: 600;/);
+  // Headings and the labels of an article's TL;DR.
+  assert.equal(scss.match(/font-weight:\s*600;/g).length, 2);
   assert.match(scss, /\.news-tldr \{[\s\S]*?button \{[^}]*font-weight: 600;/);
   assert.match(scss, /\nh1,\nh2,\nh3,\nh4 \{[^}]*font-weight: 600;/);
   assert.doesNotMatch(scss, /--heading-[a-z]+-tracking:\s*-/);

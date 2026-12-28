@@ -18,7 +18,8 @@ test("a product with a deal shows it instead of the Amazon price check", async (
     const dialog = page.getByRole("dialog");
     const box = dialog.locator(".product-deal");
     await expect(box).toBeVisible();
-    await expect(box).toContainText(/\$[\d,]+ · Save \$[\d,]+/);
+    await expect(box.locator("del")).toContainText(/\$[\d,]+/);
+    await expect(box.locator(".deals-savings-badge")).toContainText(/Save \$[\d,]+/);
     await expect(box).toContainText("Apple Certified Refurbished");
     await expect(box).toContainText("View deal");
     await expect(box).toHaveAttribute("href", deal.directUrl);
