@@ -37,10 +37,6 @@ const list = Object.values(assets);
 for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(prepare));
 console.log(`Prepared ${list.length} pictures.`);
 
-// Ready-made social pictures, served unchanged from /media.
-const ready = join(CONTENT_DIR, "social-pictures");
-for (const file of await readdir(ready)) if (file.endsWith(".jpg")) await copyFile(join(ready, file), join(out, file));
-
 // The picture shown when an article is shared: its first products side by side on a soft colour.
 const background = Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
@@ -76,3 +72,7 @@ try {
 } catch (error) {
   console.warn(`Social pictures were not prepared: ${error.message}`);
 }
+
+// Ready-made social pictures, served unchanged from /media. Copied last, so they replace a generated card of the same name.
+const ready = join(CONTENT_DIR, "social-pictures");
+for (const file of await readdir(ready)) if (file.endsWith(".jpg")) await copyFile(join(ready, file), join(out, file));
