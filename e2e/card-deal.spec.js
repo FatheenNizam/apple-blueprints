@@ -22,6 +22,11 @@ test("a product with a deal shows it instead of the Amazon price check", async (
     await expect(box.locator(".deals-savings-badge")).toContainText(/Save \$[\d,]+/);
     await expect(box).toContainText("Apple Certified Refurbished");
     await expect(box).toContainText("View deal");
+    // The button stays beside the price on phones too, as on desktop.
+    const copy = await box.locator(".product-deal-copy").boundingBox();
+    const button = await box.locator(".product-deal-button").boundingBox();
+    expect(button.x).toBeGreaterThanOrEqual(copy.x + copy.width);
+    expect(button.y).toBeLessThan(copy.y + copy.height);
     await expect(box).toHaveAttribute("href", deal.directUrl);
     await expect(box).toHaveAttribute("target", "_blank");
     await expect(dialog.getByRole("link", { name: /Check price on Amazon/ })).toHaveCount(0);

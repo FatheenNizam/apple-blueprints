@@ -5058,7 +5058,6 @@ a:focus-visible .external-link-icon {
 .product-deal {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
@@ -5078,11 +5077,25 @@ a:focus-visible .external-link-icon {
   background: color-mix(in srgb, var(--link) 12%, transparent);
 }
 
+// The text takes the space beside the button; on a narrow phone the price row wraps inside it.
+.product-deal-copy {
+  min-width: 0;
+}
+
 .product-deal-price {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
+
+  // The extra space sits after the old price, so a wrapped badge lines up with the price.
+  .deals-reference-price {
+    margin-right: 0.25rem;
+  }
+
+  .deals-savings-badge {
+    margin-left: 0;
+  }
 }
 
 .product-deal-store {
@@ -5110,12 +5123,6 @@ a:focus-visible .external-link-icon {
   svg {
     width: 13px;
     height: 13px;
-  }
-
-  // On a phone the price row needs the whole line, so the button goes full width under it, as on Deals.
-  @media (max-width: $mobileBreakpoint) {
-    flex-basis: 100%;
-    justify-content: center;
   }
 }
 
