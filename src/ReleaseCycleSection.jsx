@@ -33,16 +33,16 @@ export function ReleaseCycleSection({ product }) {
   return (
     <section className={`release-cycle verdict-${cycle.verdict}`} aria-labelledby="release-cycle-heading">
       <div className="release-cycle-header">
-        <p className="release-cycle-eyebrow">
-          <ShoppingBag aria-hidden="true" focusable="false" />
-          {isOutlook ? "Release outlook" : "Buyer's Guide"}
-        </p>
         <h3 id="release-cycle-heading" className="release-cycle-verdict">
           <span className={`verdict-pill verdict-${cycle.verdict}`}>
             <VerdictIcon verdict={cycle.verdict} />
             {heading}
           </span>
         </h3>
+        <p className="release-cycle-eyebrow">
+          <ShoppingBag aria-hidden="true" focusable="false" />
+          {isOutlook ? "Release outlook" : "Buyer's Guide"}
+        </p>
       </div>
       {showTimeline && <ReleaseTimeline timeline={cycle.timeline} verdict={isOutlook ? "upcoming" : cycle.verdict} />}
       {age && (

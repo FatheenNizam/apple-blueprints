@@ -2049,11 +2049,6 @@ body::before {
   gap: 8px 12px;
 }
 
-.release-cycle-header .release-cycle-eyebrow {
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-}
-
 .release-cycle-eyebrow {
   margin: 0;
   color: var(--text-secondary);
@@ -2065,6 +2060,18 @@ body::before {
     height: 1.15em;
     margin: -0.2em 6px -0.2em 0;
     vertical-align: -0.18em;
+  }
+}
+
+// The verdict leads; the section name sits quietly beside it.
+.release-cycle-header .release-cycle-eyebrow {
+  display: flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  line-height: 1;
+
+  svg {
+    margin: 0 6px 0 0;
   }
 }
 
