@@ -313,6 +313,8 @@ export function Deals({ products }) {
                   product={productsBySlug.get(productSlug)}
                   retailer={retailerById.get(deal.retailerId)}
                   affiliates={snapshot.affiliates}
+                  pathname={location.pathname}
+                  search={location.search}
                 />
               </li>
             ))}
@@ -437,32 +439,37 @@ function DealSearch({ value, onChange }) {
   );
 }
 
-function BestDiscount({ deal, product, retailer, affiliates }) {
+function BestDiscount({ deal, product, retailer, affiliates, pathname, search }) {
   const name = product?.fields?.productName || deal.productSlug;
   const imageUrl = getProductImageUrl(product);
   const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
 
+  // The tile opens our product details; only the labelled link leaves for the store.
   return (
-    <a
-      className="home-tile"
-      href={outbound.href}
-      target="_blank"
-      rel={outbound.rel}
-      onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
-    >
+    <article className="home-tile">
       <span className="home-tile-image">
         {imageUrl && <img {...getTileImage(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
       </span>
-      <span className="home-tile-name">{name.replace(/-/g, "\u2011")}</span>
+      <h3 className="home-tile-name">
+        <Link className="card-link" to={`${getProductDetailPath(deal.productSlug, pathname)}${search}`}>
+          {name.replace(/-/g, "\u2011")}
+        </Link>
+      </h3>
       <span className="deals-best-price">
         <span className="home-tile-price">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
         <span className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</span>
       </span>
-      <span className="deals-best-link">
+      <a
+        className="deals-cta deals-best-link"
+        href={outbound.href}
+        target="_blank"
+        rel={outbound.rel}
+        onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
+      >
         <TextWithExternalIcon text={`View at ${getRetailerShortName(retailer)}`} />
-      </span>
-      <span className="visually-hidden"> (opens in a new tab)</span>
-    </a>
+        <span className="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </article>
   );
 }
 
@@ -574,14 +581,7 @@ export function DealCard({
 
   return (
     <article className="deals-card">
-      <a
-        className="deals-card-image"
-        href={outbound.href}
-        target="_blank"
-        rel={outbound.rel}
-        aria-label={`View deal for ${name} at ${retailerName}`}
-        onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
-      >
+      <span className="deals-card-image">
         {imageUrl ? (
           <img
             src={getExploreImageSrc(imageUrl)}
@@ -595,9 +595,13 @@ export function DealCard({
         ) : (
           <span className="is-empty" aria-hidden="true" />
         )}
-      </a>
+      </span>
       <div className="deals-card-copy">
-        <h3 className="deals-card-name">{name.replace(/-/g, "\u2011")}</h3>
+        <h3 className="deals-card-name">
+          <Link className="card-link" to={productPath}>
+            {name.replace(/-/g, "\u2011")}
+          </Link>
+        </h3>
         {options.length > 1 ? (
           <div className="deals-card-config">
             <DealOptions name={name} options={options} retailerById={retailerById} affiliates={affiliates} />
@@ -647,10 +651,6 @@ export function DealCard({
             )}
             <div className="deals-card-footer">
               <div className="deals-card-links">
-                <Link className="deals-secondary-link" to={productPath}>
-                  Product details
-                </Link>
-                <span className="deals-footer-separator" aria-hidden="true" />
                 <Link className="deals-secondary-link" to={`/compare?products=${deal.productSlug}`}>
                   Compare
                 </Link>
@@ -682,7 +682,7 @@ function AmazonCard({ product, link, retailer, pathname, search }) {
 
   return (
     <article className="deals-card">
-      <a className="deals-card-image" aria-label={`View ${name} on Amazon`} {...linkProps}>
+      <span className="deals-card-image">
         {imageUrl ? (
           <img
             src={getExploreImageSrc(imageUrl)}
@@ -696,9 +696,13 @@ function AmazonCard({ product, link, retailer, pathname, search }) {
         ) : (
           <span className="is-empty" aria-hidden="true" />
         )}
-      </a>
+      </span>
       <div className="deals-card-copy">
-        <h3 className="deals-card-name">{name.replace(/-/g, "\u2011")}</h3>
+        <h3 className="deals-card-name">
+          <Link className="card-link" to={`${getProductDetailPath(slug, pathname)}${search}`}>
+            {name.replace(/-/g, "\u2011")}
+          </Link>
+        </h3>
         <div className="deals-card-bottom">
           <div className="deals-card-price">
             <p className="deals-current-price">
@@ -717,10 +721,6 @@ function AmazonCard({ product, link, retailer, pathname, search }) {
             </a>
             <div className="deals-card-footer">
               <div className="deals-card-links">
-                <Link className="deals-secondary-link" to={`${getProductDetailPath(slug, pathname)}${search}`}>
-                  Product details
-                </Link>
-                <span className="deals-footer-separator" aria-hidden="true" />
                 <Link className="deals-secondary-link" to={`/compare?products=${slug}`}>
                   Compare
                 </Link>

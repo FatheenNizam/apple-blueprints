@@ -97,17 +97,12 @@ test("deals page lists verified offers, filters, and product modal links", async
   expect(dealIconBox.width).toBeGreaterThanOrEqual(14.5);
   expect(dealIconBox.height).toBeGreaterThanOrEqual(14.5);
   await expect(dealCta.locator(".external-link-icon")).toHaveCSS("stroke-width", "1.75px");
-  const imageLink = firstCard.locator("a.deals-card-image");
-  await expect(imageLink).toHaveAttribute("href", await dealCta.getAttribute("href"));
-  await expect(imageLink).toHaveAttribute("target", "_blank");
-  await expect(imageLink).toHaveAttribute("rel", await dealCta.getAttribute("rel"));
-  await expect(imageLink).toHaveAttribute("aria-label", /View deal for .+ at Apple Certified Refurbished/);
   await page.evaluate(() => {
     window.__dealOutboundClicks = [];
     window.gtag = (...args) => window.__dealOutboundClicks.push(args);
   });
   const popupPromise = page.waitForEvent("popup");
-  await imageLink.click();
+  await dealCta.click();
   const popup = await popupPromise;
   await popup.close();
   const tracked = await page.evaluate(() => window.__dealOutboundClicks);
@@ -115,10 +110,9 @@ test("deals page lists verified offers, filters, and product modal links", async
   expect(tracked[0]?.[1]).toBe("deal_outbound_click");
   expect(tracked[0]?.[2]?.retailer_id).toBe("apple-refurbished-us");
   await expect(firstCard.locator(".deals-card-footer .deals-verified")).toContainText(/Verified \d+[mhd] ago/);
-  await expect(firstCard.locator(".deals-footer-separator")).toBeVisible();
-  const detailsBox = await firstCard.getByRole("link", { name: "Product details" }).boundingBox();
+  const compareBox = await firstCard.getByRole("link", { name: "Compare" }).boundingBox();
   const verifiedBox = await firstCard.locator(".deals-verified").boundingBox();
-  expect(verifiedBox.x).toBeGreaterThan(detailsBox.x + detailsBox.width);
+  expect(verifiedBox.x).toBeGreaterThan(compareBox.x + compareBox.width);
   const imageBox = await firstCard.locator(".deals-card-image").boundingBox();
   expect(imageBox.height).toBeGreaterThanOrEqual(140);
 
@@ -147,11 +141,23 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(page).toHaveURL(/category=mac/);
   await expect(page.locator(".deals-card:has(.deals-reference-price)").first()).toBeVisible();
 
-  await page.locator(".deals-card:has(.deals-reference-price)").first().getByRole("link", { name: "Product details" }).click();
+  // Anywhere on the card that is not a control opens our product details, without leaving the site.
+  const card = page.locator(".deals-card:has(.deals-reference-price)").first();
+  for (const part of [".deals-card-image", ".deals-card-name", ".deals-card-price", ".deals-card-meta"]) {
+    await card.locator(part).click({ force: true });
+    await expect(page).toHaveURL(/\/deals\/product\//);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/\/deals\?/);
+  }
+
+  // A "Best discounts" tile follows the same rule: the tile stays on the site, its button goes to the store.
+  await page.goto("/deals");
+  const tile = page.locator(".deals-best .home-tile").first();
+  await expect(tile.locator("a.deals-best-link")).toHaveAttribute("target", "_blank");
+  await tile.locator(".home-tile-image").click({ force: true });
   await expect(page).toHaveURL(/\/deals\/product\//);
-  await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page).toHaveURL(/\/deals\?/);
 
   await page.goto("/deals?category=vision");
   await expect(page.getByText("No deals match these filters.")).toBeVisible();

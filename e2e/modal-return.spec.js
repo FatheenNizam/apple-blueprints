@@ -38,7 +38,7 @@ for (const viewport of viewports) {
       for (const id of ["home-good", "home-wait", "home-soon"]) {
         await openAndClose(page, page.locator(`section[aria-labelledby="${id}"] a.home-tile`).first());
       }
-      const deal = page.locator('section[aria-labelledby="home-deals"] a.deals-secondary-link[href^="/deals/product/"]').first();
+      const deal = page.locator('section[aria-labelledby="home-deals"] .deals-card a.card-link[href^="/deals/product/"]').first();
       await openAndClose(page, deal, "escape");
     });
 
@@ -57,7 +57,7 @@ for (const viewport of viewports) {
       await expect(page.locator("#mac")).toBeVisible();
       await openAndClose(page, page.locator("#mac a.buy-guide-row").first());
       await page.goto("/deals?tab=all");
-      await openAndClose(page, page.locator('a.deals-secondary-link[href^="/deals/product/"]').first());
+      await openAndClose(page, page.locator('.deals-card a.card-link[href^="/deals/product/"]').first());
     });
 
     test("a product link opened directly closes to its section", async ({ page }) => {
