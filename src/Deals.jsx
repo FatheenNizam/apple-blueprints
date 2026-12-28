@@ -633,8 +633,8 @@ export function DealCard({
               rel={outbound.rel}
               onClick={() => trackOutboundClick(deal, outbound.isAffiliate)}
             >
-              <TextWithExternalIcon text={`View deal at ${retailerShortName}`} />
-              <span className="visually-hidden"> (opens in a new tab)</span>
+              <TextWithExternalIcon text="View deal" />
+              <span className="visually-hidden">{` at ${retailerShortName} (opens in a new tab)`}</span>
             </a>
             {fromAmazon && verified && (
               <p className="deals-price-asof">

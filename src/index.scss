@@ -4900,12 +4900,13 @@ td {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 44px;
-  padding: 11px 18px;
+  min-height: 36px;
+  padding: 6px 14px;
   gap: 8px;
+  border: 1px solid var(--link);
   border-radius: 999px;
-  background: var(--apple-system-blue);
-  color: #ffffff;
+  background: transparent;
+  color: var(--link);
   font-size: var(--text-xs);
   line-height: 1.3;
   text-align: center;
@@ -4914,6 +4915,7 @@ td {
 }
 
 .deals-cta:hover {
+  background: color-mix(in srgb, var(--link) 12%, transparent);
   text-decoration: none;
 }
 
@@ -5004,10 +5006,6 @@ a:focus-visible .external-link-icon {
 }
 
 @include dark {
-  .deals-cta {
-    color: #0a1016;
-  }
-
   .deals-savings-badge {
     background-color: #c01818;
     color: #ffffff;
