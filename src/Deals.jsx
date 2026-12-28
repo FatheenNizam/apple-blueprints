@@ -446,10 +446,13 @@ function BestDiscount({ deal, product, retailer, affiliates }) {
         {imageUrl && <img {...getTileImage(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
       </span>
       <span className="home-tile-name">{name.replace(/-/g, "\u2011")}</span>
-      <span className="home-tile-price">
-        {formatDealPriceAmount(deal.currentPrice, deal.currency)} at {getRetailerShortName(retailer)}
+      <span className="home-tile-price">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
+      <span className="deals-best-footer">
+        <span className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</span>
+        <span className="deals-best-link">
+          <TextWithExternalIcon text={`View at ${getRetailerShortName(retailer)}`} />
+        </span>
       </span>
-      <span className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</span>
       <span className="visually-hidden"> (opens in a new tab)</span>
     </a>
   );
