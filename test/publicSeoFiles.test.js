@@ -111,3 +111,14 @@ test("Google Analytics loads on the live site only", async () => {
     assert.ok(!live.test(host), host);
   }
 });
+
+test("Instagram bio short links keep their campaign tags", async () => {
+  const redirects = await readFile(join(root, "public/_redirects"), "utf8");
+  for (const [from, path, content] of [
+    ["/ig", "/", "home"],
+    ["/ig/deals", "/deals", "deals"],
+  ]) {
+    const rule = `${from}  ${path}?utm_source=instagram&utm_medium=bio&utm_campaign=profile&utm_content=${content}  302`;
+    assert.ok(redirects.split("\n").includes(rule), `missing redirect for ${from}`);
+  }
+});

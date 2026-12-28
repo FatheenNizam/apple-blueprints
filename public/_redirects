@@ -8,6 +8,10 @@ http://appleblueprints.netlify.app/*  https://appleblueprints.com/:splat  301!
 /compare/product/magsafe-charger-25w-qi2  /compare/product/magsafe-charger-25w  301
 /deals/product/magsafe-charger-25w-qi2  /deals/product/magsafe-charger-25w  301
 
+# Short links for the Instagram bio. The campaign tags travel to the page, so analytics still sees them.
+/ig  /?utm_source=instagram&utm_medium=bio&utm_campaign=profile&utm_content=home  302
+/ig/deals  /deals?utm_source=instagram&utm_medium=bio&utm_campaign=profile&utm_content=deals  302
+
 # Product pages opened from another section serve the same prerendered product page.
 /buyers-guide/product/:product  /product/:product.html  200
 /explore/product/:product  /product/:product.html  200
