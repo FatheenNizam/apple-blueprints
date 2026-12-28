@@ -58,10 +58,11 @@ test("compare picker labels truncate with an ellipsis", async () => {
 test("headings are semi-bold, other text inherits, and the site uses the system font", async () => {
   const scss = await readFile(join(root, "src/index.scss"), "utf8");
 
-  // Recommendation labels are medium weight; nothing else is.
+  // Only the recommendation on the product card is medium weight; badges elsewhere are regular.
   assert.doesNotMatch(scss, /font-weight:(?!\s*(inherit|500|600);)/);
   assert.equal(scss.match(/font-weight:\s*500;/g).length, 1);
-  assert.match(scss, /\n\.verdict-pill \{[^}]*font-weight: 500;/);
+  assert.match(scss, /\n\.verdict-pill \{[^}]*font-weight: inherit;/);
+  assert.match(scss, /\n\.release-cycle-verdict \.verdict-pill \{[^}]*font-weight: 500;/);
   // Headings and the labels of an article's TL;DR.
   assert.equal(scss.match(/font-weight:\s*600;/g).length, 2);
   assert.match(scss, /\.news-tldr \{[\s\S]*?button \{[^}]*font-weight: 600;/);
