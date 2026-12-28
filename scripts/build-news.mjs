@@ -45,12 +45,17 @@ function productCard(product, catalog, deal) {
   // The same link the product page uses; none for products that are not on sale.
   const amazon = getAmazonLink(product, affiliates, amazonData.products)?.href;
   const next = cycle?.upcomingSuccessor;
+  // The write-up in an article, so it can be read without opening the product.
+  const description = product.fields.description?.trim();
+  const features = product.fields.features ?? [];
   let upcoming = "";
   if (next?.status === "announced") upcoming = "New one announced";
   else if (next?.status === "rumored") upcoming = `New one rumored ${next.friendlyDateLabel}`.trim();
   return {
     ...(deal && { deal: { price: deal.price, percent: Math.round(deal.savingsPercent) } }),
     ...(amazon && { amazon }),
+    ...(description && { description }),
+    ...(features.length && { features }),
     rumored: product.fields.status === "rumored",
     slug,
     name,

@@ -9,7 +9,7 @@ import articles from "./generated/news-articles.js";
 import { imageVariant } from "./imageUrl";
 import { NEWS_PATH } from "./newsData";
 import { formatRelativeDate } from "./newsDate";
-import { parseBody } from "./newsSections";
+import { parseBody, tldrLines } from "./newsSections";
 import { NotFound } from "./NotFound";
 import { formatCatalogDate } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
@@ -22,10 +22,8 @@ const KINDS = {
   news: { label: "Apple news", Icon: Sparkles },
 };
 const TONE_ICONS = { tip: Lightbulb, new: Sparkles, deal: Tag, soon: CalendarClock };
-const JUMP_TONES = ["wait", "caution", "buy", "soon"];
-const ANSWERS = { wait: "Wait", caution: "Maybe wait", buy: "Good to buy" };
 const FAMILY_ORDER = ["iPhone", "Mac", "iPad", "Watch", "More"];
-// A long list of products is easier to scan under family names.
+// A long list of products is easier to scan with families kept together.
 const GROUP_FROM = 7;
 
 // Heights to fetch for 1x, 2x and 3x screens, matched to how tall the picture is drawn.
@@ -107,23 +105,52 @@ function AmazonButton({ product }) {
   );
 }
 
-function Tiles({ products, tone, shop }) {
+// Everything about one product, so the article can be read without leaving it.
+function WriteUp({ product, tone, shop, said }) {
+  const [price, note] = cardLines(product, tone);
+  const features = product.features ?? [];
+  const more = (
+    <Link className="news-item-link" to={getProductDetailPath(product.slug)}>
+      Full product details<span className="visually-hidden"> for {product.name}</span>
+    </Link>
+  );
   return (
-    <ul className={shop ? "news-tiles news-tiles-shop" : "news-tiles"}>
-      {products.map((product) => {
-        const [price, note] = cardLines(product, tone);
-        return (
-          <li key={product.slug}>
-            <Link to={getProductDetailPath(product.slug)}>
-              {product.image && <Picture src={product.image} heights={TINY_PICTURE} />}
-              <span className="news-tile-name">{product.name}</span>
-              {price && <span className="news-tile-price">{price}</span>}
-              {note && <span className="news-tile-note">{note}</span>}
-            </Link>
-            {shop && product.amazon && <AmazonButton product={product} />}
-          </li>
-        );
-      })}
+    <li className="news-item">
+      <div className="news-item-head">
+        {product.image && <Picture src={product.image} heights={TINY_PICTURE} />}
+        <div>
+          <h4>{product.name}</h4>
+          {price && <p className="news-fine">{note ? `${price} · ${note}` : price}</p>}
+        </div>
+      </div>
+      {product.description && !said.includes(product.description) && <p>{product.description}</p>}
+      {features.length > 0 ? (
+        <details>
+          <summary>
+            {product.rumored ? "Rumored features" : "Key features"}
+            <span className="visually-hidden"> of {product.name}</span>
+          </summary>
+          <ul>
+            {features.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
+          </ul>
+          {more}
+        </details>
+      ) : (
+        more
+      )}
+      {shop && product.amazon && <AmazonButton product={product} />}
+    </li>
+  );
+}
+
+function WriteUps({ products, tone, shop, said = [] }) {
+  return (
+    <ul className="news-items">
+      {products.map((product) => (
+        <WriteUp key={product.slug} product={product} tone={tone} shop={shop} said={said} />
+      ))}
     </ul>
   );
 }
@@ -142,82 +169,28 @@ function jumpTo(id) {
   target.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
 }
 
-// The article's answer in one line: how many are under each heading.
-function QuickAnswer({ sections }) {
-  const answers = sections
-    .map((section, index) => ({ ...section, index }))
-    .filter((section) => JUMP_TONES.includes(section.tone) && section.products.length > 0);
-  if (answers.length < 2) return null;
-  // Short verdicts read best; headings are used when several share a colour (budgets, months).
-  const distinct = new Set(answers.map(({ tone }) => tone)).size === answers.length;
+// The whole article in a few lines. Each label jumps to its part of the story.
+function Tldr({ sections, products }) {
+  const lines = tldrLines(sections, products);
+  if (!lines.length) return null;
   return (
-    <nav className="news-glance" aria-label="Quick answer">
-      <p aria-hidden="true">At a glance</p>
-      <div className="news-answers">
-        {answers.map(({ tone, title, products, index }) => (
-          <button key={index} type="button" className={`news-tone-${tone}`} onClick={() => jumpTo(sectionId(index))}>
+    <section className="news-tldr" aria-labelledby="news-tldr-title">
+      <h3 id="news-tldr-title">TL;DR</h3>
+      <ul>
+        {lines.map(({ index, tone, label, text }) => (
+          <li key={index} className={`news-tone-${tone}`}>
             <ToneIcon tone={tone} />
-            <strong>{products.length}</strong>
-            <span>{(distinct && ANSWERS[tone]) || title}</span>
-          </button>
+            <p>
+              <button type="button" onClick={() => jumpTo(sectionId(index))}>
+                {label}
+              </button>{" "}
+              {text}
+            </p>
+          </li>
         ))}
-      </div>
-    </nav>
+      </ul>
+    </section>
   );
-}
-
-// "A, B, C and 2 more", each name leading to its product.
-function Names({ products, max = 3 }) {
-  const named = products.slice(0, max);
-  const more = products.length - named.length;
-  return named.map((product, index) => (
-    <React.Fragment key={product.slug}>
-      {index > 0 && (index === named.length - 1 && !more ? " and " : ", ")}
-      <Link to={getProductDetailPath(product.slug)}>{product.name}</Link>
-      {more > 0 && index === named.length - 1 && ` and ${more} more`}
-    </React.Fragment>
-  ));
-}
-
-// A sentence of the story for a section, written from the same facts as its cards.
-function SectionStory({ tone, products }) {
-  if (tone === "deal") {
-    const [best] = products.filter((product) => product.deal).sort((a, b) => b.deal.percent - a.deal.percent);
-    return best ? (
-      <p>
-        The biggest saving in this list is on <Names products={[best]} />, refurbished from $
-        {best.deal.price.toLocaleString("en-US")}, up to {best.deal.percent}% off.
-      </p>
-    ) : null;
-  }
-  if (tone === "soon") {
-    return (
-      <p>
-        On the way: <Names products={products} />.
-      </p>
-    );
-  }
-  if (tone === "buy") {
-    const prices = products.map((product) => Number(product.price?.match(/\$([\d,]+)/)?.[1].replace(/,/g, "")));
-    const lowest = Math.min(...prices.filter(Boolean));
-    return (
-      <p>
-        This includes <Names products={products} />.
-        {Number.isFinite(lowest) && ` Prices start at $${lowest.toLocaleString("en-US")}.`}
-      </p>
-    );
-  }
-  if (tone === "wait" || tone === "caution") {
-    const dates = new Set(products.map((product) => product.upcoming.match(/^New one rumored (.+)$/)?.[1]));
-    const [date] = dates;
-    return (
-      <p>
-        This covers <Names products={products} />.
-        {dates.size === 1 && date && ` ${products.length > 1 ? "New models are" : "A new model is"} rumored for ${date}.`}
-      </p>
-    );
-  }
-  return null;
 }
 
 function Section({ id, section, products, shop }) {
@@ -240,10 +213,9 @@ function Section({ id, section, products, shop }) {
         // The text never reorders, and two paragraphs can read the same.
         <p key={index}>{text}</p>
       ))}
-      {shown.length > 0 && <SectionStory tone={section.tone} products={shown} />}
       {/* Said next to the Amazon links, before the first one. */}
       {shop && shown.some((product) => product.amazon) && <p className="news-fine">{AMAZON_STATEMENT}</p>}
-      {shown.length > 0 && <Tiles products={shown} tone={section.tone} shop={shop} />}
+      {shown.length > 0 && <WriteUps products={shown} tone={section.tone} shop={shop} said={section.paragraphs} />}
     </section>
   );
 }
@@ -349,10 +321,10 @@ function Article({ article }) {
           <time dateTime={article.date}>{formatCatalogDate(article.date)}</time>
         </p>
         <LeadPicture products={article.products} />
+        <Tldr sections={sections} products={article.products} />
         {intro.map((text, index) => (
           <p key={index}>{text}</p>
         ))}
-        <QuickAnswer sections={sections} />
         {sections.map((section, index) => (
           <Section
             key={index}
@@ -365,7 +337,7 @@ function Article({ article }) {
         {!pictured && article.products.length > 0 && (
           <>
             <h3>In this article</h3>
-            <Tiles products={article.products} />
+            <WriteUps products={article.products} />
           </>
         )}
         <p className="news-fine">

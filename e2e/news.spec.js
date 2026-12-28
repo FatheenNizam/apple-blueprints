@@ -27,10 +27,9 @@ for (const colorScheme of ["light", "dark"]) {
           ).length,
         );
         expect(spilled, path).toBe(0);
-        const squeezed = await page.locator(".news-answers button").evaluateAll((buttons) =>
-          buttons.filter((button) => button.scrollWidth > button.clientWidth + 1).length,
-        );
-        expect(squeezed, path).toBe(0);
+        // With the features opened, every write-up still fits.
+        await page.locator(".news-item details").evaluateAll((all) => all.forEach((details) => (details.open = true)));
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
       }
     }
   });
@@ -47,11 +46,18 @@ test("News is reached from the footer, and an article leads to a product and bac
   const images = page.locator(".news-page img");
   expect(await images.count()).toBeGreaterThan(10);
 
-  // The quick answer jumps to its section, and cards carry price and rumor.
-  await page.getByRole("navigation", { name: "Quick answer" }).getByRole("button", { name: /Good to buy/ }).click();
+  // The TL;DR sits under the main picture, its labels jump to their part, and the story says the rest.
+  const tldr = page.getByRole("region", { name: "TL;DR" });
+  const pictureBox = await page.locator(".news-lead").boundingBox();
+  expect((await tldr.boundingBox()).y).toBeGreaterThan(pictureBox.y + pictureBox.height - 1);
+  await tldr.getByRole("button", { name: "Good to buy:" }).click();
   await expect(page.getByRole("heading", { level: 3, name: "Good to buy" })).toBeInViewport();
-  const macbook = page.locator(".news-tiles a:not(.news-tile-amazon)", { hasText: "MacBook Neo" });
+  const macbook = page.locator(".news-item", { has: page.getByRole("heading", { name: "MacBook Neo", exact: true }) });
   await expect(macbook).toContainText(/From \$\d/);
+  await expect(macbook).toContainText("ultra-affordable MacBook");
+  await expect(macbook.getByText("A18 Pro chip", { exact: true })).toBeHidden();
+  await macbook.locator("summary").click();
+  await expect(macbook.getByText("A18 Pro chip", { exact: true })).toBeVisible();
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
@@ -59,7 +65,7 @@ test("News is reached from the footer, and an article leads to a product and bac
   const share = await page.locator('meta[property="og:image"]').getAttribute("content");
   expect((await page.request.get(new URL(share).pathname)).headers()["content-type"]).toBe("image/jpeg");
 
-  await macbook.click();
+  await macbook.getByRole("link", { name: "Full product details for MacBook Neo" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
@@ -134,8 +140,9 @@ test("an article reads as a story, with a byline, sentences about its products a
   await expect(story.locator(".news-byline")).toContainText("By Apple Blueprints");
   await expect(story.locator(".news-byline time")).toHaveText("December 26, 2026");
   await expect(story.locator(".news-lead figcaption")).toContainText("MacBook Neo");
-  await expect(page.locator(".news-block.news-tone-wait")).toContainText(/New models are rumored for [A-Z]\w+ \d{4}\./);
-  await expect(page.locator(".news-block.news-tone-buy")).toContainText(/Prices start at \$\d/);
+  const tldr = page.getByRole("region", { name: "TL;DR" });
+  await expect(tldr).toContainText(/New models are rumored for [A-Z]\w+ \d{4}\./);
+  await expect(tldr).toContainText(/from \$\d/);
   const more = page.getByRole("complementary", { name: "More stories" });
   await expect(more.locator("li")).toHaveCount(3);
   await more.locator("li").first().click();

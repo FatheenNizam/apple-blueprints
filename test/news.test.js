@@ -10,7 +10,7 @@ import { newsFromContent } from "../scripts/build-news.mjs";
 import { CONTENT_DIR, loadContent, toManagementEntry } from "../scripts/content-store.mjs";
 import { draftNews, runDraftNews } from "../scripts/draft-news.mjs";
 import { formatRelativeDate } from "../src/newsDate.js";
-import { parseBody } from "../src/newsSections.js";
+import { parseBody, tldrLines } from "../src/newsSections.js";
 import { problems } from "../scripts/post-social.mjs";
 
 const content = loadContent();
@@ -144,4 +144,31 @@ test("the list says how long ago an article was published", () => {
     assert.equal(formatRelativeDate(date, now), expected, date);
   }
   assert.equal(formatRelativeDate("soon", now), "");
+});
+
+test("the TL;DR gives each section one line of facts", () => {
+  const facts = (slug, extra = {}) => ({ slug, name: slug.toUpperCase(), price: "From $100", upcoming: "", ...extra });
+  const products = ["a", "b", "c", "d", "e", "f"].map((slug) => facts(slug, { upcoming: "New one rumored March 2027" }));
+  const { sections } = parseBody([
+    "## [wait] Worth waiting",
+    "A newer model looks close.",
+    "products: a",
+    "## [buy] Good to buy",
+    "products: a, b, c, d, e, f",
+    "## [tip] Need one today?",
+    "Buy it. Dates can slip.",
+  ]);
+  assert.deepEqual(
+    tldrLines(sections, products).map(({ label, text }) => `${label} ${text}`),
+    ["Wait: A. A new model is rumored for March 2027.", "Good to buy: A, B, C and 3 more, from $100.", "Need one today? Buy it."],
+  );
+});
+
+test("the TL;DR uses headings when sections share a colour, and skips what it cannot say", () => {
+  const products = [{ slug: "a", name: "A", price: "From $100" }, { slug: "b", name: "B", price: "From $300" }];
+  const { sections } = parseBody(["## [buy] Under $200", "products: a", "## [buy] $200 to $500", "products: b", "## [tip] Empty"]);
+  assert.deepEqual(
+    tldrLines(sections, products).map(({ label, text }) => `${label} ${text}`),
+    ["Under $200: A.", "$200 to $500: B."],
+  );
 });

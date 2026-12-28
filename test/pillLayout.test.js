@@ -59,7 +59,9 @@ test("headings are semi-bold, other text inherits, and the site uses the system 
   const scss = await readFile(join(root, "src/index.scss"), "utf8");
 
   assert.doesNotMatch(scss, /font-weight:(?!\s*(inherit|600);)/);
-  assert.equal(scss.match(/font-weight:\s*600;/g).length, 1);
+  // Headings, and the labels of an article's TL;DR, which read as small headings.
+  assert.equal(scss.match(/font-weight:\s*600;/g).length, 2);
+  assert.match(scss, /\.news-tldr \{[\s\S]*?button \{[^}]*font-weight: 600;/);
   assert.match(scss, /\nh1,\nh2,\nh3,\nh4 \{[^}]*font-weight: 600;/);
   assert.doesNotMatch(scss, /--heading-[a-z]+-tracking:\s*-/);
   assert.match(scss, /\nth,\nstrong,\nb \{\s*font-weight: inherit;/);
