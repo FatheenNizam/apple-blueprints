@@ -6,19 +6,13 @@ import test from "node:test";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-test("stores share one plain icon and none of their logos are drawn", async () => {
-  const source = await readFile(join(root, "src/RetailerIcon.jsx"), "utf8");
-  assert.match(source, /<Store /);
-  assert.match(source, /retailerId === "amazon-us"\) return null/);
-  assert.doesNotMatch(source, /<path|<svg/);
-});
-
 test("deal cards no longer render availability or Buyer's Guide badges", async () => {
   const source = await readFile(join(root, "src/Deals.jsx"), "utf8");
   assert.doesNotMatch(source, /ProductAvailabilityPills/);
   assert.doesNotMatch(source, /verdict-pill/);
   assert.doesNotMatch(source, /deals-guidance/);
-  assert.match(source, /RetailerIcon/);
+  // Store names stand alone, with no icon or logo.
+  assert.doesNotMatch(source, /RetailerIcon/);
   assert.match(source, /ExternalLinkIcon/);
   assert.match(source, /<del className="deals-reference-price">/);
   assert.match(source, /Original price/);
@@ -27,7 +21,7 @@ test("deal cards no longer render availability or Buyer's Guide badges", async (
   assert.doesNotMatch(source, /Was \{formatDealPrice/);
   assert.match(source, /deals-card-price/);
   assert.match(source, /deals-card-footer/);
-  assert.match(source, /View deal at \$\{retailerShortName\}/);
+  assert.match(source, /at \$\{retailerShortName\} \(opens in a new tab\)/);
   assert.match(source, /formatCompactVerifiedAge/);
   assert.match(source, /formatDealConfiguration/);
   assert.doesNotMatch(source, /Last verified/);
