@@ -5713,21 +5713,37 @@ a:focus-visible .external-link-icon {
     flex: 0 0 220px;
   }
 
-  // The saving and the way out to the store share the bottom line, or stack on narrow tiles.
-  .deals-best-footer {
+  // The saving sits beside the price; the way out to the store has the bottom left corner.
+  .deals-best-price {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: auto;
+    gap: 6px 8px;
   }
 
   .deals-savings-badge {
     margin: 0;
   }
 
+  // Phones: a slightly wider tile and smaller pill, so both fit on one line.
+  @media (max-width: $mobileBreakpoint) {
+    .home-row > li:nth-child(n):nth-child(n) {
+      flex-basis: max(45%, 164px);
+    }
+
+    .deals-best-price {
+      column-gap: 6px;
+    }
+
+    .deals-savings-badge {
+      padding: 2px 6px;
+      font-size: 11px;
+    }
+  }
+
   .deals-best-link {
+    align-self: flex-start;
+    margin-top: auto;
     color: var(--link);
     font-size: var(--text-xs);
     white-space: nowrap;
