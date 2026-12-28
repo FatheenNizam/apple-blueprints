@@ -23,7 +23,7 @@ const SOCIAL_LINKS = [
   { name: "Instagram", url: "https://www.instagram.com/appleblueprints/" },
   { name: "Threads", url: "https://www.threads.com/@appleblueprints" },
   { name: "Bluesky", url: "https://bsky.app/profile/appleblueprints.bsky.social" },
-  { name: "Facebook", url: "https://www.facebook.com/1476882978851484" },
+  { name: "Facebook", url: "https://www.facebook.com/appleblueprints/" },
   { name: "Pinterest", url: "https://www.pinterest.com/appleblueprints/" },
 ];
 // The pages that help with buying. Every other page in the menu goes under "Browse".
