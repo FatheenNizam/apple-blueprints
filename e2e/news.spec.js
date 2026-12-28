@@ -20,6 +20,9 @@ for (const colorScheme of ["light", "dark"]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         const { violations } = await new AxeBuilder({ page }).include(".news-page").analyze();
         expect(violations.map((violation) => violation.id)).toEqual([]);
+        // With the features opened, every write-up still fits.
+        await page.locator(".news-item details").evaluateAll((all) => all.forEach((details) => (details.open = true)));
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
         // Product pictures stay inside their coloured boxes, and words inside their buttons.
         const spilled = await page.locator(".news-block").evaluateAll((blocks) =>
           blocks.filter((block) =>
@@ -27,9 +30,6 @@ for (const colorScheme of ["light", "dark"]) {
           ).length,
         );
         expect(spilled, path).toBe(0);
-        // With the features opened, every write-up still fits.
-        await page.locator(".news-item details").evaluateAll((all) => all.forEach((details) => (details.open = true)));
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
       }
     }
   });
