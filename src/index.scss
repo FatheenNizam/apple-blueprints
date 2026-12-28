@@ -5014,21 +5014,106 @@ a:focus-visible .external-link-icon {
 
 
 
+// The Amazon price check sits in the same kind of box as a deal. The whole box opens the link.
+.product-amazon {
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 12px;
+}
+
 .product-amazon-link {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
   gap: 6px;
   color: var(--link);
   font-size: var(--text-sm);
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 3px;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+  }
+}
+
+.product-amazon:hover .product-amazon-link {
+  text-decoration: underline;
 }
 
 .product-amazon-link svg {
   flex: 0 0 auto;
   width: 14px;
   height: 14px;
+}
+
+// Takes the Amazon link's place when the product has a deal.
+.product-deal {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 12px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.product-deal:hover {
+  text-decoration: none;
+}
+
+.product-deal:hover .product-deal-button {
+  background: color-mix(in srgb, var(--link) 12%, transparent);
+}
+
+.product-deal-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.product-deal-store {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.product-deal-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--link);
+  border-radius: 999px;
+  color: var(--link);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  // On a phone the price row needs the whole line, so the button goes full width under it, as on Deals.
+  @media (max-width: $mobileBreakpoint) {
+    flex-basis: 100%;
+    justify-content: center;
+  }
 }
 
 .product-profile-meta {
@@ -5049,10 +5134,11 @@ a:focus-visible .external-link-icon {
   }
 }
 
+// Amazon's sentence has to stay word for word, so on a phone it shrinks to hold one line.
 .product-amazon-note {
-  margin: 0;
+  margin: 2px 0 0;
   color: var(--text-secondary);
-  font-size: var(--text-xs);
+  font-size: clamp(11px, 3.5cqi, var(--text-xs));
 }
 
 .deals-price-asof {

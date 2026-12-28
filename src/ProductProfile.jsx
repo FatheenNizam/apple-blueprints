@@ -24,6 +24,8 @@ import { AMAZON_LABEL, AMAZON_STATEMENT, getAmazonLink, trackAmazonClick } from 
 import affiliates from "./data/affiliates.json";
 import amazonData from "./data/amazon.json";
 import { ReleaseCycleSection } from "./ReleaseCycleSection";
+import { CardDeal } from "./CardDeal";
+import { getCardDeal } from "./cardDeals";
 import { WhatsNew } from "./WhatsNew";
 import { GenerationNav } from "./GenerationNav";
 import { SourcesSection } from "./SourcesSection";
@@ -33,6 +35,9 @@ import { getAtAGlanceRows, getProductDateRows, getProductImageUrl } from "./prod
 import { getPopupImage, isPopupImageReady, keepOnlyPopupImages, preloadPopupImages } from "./popupImages";
 import { showLoading } from "./eagerImages";
 import { getProductUpdatedAt } from "./freshness";
+
+// Filled in by the build (vite.config.js).
+const CARD_DEALS = typeof __CARD_DEALS__ === "undefined" ? {} : __CARD_DEALS__;
 
 export function ProductProfile({ product, onDismiss }) {
   const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug, nextProduct, previousProduct } =
@@ -50,6 +55,7 @@ export function ProductProfile({ product, onDismiss }) {
   const imageUrl = getProductImageUrl(updatedProduct);
   const imageRef = usePopupImage(imageUrl, getProductImageUrl(nextProduct), getProductImageUrl(previousProduct));
   const amazon = getAmazonLink(updatedProduct, affiliates, amazonData.products);
+  const deal = getCardDeal(CARD_DEALS, updatedProduct.fields.slug);
   const glanceRows = getAtAGlanceRows(updatedProduct, catalogProducts);
   const dateRows = getProductDateRows(updatedProduct);
   const updatedAt = getProductUpdatedAt(updatedProduct?.fields.slug);
@@ -211,7 +217,9 @@ export function ProductProfile({ product, onDismiss }) {
                       {heroDate ? ` Expected window: ${heroDate}.` : ""}
                     </p>
                   )}
-                  {amazon && (
+                  {deal ? (
+                    <CardDeal deal={deal} />
+                  ) : amazon && (
                     <div className="product-amazon">
                       <a
                         className="product-amazon-link"
