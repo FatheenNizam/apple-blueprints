@@ -131,6 +131,7 @@ test("deals page lists verified offers, filters, and product modal links", async
   await expect(options).toBeVisible();
   const total = Number((await optionsButton.textContent()).match(/\d+/)[0]);
   await expect(options.locator("li")).toHaveCount(total);
+  await expect(options.locator(".deals-options-photo img")).toHaveCount(total);
   await expectNoAxeViolations(page);
   await page.keyboard.press("Escape");
   await expect(options).toHaveCount(0);

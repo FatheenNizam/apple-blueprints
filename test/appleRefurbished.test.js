@@ -81,3 +81,11 @@ test("Apple refurbished deals keep verified savings and omit listings without a 
   );
   assert.equal(omitted, null);
 });
+
+test("Apple refurbished deals keep the listing photo name, and only a plain name", () => {
+  const options = { productSlug: "macbook-air-13-inch-m5", verifiedAt: "2026-12-22T06:16:17.030Z" };
+  const named = (imageName) => appleDealFromTile({ ...tile, image: { imageName } }, options).imageName;
+  assert.equal(named("refurb-mba13-m5-silver-202603"), "refurb-mba13-m5-silver-202603");
+  assert.equal(named("../other?wid=1"), undefined);
+  assert.equal(appleDealFromTile(tile, options).imageName, undefined);
+});

@@ -12,6 +12,9 @@ http://appleblueprints.netlify.app/*  https://appleblueprints.com/:splat  301!
 /ig  /?utm_source=instagram&utm_medium=bio&utm_campaign=profile&utm_content=home  302
 /ig/deals  /deals?utm_source=instagram&utm_medium=bio&utm_campaign=profile&utm_content=deals  302
 
+# Photos of refurbished listings in the deals popup, served through this site.
+/deal-photos/:name  https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/:name  200
+
 # Product pages opened from another section serve the same prerendered product page.
 /buyers-guide/product/:product  /product/:product.html  200
 /explore/product/:product  /product/:product.html  200

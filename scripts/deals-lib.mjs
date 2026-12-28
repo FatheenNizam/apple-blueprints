@@ -333,8 +333,11 @@ export function appleDealFromTile(tile, { productSlug, verifiedAt, productPage }
   const directUrl = path.startsWith("http") ? path : `https://www.apple.com${path}`;
   const configuration = extractAppleConfiguration(tile);
   const inStock = productPage ? Boolean(productPage.inStock) : true;
+  // Apple's own photo of this exact listing. Only a plain image name is kept, so it cannot point elsewhere.
+  const imageName = String(tile.image?.imageName || "");
 
   return {
+    ...(/^[\w.-]+$/.test(imageName) ? { imageName } : {}),
     dealId: `apple-refurbished-us:${sku}:refurbished:US`,
     productSlug,
     retailerId: "apple-refurbished-us",
