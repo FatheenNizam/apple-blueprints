@@ -32,3 +32,62 @@ export function articleKind(body) {
   const tones = new Set(parseBody(body).sections.map(({ tone }) => tone));
   return KIND_TONES.find(([, matches]) => matches.some((tone) => tones.has(tone)))?.[0] ?? "news";
 }
+
+export const VERDICT_TONES = ["wait", "caution", "buy", "soon"];
+const ANSWERS = { wait: "Wait", caution: "Maybe wait", buy: "Good to buy" };
+// More names than this are cut to the first three.
+const NAMED = 5;
+
+const listNames = (products) => {
+  const names = products.map(({ name }) => name);
+  if (names.length > NAMED) return `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
+  return names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+};
+
+// The first sentence, plus the next one when the first is only a question.
+const opening = (text = "") => {
+  const [first = "", second = ""] = text.match(/[^.?!]+[.?!]+(\s|$)/g) ?? [text];
+  return (first.trim().endsWith("?") ? `${first}${second}` : first).trim();
+};
+
+const dollars = (value) => `$${value.toLocaleString("en-US")}`;
+
+function sectionFacts(section, listed, verdict) {
+  const [paragraph] = section.paragraphs;
+  if (!listed.length) return opening(paragraph);
+  if (section.tone === "new") return paragraph ?? `${listNames(listed)}.`;
+  if (section.tone === "deal") {
+    const [best] = listed.filter((product) => product.deal).sort((a, b) => b.deal.percent - a.deal.percent);
+    return best
+      ? `Up to ${best.deal.percent}% off refurbished. The biggest saving is on ${best.name}, from ${dollars(best.deal.price)}.`
+      : "Nothing in this list is in stock right now.";
+  }
+  const names = listNames(listed);
+  if (section.tone === "wait" || section.tone === "caution") {
+    const dates = new Set(listed.map(({ upcoming = "" }) => upcoming.match(/^New one rumored (.+)$/)?.[1]));
+    const [date] = dates;
+    if (dates.size !== 1 || !date) return `${names}.`;
+    return `${names}. ${listed.length > 1 ? "New models are" : "A new model is"} rumored for ${date}.`;
+  }
+  if (section.tone === "buy" && verdict) {
+    const prices = listed.map(({ price }) => Number(price?.match(/\$([\d,]+)/)?.[1].replace(/,/g, ""))).filter(Boolean);
+    if (prices.length) return `${names}, from ${dollars(Math.min(...prices))}.`;
+  }
+  return `${names}.`;
+}
+
+// The article in a few lines, one per section, written from the same facts as the story.
+export function tldrLines(sections, products) {
+  const answers = sections.filter(({ tone, products: slugs }) => VERDICT_TONES.includes(tone) && slugs.length);
+  // Short verdicts read best; headings are used when several share a colour (budgets, months).
+  const distinct = new Set(answers.map(({ tone }) => tone)).size === answers.length;
+  return sections.flatMap((section, index) => {
+    const listed = section.products.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean);
+    const verdict = distinct && ANSWERS[section.tone];
+    const label = (listed.length && verdict) || section.title;
+    // A heading that already names its one product is followed by the reason instead.
+    const named = listed.length === 1 && label.includes(listed[0].name) && section.paragraphs[0];
+    const text = named ? opening(section.paragraphs[0]) : sectionFacts(section, listed, Boolean(verdict));
+    return text ? [{ index, tone: section.tone, label: /[.?!]$/.test(label) ? label : `${label}:`, text }] : [];
+  });
+}
