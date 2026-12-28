@@ -5015,6 +5015,7 @@ a:focus-visible .external-link-icon {
 
 // The Amazon price check sits in the same kind of box as a deal. The whole box opens the link.
 .product-amazon {
+  container-type: inline-size;
   position: relative;
   box-sizing: border-box;
   padding: 10px 14px;
@@ -5110,10 +5111,11 @@ a:focus-visible .external-link-icon {
   }
 }
 
+// Amazon's sentence has to stay word for word, so on a phone it shrinks to hold one line.
 .product-amazon-note {
   margin: 2px 0 0;
   color: var(--text-secondary);
-  font-size: var(--text-xs);
+  font-size: clamp(11px, 3.5cqi, var(--text-xs));
 }
 
 .deals-price-asof {
