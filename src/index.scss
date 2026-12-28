@@ -89,6 +89,7 @@ $tabletBreakpoint: 1023px;
 
   --released-product-bg: #bef9c6;
   --released-product-text-color: #0f4a21;
+  --deal-save-color: #d70015;
   --announced-product-bg: #f6e0a5;
   --announced-product-text-color: #603408;
   --rumored-product-bg: #e9ebed;
@@ -248,6 +249,7 @@ $tabletBreakpoint: 1023px;
 
   --released-product-bg: #152a19;
   --released-product-text-color: #93f5a5;
+  --deal-save-color: #ff6961;
   --announced-product-bg: #322213;
   --announced-product-text-color: #facd6f;
   --rumored-product-bg: #4d565f;
@@ -5026,6 +5028,49 @@ a:focus-visible .external-link-icon {
   flex: 0 0 auto;
   width: 14px;
   height: 14px;
+}
+
+// Takes the Amazon link's place when the product has a deal.
+.product-deal {
+  display: block;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 12px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.product-deal:hover .product-deal-store {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.product-deal-price {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-deal-save {
+  color: var(--deal-save-color);
+}
+
+.product-deal-store {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  color: var(--link);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+
+  svg {
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
+  }
 }
 
 .product-profile-meta {
