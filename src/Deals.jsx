@@ -39,6 +39,8 @@ import { RetailerIcon } from "./RetailerIcon";
 import { buildReleaseCycleIndex } from "./releaseCycle";
 import { getTileImage } from "./imageUrl";
 
+const DAILY_LIMIT_MS = 36 * 60 * 60 * 1000;
+
 function conditionLabel(condition) {
   return DEAL_CONDITIONS.find((item) => item.id === condition)?.label || condition;
 }
@@ -147,6 +149,13 @@ export function Deals({ products }) {
         </div>
         {lastUpdated && (
           <p className="deals-updated">
+            {/* Only claimed while the daily check is really arriving; the site's health check uses the same limit. */}
+            {Date.now() - lastUpdated.getTime() <= DAILY_LIMIT_MS && (
+              <span className="deals-updated-daily">
+                <span className="deals-updated-dot" aria-hidden="true" />
+                Updated daily<span aria-hidden="true"> ·</span>
+              </span>
+            )}{" "}
             Last checked{" "}
             <time dateTime={snapshot.generatedAt} title={format(lastUpdated, "MMMM d, yyyy, h:mm a")}>
               {formatDistanceToNow(lastUpdated, { addSuffix: true })}

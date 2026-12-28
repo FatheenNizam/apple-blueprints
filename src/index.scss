@@ -4579,6 +4579,19 @@ td {
   gap: 8px;
 }
 
+.deals-updated-daily {
+  white-space: nowrap;
+}
+
+.deals-updated-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--apple-system-green);
+}
+
 .deals-updated,
 .deals-disclosure,
 .deals-loading,
