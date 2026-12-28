@@ -335,15 +335,11 @@ for (const colorScheme of ["light", "dark"]) {
       const rowBox = await guideRow.boundingBox();
       expect(priceBox.x).toBeGreaterThanOrEqual(rowBox.x - 1);
       expect(pillBox.x + pillBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
-      if (viewport.name === "desktop") {
-        expect(pillBox.y).toBeGreaterThanOrEqual(priceBox.y + priceBox.height - 1);
-        expect(Math.abs(pillBox.x + pillBox.width - (priceBox.x + priceBox.width))).toBeLessThan(12);
-      } else {
-        expect(modelBox.height).toBeLessThan(28);
-        expect(priceBox.y).toBeGreaterThanOrEqual(modelBox.y + modelBox.height - 1);
-        expect(Math.abs(priceBox.y - pillBox.y)).toBeLessThan(8);
-        expect(pillBox.x).toBeGreaterThan(priceBox.x + priceBox.width - 1);
-      }
+      // The price sits under the name; the verdict badge is in the top right corner.
+      expect(priceBox.y).toBeGreaterThanOrEqual(modelBox.y + modelBox.height - 1);
+      expect(pillBox.y).toBeLessThan(priceBox.y);
+      expect(pillBox.x).toBeGreaterThan(modelBox.x + modelBox.width - 1);
+      expect(rowBox.x + rowBox.width - (pillBox.x + pillBox.width)).toBeLessThan(20);
 
       if (viewport.name === "desktop" && colorScheme === "light") {
         await guideRow.scrollIntoViewIfNeeded();

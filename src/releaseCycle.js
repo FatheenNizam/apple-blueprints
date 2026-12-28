@@ -702,16 +702,6 @@ export function getProductThumbnailUrl(product) {
   return url.startsWith("//") ? `https:${url}` : url;
 }
 
-export function shouldShowBuyGuideSubline(productName, productLine) {
-  const title = (productName || "").trim().toLowerCase();
-  const line = (productLine || "").trim().toLowerCase();
-  if (!title || !line) {
-    return Boolean(line);
-  }
-
-  return title !== line && !title.startsWith(`${line} `) && !title.startsWith(`${line}(`);
-}
-
 function summarizeProduct(product) {
   if (!product) {
     return null;
