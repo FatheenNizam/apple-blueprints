@@ -80,9 +80,6 @@ $tabletBreakpoint: 1023px;
   --text-secondary: rgb(97, 97, 97);
   --text-tertiary: rgb(191, 191, 191);
   --month-card-bg: rgb(255, 255, 255);
-  --product-nav-button-bg: rgba(255, 255, 255, 0.8);
-  --product-nav-button-bg-hover: rgba(255, 255, 255, 0.94);
-  --product-nav-button-icon-color: rgb(0);
   --border: #e9ebed;
   --control-border: #8a8f96;
   --counter-bg: rgba(0, 0, 0, 0.05);
@@ -235,13 +232,10 @@ $tabletBreakpoint: 1023px;
   --text-secondary: rgb(158, 158, 158);
   --text-tertiary: rgb(64, 64, 64);
   --month-card-bg: #12181f;
-  --product-nav-button-bg: rgba(255, 255, 255, 0.2);
-  --product-nav-button-bg-hover: rgba(255, 255, 255, 0.32);
   --card-hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
   --released-product-bg-hover: rgba(48, 209, 88, 0.12);
   --announced-product-bg-hover: rgba(255, 159, 10, 0.12);
   --rumored-product-bg-hover: rgba(160, 160, 166, 0.14);
-  --product-nav-button-icon-color: rgb(255);
   // GitHub's dark border, so outlines and dividers stay easy to see.
   --border: #3d444d;
   --box-border: var(--border);
@@ -1544,26 +1538,17 @@ body::before {
 }
 
 .product-card-container {
+  box-sizing: border-box;
   display: flex;
   z-index: 1000;
   position: relative;
-  max-width: 1044px;
-  max-height: 100%;
-  gap: var(--vertical-padding);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 32px var(--horizontal-padding);
   pointer-events: none;
   @media screen and (max-width: $mobileBreakpoint) {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    max-width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
-    gap: 0;
-    transform: none;
-    border-radius: 0;
+    padding: max(16px, env(safe-area-inset-top, 0px)) 12px max(16px, env(safe-area-inset-bottom, 0px));
     font-size: 0.9rem;
   }
   &:focus {
@@ -1571,93 +1556,59 @@ body::before {
   }
 }
 
-.product-card-wrapper {
-  display: flex;
-  width: 100%;
-  max-width: var(--section-width);
-  margin: 40px var(--horizontal-padding);
-  gap: calc(var(--vertical-padding) * 3);
-  @media screen and (max-width: $tabletBreakpoint) {
-    gap: calc(var(--vertical-padding) * 3);
-  }
-  @media screen and (max-width: $mobileBreakpoint) {
-    max-width: inherit;
-    height: 100%;
-    margin: 0;
-    gap: 0;
-  }
-}
+// As tall as its content, up to the screen less the gap above and below. Only the middle part scrolls.
 .product-card {
+  box-sizing: border-box;
   display: flex;
+  position: relative;
   flex-direction: column;
-  order: 2;
   width: 100%;
   min-width: 0;
-  max-width: 100%;
-  max-height: calc(100vh - 80px);
-  margin: auto;
+  max-width: 816px;
+  max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--border-radius);
   background-color: var(--month-card-bg);
-  box-shadow: 0 0 24px rgba(0, 0, 0, 0.2);
   box-shadow: var(--box-shadow);
   pointer-events: initial;
   @media (max-width: $mobileBreakpoint) {
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 100%;
-    max-height: 100%;
-    overflow: hidden;
-    transform: none;
-    border: 0;
-    border-radius: 0;
-    font-size: 0.9rem;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px)) - max(16px, env(safe-area-inset-bottom, 0px)));
   }
 }
 
-.button-container {
+// Stays in the upper right corner while the content scrolls under it.
+.close-button.product-close-button {
+  position: absolute;
+  z-index: 2;
+  top: 20px;
+  right: 24px;
+  background-color: var(--month-card-bg);
+  @media (max-width: $mobileBreakpoint) {
+    top: 16px;
+    right: 16px;
+  }
+}
+
+.product-top {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  margin-top: -40px;
-  @media screen and (max-width: $mobileBreakpoint) {
-    display: none;
-  }
+  flex-shrink: 0;
+  gap: 16px;
 }
 
-.product-nav-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  position: fixed;
-  top: 50%;
-  width: 64px;
-  height: 64px;
-  margin-top: -40px;
-  margin-left: -32px;
-  -webkit-backdrop-filter: blur(var(--blur-value));
-  border-radius: 9999px;
-  backdrop-filter: blur(var(--blur-value));
-  background-color: var(--product-nav-button-bg);
-  box-shadow: var(--box-shadow);
-  color: var(--product-nav-button-icon-color);
-  font-size: var(--text-base);
-  pointer-events: initial;
-  transition: background-color var(--transition-time) ease;
-  &:hover {
-    background-color: var(--product-nav-button-bg-hover);
-  }
+.product-top > .product-hero-meta {
+  min-height: 36px;
+  padding-right: 48px;
 }
 
-#previous-button {
-  order: 1;
-}
-
-#next-button {
-  order: 3;
+.product-chips {
+  margin: -6px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.4;
 }
 
 .product-card-content {
@@ -1665,35 +1616,14 @@ body::before {
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
-  padding: 30px 32px 28px;
+  padding: 20px 24px 28px 32px;
   overflow: auto;
+  overscroll-behavior: contain;
   gap: 28px;
   @media (max-width: $mobileBreakpoint) {
-    padding: 24px 20px 24px;
+    padding: 16px 16px 24px 20px;
     gap: 24px;
   }
-}
-
-.product-card-chrome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 20px;
-  gap: 12px;
-  border-bottom: 1px solid var(--border);
-  @media (max-width: $mobileBreakpoint) {
-    padding-top: calc(12px + env(safe-area-inset-top, 0px));
-    padding-right: 16px;
-    padding-bottom: 12px;
-    padding-left: 16px;
-  }
-}
-
-.product-card-family {
-  margin: 0;
-  margin-right: auto;
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
 }
 
 .product-status-label {
@@ -1974,44 +1904,6 @@ body::before {
       background-color: var(--footer-button-bg-hover);
       color: var(--footer-button-highlight-hover);
     }
-  }
-}
-
-.mobile-nav-buttons-container {
-  display: flex;
-  justify-content: end;
-  margin: 0;
-  gap: 12px;
-  @media screen and (min-width: $mobileBreakpoint) {
-    display: none;
-  }
-}
-
-.mobile-nav-button {
-  font-size: var(--text-base);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  color: var(--text-secondary);
-  transition:
-    background-color var(--transition-time) ease,
-    border-color var(--transition-time) ease,
-    color var(--transition-time) ease;
-  @media (hover: hover) and (pointer: fine) {
-    &:not(:disabled):hover {
-      border-color: var(--footer-button-highlight-hover);
-      background-color: var(--footer-button-bg-hover);
-      color: var(--footer-button-highlight-hover);
-    }
-  }
-  &:disabled {
-    cursor: inherit;
-    opacity: 0.2;
   }
 }
 
@@ -3358,7 +3250,7 @@ td {
   @media (max-width: $mobileBreakpoint) {
     flex-direction: column;
     align-items: stretch;
-    padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 16px;
     gap: 8px;
   }
 }

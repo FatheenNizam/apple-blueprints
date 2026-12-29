@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
+import { splitChipName } from "../src/chipName.js";
 
 const ARTIFACTS = "/opt/cursor/artifacts";
 
@@ -353,7 +354,7 @@ for (const colorScheme of ["light", "dark"]) {
       for (const product of PRODUCTS) {
         await page.goto(`/product/${product.slug}`);
         const dialog = page.getByRole("dialog");
-        await expect(dialog.getByRole("heading", { name: product.name })).toBeVisible();
+        await expect(dialog.getByRole("heading", { name: splitChipName(product.name).name, exact: true })).toBeVisible();
         const heroMeta = dialog.locator(".product-hero-meta");
         const statusPills = heroMeta.locator(".product-status-label");
         const availabilityPills = heroMeta.locator(".product-availability-badge");
