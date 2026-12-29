@@ -43,6 +43,11 @@ from the site's own facts, with no AI. A draft stays off the site until it is pu
 In `body`, each item is a paragraph, except:
 - `## [wait] Worth waiting` is a heading. The word in brackets picks its colour and icon: `wait`, `caution`, `buy`,
   `deal`, `soon`, `tip` or `new`.
+- `## [tip:gift] Which gifts count` is how every `tip` heading is written: the word after the colon picks the icon for
+  what the section says. `gift`, `return` (sending back), `package` (packing, shipping, preparing a device),
+  `checklist` (steps, what to do now), `time` (dates, buy now or wait), `shop` (needing one today), `savings`,
+  `security`, `settings`, `download` (software updates), `idea` (only when nothing else fits). The same meaning gets
+  the same icon. The other colours keep their own icons. `npm test` rejects a tip without one, from 2026-12-29 on.
 - `products: macbook-neo, iphone-17` shows those products' pictures under the heading. List them in the `products`
   field too.
 
