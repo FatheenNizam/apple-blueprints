@@ -32,7 +32,7 @@ test("a product without chips keeps its full name", async ({ page }) => {
 
 // Tall screens: content that fits keeps its natural height and does not scroll.
 for (const { width, height, taller, gap } of [
-  { width: 1440, height: 2600, taller: 3200, gap: 32 },
+  { width: 1440, height: 2400, taller: 3200, gap: 32 },
   { width: 390, height: 3000, taller: 3600, gap: 16 },
 ]) {
   for (const slug of ["macbook-pro-14-inch-m3", "apple-polishing-cloth"]) {
