@@ -73,6 +73,11 @@ export function newsFromContent(content, deals = []) {
   const products = new Map(catalog.map((product) => [product.fields.slug, product]));
   const offers = bestDeals(deals);
   const mentioned = (slug) => productCard(products.get(slug), catalog, offers.get(slug));
+  // A story may have one picture of its own, shown where the product pictures go.
+  const ownPicture = ({ picture, pictureAlt }) => {
+    const file = content.assets[picture]?.file;
+    return file ? { picture: `/media/${file}`, pictureAlt: pictureAlt ?? "" } : {};
+  };
   return published("article")
     .map(({ fields }) => ({
       slug: fields.slug,
@@ -82,7 +87,10 @@ export function newsFromContent(content, deals = []) {
       summary: fields.summary,
       body: fields.body,
       products: (fields.products ?? []).filter((slug) => products.has(slug)).map(mentioned),
+      ...ownPicture(fields),
       socialPost: fields.socialPost,
+      // "distribute": false keeps a story on the site only: no News feed entry and no automatic social picture.
+      ...(fields.distribute === false && { distribute: false }),
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
@@ -90,12 +98,12 @@ export function newsFromContent(content, deals = []) {
 export async function buildNews({ contentDir = CONTENT_DIR, outDir = OUT_DIR, dealsPath = DEALS_PATH } = {}) {
   const articles = newsFromContent(loadContent(contentDir), await readDeals(dealsPath));
   // The short list is part of the main app (page titles); the full text loads only with the news pages.
-  const index = articles.map(({ slug, title, date, summary, products }) => ({
+  const index = articles.map(({ slug, title, date, summary, products, picture }) => ({
     slug,
     title,
     date,
     summary,
-    hasPicture: products.some((product) => product.image),
+    hasPicture: Boolean(picture) || products.some((product) => product.image),
   }));
   await mkdir(outDir, { recursive: true });
   const write = (name, data) => writeFile(resolve(outDir, name), `export default ${JSON.stringify(data, null, 2)};\n`, "utf8");

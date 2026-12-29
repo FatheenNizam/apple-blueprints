@@ -31,15 +31,23 @@ const TINY_PICTURE = [88, 180, 180]; // 56px thumbnails
 const SMALL_PICTURE = [180, 220, 300]; // up to 96px tall
 const MEDIUM_PICTURE = [180, 300, 360]; // 140px
 const LARGE_PICTURE = [220, 360, 720]; // 180px
+const OWN_PICTURE = [220, 720, 720]; // a story's own picture, up to 240px tall
 
-// Decorative: the names are written next to or below the pictures.
-function Picture({ src, heights = SMALL_PICTURE }) {
+// Decorative unless described: the names are written next to or below the product pictures.
+function Picture({ src, heights = SMALL_PICTURE, alt = "" }) {
   const [one, two, three] = heights.map((h) => imageVariant(src, { h }));
-  return <img src={one} srcSet={`${two} 2x, ${three} 3x`} alt="" />;
+  return <img src={one} srcSet={`${two} 2x, ${three} 3x`} alt={alt} />;
 }
 
-// The banner at the top of a card: the first few products in the article.
-function Banner({ products, heights }) {
+// The banner at the top of a card: the story's own picture, or the first few products in the article.
+function Banner({ products, heights, picture, alt }) {
+  if (picture) {
+    return (
+      <div className="news-banner news-banner-single">
+        <Picture src={picture} heights={OWN_PICTURE} alt={alt} />
+      </div>
+    );
+  }
   const pictured = products.filter((product) => product.image).slice(0, 4);
   if (!pictured.length) return null;
   return (
@@ -220,8 +228,15 @@ function Section({ id, section, products, shop }) {
   );
 }
 
-// The picture at the top of the story, with a caption naming what is in it.
-function LeadPicture({ products }) {
+// The picture at the top of the story: its own, or the products with a caption naming them.
+function LeadPicture({ article: { products, picture, pictureAlt } }) {
+  if (picture) {
+    return (
+      <figure className="news-lead">
+        <Banner picture={picture} alt={pictureAlt} />
+      </figure>
+    );
+  }
   const pictured = products.filter((product) => product.image).slice(0, 4);
   if (!pictured.length) return null;
   const names = new Intl.ListFormat("en-US").format(pictured.map((product) => product.name));
@@ -241,7 +256,7 @@ function MoreStories({ current }) {
       <h3 id="news-more-title">More stories</h3>
       <ul>
         {others.map((story) => {
-          const image = story.products.find((product) => product.image)?.image;
+          const image = story.picture ?? story.products.find((product) => product.image)?.image;
           return (
             <li key={story.slug}>
               {image && <Picture src={image} heights={TINY_PICTURE} />}
@@ -280,7 +295,11 @@ function NewsIndex() {
       <ul className="news-list">
         {stories.map((article, index) => (
           <li key={article.slug}>
-            <Banner products={article.products} heights={index === 0 ? LARGE_PICTURE : SMALL_PICTURE} />
+            <Banner
+              products={article.products}
+              picture={article.picture}
+              heights={index === 0 ? LARGE_PICTURE : SMALL_PICTURE}
+            />
             <div className="news-card-text">
               <Meta article={article} />
               <h3>
@@ -320,7 +339,7 @@ function Article({ article }) {
           <span aria-hidden="true">·</span>
           <time dateTime={article.date}>{formatCatalogDate(article.date)}</time>
         </p>
-        <LeadPicture products={article.products} />
+        <LeadPicture article={article} />
         <Tldr sections={sections} products={article.products} />
         {intro.map((text, index) => (
           <p key={index}>{text}</p>

@@ -2374,5 +2374,14 @@
     "width": 1960,
     "height": 1102,
     "size": 428789
+  },
+  "giftReturnsFamily": {
+    "title": "Apple product family for the gift returns story",
+    "description": "Made from five product pictures already on this site",
+    "file": "gift-returns-family.png",
+    "contentType": "image/png",
+    "width": 843,
+    "height": 621,
+    "size": 665695
   }
 }

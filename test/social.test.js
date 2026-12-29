@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
+import { newsFromContent } from "../scripts/build-news.mjs";
 import { CONTENT_DIR, loadContent } from "../scripts/content-store.mjs";
+import { feedArticles } from "../scripts/feed.mjs";
 import { postDue, problems, routes, trackedUrl } from "../scripts/post-social.mjs";
 import { cardList, renderCard } from "../scripts/social-cards.mjs";
 
@@ -232,4 +234,28 @@ test("--check lists each approved post's Buffer channel and Instagram picture, w
   assert.match(x, /Buffer channel 4 \| link /);
   assert.match(bluesky, /\| direct \| link /);
   assert.equal(rest.length, 0);
+});
+
+test("a story kept off distribution gets no feed entry and no automatic social picture", () => {
+  const content = loadContent(CONTENT_DIR);
+  const entry = content.entries.find((e) => e.type === "article" && e.fields.slug === slug);
+  entry.fields.distribute = false;
+  assert.ok(!cardList(content).some((card) => card.id === slug));
+  const articles = newsFromContent(content);
+  assert.ok(articles.some((article) => article.slug === slug));
+  assert.ok(!feedArticles(articles, "2026-12-01").some((article) => article.slug === slug));
+});
+
+test("a story's own picture needs no product list and stays out of the feed when site-only", () => {
+  const fields = { slug: "gift", title: "Gift", date: "2026-12-29", summary: "s", body: ["p"], products: [], distribute: false };
+  const content = {
+    model: { contentTypes: {} },
+    assets: { family: { file: "family.png" } },
+    entries: [{ type: "article", publishedVersion: 1, fields: { ...fields, picture: "family", pictureAlt: "Products" } }],
+  };
+  const [article] = newsFromContent(content);
+  assert.equal(article.picture, "/media/family.png");
+  assert.equal(article.pictureAlt, "Products");
+  assert.deepEqual(article.products, []);
+  assert.deepEqual(feedArticles([article], null), []);
 });

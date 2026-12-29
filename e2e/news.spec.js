@@ -106,10 +106,11 @@ test("the What's New cards open from anywhere and say how old they are", async (
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/news");
   const cards = page.locator(".news-list > li");
-  // Buy or Wait leads when stories share a date.
-  await expect(cards.first().getByRole("heading", { level: 3 })).toHaveText(FIRST);
-  await expect(cards.first().locator(".news-meta > span").first()).toHaveText("Yesterday");
-  await expect(cards.first().locator(".news-meta > span").nth(1)).toHaveText("Buying advice");
+  // Buy or Wait leads when stories share a date. Newer stories can sit above that day's.
+  const sameDay = cards.filter({ has: page.locator('time[datetime="2026-12-26"]') }).first();
+  await expect(sameDay.getByRole("heading", { level: 3 })).toHaveText(FIRST);
+  await expect(sameDay.locator(".news-meta > span").first()).toHaveText("Yesterday");
+  await expect(sameDay.locator(".news-meta > span").nth(1)).toHaveText("Buying advice");
 
   // The picture, the date, the summary and the empty corner all open the article.
   for (const [part, position] of [
@@ -144,7 +145,9 @@ test("an article reads as a story, with a byline, sentences about its products a
   await expect(tldr).toContainText(/New models are rumored for [A-Z]\w+ \d{4}\./);
   await expect(tldr).toContainText(/from \$\d/);
   const more = page.getByRole("complementary", { name: "More stories" });
-  await expect(more.locator("li")).toHaveCount(3);
+  // Up to four other stories.
+  await expect(more.locator("li").nth(2)).toBeVisible();
+  expect(await more.locator("li").count()).toBeLessThanOrEqual(4);
   await more.locator("li").first().click();
   await expect(page).not.toHaveURL(/buy-now-or-wait/);
   await expect(page.locator(".news-byline")).toBeVisible();

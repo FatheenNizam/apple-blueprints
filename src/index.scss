@@ -6627,6 +6627,35 @@ img.is-loading {
   font-size: var(--text-sm);
 }
 
+.news-banner.news-banner-single {
+  display: flex;
+  justify-content: center;
+
+  img {
+    max-width: 100%;
+    height: 140px;
+
+    @media (max-width: $mobileBreakpoint) {
+      height: 204px;
+    }
+  }
+}
+
+/* The same picture on the News list cards. */
+.news-page .news-list > li .news-banner.news-banner-single {
+  display: flex;
+
+  img {
+    height: 204px;
+  }
+}
+
+@media (min-width: $mobileBreakpoint + 1) {
+  .news-page .news-list > li:first-child .news-banner.news-banner-single img {
+    height: 240px;
+  }
+}
+
 .news-lead {
   margin: 0;
 

@@ -16,7 +16,7 @@ const MARGIN = 72;
 export function cardList(content, settings = {}) {
   const articles = newsFromContent(content);
   const bySlug = new Map(articles.map((article) => [article.slug, article]));
-  const automatic = articles.map(({ slug, title }) => ({ id: slug, article: slug, label: "News", headline: title }));
+  const automatic = articles.filter((article) => article.distribute !== false).map(({ slug, title }) => ({ id: slug, article: slug, label: "News", headline: title }));
   return [...automatic, ...(settings.cards ?? [])].flatMap((card) => {
     const article = bySlug.get(card.article);
     if (!article) return [];

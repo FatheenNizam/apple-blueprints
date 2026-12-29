@@ -13,7 +13,9 @@ const SETTINGS = resolve(dirname(fileURLToPath(import.meta.url)), "..", "content
 const escapeXml = (text) =>
   String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-export const feedArticles = (articles, feedFrom) => (feedFrom ? articles.filter((article) => article.date >= feedFrom) : []);
+export const feedArticles = (articles, feedFrom) => (
+  feedFrom ? articles.filter((article) => article.date >= feedFrom && article.distribute !== false) : []
+);
 
 export function rssFeed(items) {
   const entries = items.map(({ slug, title, summary, date, imageBytes }) => {

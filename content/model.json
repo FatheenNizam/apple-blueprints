@@ -663,6 +663,37 @@
           }
         },
         {
+          "id": "picture",
+          "name": "Picture (instead of product pictures)",
+          "type": "Link",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false,
+          "linkType": "Asset"
+        },
+        {
+          "id": "pictureAlt",
+          "name": "Picture description",
+          "type": "Symbol",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
+          "id": "distribute",
+          "name": "Send to the News feed and social pictures (off = website only)",
+          "type": "Boolean",
+          "localized": false,
+          "required": false,
+          "validations": [],
+          "disabled": false,
+          "omitted": false
+        },
+        {
           "id": "socialPost",
           "name": "Social media post",
           "type": "Symbol",
