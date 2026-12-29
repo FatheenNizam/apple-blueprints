@@ -5890,8 +5890,12 @@ a:focus-visible .external-link-icon {
     border-top: 1px solid var(--border);
     font-size: var(--text-sm);
 
-    > div {
+    > .deals-options-item {
+      display: flex;
       flex: 1 1 260px;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
 
     p {
@@ -5910,6 +5914,35 @@ a:focus-visible .external-link-icon {
   .deals-options-meta {
     color: var(--text-secondary);
     font-size: var(--text-xs);
+  }
+
+  // The old price, in the same muted colour as on the deal card.
+  del {
+    color: var(--text-secondary);
+  }
+
+  .deals-options-photo {
+    flex: none;
+    width: 88px;
+    height: 88px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      // Apple's photos carry an empty margin; this fills the box without changing the layout.
+      transform: scale(1.2);
+    }
+
+    @media (max-width: $mobileBreakpoint) {
+      width: 72px;
+      height: 72px;
+    }
+
+    @media (max-width: 359px) {
+      width: 56px;
+      height: 56px;
+    }
   }
 }
 

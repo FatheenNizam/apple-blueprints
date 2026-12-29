@@ -473,10 +473,15 @@ function BestDiscount({ deal, product, retailer, affiliates, pathname, search })
   );
 }
 
+// The listing's own photo, fetched through this site (see public/_redirects).
+const dealPhotoUrl = (imageName) => `/deal-photos/${imageName}?wid=200&hei=200&fmt=png-alpha`;
+
 // Every colour and configuration of one model, cheapest first.
 function DealOptions({ name, options, retailerById, affiliates }) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
+  // Rows without a photo keep the space, so the text stays in one column.
+  const showPhotos = options.some((deal) => deal.imageName);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -515,26 +520,42 @@ function DealOptions({ name, options, retailerById, affiliates }) {
                 const verified = deal.verifiedAt ? new Date(deal.verifiedAt) : null;
                 return (
                   <li key={deal.dealId}>
-                    <div>
-                      <p>{formatDealConfiguration(deal.configuration?.summary, name) || name}</p>
-                      <p className="deals-options-meta">
-                        {retailer?.displayName}
-                        {" · "}
-                        {conditionLabel(deal.condition)}
-                        {verified ? ` · ${formatCompactVerifiedAge(verified)}` : ""}
-                      </p>
-                      <p>
-                        <strong>{formatDealPriceAmount(deal.currentPrice, deal.currency)}</strong>{" "}
-                        <del>{formatDealPriceAmount(deal.referencePrice, deal.currency)}</del>{" "}
-                        <span className="deals-savings-badge">
-                          Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}
+                    <div className="deals-options-item">
+                      {showPhotos && (
+                        <span className="deals-options-photo">
+                          {deal.imageName && (
+                            <img
+                              src={dealPhotoUrl(deal.imageName)}
+                              alt=""
+                              width="88"
+                              height="88"
+                              loading="lazy"
+                              onError={(event) => (event.currentTarget.hidden = true)}
+                            />
+                          )}
                         </span>
-                      </p>
-                      {deal.retailerId === "amazon-us" && verified && (
-                        <p className="deals-options-meta">
-                          Amazon price as of {format(verified, "MMM d, h:mm a O")}. Price and availability can change.
-                        </p>
                       )}
+                      <div>
+                        <p>{formatDealConfiguration(deal.configuration?.summary, name) || name}</p>
+                        <p className="deals-options-meta">
+                          {retailer?.displayName}
+                          {" · "}
+                          {conditionLabel(deal.condition)}
+                          {verified ? ` · ${formatCompactVerifiedAge(verified)}` : ""}
+                        </p>
+                        <p>
+                          <strong>{formatDealPriceAmount(deal.currentPrice, deal.currency)}</strong>{" "}
+                          <del>{formatDealPriceAmount(deal.referencePrice, deal.currency)}</del>{" "}
+                          <span className="deals-savings-badge">
+                            Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}
+                          </span>
+                        </p>
+                        {deal.retailerId === "amazon-us" && verified && (
+                          <p className="deals-options-meta">
+                            Amazon price as of {format(verified, "MMM d, h:mm a O")}. Price and availability can change.
+                          </p>
+                        )}
+                      </div>
                     </div>
                     <a
                       className="deals-cta"
