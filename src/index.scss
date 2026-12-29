@@ -1545,6 +1545,9 @@ body::before {
   align-items: center;
   justify-content: center;
   width: 100%;
+  // Fills the screen so a card that fits sits in the middle, not at the top.
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 32px var(--horizontal-padding);
   pointer-events: none;
   @media screen and (max-width: $mobileBreakpoint) {
