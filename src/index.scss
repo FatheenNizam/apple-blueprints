@@ -5935,6 +5935,11 @@ a:focus-visible .external-link-icon {
     font-size: var(--text-xs);
   }
 
+  // The old price, in the same muted colour as on the deal card.
+  del {
+    color: var(--text-secondary);
+  }
+
   .deals-options-photo {
     flex: none;
     width: 88px;
