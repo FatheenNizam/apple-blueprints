@@ -10,7 +10,7 @@ import { newsFromContent } from "../scripts/build-news.mjs";
 import { CONTENT_DIR, loadContent, toManagementEntry } from "../scripts/content-store.mjs";
 import { draftNews, runDraftNews } from "../scripts/draft-news.mjs";
 import { formatRelativeDate } from "../src/newsDate.js";
-import { parseBody, SECTION_ICONS, tldrLines } from "../src/newsSections.js";
+import { parseBody, tldrLines } from "../src/newsSections.js";
 import { problems } from "../scripts/post-social.mjs";
 
 const content = loadContent();
@@ -171,26 +171,4 @@ test("the TL;DR uses headings when sections share a colour, and skips what it ca
     tldrLines(sections, products).map(({ label, text }) => `${label} ${text}`),
     ["Under $200: A.", "$200 to $500: B."],
   );
-});
-
-test("a tip can name an icon for what it says; verdict icons cannot be swapped", () => {
-  const { sections } = parseBody(["## [tip:gift] Gifts", "One.", "## [wait:gift] Wait", "Two.", "## [tip:nope] Other", "Three."]);
-  assert.deepEqual(sections.map(({ tone, icon, title }) => [tone, icon, title]), [
-    ["tip", "gift", "Gifts"],
-    ["wait", undefined, "Wait"],
-    ["tip", undefined, "Other"],
-  ]);
-  assert.deepEqual(tldrLines(sections, []).map(({ icon }) => icon), ["gift", undefined, undefined]);
-});
-
-test("every tip in an article from 2026-12-29 on names a known icon", () => {
-  const dir = new URL("../content/entries/article/", import.meta.url);
-  for (const name of fs.readdirSync(dir)) {
-    const { fields, archivedVersion } = JSON.parse(fs.readFileSync(new URL(name, dir), "utf8"));
-    if (archivedVersion || fields.date < "2026-12-29") continue;
-    for (const line of fields.body.filter((text) => /^## (\[tip[\]:]|[^\[])/.test(text))) {
-      const icon = line.match(/^## \[tip:([\w-]+)\] /)?.[1];
-      assert.ok(SECTION_ICONS.includes(icon), `${name}: "${line}" needs [tip:icon], one of ${SECTION_ICONS.join(", ")}`);
-    }
-  }
 });

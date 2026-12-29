@@ -1,21 +1,5 @@
 import React from "react";
-import {
-  Calendar,
-  CalendarClock,
-  Clock,
-  Download,
-  Gift,
-  Lightbulb,
-  ListChecks,
-  Package,
-  PiggyBank,
-  Settings,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Tag,
-  Undo2,
-} from "lucide-react";
+import { Calendar, CalendarClock, Lightbulb, ShoppingBag, Sparkles, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { AFFILIATE_REL } from "./affiliates";
@@ -38,20 +22,6 @@ const KINDS = {
   news: { label: "Apple news", Icon: Sparkles },
 };
 const TONE_ICONS = { tip: Lightbulb, new: Sparkles, deal: Tag, soon: CalendarClock };
-// One for each name in SECTION_ICONS.
-const SECTION_ICON = {
-  gift: Gift,
-  return: Undo2,
-  package: Package,
-  checklist: ListChecks,
-  time: Clock,
-  shop: ShoppingBag,
-  savings: PiggyBank,
-  security: ShieldCheck,
-  settings: Settings,
-  download: Download,
-  idea: Lightbulb,
-};
 const FAMILY_ORDER = ["iPhone", "Mac", "iPad", "Watch", "More"];
 // A long list of products is easier to scan with families kept together.
 const GROUP_FROM = 7;
@@ -193,8 +163,8 @@ function WriteUps({ products, tone, shop, said = [] }) {
   );
 }
 
-function ToneIcon({ tone, icon }) {
-  const Icon = SECTION_ICON[icon] ?? TONE_ICONS[tone];
+function ToneIcon({ tone }) {
+  const Icon = TONE_ICONS[tone];
   return Icon ? <Icon aria-hidden="true" focusable="false" /> : <VerdictIcon verdict={tone} />;
 }
 
@@ -215,9 +185,9 @@ function Tldr({ sections, products }) {
     <section className="news-tldr" aria-labelledby="news-tldr-title">
       <h3 id="news-tldr-title">TL;DR</h3>
       <ul>
-        {lines.map(({ index, tone, icon, label, text }) => (
+        {lines.map(({ index, tone, label, text }) => (
           <li key={index} className={`news-tone-${tone}`}>
-            <ToneIcon tone={tone} icon={icon} />
+            <ToneIcon tone={tone} />
             <p>
               <button type="button" onClick={() => jumpTo(sectionId(index))}>
                 {label}
@@ -243,7 +213,7 @@ function Section({ id, section, products, shop }) {
     <section id={id} tabIndex={-1} className={`news-block news-tone-${section.tone}`}>
       <h3>
         <span className="news-badge">
-          <ToneIcon tone={section.tone} icon={section.icon} />
+          <ToneIcon tone={section.tone} />
         </span>
         {section.title}
       </h3>
