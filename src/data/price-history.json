@@ -3477,6 +3477,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-23T19:09:24.792Z",
         "sourceUrl": "https://www.apple.com/shop/product/fge44ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-29",
+        "currentPrice": 2549,
+        "referencePrice": 2999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-29T20:10:34.563Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fge44ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Silver"
       }
     ],
     "apple-refurbished-us:FGEA4LL/A:refurbished:US": [
@@ -3486,6 +3494,14 @@
         "referencePrice": 2999,
         "currency": "USD",
         "verifiedAt": "2026-12-22T06:16:17.030Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fgea4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Space-Black"
+      },
+      {
+        "date": "2026-12-29",
+        "currentPrice": 2549,
+        "referencePrice": 2999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-29T20:10:34.563Z",
         "sourceUrl": "https://www.apple.com/shop/product/fgea4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Space-Black"
       }
     ],
@@ -3562,6 +3578,14 @@
         "referencePrice": 3599,
         "currency": "USD",
         "verifiedAt": "2026-12-22T06:16:17.030Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fge64ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-29",
+        "currentPrice": 3059,
+        "referencePrice": 3599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-29T20:10:34.563Z",
         "sourceUrl": "https://www.apple.com/shop/product/fge64ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Silver"
       }
     ],
@@ -4008,6 +4032,14 @@
         "referencePrice": 4999,
         "currency": "USD",
         "verifiedAt": "2026-12-28T22:43:57.697Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fgee4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-40%E2%80%91Core-GPU-Space-Black"
+      },
+      {
+        "date": "2026-12-29",
+        "currentPrice": 4249,
+        "referencePrice": 4999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-29T20:10:34.563Z",
         "sourceUrl": "https://www.apple.com/shop/product/fgee4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-40%E2%80%91Core-GPU-Space-Black"
       }
     ],
