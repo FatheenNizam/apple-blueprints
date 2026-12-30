@@ -31,7 +31,8 @@ test("released product modal keeps catalog context, facts, related products, and
   await expect(dialog.getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();
   await expect(dialog.locator(".product-hero-date")).toHaveText(/^Released /);
   await expect(page.locator("#product-timeline")).toBeVisible();
-  await expect(dialog.locator(".product-card-chrome, .product-nav-button")).toHaveCount(0);
+  await expect(dialog.locator(".product-nav-button")).toHaveCount(0);
+  await expect(dialog.locator(".product-card-family, .mobile-nav-button").first()).toBeHidden();
   await expect(dialog.getByRole("heading", { name: "At a glance" })).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "Dates" })).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "Related products" })).toBeVisible();

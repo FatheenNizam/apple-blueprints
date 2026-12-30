@@ -437,7 +437,7 @@ for (const width of [375, 430]) {
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
       await assertNoPageOverflow(page);
-      const hero = dialog.locator(".product-hero");
+      const hero = dialog.locator(".product-hero-copy");
       const heroBox = await hero.boundingBox();
       expect(heroBox.x).toBeGreaterThanOrEqual(0);
       expect(heroBox.x + heroBox.width).toBeLessThanOrEqual(width + 1);

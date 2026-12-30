@@ -1,24 +1,48 @@
 import { expect, test } from "@playwright/test";
 
-for (const { width, height, gap } of [
-  { width: 1280, height: 600, gap: 32 },
-  { width: 320, height: 568, gap: 16 },
-]) {
-  test(`modal keeps ${gap}px above and below at ${width}x${height} and scrolls inside`, async ({ page }) => {
+test("modal keeps 32px above and below at 1280x600 and scrolls inside", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/product/macbook-pro-14-inch-m3");
+  const dialog = page.getByRole("dialog", { name: "MacBook Pro 14-inch M3 · M3 Pro · M3 Max" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "MacBook Pro 14-inch", exact: true })).toBeVisible();
+  await expect(dialog.locator(".product-chips")).toHaveText("M3 · M3 Pro · M3 Max");
+
+  const box = await dialog.boundingBox();
+  expect(Math.round(box.y)).toBeGreaterThanOrEqual(32);
+  expect(Math.round(600 - box.y - box.height)).toBeGreaterThanOrEqual(32);
+  await expect(dialog.locator(".product-card-family, .mobile-nav-button").first()).toBeHidden();
+
+  const content = dialog.locator(".product-card-content");
+  await content.evaluate((node) => node.scrollTo(0, node.scrollHeight));
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+for (const [width, height] of [[320, 568], [393, 852]]) {
+  test(`phone popup fills the screen with its header and footer at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/product/macbook-pro-14-inch-m3");
-    const dialog = page.getByRole("dialog", { name: "MacBook Pro 14-inch M3 · M3 Pro · M3 Max" });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { name: "MacBook Pro 14-inch", exact: true })).toBeVisible();
-    await expect(dialog.locator(".product-chips")).toHaveText("M3 · M3 Pro · M3 Max");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator(".product-image")).toBeVisible();
+    expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    await expect(dialog.locator(".product-card-family")).toHaveText("Mac");
 
-    const box = await dialog.boundingBox();
-    expect(Math.round(box.y)).toBeGreaterThanOrEqual(gap);
-    expect(Math.round(height - box.y - box.height)).toBeGreaterThanOrEqual(gap);
+    // Picture, then badges, date and price, then the name.
+    const top = async (selector) => (await dialog.locator(selector).boundingBox()).y;
+    expect(await top(".product-hero-media")).toBeLessThan(await top(".product-hero-meta"));
+    expect(await top(".product-hero-meta")).toBeLessThan(await top(".product-name"));
 
-    const content = dialog.locator(".product-card-content");
-    await content.evaluate((node) => node.scrollTo(0, node.scrollHeight));
-    await dialog.getByRole("button", { name: "Close" }).click();
+    const header = await dialog.locator(".product-card-chrome").boundingBox();
+    const footer = await dialog.locator(".product-card-footer").boundingBox();
+    await dialog.locator(".product-card-content").evaluate((node) => node.scrollTo(0, node.scrollHeight));
+    expect(await dialog.locator(".product-card-chrome").boundingBox()).toEqual(header);
+    expect(await dialog.locator(".product-card-footer").boundingBox()).toEqual(footer);
+    expect(Math.round(footer.y + footer.height)).toBe(height);
+
+    await dialog.getByRole("button", { name: "Previous product" }).or(dialog.getByRole("button", { name: "Next product" })).first().click();
+    await expect(page).not.toHaveURL(/macbook-pro-14-inch-m3$/);
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 }
@@ -33,7 +57,6 @@ test("a product without chips keeps its full name", async ({ page }) => {
 // Tall screens: content that fits keeps its natural height and does not scroll.
 for (const { width, height, taller, gap } of [
   { width: 1440, height: 2400, taller: 3200, gap: 32 },
-  { width: 390, height: 3000, taller: 3600, gap: 16 },
 ]) {
   for (const slug of ["macbook-pro-14-inch-m3", "apple-polishing-cloth"]) {
     test(`${slug} has natural height and no scrolling at ${width}x${height}`, async ({ page }, testInfo) => {
@@ -59,7 +82,7 @@ for (const { width, height, taller, gap } of [
       await page.setViewportSize({ width, height: taller });
       expect((await measure()).card).toBeCloseTo(first.card, 0);
 
-      await expect(dialog.locator(".product-nav-button, .product-card-chrome")).toHaveCount(0);
+      await expect(dialog.locator(".product-nav-button")).toHaveCount(0);
       if (slug === "macbook-pro-14-inch-m3") await expect(dialog.locator(".generation-nav-step").first()).toBeVisible();
     });
   }

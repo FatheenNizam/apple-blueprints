@@ -1,11 +1,12 @@
 import { CONTACT_EMAIL } from "./contact";
-import { Check, Columns2, ExternalLink, Flag, Link2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Flag, Link2, X } from "lucide-react";
 import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import FocusTrap from "focus-trap-react";
 import { useSwipeable } from "react-swipeable";
 import { splitChipName } from "./chipName";
+import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { CatalogContext } from "./CatalogContext";
 import { ProductFiltersContext } from "./ProductFiltersContext";
@@ -46,6 +47,7 @@ export function ProductProfile({ product, onDismiss }) {
   const updatedProduct = product;
   const catalogProducts = useContext(CatalogContext);
   const { name: titleName, chips } = splitChipName(updatedProduct.fields.productName);
+  const categoryLabel = getMainProductLineLabel(getEffectiveProductLine(updatedProduct));
   const cycle = getProductReleaseCycle(updatedProduct, catalogProducts);
   const statusPill = getProductStatusBadge(updatedProduct, cycle);
   const isRumored = updatedProduct.fields.status === "rumored";
@@ -134,9 +136,33 @@ export function ProductProfile({ product, onDismiss }) {
           aria-modal="true"
           tabIndex={-1}
         >
-          <button type="button" className="close-button product-close-button" onClick={onDismiss} aria-label="Close">
-            <X aria-hidden="true" />
-          </button>
+          {/* On a phone this is a header bar; on larger screens only the close button shows. */}
+          <div className="product-card-chrome">
+            <div className="mobile-nav-buttons-container">
+              <button
+                type="button"
+                className="mobile-nav-button"
+                onClick={goToPreviousProduct}
+                disabled={!previousProductSlug}
+                aria-label="Previous product"
+              >
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="mobile-nav-button"
+                onClick={goToNextProduct}
+                disabled={!nextProductSlug}
+                aria-label="Next product"
+              >
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </div>
+            {categoryLabel && <p className="product-card-family">{categoryLabel}</p>}
+            <button type="button" className="close-button product-close-button" onClick={onDismiss} aria-label="Close">
+              <X aria-hidden="true" />
+            </button>
+          </div>
           <div className="product-card-content">
             <div className="product-top">
               <div className="product-hero-meta">
