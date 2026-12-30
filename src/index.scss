@@ -2744,17 +2744,17 @@ body::before {
 
 .whats-new-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
-  gap: 10px;
+  gap: 8px;
   list-style: none;
 }
 
 .whats-new-tile {
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   min-width: 0;
   padding: 10px 12px;
   gap: 10px;
@@ -2859,16 +2859,40 @@ body::before {
   text-decoration: underline;
 }
 
-@media (max-width: 1023px) {
+// Every row fills the width with equal cards. Six tracks, so a card can take a half (3) or a third (2).
+@media (min-width: 640px) {
   .whats-new-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .whats-new-tile {
+    grid-column: span 3;
+  }
+
+  .whats-new-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 639px) {
-  .whats-new-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
+@media (min-width: 1024px) {
+  .whats-new-tile,
+  .whats-new-tile:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  .whats-new-tile:last-child:only-child {
+    grid-column: 1 / -1;
+  }
+
+  // Two cards, or a last row of two: halves.
+  .whats-new-grid:has(> :last-child:nth-child(3n + 2)) > .whats-new-tile:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  // Four, seven and so on would leave one card alone: end with two rows of two.
+  .whats-new-grid:has(> :nth-child(4)):has(> :last-child:nth-child(3n + 1)) > .whats-new-tile:nth-last-child(-n + 4) {
+    grid-column: span 3;
   }
 }
 

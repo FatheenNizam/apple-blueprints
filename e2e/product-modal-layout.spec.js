@@ -64,3 +64,52 @@ for (const { width, height, taller, gap } of [
     });
   }
 }
+
+// What's new cards: every row fills the width with equal cards, icon and copy share a top edge.
+for (const [width, rows] of [
+  [1440, { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3], 7: [3, 2, 2] }],
+  [800, { 1: [1], 2: [2], 3: [2, 1], 4: [2, 2], 5: [2, 2, 1], 6: [2, 2, 2], 7: [2, 2, 2, 1] }],
+  [390, { 1: [1], 2: [1, 1], 4: [1, 1, 1, 1] }],
+  [320, { 2: [1, 1] }],
+]) {
+  test(`What's new cards fill the row at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/product/macbook-pro-14-inch-m3");
+    await page.locator(".whats-new-tile").first().waitFor();
+    for (const [count, expected] of Object.entries(rows)) {
+      const result = await page.locator(".whats-new-grid").evaluate((grid, total) => {
+        const template = grid.querySelector("li");
+        grid.dataset.template ||= template.outerHTML;
+        grid.innerHTML = grid.dataset.template.repeat(total);
+        const long = "Supercalifragilisticexpialidocious".repeat(3) + " and a much longer description of the change".repeat(4);
+        grid.querySelector(".whats-new-copy").textContent = long;
+        const tiles = [...grid.children].map((tile) => {
+          const box = tile.getBoundingClientRect();
+          return {
+            top: Math.round(box.top),
+            left: box.left,
+            right: box.right,
+            width: box.width,
+            offset: tile.querySelector(".whats-new-copy").getBoundingClientRect().top - tile.querySelector(".whats-new-icon").getBoundingClientRect().top,
+            overflow: tile.scrollWidth - tile.clientWidth,
+          };
+        });
+        const bounds = grid.getBoundingClientRect();
+        const card = grid.closest(".product-card-content");
+        return { tiles, left: bounds.left, right: bounds.right, overflow: card.scrollWidth - card.clientWidth };
+      }, Number(count));
+      const lines = [...new Set(result.tiles.map((tile) => tile.top))].map((top) => result.tiles.filter((tile) => tile.top === top));
+      expect(lines.map((line) => line.length), `${count} cards`).toEqual(expected);
+      for (const line of lines) {
+        expect(Math.abs(line[0].left - result.left)).toBeLessThan(1);
+        expect(Math.abs(line.at(-1).right - result.right)).toBeLessThan(1);
+        for (const tile of line) expect(Math.abs(tile.width - line[0].width)).toBeLessThan(1);
+      }
+      for (const tile of result.tiles) {
+        expect(Math.abs(tile.offset)).toBeLessThan(1);
+        expect(tile.overflow).toBeLessThanOrEqual(0);
+      }
+      expect(result.overflow).toBeLessThanOrEqual(0);
+    }
+  });
+}
