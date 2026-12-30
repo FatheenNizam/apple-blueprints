@@ -62,6 +62,7 @@ const SMALL_PICTURE = [180, 220, 300]; // up to 96px tall
 const MEDIUM_PICTURE = [180, 300, 360]; // 140px
 const LARGE_PICTURE = [220, 360, 720]; // 180px
 const OWN_PICTURE = [220, 720, 720]; // a story's own picture, up to 240px tall
+const SOLO_PICTURE = [300, 720, 720]; // one product on its own, up to 360px tall
 
 // Decorative unless described: the names are written next to or below the product pictures.
 function Picture({ src, heights = SMALL_PICTURE, alt = "" }) {
@@ -81,9 +82,9 @@ function Banner({ products, heights, picture, alt }) {
   const pictured = products.filter((product) => product.image).slice(0, 4);
   if (!pictured.length) return null;
   return (
-    <div className="news-banner">
+    <div className={pictured.length === 1 ? "news-banner news-banner-solo" : "news-banner"}>
       {pictured.map((product) => (
-        <Picture key={product.slug} src={product.image} heights={heights} />
+        <Picture key={product.slug} src={product.image} heights={pictured.length === 1 ? SOLO_PICTURE : heights} />
       ))}
     </div>
   );

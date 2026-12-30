@@ -54,7 +54,9 @@ In `body`, each item is a paragraph, except:
 The page shows a button with a count for each `wait`, `caution` and `buy` section. Product cards get their price and
 rumored date from the product data, so don't write those into the text.
 
-The picture used when an article is shared is made from its first four products. A story can instead carry one
+The picture used when an article is shared is made from its first four products. A single product is drawn at 80%
+of the picture's height, centred, on a soft shadow (`test/newsPictures.test.js` checks this). If a published
+article's picture changes, raise `pictureVersion` so caches and feeds fetch the new file. A story can instead carry one
 picture of its own: add it to `assets.json` and `media/`, then set `picture` (its id) and `pictureAlt` (a short
 description). It then shows at the top of the story, on the News list and in shared links. Set `"distribute": false` to
 keep a story on the website only, with no News feed item and no automatic social picture. `socialPost` is the short text

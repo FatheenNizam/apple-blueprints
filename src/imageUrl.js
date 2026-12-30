@@ -11,6 +11,9 @@ export function imageVariant(url, { w, h }) {
   return `${url}?${w ? `w=${w}&fm=webp&q=80` : `fm=webp&h=${h}`}`;
 }
 
+// The file name of an article's share and feed picture.
+export const shareFile = ({ slug, pictureVersion }) => `news-${slug}${pictureVersion ? `-${pictureVersion}` : ""}.jpg`;
+
 export function getTileImage(url) {
   if (!url.startsWith("/media/")) return { src: imageVariant(url, { h: TILE_BOX.height * 2 }) };
   const sizes = TILE_DENSITIES.map((density) => url.replace(/\.\w+$/, `-tile${density}.webp`));

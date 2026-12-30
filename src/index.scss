@@ -6707,6 +6707,55 @@ img.is-loading {
   }
 }
 
+/* One product on its own fills about four fifths of the banner, on a soft shadow. */
+.news-banner.news-banner-solo {
+  display: flex;
+  justify-content: center;
+  padding-block: 12px;
+
+  img {
+    max-width: 90%;
+    height: 170px;
+    filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.16));
+
+    @media (max-width: $mobileBreakpoint) {
+      height: 150px;
+    }
+  }
+}
+
+.news-page .news-list > li .news-banner.news-banner-solo {
+  display: flex;
+
+  img {
+    max-width: 90%;
+    height: 212px;
+  }
+}
+
+@media (min-width: $mobileBreakpoint + 1) {
+  .news-page .news-list > li:first-child .news-banner.news-banner-solo {
+    padding-block: 20px;
+
+    img {
+      height: 270px;
+    }
+  }
+}
+
+/* Beside the text, the lead banner is as tall as its card (about 400px). */
+@media (min-width: $tabletBreakpoint + 1) {
+  .news-page .news-list > li:first-child .news-banner.news-banner-solo img {
+    height: 360px;
+  }
+}
+
+@media (max-width: $mobileBreakpoint) {
+  .news-page .news-list > li .news-banner.news-banner-solo img {
+    height: 150px;
+  }
+}
+
 .news-lead {
   margin: 0;
 

@@ -89,6 +89,7 @@ export function newsFromContent(content, deals = []) {
       products: (fields.products ?? []).filter((slug) => products.has(slug)).map(mentioned),
       ...ownPicture(fields),
       socialPost: fields.socialPost,
+      ...(fields.pictureVersion && { pictureVersion: fields.pictureVersion }),
       // "distribute": false keeps a story on the site only: no News feed entry and no automatic social picture.
       ...(fields.distribute === false && { distribute: false }),
     }))
@@ -98,12 +99,13 @@ export function newsFromContent(content, deals = []) {
 export async function buildNews({ contentDir = CONTENT_DIR, outDir = OUT_DIR, dealsPath = DEALS_PATH } = {}) {
   const articles = newsFromContent(loadContent(contentDir), await readDeals(dealsPath));
   // The short list is part of the main app (page titles); the full text loads only with the news pages.
-  const index = articles.map(({ slug, title, date, summary, products, picture }) => ({
+  const index = articles.map(({ slug, title, date, summary, products, picture, pictureVersion }) => ({
     slug,
     title,
     date,
     summary,
     hasPicture: Boolean(picture) || products.some((product) => product.image),
+    ...(pictureVersion && { pictureVersion }),
   }));
   await mkdir(outDir, { recursive: true });
   const write = (name, data) => writeFile(resolve(outDir, name), `export default ${JSON.stringify(data, null, 2)};\n`, "utf8");

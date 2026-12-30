@@ -1,11 +1,12 @@
 {
   "id": "news-2026-12-30-airpods-pro-3-storage",
-  "version": 2,
+  "version": 3,
   "createdAt": "2026-12-30T14:30:00.000Z",
-  "updatedAt": "2026-12-30T16:24:10.000Z",
+  "updatedAt": "2026-12-30T16:50:00.000Z",
   "fields": {
     "title": "AirPods Pro 3 may be filling up some iPhones, reports say",
     "slug": "2026-12-30-airpods-pro-3-storage",
+    "pictureVersion": 2,
     "date": "2026-12-30",
     "summary": "MacRumors and 9to5Mac report a firmware bug that can eat iPhone storage for some AirPods Pro 3 owners. Apple has not commented. Here is how to check.",
     "body": [

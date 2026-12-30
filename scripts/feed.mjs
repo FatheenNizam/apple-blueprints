@@ -4,6 +4,7 @@
 import { readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { shareFile } from "../src/imageUrl.js";
 import { newsFromContent } from "./build-news.mjs";
 import { CONTENT_DIR, loadContent } from "./content-store.mjs";
 import { SITE_ORIGIN } from "./sitemap.js";
@@ -18,7 +19,7 @@ export const feedArticles = (articles, feedFrom) => (
 );
 
 export function rssFeed(items) {
-  const entries = items.map(({ slug, title, summary, date, imageBytes }) => {
+  const entries = items.map(({ slug, title, summary, date, imageBytes, pictureVersion }) => {
     const page = `${SITE_ORIGIN}/news/${slug}`;
     const tracked = `${page}?utm_source=pinterest&utm_medium=social&utm_campaign=news`;
     return [
@@ -28,7 +29,7 @@ export function rssFeed(items) {
       `      <guid isPermaLink="true">${page}</guid>`,
       `      <pubDate>${new Date(`${date}T12:00:00Z`).toUTCString()}</pubDate>`,
       `      <description>${escapeXml(summary)}</description>`,
-      `      <enclosure url="${SITE_ORIGIN}/media/news-${slug}.jpg" length="${imageBytes}" type="image/jpeg" />`,
+      `      <enclosure url="${SITE_ORIGIN}/media/${shareFile({ slug, pictureVersion })}" length="${imageBytes}" type="image/jpeg" />`,
       "    </item>",
     ].join("\n");
   });
@@ -52,7 +53,7 @@ export async function writeFeed({ outDir, contentDir = CONTENT_DIR, settingsPath
   const items = [];
   for (const article of feedArticles(newsFromContent(loadContent(contentDir)), feedFrom)) {
     // Pinterest needs a picture; an article without one is left out.
-    const picture = await stat(join(outDir, "media", `news-${article.slug}.jpg`)).catch(() => null);
+    const picture = await stat(join(outDir, "media", shareFile(article))).catch(() => null);
     if (picture) items.push({ ...article, imageBytes: picture.size });
   }
   await writeFile(join(outDir, "feed.xml"), rssFeed(items), "utf8");
