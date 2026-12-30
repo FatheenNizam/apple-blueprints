@@ -14,6 +14,7 @@ import { ProductLineIcon } from "./ProductLineIcon";
 import { buildReleaseCycleIndex, VERDICT_LABELS } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
 import { getTileImage } from "./imageUrl";
+import { PriceText } from "./PriceText.jsx";
 
 const PICK_LIMIT = 4;
 const ROW_LIMIT = 10;
@@ -289,7 +290,9 @@ function ProductTile({ to, imageUrl, name, price, verdict, label }) {
         {imageUrl && <img {...getTileImage(imageUrl)} alt="" width="220" height="150" loading="lazy" />}
       </span>
       <span className="home-tile-name">{name.replace(/-/g, "\u2011")}</span>
-      {price && <span className="home-tile-price">{price}</span>}
+      {price && <span className="home-tile-price">
+          <PriceText>{price}</PriceText>
+        </span>}
       <span className={`verdict-pill verdict-${verdict}`}><VerdictIcon verdict={verdict} />{label}</span>
     </Link>
   );

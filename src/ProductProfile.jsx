@@ -37,6 +37,7 @@ import { getAtAGlanceRows, getProductDateRows, getProductImageUrl } from "./prod
 import { getPopupImage, isPopupImageReady, keepOnlyPopupImages, preloadPopupImages } from "./popupImages";
 import { showLoading } from "./eagerImages";
 import { getProductUpdatedAt } from "./freshness";
+import { PriceText } from "./PriceText.jsx";
 
 // Filled in by the build (vite.config.js).
 const CARD_DEALS = typeof __CARD_DEALS__ === "undefined" ? {} : __CARD_DEALS__;
@@ -285,7 +286,9 @@ export function ProductProfile({ product, onDismiss }) {
                     {glanceRows.map((row) => (
                       <tr key={row.label}>
                         <th scope="row">{row.label}</th>
-                        <td>{row.value}</td>
+                        <td>
+                          <PriceText>{row.value}</PriceText>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

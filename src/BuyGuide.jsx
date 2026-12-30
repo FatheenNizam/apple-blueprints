@@ -11,6 +11,7 @@ import { getBuyGuideCardPills, getProductStatusBadge } from "./productModal";
 import { ProductAvailabilityPills } from "./ProductCommercial";
 import { VerdictIcon } from "./VerdictIcon";
 import { imageVariant } from "./imageUrl";
+import { PriceText } from "./PriceText.jsx";
 
 export function BuyGuide({ groups, categoryGroups }) {
   const categories = categoryGroups?.length ? categoryGroups : groups;
@@ -114,7 +115,9 @@ function BuyGuideRow({ cycle }) {
           <BuyGuideThumbnail src={featured.imageUrl} />
           <div className="buy-guide-row-copy">
             <p className="buy-guide-model">{featured.name.replace(/-/g, "\u2011")}</p>
-            {priceLabel && <span className="buy-guide-price">{priceLabel}</span>}
+            {priceLabel && <span className="buy-guide-price">
+                <PriceText>{priceLabel}</PriceText>
+              </span>}
           </div>
         </div>
         <div className="buy-guide-guidance">

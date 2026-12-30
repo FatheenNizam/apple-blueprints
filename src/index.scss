@@ -296,6 +296,21 @@ html {
   }
 }
 
+// A product's name on a card is set the same way wherever the card is (the deal grid is the reference).
+@mixin card-title {
+  font-weight: 600;
+  font-size: var(--heading-card-size);
+  line-height: var(--heading-card-line-height);
+  font-family: var(--font-heading);
+  letter-spacing: var(--heading-card-tracking);
+}
+
+// Product prices are medium weight everywhere, the crossed-out ones included.
+.price-amount,
+.deals-reference-price {
+  font-weight: 500;
+}
+
 @mixin subtle-surface-hover {
   transform: translateY(-1px);
   border-color: var(--card-hover-border);
@@ -2739,11 +2754,11 @@ body::before {
 }
 
 .buy-guide-model {
+  @include card-title;
   min-width: 0;
   max-width: 100%;
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--text-base);
   text-align: left;
   white-space: normal;
   overflow-wrap: break-word;
@@ -2757,10 +2772,6 @@ body::before {
   .buy-guide-thumb {
     width: 40px;
     height: 40px;
-  }
-
-  .buy-guide-model {
-    font-size: var(--text-sm);
   }
 }
 
@@ -3685,8 +3696,8 @@ td {
 }
 
 .related-product-name {
+  @include card-title;
   color: var(--text-primary);
-  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
@@ -3970,8 +3981,8 @@ td {
 }
 
 .explore-product-name {
+  @include card-title;
   color: var(--text-primary);
-  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
@@ -5681,8 +5692,7 @@ a:focus-visible .external-link-icon {
 }
 
 .home-tile-name {
-  font-size: var(--text-sm);
-  line-height: 1.3;
+  @include card-title;
 }
 
 .home-tile-price {
@@ -5836,7 +5846,6 @@ a:focus-visible .external-link-icon {
 
   .home-tile-name {
     margin: 0;
-    font-weight: inherit;
   }
 
   .deals-best-link {
