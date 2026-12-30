@@ -10,6 +10,8 @@ const deal = (over) => ({
   condition: "refurbished",
   currency: "USD",
   currentPrice: 1099,
+  referencePrice: 1299,
+  referencePriceSource: "apple-refurbished-original",
   savingsAmount: 200,
   directUrl: "https://www.apple.com/shop/product/x",
   inStock: true,
@@ -24,7 +26,8 @@ test("a product card takes the cheapest deal that is in stock", () => {
     deal({ dealId: "best" }),
     deal({ dealId: "gone", currentPrice: 500, inStock: false }),
     deal({ dealId: "old", currentPrice: 500, status: "archived" }),
-    deal({ dealId: "no-saving", currentPrice: 500, savingsAmount: 0 }),
+    deal({ dealId: "no-saving", currentPrice: 500, referencePrice: 500 }),
+    deal({ dealId: "no-reference", currentPrice: 500, referencePrice: null }),
     deal({ dealId: "amazon", currentPrice: 500, retailerId: "amazon-us" }),
   ]);
   assert.equal(picked.mac.dealId, "best");

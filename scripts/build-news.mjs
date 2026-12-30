@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAmazonLink } from "../src/amazonLink.js";
+import { getDealSaving } from "../src/dealPrice.js";
 import { articleKind } from "../src/newsSections.js";
 import { PRODUCT_LINE_GROUPS, getEffectiveProductLine } from "../src/productLineHierarchy.js";
 import { getProductPriceDisplay } from "../src/productPricing.js";
@@ -23,17 +24,26 @@ const FAMILIES = { iphone: "iPhone", mac: "Mac", ipad: "iPad", watch: "Watch" };
 
 export const readDeals = async (path = DEALS_PATH) => JSON.parse(await readFile(path, "utf8")).deals ?? [];
 
-// The lowest price and biggest saving now on offer for each product.
+// The cheapest deal now on offer for each product, and the biggest saving on it as a percentage.
 export function bestDeals(deals) {
   const best = new Map();
-  for (const deal of deals.filter((item) => item.status === "active" && item.inStock && item.savingsPercent > 0)) {
-    const found = best.get(deal.productSlug) ?? { price: deal.currentPrice, savingsPercent: deal.savingsPercent };
+  for (const deal of deals.filter((item) => item.status === "active" && item.inStock && item.region === "US")) {
+    if (!getDealSaving(deal)) continue;
+    const found = best.get(deal.productSlug);
+    const cheapest = !found || deal.currentPrice < found.cheapest.currentPrice ? deal : found.cheapest;
     best.set(deal.productSlug, {
-      price: Math.min(found.price, deal.currentPrice),
-      savingsPercent: Math.max(found.savingsPercent, deal.savingsPercent),
+      cheapest,
+      savingsPercent: Math.max(found?.savingsPercent ?? 0, deal.savingsPercent),
     });
   }
   return best;
+}
+
+// The fields src/dealPrice.js needs to word the cheapest deal's own price, crossed-out price and saving.
+function cardDeal({ cheapest, savingsPercent }) {
+  const { currentPrice, referencePrice, referencePriceSource, currency, region, verifiedAt } = cheapest;
+  const price = { currentPrice, referencePrice, referencePriceSource, currency, region, verifiedAt };
+  return { ...price, percent: Math.round(savingsPercent) };
 }
 
 // What a product card says: its price, what is known about the next model, and any refurbished deal.
@@ -52,7 +62,7 @@ function productCard(product, catalog, deal) {
   if (next?.status === "announced") upcoming = "New one announced";
   else if (next?.status === "rumored") upcoming = `New one rumored ${next.friendlyDateLabel}`.trim();
   return {
-    ...(deal && { deal: { price: deal.price, percent: Math.round(deal.savingsPercent) } }),
+    ...(deal && { deal: cardDeal(deal) }),
     ...(amazon && { amazon }),
     ...(description && { description }),
     ...(features.length && { features }),
@@ -89,6 +99,7 @@ export function newsFromContent(content, deals = []) {
       products: (fields.products ?? []).filter((slug) => products.has(slug)).map(mentioned),
       ...ownPicture(fields),
       socialPost: fields.socialPost,
+      ...(fields.pictureVersion && { pictureVersion: fields.pictureVersion }),
       // "distribute": false keeps a story on the site only: no News feed entry and no automatic social picture.
       ...(fields.distribute === false && { distribute: false }),
     }))
@@ -98,12 +109,13 @@ export function newsFromContent(content, deals = []) {
 export async function buildNews({ contentDir = CONTENT_DIR, outDir = OUT_DIR, dealsPath = DEALS_PATH } = {}) {
   const articles = newsFromContent(loadContent(contentDir), await readDeals(dealsPath));
   // The short list is part of the main app (page titles); the full text loads only with the news pages.
-  const index = articles.map(({ slug, title, date, summary, products, picture }) => ({
+  const index = articles.map(({ slug, title, date, summary, products, picture, pictureVersion }) => ({
     slug,
     title,
     date,
     summary,
     hasPicture: Boolean(picture) || products.some((product) => product.image),
+    ...(pictureVersion && { pictureVersion }),
   }));
   await mkdir(outDir, { recursive: true });
   const write = (name, data) => writeFile(resolve(outDir, name), `export default ${JSON.stringify(data, null, 2)};\n`, "utf8");

@@ -27,3 +27,9 @@ test("the Pinterest ownership tag is on the page template", async () => {
   const html = await readFile(new URL("../src/index.html", import.meta.url), "utf8");
   assert.match(html, /name="p:domain_verify" content="6c85ac15d53e289b8d76ec89db91e2d5"/);
 });
+
+test("a new picture version changes the picture address, not the story's identity", () => {
+  const feed = rssFeed([{ ...article, pictureVersion: 2 }]);
+  assert.match(feed, /media\/news-a-story-2\.jpg/);
+  assert.match(feed, /<guid isPermaLink="true">https:\/\/appleblueprints\.com\/news\/a-story<\/guid>/);
+});

@@ -1,17 +1,22 @@
 // An article body is a list of lines:
 //   "## [wait] Worth waiting"   a heading; the word in brackets picks its colour and icon
+//   "## [tip:gift] Which count" a tip also names the icon that fits what the section says
 //   "products: a, b"            product pictures for that section (page addresses)
 //   anything else               a paragraph
 export const NEWS_TONES = ["wait", "caution", "buy", "deal", "soon", "tip", "new"];
+// What a tip can be about. News.jsx draws one icon for each. "idea" is for advice none of the others fits.
+export const SECTION_ICONS = ["gift", "return", "package", "checklist", "time", "shop", "savings", "security", "settings", "download", "idea"];
 
 export function parseBody(body = []) {
   const intro = [];
   const sections = [];
   for (const line of body) {
-    const heading = line.match(/^## (?:\[(\w+)\] )?(.+)$/);
+    const heading = line.match(/^## (?:\[(\w+)(?::([\w-]+))?\] )?(.+)$/);
     if (heading) {
       const tone = NEWS_TONES.includes(heading[1]) ? heading[1] : "tip";
-      sections.push({ tone, title: heading[2], paragraphs: [], products: [] });
+      // Only a tip takes its own icon: the other colours' icons already say what they mean.
+      const icon = tone === "tip" && SECTION_ICONS.includes(heading[2]) ? heading[2] : undefined;
+      sections.push({ tone, ...(icon && { icon }), title: heading[3], paragraphs: [], products: [] });
     } else if (line.startsWith("products: ") && sections.length) {
       sections.at(-1).products.push(...line.slice("products: ".length).split(",").map((slug) => slug.trim()));
     } else {
@@ -59,7 +64,7 @@ function sectionFacts(section, listed, verdict) {
   if (section.tone === "deal") {
     const [best] = listed.filter((product) => product.deal).sort((a, b) => b.deal.percent - a.deal.percent);
     return best
-      ? `Up to ${best.deal.percent}% off refurbished. The biggest saving is on ${best.name}, from ${dollars(best.deal.price)}.`
+      ? `Up to ${best.deal.percent}% off refurbished. The biggest saving is on ${best.name}, from ${dollars(best.deal.currentPrice)}.`
       : "Nothing in this list is in stock right now.";
   }
   const names = listNames(listed);
@@ -88,6 +93,6 @@ export function tldrLines(sections, products) {
     // A heading that already names its one product is followed by the reason instead.
     const named = listed.length === 1 && label.includes(listed[0].name) && section.paragraphs[0];
     const text = named ? opening(section.paragraphs[0]) : sectionFacts(section, listed, Boolean(verdict));
-    return text ? [{ index, tone: section.tone, label: /[.?!]$/.test(label) ? label : `${label}:`, text }] : [];
+    return text ? [{ index, tone: section.tone, ...(section.icon && { icon: section.icon }), label: /[.?!]$/.test(label) ? label : `${label}:`, text }] : [];
   });
 }

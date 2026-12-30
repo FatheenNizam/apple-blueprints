@@ -46,7 +46,7 @@ function announcementArticle(date, items) {
     slug: `${date}-apple-announces`,
     title: fit(`Apple announced ${who}`, 120),
     summary: fit(priced ? `Dates and starting prices for ${list(names)}.` : `What Apple announced: ${list(names)}.`, 250),
-    body: [...body, "## [tip] Buy now or wait?", "Each product page shows whether to buy now or wait."],
+    body: [...body, "## [tip:time] Buy now or wait?", "Each product page shows whether to buy now or wait."],
     products: items.map((p) => p.fields.slug),
     socialPost: fit(`Apple announced ${who}. ${priced ? "Dates and starting prices:" : "The details:"}`, 256),
   };
@@ -65,7 +65,7 @@ function adviceArticle(date, changes) {
         cycle.summary.text,
         `products: ${product.fields.slug}`,
       ]),
-      "## [tip] Need one today?",
+      "## [tip:shop] Need one today?",
       "Buy it if you need it now. Rumored dates can slip or turn out wrong.",
     ],
     products: changes.map(({ product }) => product.fields.slug),
@@ -118,7 +118,7 @@ function roundupArticle(date, advice) {
     summary: `Which Apple products to buy now and which to wait for, as of ${month} ${year}.`,
     body: [
       ...sections.flatMap(({ tone, title, text, slugs }) => [`## [${tone}] ${title}`, text, `products: ${slugs.join(", ")}`]),
-      "## [tip] Need one today?",
+      "## [tip:shop] Need one today?",
       "Buy it. A product that works for you now is worth more than one that has not been announced. Rumored dates can slip or turn out wrong.",
     ],
     products: sections.flatMap(({ slugs }) => slugs),
@@ -146,7 +146,7 @@ function dealsArticle(date, products, deals) {
       "## [deal] Biggest savings now",
       "These are sold by Apple, inspected and cleaned, with Apple's one-year warranty. Stock comes and goes quickly.",
       `products: ${top.map(([slug]) => slug).join(", ")}`,
-      "## [tip] Before you buy",
+      "## [tip:checklist] Before you buy",
       "A newer model may be out or on the way. Open a product to check our buy or wait advice.",
     ],
     products: top.map(([slug]) => slug),
@@ -168,7 +168,7 @@ function comingSoonArticle(date, products) {
     summary: `The products we expect from Apple next, starting ${first}. Rumored names and dates can change.`,
     body: [
       ...[...months].flatMap(([month, items]) => [`## [soon] ${month}`, `products: ${items.map((p) => p.fields.slug).join(", ")}`]),
-      "## [tip] Should you wait?",
+      "## [tip:time] Should you wait?",
       "Only if what you have still works. A rumor is not a promise, and dates often move.",
     ],
     products: upcoming.map((p) => p.fields.slug),
@@ -203,7 +203,7 @@ function budgetArticle(date, advice) {
     summary: `Products that are fine to buy in ${month} ${date.slice(0, 4)}, sorted by their starting price.`,
     body: [
       ...sections.flatMap(({ title, slugs }) => [`## [buy] ${title}`, `products: ${slugs.join(", ")}`]),
-      "## [tip] Spend less",
+      "## [tip:savings] Spend less",
       "Not on the list? It may be close to being replaced, so we left it off. Apple Certified Refurbished is often cheaper than new.",
     ],
     products: sections.flatMap(({ slugs }) => slugs),

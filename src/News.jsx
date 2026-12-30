@@ -1,5 +1,21 @@
 import React from "react";
-import { Calendar, CalendarClock, Lightbulb, ShoppingBag, Sparkles, Tag } from "lucide-react";
+import {
+  Calendar,
+  CalendarClock,
+  Clock,
+  Download,
+  Gift,
+  Lightbulb,
+  ListChecks,
+  Package,
+  PiggyBank,
+  Settings,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Tag,
+  Undo2,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { AFFILIATE_REL } from "./affiliates";
@@ -14,6 +30,7 @@ import { NotFound } from "./NotFound";
 import { formatCatalogDate } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
 import { TextWithExternalIcon } from "./ExternalLinkIcon";
+import { CurrentPrice, ReferencePrice, SavingsBadge } from "./DealPrice";
 
 const KINDS = {
   advice: { label: "Buying advice", Icon: ShoppingBag },
@@ -22,6 +39,20 @@ const KINDS = {
   news: { label: "Apple news", Icon: Sparkles },
 };
 const TONE_ICONS = { tip: Lightbulb, new: Sparkles, deal: Tag, soon: CalendarClock };
+// One for each name in SECTION_ICONS.
+const SECTION_ICON = {
+  gift: Gift,
+  return: Undo2,
+  package: Package,
+  checklist: ListChecks,
+  time: Clock,
+  shop: ShoppingBag,
+  savings: PiggyBank,
+  security: ShieldCheck,
+  settings: Settings,
+  download: Download,
+  idea: Lightbulb,
+};
 const FAMILY_ORDER = ["iPhone", "Mac", "iPad", "Watch", "More"];
 // A long list of products is easier to scan with families kept together.
 const GROUP_FROM = 7;
@@ -32,6 +63,7 @@ const SMALL_PICTURE = [180, 220, 300]; // up to 96px tall
 const MEDIUM_PICTURE = [180, 300, 360]; // 140px
 const LARGE_PICTURE = [220, 360, 720]; // 180px
 const OWN_PICTURE = [220, 720, 720]; // a story's own picture, up to 240px tall
+const SOLO_PICTURE = [300, 720, 720]; // one product on its own, up to 360px tall
 
 // Decorative unless described: the names are written next to or below the product pictures.
 function Picture({ src, heights = SMALL_PICTURE, alt = "" }) {
@@ -51,9 +83,9 @@ function Banner({ products, heights, picture, alt }) {
   const pictured = products.filter((product) => product.image).slice(0, 4);
   if (!pictured.length) return null;
   return (
-    <div className="news-banner">
+    <div className={pictured.length === 1 ? "news-banner news-banner-solo" : "news-banner"}>
       {pictured.map((product) => (
-        <Picture key={product.slug} src={product.image} heights={heights} />
+        <Picture key={product.slug} src={product.image} heights={pictured.length === 1 ? SOLO_PICTURE : heights} />
       ))}
     </div>
   );
@@ -84,11 +116,7 @@ function Meta({ article }) {
 
 // The price line and the coloured line under it, which depend on what the section is about.
 function cardLines(product, tone) {
-  if (tone === "deal") {
-    return product.deal
-      ? [`Refurbished from $${product.deal.price.toLocaleString("en-US")}`, `Save up to ${product.deal.percent}%`]
-      : [product.price, "Sold out for now"];
-  }
+  if (tone === "deal") return [product.price, "Sold out for now"];
   if (product.replaced) return [product.price, "Newer model is out"];
   if (tone === "soon") return [product.price, product.rumored ? "Not confirmed by Apple" : "Announced by Apple"];
   const waiting = tone === "wait" || tone === "caution";
@@ -128,7 +156,15 @@ function WriteUp({ product, tone, shop, said }) {
         {product.image && <Picture src={product.image} heights={TINY_PICTURE} />}
         <div>
           <h4>{product.name}</h4>
-          {price && <p className="news-fine">{note ? `${price} · ${note}` : price}</p>}
+          {tone === "deal" && product.deal ? (
+            <p className="news-fine news-deal-price">
+              Refurbished from <CurrentPrice deal={product.deal} className="news-deal-amount" />
+              <ReferencePrice deal={product.deal} />
+              <SavingsBadge deal={product.deal} />
+            </p>
+          ) : (
+            price && <p className="news-fine">{note ? `${price} · ${note}` : price}</p>
+          )}
         </div>
       </div>
       {product.description && !said.includes(product.description) && <p>{product.description}</p>}
@@ -163,8 +199,8 @@ function WriteUps({ products, tone, shop, said = [] }) {
   );
 }
 
-function ToneIcon({ tone }) {
-  const Icon = TONE_ICONS[tone];
+function ToneIcon({ tone, icon }) {
+  const Icon = SECTION_ICON[icon] ?? TONE_ICONS[tone];
   return Icon ? <Icon aria-hidden="true" focusable="false" /> : <VerdictIcon verdict={tone} />;
 }
 
@@ -185,9 +221,9 @@ function Tldr({ sections, products }) {
     <section className="news-tldr" aria-labelledby="news-tldr-title">
       <h3 id="news-tldr-title">TL;DR</h3>
       <ul>
-        {lines.map(({ index, tone, label, text }) => (
+        {lines.map(({ index, tone, icon, label, text }) => (
           <li key={index} className={`news-tone-${tone}`}>
-            <ToneIcon tone={tone} />
+            <ToneIcon tone={tone} icon={icon} />
             <p>
               <button type="button" onClick={() => jumpTo(sectionId(index))}>
                 {label}
@@ -213,7 +249,7 @@ function Section({ id, section, products, shop }) {
     <section id={id} tabIndex={-1} className={`news-block news-tone-${section.tone}`}>
       <h3>
         <span className="news-badge">
-          <ToneIcon tone={section.tone} />
+          <ToneIcon tone={section.tone} icon={section.icon} />
         </span>
         {section.title}
       </h3>

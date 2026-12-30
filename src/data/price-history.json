@@ -65,6 +65,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdh74ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-8%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1099,
+        "referencePrice": 1299,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdh74ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-8%E2%80%91Core-GPU-Silver"
       }
     ],
     "apple-refurbished-us:FDHA4LL/A:refurbished:US": [
@@ -130,6 +138,14 @@
         "referencePrice": 1299,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdha4ll/a/refurbished-13-inch-macbook-air-apple-m5-chip-with-10%E2%80%91core-cpu-and-8%E2%80%91core-gpu-starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1099,
+        "referencePrice": 1299,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdha4ll/a/refurbished-13-inch-macbook-air-apple-m5-chip-with-10%E2%80%91core-cpu-and-8%E2%80%91core-gpu-starlight"
       }
     ],
@@ -197,6 +213,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdhe4ll/a/refurbished-13-inch-macbook-air-apple-m5-chip-with-10%E2%80%91core-cpu-and-8%E2%80%91core-gpu-midnight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1099,
+        "referencePrice": 1299,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdhe4ll/a/refurbished-13-inch-macbook-air-apple-m5-chip-with-10%E2%80%91core-cpu-and-8%E2%80%91core-gpu-midnight"
       }
     ],
     "apple-refurbished-us:FDHH4LL/A:refurbished:US": [
@@ -262,6 +286,14 @@
         "referencePrice": 1299,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdhh4ll/a/refurbished-13-inch-macbook-air-apple-m5-chip-with-10%E2%80%91core-cpu-and-8%E2%80%91core-gpu-sky-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1099,
+        "referencePrice": 1299,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdhh4ll/a/refurbished-13-inch-macbook-air-apple-m5-chip-with-10%E2%80%91core-cpu-and-8%E2%80%91core-gpu-sky-blue"
       }
     ],
@@ -329,6 +361,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwuc3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1189,
+        "referencePrice": 1399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwuc3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-silver"
       }
     ],
     "apple-refurbished-us:FWUD3LL/A:refurbished:US": [
@@ -394,6 +434,14 @@
         "referencePrice": 1399,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwud3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-yellow"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1189,
+        "referencePrice": 1399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwud3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-yellow"
       }
     ],
@@ -461,6 +509,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwue3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-green"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1189,
+        "referencePrice": 1399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwue3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-green"
       }
     ],
     "apple-refurbished-us:FWUF3LL/A:refurbished:US": [
@@ -526,6 +582,14 @@
         "referencePrice": 1399,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwuf3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1189,
+        "referencePrice": 1399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwuf3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-blue"
       }
     ],
@@ -593,6 +657,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwug3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-pink"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1189,
+        "referencePrice": 1399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwug3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-pink"
       }
     ],
     "apple-refurbished-us:FWUH3LL/A:refurbished:US": [
@@ -658,6 +730,14 @@
         "referencePrice": 1399,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwuh3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1189,
+        "referencePrice": 1399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwuh3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-purple"
       }
     ],
@@ -725,6 +805,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwuj3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-orange"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1189,
+        "referencePrice": 1399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwuj3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-8-core-cpu-and-8-core-gpu-orange"
       }
     ],
     "apple-refurbished-us:FDV94LL/A:refurbished:US": [
@@ -790,6 +878,14 @@
         "referencePrice": 1499,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdv94ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1269,
+        "referencePrice": 1499,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdv94ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
       }
     ],
@@ -857,6 +953,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvd4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1269,
+        "referencePrice": 1499,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvd4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
       }
     ],
     "apple-refurbished-us:FDVH4LL/A:refurbished:US": [
@@ -922,6 +1026,14 @@
         "referencePrice": 1499,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvh4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1269,
+        "referencePrice": 1499,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvh4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
       }
     ],
@@ -989,6 +1101,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvq4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1269,
+        "referencePrice": 1499,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvq4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
       }
     ],
     "apple-refurbished-us:FDH84LL/A:refurbished:US": [
@@ -1054,6 +1174,14 @@
         "referencePrice": 1599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdh84ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdh84ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
       }
     ],
@@ -1121,6 +1249,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdhc4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdhc4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
       }
     ],
     "apple-refurbished-us:FDHF4LL/A:refurbished:US": [
@@ -1186,6 +1322,14 @@
         "referencePrice": 1599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdhf4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdhf4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
       }
     ],
@@ -1253,6 +1397,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdhj4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdhj4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
       }
     ],
     "apple-refurbished-us:FWUU3LL/A:refurbished:US": [
@@ -1318,6 +1470,14 @@
         "referencePrice": 1599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwuu3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwuu3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-silver"
       }
     ],
@@ -1385,6 +1545,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwuw3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-yellow"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwuw3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-yellow"
       }
     ],
     "apple-refurbished-us:FWUY3LL/A:refurbished:US": [
@@ -1450,6 +1618,14 @@
         "referencePrice": 1599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwuy3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-green"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwuy3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-green"
       }
     ],
@@ -1517,6 +1693,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwv13ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwv13ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-blue"
       }
     ],
     "apple-refurbished-us:FWV43LL/A:refurbished:US": [
@@ -1582,6 +1766,14 @@
         "referencePrice": 1599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwv43ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-pink"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwv43ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-pink"
       }
     ],
@@ -1649,6 +1841,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwv63ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwv63ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-purple"
       }
     ],
     "apple-refurbished-us:FWV83LL/A:refurbished:US": [
@@ -1714,6 +1914,14 @@
         "referencePrice": 1599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwv83ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-orange"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1359,
+        "referencePrice": 1599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwv83ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-orange"
       }
     ],
@@ -1781,6 +1989,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyjk3ll/a/Refurbished-Apple-Studio-Display-Nano-texture-glass-Tilt-adjustable-stand"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1489,
+        "referencePrice": 1899,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyjk3ll/a/Refurbished-Apple-Studio-Display-Nano-texture-glass-Tilt-adjustable-stand"
       }
     ],
     "apple-refurbished-us:FDH94LL/A:refurbished:US": [
@@ -1846,6 +2062,14 @@
         "referencePrice": 1799,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdh94ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdh94ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
       }
     ],
@@ -1913,6 +2137,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdhd4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdhd4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
       }
     ],
     "apple-refurbished-us:FDHG4LL/A:refurbished:US": [
@@ -1978,6 +2210,14 @@
         "referencePrice": 1799,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdhg4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdhg4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
       }
     ],
@@ -2045,6 +2285,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdhk4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdhk4ll/a/Refurbished-13-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
       }
     ],
     "apple-refurbished-us:FDVA4LL/A:refurbished:US": [
@@ -2110,6 +2358,14 @@
         "referencePrice": 1799,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdva4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdva4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
       }
     ],
@@ -2177,6 +2433,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdve4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdve4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
       }
     ],
     "apple-refurbished-us:FDVK4LL/A:refurbished:US": [
@@ -2242,6 +2506,14 @@
         "referencePrice": 1799,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvk4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvk4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
       }
     ],
@@ -2309,6 +2581,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvt4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvt4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
       }
     ],
     "apple-refurbished-us:FWUV3LL/A:refurbished:US": [
@@ -2375,6 +2655,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwuv3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwuv3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-silver"
       }
     ],
     "apple-refurbished-us:FWUX3LL/A:refurbished:US": [
@@ -2440,6 +2728,14 @@
         "referencePrice": 1799,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwux3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-yellow"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwux3ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-yellow"
       }
     ],
@@ -2573,6 +2869,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwv33ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwv33ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-blue"
       }
     ],
     "apple-refurbished-us:FWV53LL/A:refurbished:US": [
@@ -2638,6 +2942,14 @@
         "referencePrice": 1799,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwv53ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-pink"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwv53ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-pink"
       }
     ],
@@ -2763,6 +3075,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyjf3ll/a/Refurbished-Apple-Studio-Display-Standard-glass-Tilt-and-height-adjustable-stand"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1659,
+        "referencePrice": 1999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyjf3ll/a/Refurbished-Apple-Studio-Display-Standard-glass-Tilt-and-height-adjustable-stand"
       }
     ],
     "apple-refurbished-us:FCR24LL/A:refurbished:US": [
@@ -2863,6 +3183,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fd2t4ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1699,
+        "referencePrice": 1999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fd2t4ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-blue"
       }
     ],
     "apple-refurbished-us:FD2U4LL/A:refurbished:US": [
@@ -2928,6 +3256,14 @@
         "referencePrice": 1999,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fd2u4ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-pink"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1699,
+        "referencePrice": 1999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fd2u4ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-pink"
       }
     ],
@@ -3037,6 +3373,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvc4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1699,
+        "referencePrice": 1999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvc4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Silver"
       }
     ],
     "apple-refurbished-us:FDVF4LL/A:refurbished:US": [
@@ -3102,6 +3446,14 @@
         "referencePrice": 1999,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvf4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1699,
+        "referencePrice": 1999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvf4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Starlight"
       }
     ],
@@ -3169,6 +3521,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvn4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1699,
+        "referencePrice": 1999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvn4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Midnight"
       }
     ],
     "apple-refurbished-us:FDVU4LL/A:refurbished:US": [
@@ -3235,6 +3595,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fdvu4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1699,
+        "referencePrice": 1999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fdvu4ll/a/Refurbished-15-inch-MacBook-Air-Apple-M5-chip-with-10%E2%80%91Core-CPU-and-10%E2%80%91Core-GPU-Sky-Blue"
       }
     ],
     "apple-refurbished-us:FYJJ3LL/A:refurbished:US": [
@@ -3300,6 +3668,14 @@
         "referencePrice": 2299,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyjj3ll/a/Refurbished-Apple-Studio-Display-Nano-texture-glass-Tilt-and-height-adjustable-stand"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1829,
+        "referencePrice": 2299,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyjj3ll/a/Refurbished-Apple-Studio-Display-Nano-texture-glass-Tilt-and-height-adjustable-stand"
       }
     ],
@@ -3459,6 +3835,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fgdr4ll/a/Refurbished-14-inch-MacBook-Pro-Apple-M5-Pro-chip-with-15%E2%80%91Core-CPU-and-16%E2%80%91Core-GPU-Space-Black"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 2119,
+        "referencePrice": 2499,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fgdr4ll/a/Refurbished-14-inch-MacBook-Pro-Apple-M5-Pro-chip-with-15%E2%80%91Core-CPU-and-16%E2%80%91Core-GPU-Space-Black"
       }
     ],
     "apple-refurbished-us:FGE44LL/A:refurbished:US": [
@@ -3485,6 +3869,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T20:10:34.563Z",
         "sourceUrl": "https://www.apple.com/shop/product/fge44ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 2549,
+        "referencePrice": 2999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fge44ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Silver"
       }
     ],
     "apple-refurbished-us:FGEA4LL/A:refurbished:US": [
@@ -3502,6 +3894,14 @@
         "referencePrice": 2999,
         "currency": "USD",
         "verifiedAt": "2026-12-29T20:10:34.563Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fgea4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Space-Black"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 2549,
+        "referencePrice": 2999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fgea4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Space-Black"
       }
     ],
@@ -3568,6 +3968,14 @@
         "referencePrice": 3199,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fgdt4ll/a/Refurbished-14-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Space-Black"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 2719,
+        "referencePrice": 3199,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fgdt4ll/a/Refurbished-14-inch-MacBook-Pro-Apple-M5-Pro-chip-with-18%E2%80%91Core-CPU-and-20%E2%80%91Core-GPU-Space-Black"
       }
     ],
@@ -3653,6 +4061,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffep4ll/a/Refurbished-Studio-Display-XDR-Nano-texture-glass-Tilt-and-height-adjustable-stand"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 3059,
+        "referencePrice": 3599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffep4ll/a/Refurbished-Studio-Display-XDR-Nano-texture-glass-Tilt-and-height-adjustable-stand"
       }
     ],
     "apple-refurbished-us:FGDQ4LL/A:refurbished:US": [
@@ -3718,6 +4134,14 @@
         "referencePrice": 4099,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fgdq4ll/a/Refurbished-14-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-32%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 3479,
+        "referencePrice": 4099,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fgdq4ll/a/Refurbished-14-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-32%E2%80%91Core-GPU-Silver"
       }
     ],
@@ -3785,6 +4209,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fgdu4ll/a/Refurbished-14-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-32%E2%80%91Core-GPU-Space-Black"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 3479,
+        "referencePrice": 4099,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fgdu4ll/a/Refurbished-14-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-32%E2%80%91Core-GPU-Space-Black"
       }
     ],
     "apple-refurbished-us:FGE74LL/A:refurbished:US": [
@@ -3850,6 +4282,14 @@
         "referencePrice": 4399,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fge74ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-32%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 3739,
+        "referencePrice": 4399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fge74ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-32%E2%80%91Core-GPU-Silver"
       }
     ],
@@ -3917,6 +4357,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fged4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-32%E2%80%91Core-GPU-Space-Black"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 3739,
+        "referencePrice": 4399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fged4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-32%E2%80%91Core-GPU-Space-Black"
       }
     ],
     "apple-refurbished-us:FGE94LL/A:refurbished:US": [
@@ -3983,6 +4431,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fge94ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-40%E2%80%91Core-GPU-Silver"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 4249,
+        "referencePrice": 4999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fge94ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-40%E2%80%91Core-GPU-Silver"
       }
     ],
     "apple-refurbished-us:FGEE4LL/A:refurbished:US": [
@@ -4040,6 +4496,14 @@
         "referencePrice": 4999,
         "currency": "USD",
         "verifiedAt": "2026-12-29T20:10:34.563Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fgee4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-40%E2%80%91Core-GPU-Space-Black"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 4249,
+        "referencePrice": 4999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fgee4ll/a/Refurbished-16-inch-MacBook-Pro-Apple-M5-Max-chip-with-18%E2%80%91Core-CPU-and-40%E2%80%91Core-GPU-Space-Black"
       }
     ],
@@ -4107,6 +4571,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxn63ll/a/refurbished-ipad-mini-a17-pro-wi-fi-128gb-space-gray"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxn63ll/a/refurbished-ipad-mini-a17-pro-wi-fi-128gb-space-gray"
       }
     ],
     "apple-refurbished-us:FXN73LL/A:refurbished:US": [
@@ -4172,6 +4644,14 @@
         "referencePrice": 599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxn73ll/a/refurbished-ipad-mini-a17-pro-wi-fi-128gb-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxn73ll/a/refurbished-ipad-mini-a17-pro-wi-fi-128gb-blue"
       }
     ],
@@ -4239,6 +4719,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxn83ll/a/refurbished-ipad-mini-a17-pro-wi-fi-128gb-starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxn83ll/a/refurbished-ipad-mini-a17-pro-wi-fi-128gb-starlight"
       }
     ],
     "apple-refurbished-us:FXN93LL/A:refurbished:US": [
@@ -4304,6 +4792,14 @@
         "referencePrice": 599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxn93ll/a/refurbished-ipad-mini-a17-pro-wi-fi-128gb-purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxn93ll/a/refurbished-ipad-mini-a17-pro-wi-fi-128gb-purple"
       }
     ],
@@ -4371,6 +4867,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxna3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-256gb-space-gray"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 599,
+        "referencePrice": 699,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxna3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-256gb-space-gray"
       }
     ],
     "apple-refurbished-us:FXNC3LL/A:refurbished:US": [
@@ -4436,6 +4940,14 @@
         "referencePrice": 699,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxnc3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-256gb-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 599,
+        "referencePrice": 699,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxnc3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-256gb-blue"
       }
     ],
@@ -4503,6 +5015,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxnd3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-256gb-starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 599,
+        "referencePrice": 699,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxnd3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-256gb-starlight"
       }
     ],
     "apple-refurbished-us:FXNE3LL/A:refurbished:US": [
@@ -4568,6 +5088,14 @@
         "referencePrice": 699,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxne3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-256gb-purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 599,
+        "referencePrice": 699,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxne3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-256gb-purple"
       }
     ],
@@ -4703,6 +5231,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fnxe3ll/a/refurbished-11-inch-ipad-pro-wi-fi-128gb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 709,
+        "referencePrice": 799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fnxe3ll/a/refurbished-11-inch-ipad-pro-wi-fi-128gb-silver-4th-generation"
       }
     ],
     "apple-refurbished-us:FXPT3LL/A:refurbished:US": [
@@ -4768,6 +5304,14 @@
         "referencePrice": 849,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxpt3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-256gb-space-gray"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 729,
+        "referencePrice": 849,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxpt3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-256gb-space-gray"
       }
     ],
@@ -4835,6 +5379,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxpw3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-256gb-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 729,
+        "referencePrice": 849,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxpw3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-256gb-blue"
       }
     ],
     "apple-refurbished-us:FXPX3LL/A:refurbished:US": [
@@ -4900,6 +5452,14 @@
         "referencePrice": 849,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxpx3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-256gb-starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 729,
+        "referencePrice": 849,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxpx3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-256gb-starlight"
       }
     ],
@@ -4967,6 +5527,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fxpy3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-256gb-purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 729,
+        "referencePrice": 849,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxpy3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-256gb-purple"
       }
     ],
     "apple-refurbished-us:FYGY3LL/A:refurbished:US": [
@@ -5032,6 +5600,14 @@
         "referencePrice": 899,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fygy3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-512gb-space-gray"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 769,
+        "referencePrice": 899,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fygy3ll/a/refurbished-ipad-mini-a17-pro-wi-fi-512gb-space-gray"
       }
     ],
@@ -5099,6 +5675,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyh13ll/a/refurbished-ipad-mini-a17-pro-wi-fi-512gb-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 769,
+        "referencePrice": 899,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyh13ll/a/refurbished-ipad-mini-a17-pro-wi-fi-512gb-blue"
       }
     ],
     "apple-refurbished-us:FYH23LL/A:refurbished:US": [
@@ -5164,6 +5748,14 @@
         "referencePrice": 899,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyh23ll/a/refurbished-ipad-mini-a17-pro-wi-fi-512gb-starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 769,
+        "referencePrice": 899,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyh23ll/a/refurbished-ipad-mini-a17-pro-wi-fi-512gb-starlight"
       }
     ],
@@ -5231,6 +5823,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyh33ll/a/refurbished-ipad-mini-a17-pro-wi-fi-512gb-purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 769,
+        "referencePrice": 899,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyh33ll/a/refurbished-ipad-mini-a17-pro-wi-fi-512gb-purple"
       }
     ],
     "apple-refurbished-us:FNXG3LL/A:refurbished:US": [
@@ -5296,6 +5896,14 @@
         "referencePrice": 899,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fnxg3ll/a/refurbished-11-inch-ipad-pro-wi-fi-256gb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 789,
+        "referencePrice": 899,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fnxg3ll/a/refurbished-11-inch-ipad-pro-wi-fi-256gb-silver-4th-generation"
       }
     ],
@@ -5363,6 +5971,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fp563ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-128gb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 879,
+        "referencePrice": 999,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fp563ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-128gb-silver-4th-generation"
       }
     ],
     "apple-refurbished-us:FYHC3LL/A:refurbished:US": [
@@ -5428,6 +6044,14 @@
         "referencePrice": 1049,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyhc3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-512gb-space-gray"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 899,
+        "referencePrice": 1049,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyhc3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-512gb-space-gray"
       }
     ],
@@ -5495,6 +6119,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyhd3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-512gb-blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 899,
+        "referencePrice": 1049,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyhd3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-512gb-blue"
       }
     ],
     "apple-refurbished-us:FYHE3LL/A:refurbished:US": [
@@ -5560,6 +6192,14 @@
         "referencePrice": 1049,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyhe3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-512gb-starlight"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 899,
+        "referencePrice": 1049,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyhe3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-512gb-starlight"
       }
     ],
@@ -5627,6 +6267,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fyhf3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-512gb-purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 899,
+        "referencePrice": 1049,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fyhf3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-512gb-purple"
       }
     ],
     "apple-refurbished-us:FNXJ3LL/A:refurbished:US": [
@@ -5692,6 +6340,14 @@
         "referencePrice": 1099,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fnxj3ll/a/refurbished-11-inch-ipad-pro-wi-fi-512gb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 959,
+        "referencePrice": 1099,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fnxj3ll/a/refurbished-11-inch-ipad-pro-wi-fi-512gb-silver-4th-generation"
       }
     ],
@@ -5759,6 +6415,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fp583ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-256gb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 959,
+        "referencePrice": 1099,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fp583ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-256gb-silver-4th-generation"
       }
     ],
     "apple-refurbished-us:FNXQ3LL/A:refurbished:US": [
@@ -5824,6 +6488,14 @@
         "referencePrice": 1099,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fnxq3ll/a/refurbished-129-inch-ipad-pro-wi-fi-128gb-silver-6th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 969,
+        "referencePrice": 1099,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fnxq3ll/a/refurbished-129-inch-ipad-pro-wi-fi-128gb-silver-6th-generation"
       }
     ],
@@ -5891,6 +6563,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fnxt3ll/a/refurbished-129-inch-ipad-pro-wi-fi-256gb-silver-6th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1059,
+        "referencePrice": 1199,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fnxt3ll/a/refurbished-129-inch-ipad-pro-wi-fi-256gb-silver-6th-generation"
       }
     ],
     "apple-refurbished-us:FP5D3LL/A:refurbished:US": [
@@ -5956,6 +6636,14 @@
         "referencePrice": 1299,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fp5d3ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-512gb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1129,
+        "referencePrice": 1299,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fp5d3ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-512gb-silver-4th-generation"
       }
     ],
@@ -6023,6 +6711,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fnxv3ll/a/refurbished-129-inch-ipad-pro-wi-fi-512gb-silver-6th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1229,
+        "referencePrice": 1399,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fnxv3ll/a/refurbished-129-inch-ipad-pro-wi-fi-512gb-silver-6th-generation"
       }
     ],
     "apple-refurbished-us:FNXL3LL/A:refurbished:US": [
@@ -6088,6 +6784,14 @@
         "referencePrice": 1499,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fnxl3ll/a/refurbished-11-inch-ipad-pro-wi-fi-1tb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1299,
+        "referencePrice": 1499,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fnxl3ll/a/refurbished-11-inch-ipad-pro-wi-fi-1tb-silver-4th-generation"
       }
     ],
@@ -6155,6 +6859,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fp5f3ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-1tb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1469,
+        "referencePrice": 1699,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fp5f3ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-1tb-silver-4th-generation"
       }
     ],
     "apple-refurbished-us:FNXX3LL/A:refurbished:US": [
@@ -6220,6 +6932,14 @@
         "referencePrice": 1799,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fnxx3ll/a/refurbished-129-inch-ipad-pro-wi-fi-1tb-silver-6th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1569,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fnxx3ll/a/refurbished-129-inch-ipad-pro-wi-fi-1tb-silver-6th-generation"
       }
     ],
@@ -6287,6 +7007,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fp5h3ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-2tb-silver-4th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1919,
+        "referencePrice": 2099,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fp5h3ll/a/refurbished-11-inch-ipad-pro-wi-fi-cellular-2tb-silver-4th-generation"
       }
     ],
     "apple-refurbished-us:FNY03LL/A:refurbished:US": [
@@ -6352,6 +7080,14 @@
         "referencePrice": 2199,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fny03ll/a/refurbished-129-inch-ipad-pro-wi-fi-2tb-silver-6th-generation"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 2009,
+        "referencePrice": 2199,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fny03ll/a/refurbished-129-inch-ipad-pro-wi-fi-2tb-silver-6th-generation"
       }
     ],
@@ -6419,6 +7155,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/feh34lw/a/refurbished-apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-s-m-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 209,
+        "referencePrice": 249,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feh34lw/a/refurbished-apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-s-m-starlight-sport-band"
       }
     ],
     "apple-refurbished-us:FEH54LW/A:refurbished:US": [
@@ -6484,6 +7228,14 @@
         "referencePrice": 249,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feh54lw/a/refurbished-apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-m-l-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 209,
+        "referencePrice": 249,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/feh54lw/a/refurbished-apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-m-l-starlight-sport-band"
       }
     ],
@@ -6551,6 +7303,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fehc4lw/a/refurbished-apple-watch-se-3-gps-40mm-midnight-aluminum-case-with-m-l-midnight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 209,
+        "referencePrice": 249,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fehc4lw/a/refurbished-apple-watch-se-3-gps-40mm-midnight-aluminum-case-with-m-l-midnight-sport-band"
       }
     ],
     "apple-refurbished-us:FEHG4LW/A:refurbished:US": [
@@ -6616,6 +7376,14 @@
         "referencePrice": 279,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fehg4lw/a/refurbished-apple-watch-se-3-gps-44mm-starlight-aluminum-case-with-s-m-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 239,
+        "referencePrice": 279,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fehg4lw/a/refurbished-apple-watch-se-3-gps-44mm-starlight-aluminum-case-with-s-m-starlight-sport-band"
       }
     ],
@@ -6683,6 +7451,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fehj4lw/a/refurbished-apple-watch-se-3-gps-44mm-starlight-aluminum-case-with-m-l-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 239,
+        "referencePrice": 279,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fehj4lw/a/refurbished-apple-watch-se-3-gps-44mm-starlight-aluminum-case-with-m-l-starlight-sport-band"
       }
     ],
     "apple-refurbished-us:FEHN4LW/A:refurbished:US": [
@@ -6748,6 +7524,14 @@
         "referencePrice": 279,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fehn4lw/a/refurbished-apple-watch-se-3-gps-44mm-midnight-aluminum-case-with-s-m-midnight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 239,
+        "referencePrice": 279,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fehn4lw/a/refurbished-apple-watch-se-3-gps-44mm-midnight-aluminum-case-with-s-m-midnight-sport-band"
       }
     ],
@@ -6815,6 +7599,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fehq4lw/a/refurbished-apple-watch-se-3-gps-44mm-midnight-aluminum-case-with-m-l-midnight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 239,
+        "referencePrice": 279,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fehq4lw/a/refurbished-apple-watch-se-3-gps-44mm-midnight-aluminum-case-with-m-l-midnight-sport-band"
       }
     ],
     "apple-refurbished-us:FEP74LW/A:refurbished:US": [
@@ -6880,6 +7672,14 @@
         "referencePrice": 299,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fep74lw/a/refurbished-apple-watch-se-3-gpscellular-40mm-starlight-aluminum-case-with-m-l-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 249,
+        "referencePrice": 299,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fep74lw/a/refurbished-apple-watch-se-3-gpscellular-40mm-starlight-aluminum-case-with-m-l-starlight-sport-band"
       }
     ],
@@ -6947,6 +7747,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fepc4lw/a/refurbished-apple-watch-se-3-gpscellular-40mm-midnight-aluminum-case-with-m-l-midnight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 249,
+        "referencePrice": 299,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fepc4lw/a/refurbished-apple-watch-se-3-gpscellular-40mm-midnight-aluminum-case-with-m-l-midnight-sport-band"
       }
     ],
     "apple-refurbished-us:FEPE4LW/A:refurbished:US": [
@@ -7012,6 +7820,14 @@
         "referencePrice": 329,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fepe4lw/a/refurbished-apple-watch-se-3-gpscellular-44mm-starlight-aluminum-case-with-s-m-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 279,
+        "referencePrice": 329,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fepe4lw/a/refurbished-apple-watch-se-3-gpscellular-44mm-starlight-aluminum-case-with-s-m-starlight-sport-band"
       }
     ],
@@ -7079,6 +7895,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fepf4lw/a/refurbished-apple-watch-se-3-gpscellular-44mm-starlight-aluminum-case-with-m-l-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 279,
+        "referencePrice": 329,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fepf4lw/a/refurbished-apple-watch-se-3-gpscellular-44mm-starlight-aluminum-case-with-m-l-starlight-sport-band"
       }
     ],
     "apple-refurbished-us:FEPH4LW/A:refurbished:US": [
@@ -7144,6 +7968,14 @@
         "referencePrice": 329,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feph4lw/a/refurbished-apple-watch-se-3-gpscellular-44mm-midnight-aluminum-case-with-s-m-midnight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 279,
+        "referencePrice": 329,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/feph4lw/a/refurbished-apple-watch-se-3-gpscellular-44mm-midnight-aluminum-case-with-s-m-midnight-sport-band"
       }
     ],
@@ -7211,6 +8043,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fepj4lw/a/refurbished-apple-watch-se-3-gpscellular-44mm-midnight-aluminum-case-with-m-l-midnight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 279,
+        "referencePrice": 329,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fepj4lw/a/refurbished-apple-watch-se-3-gpscellular-44mm-midnight-aluminum-case-with-m-l-midnight-sport-band"
       }
     ],
     "apple-refurbished-us:FWWM3LW/A:refurbished:US": [
@@ -7277,6 +8117,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwwm3lw/a/refurbished-apple-watch-series-10-gps-46mm-silver-aluminum-case-with-m-l-denim-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 279,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwwm3lw/a/refurbished-apple-watch-series-10-gps-46mm-silver-aluminum-case-with-m-l-denim-sport-band"
       }
     ],
     "apple-refurbished-us:FWWU3LW/A:refurbished:US": [
@@ -7342,6 +8190,14 @@
         "referencePrice": 379,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwwu3lw/a/refurbished-apple-watch-series-10-gps-46mm-rose-gold-aluminum-case-with-m-l-Light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 279,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwwu3lw/a/refurbished-apple-watch-series-10-gps-46mm-rose-gold-aluminum-case-with-m-l-Light-blush-sport-band"
       }
     ],
@@ -7419,6 +8275,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fequ4lw/a/refurbished-apple-watch-series-11-gps-42mm-jet-black-aluminum-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 299,
+        "referencePrice": 349,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fequ4lw/a/refurbished-apple-watch-series-11-gps-42mm-jet-black-aluminum-case-with-m-l-black-sport-band"
       }
     ],
     "apple-refurbished-us:FEQW4LW/A:refurbished:US": [
@@ -7484,6 +8348,14 @@
         "referencePrice": 349,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feqw4lw/a/refurbished-apple-watch-series-11-gps-42mm-space-gray-aluminum-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 299,
+        "referencePrice": 349,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/feqw4lw/a/refurbished-apple-watch-series-11-gps-42mm-space-gray-aluminum-case-with-s-m-black-sport-band"
       }
     ],
@@ -7551,6 +8423,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/feqx4lw/a/refurbished-apple-watch-series-11-gps-42mm-space-gray-aluminum-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 299,
+        "referencePrice": 349,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feqx4lw/a/refurbished-apple-watch-series-11-gps-42mm-space-gray-aluminum-case-with-m-l-black-sport-band"
       }
     ],
     "apple-refurbished-us:FEU44LW/A:refurbished:US": [
@@ -7616,6 +8496,14 @@
         "referencePrice": 349,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feu44lw/a/refurbished-apple-watch-series-11-gps-42mm-rose-gold-aluminum-case-with-m-l-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 299,
+        "referencePrice": 349,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/feu44lw/a/refurbished-apple-watch-series-11-gps-42mm-rose-gold-aluminum-case-with-m-l-light-blush-sport-band"
       }
     ],
@@ -7683,6 +8571,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/feu64lw/a/refurbished-apple-watch-series-11-gps-42mm-silver-aluminum-case-with-s-m-purple-fog-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 299,
+        "referencePrice": 349,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feu64lw/a/refurbished-apple-watch-series-11-gps-42mm-silver-aluminum-case-with-s-m-purple-fog-sport-band"
       }
     ],
     "apple-refurbished-us:FEU74LW/A:refurbished:US": [
@@ -7748,6 +8644,14 @@
         "referencePrice": 349,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feu74lw/a/refurbished-apple-watch-series-11-gps-42mm-silver-aluminum-case-with-m-l-purple-fog-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 299,
+        "referencePrice": 349,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/feu74lw/a/refurbished-apple-watch-series-11-gps-42mm-silver-aluminum-case-with-m-l-purple-fog-sport-band"
       }
     ],
@@ -7815,6 +8719,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/feuw4lw/a/refurbished-apple-watch-series-11-gps-46mm-jet-black-aluminum-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 319,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feuw4lw/a/refurbished-apple-watch-series-11-gps-46mm-jet-black-aluminum-case-with-s-m-black-sport-band"
       }
     ],
     "apple-refurbished-us:FEUX4LW/A:refurbished:US": [
@@ -7880,6 +8792,14 @@
         "referencePrice": 379,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feux4lw/a/refurbished-apple-watch-series-11-gps-46mm-jet-black-aluminum-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 319,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/feux4lw/a/refurbished-apple-watch-series-11-gps-46mm-jet-black-aluminum-case-with-m-l-black-sport-band"
       }
     ],
@@ -7947,6 +8867,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fev04lw/a/refurbished-apple-watch-series-11-gps-46mm-space-gray-aluminum-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 319,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fev04lw/a/refurbished-apple-watch-series-11-gps-46mm-space-gray-aluminum-case-with-s-m-black-sport-band"
       }
     ],
     "apple-refurbished-us:FEV44LW/A:refurbished:US": [
@@ -8012,6 +8940,14 @@
         "referencePrice": 379,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fev44lw/a/refurbished-apple-watch-series-11-gps-46mm-space-gray-aluminum-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 319,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fev44lw/a/refurbished-apple-watch-series-11-gps-46mm-space-gray-aluminum-case-with-m-l-black-sport-band"
       }
     ],
@@ -8079,6 +9015,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fev64lw/a/refurbished-apple-watch-series-11-gps-46mm-rose-gold-aluminum-case-with-s-m-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 319,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fev64lw/a/refurbished-apple-watch-series-11-gps-46mm-rose-gold-aluminum-case-with-s-m-light-blush-sport-band"
       }
     ],
     "apple-refurbished-us:FEV74LW/A:refurbished:US": [
@@ -8144,6 +9088,14 @@
         "referencePrice": 379,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fev74lw/a/refurbished-apple-watch-series-11-gps-46mm-rose-gold-aluminum-case-with-m-l-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 319,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fev74lw/a/refurbished-apple-watch-series-11-gps-46mm-rose-gold-aluminum-case-with-m-l-light-blush-sport-band"
       }
     ],
@@ -8211,6 +9163,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fev94lw/a/refurbished-apple-watch-series-11-gps-46mm-silver-aluminum-case-with-s-m-purple-fog-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 319,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fev94lw/a/refurbished-apple-watch-series-11-gps-46mm-silver-aluminum-case-with-s-m-purple-fog-sport-band"
       }
     ],
     "apple-refurbished-us:FEVA4LW/A:refurbished:US": [
@@ -8276,6 +9236,14 @@
         "referencePrice": 379,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/feva4lw/a/refurbished-apple-watch-series-11-gps-46mm-silver-aluminum-case-with-m-l-purple-fog-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 319,
+        "referencePrice": 379,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/feva4lw/a/refurbished-apple-watch-series-11-gps-46mm-silver-aluminum-case-with-m-l-purple-fog-sport-band"
       }
     ],
@@ -8343,6 +9311,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwy13lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-silver-aluminum-case-with-m-l-denim-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 369,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwy13lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-silver-aluminum-case-with-m-l-denim-sport-band"
       }
     ],
     "apple-refurbished-us:FWY63LW/A:refurbished:US": [
@@ -8408,6 +9384,14 @@
         "referencePrice": 479,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwy63lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-rose-gold-aluminum-case-with-s-m-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 369,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwy63lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-rose-gold-aluminum-case-with-s-m-light-blush-sport-band"
       }
     ],
@@ -8475,6 +9459,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwy73lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-rose-gold-aluminum-case-with-m-l-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 369,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwy73lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-rose-gold-aluminum-case-with-m-l-light-blush-sport-band"
       }
     ],
     "apple-refurbished-us:FF834LW/A:refurbished:US": [
@@ -8540,6 +9532,14 @@
         "referencePrice": 449,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff834lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-jet-black-aluminum-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 379,
+        "referencePrice": 449,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff834lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-jet-black-aluminum-case-with-s-m-black-sport-band"
       }
     ],
@@ -8607,6 +9607,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff854lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-jet-black-aluminum-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 379,
+        "referencePrice": 449,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff854lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-jet-black-aluminum-case-with-m-l-black-sport-band"
       }
     ],
     "apple-refurbished-us:FF8C4LW/A:refurbished:US": [
@@ -8672,6 +9680,14 @@
         "referencePrice": 449,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8c4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-space-gray-aluminum-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 379,
+        "referencePrice": 449,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8c4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-space-gray-aluminum-case-with-m-l-black-sport-band"
       }
     ],
@@ -8739,6 +9755,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8e4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-rose-gold-aluminum-case-with-s-m-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 379,
+        "referencePrice": 449,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8e4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-rose-gold-aluminum-case-with-s-m-light-blush-sport-band"
       }
     ],
     "apple-refurbished-us:FF8F4LW/A:refurbished:US": [
@@ -8804,6 +9828,14 @@
         "referencePrice": 449,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8f4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-rose-gold-aluminum-case-with-m-l-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 379,
+        "referencePrice": 449,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8f4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-rose-gold-aluminum-case-with-m-l-light-blush-sport-band"
       }
     ],
@@ -8871,6 +9903,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8h4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-silver-aluminum-case-with-s-m-purple-fog-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 379,
+        "referencePrice": 449,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8h4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-silver-aluminum-case-with-s-m-purple-fog-sport-band"
       }
     ],
     "apple-refurbished-us:FF8J4LW/A:refurbished:US": [
@@ -8936,6 +9976,14 @@
         "referencePrice": 449,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8j4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-silver-aluminum-case-with-m-l-purple-fog-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 379,
+        "referencePrice": 449,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8j4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-silver-aluminum-case-with-m-l-purple-fog-sport-band"
       }
     ],
@@ -9003,6 +10051,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffc24lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-jet-black-aluminum-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 409,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffc24lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-jet-black-aluminum-case-with-s-m-black-sport-band"
       }
     ],
     "apple-refurbished-us:FFC44LW/A:refurbished:US": [
@@ -9068,6 +10124,14 @@
         "referencePrice": 479,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffc44lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-jet-black-aluminum-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 409,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffc44lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-jet-black-aluminum-case-with-m-l-black-sport-band"
       }
     ],
@@ -9135,6 +10199,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffc94lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-space-gray-aluminum-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 409,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffc94lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-space-gray-aluminum-case-with-s-m-black-sport-band"
       }
     ],
     "apple-refurbished-us:FFCA4LW/A:refurbished:US": [
@@ -9200,6 +10272,14 @@
         "referencePrice": 479,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffca4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-space-gray-aluminum-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 409,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffca4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-space-gray-aluminum-case-with-m-l-black-sport-band"
       }
     ],
@@ -9267,6 +10347,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffcg4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-rose-gold-aluminum-case-with-s-m-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 409,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffcg4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-rose-gold-aluminum-case-with-s-m-light-blush-sport-band"
       }
     ],
     "apple-refurbished-us:FFCP4LW/A:refurbished:US": [
@@ -9332,6 +10420,14 @@
         "referencePrice": 479,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffcp4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-silver-aluminum-case-with-s-m-purple-fog-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 409,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffcp4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-silver-aluminum-case-with-s-m-purple-fog-sport-band"
       }
     ],
@@ -9399,6 +10495,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffcr4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-silver-aluminum-case-with-m-l-purple-fog-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 409,
+        "referencePrice": 479,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffcr4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-silver-aluminum-case-with-m-l-purple-fog-sport-band"
       }
     ],
     "apple-refurbished-us:FWXD3LW/A:refurbished:US": [
@@ -9464,6 +10568,14 @@
         "referencePrice": 599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwxd3lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-natural-titanium-case-with-s-m-stone-gray-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 429,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwxd3lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-natural-titanium-case-with-s-m-stone-gray-sport-band"
       }
     ],
@@ -9531,6 +10643,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwxe3lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-natural-titanium-case-with-m-l-stone-gray-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 429,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwxe3lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-natural-titanium-case-with-m-l-stone-gray-sport-band"
       }
     ],
     "apple-refurbished-us:FWXG3LW/A:refurbished:US": [
@@ -9596,6 +10716,14 @@
         "referencePrice": 599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwxg3lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-slate-titanium-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 429,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwxg3lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-slate-titanium-case-with-s-m-black-sport-band"
       }
     ],
@@ -9663,6 +10791,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwxh3lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-slate-titanium-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 429,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwxh3lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-slate-titanium-case-with-m-l-black-sport-band"
       }
     ],
     "apple-refurbished-us:FX073LW/A:refurbished:US": [
@@ -9728,6 +10864,14 @@
         "referencePrice": 599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fx073lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-gold-titanium-case-with-m-l-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 429,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fx073lw/a/refurbished-apple-watch-series-10-gps-cellular-42mm-gold-titanium-case-with-m-l-starlight-sport-band"
       }
     ],
@@ -9795,6 +10939,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwy93lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-natural-titanium-case-with-s-m-stone-gray-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 469,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwy93lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-natural-titanium-case-with-s-m-stone-gray-sport-band"
       }
     ],
     "apple-refurbished-us:FWYA3LW/A:refurbished:US": [
@@ -9860,6 +11012,14 @@
         "referencePrice": 649,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwya3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-natural-titanium-case-with-m-l-stone-gray-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 469,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwya3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-natural-titanium-case-with-m-l-stone-gray-sport-band"
       }
     ],
@@ -9927,6 +11087,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwyd3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-slate-titanium-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 469,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwyd3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-slate-titanium-case-with-s-m-black-sport-band"
       }
     ],
     "apple-refurbished-us:FWYE3LW/A:refurbished:US": [
@@ -9992,6 +11160,14 @@
         "referencePrice": 649,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwye3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-slate-titanium-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 469,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwye3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-slate-titanium-case-with-m-l-black-sport-band"
       }
     ],
@@ -10059,6 +11235,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwyx3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-gold-titanium-case-with-s-m-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 469,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwyx3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-gold-titanium-case-with-s-m-starlight-sport-band"
       }
     ],
     "apple-refurbished-us:FWYY3LW/A:refurbished:US": [
@@ -10124,6 +11308,14 @@
         "referencePrice": 649,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwyy3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-gold-titanium-case-with-m-l-starlight-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 469,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwyy3lw/a/refurbished-apple-watch-series-10-gps-cellular-46mm-gold-titanium-case-with-m-l-starlight-sport-band"
       }
     ],
@@ -10191,6 +11383,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8m4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-natural-titanium-case-with-s-m-stone-gray-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8m4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-natural-titanium-case-with-s-m-stone-gray-sport-band"
       }
     ],
     "apple-refurbished-us:FF8N4LW/A:refurbished:US": [
@@ -10256,6 +11456,14 @@
         "referencePrice": 599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8n4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-natural-titanium-case-with-m-l-stone-gray-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8n4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-natural-titanium-case-with-m-l-stone-gray-sport-band"
       }
     ],
@@ -10323,6 +11531,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8r4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-slate-titanium-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8r4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-slate-titanium-case-with-s-m-black-sport-band"
       }
     ],
     "apple-refurbished-us:FF8W4LW/A:refurbished:US": [
@@ -10388,6 +11604,14 @@
         "referencePrice": 599,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff8w4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-gold-titanium-case-with-s-m-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 599,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff8w4lw/a/refurbished-apple-watch-series-11-gps-cellular-42mm-gold-titanium-case-with-s-m-light-blush-sport-band"
       }
     ],
@@ -10455,6 +11679,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fx4p3lw/a/refurbished-apple-watch-ultra-2-gps-cellular-49mm-black-titanium-case-with-black-ocean-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 509,
+        "referencePrice": 699,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fx4p3lw/a/refurbished-apple-watch-ultra-2-gps-cellular-49mm-black-titanium-case-with-black-ocean-band"
       }
     ],
     "apple-refurbished-us:FFCW4LW/A:refurbished:US": [
@@ -10520,6 +11752,14 @@
         "referencePrice": 649,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffcw4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-natural-titanium-case-with-s-m-stone-gray-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 549,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffcw4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-natural-titanium-case-with-s-m-stone-gray-sport-band"
       }
     ],
@@ -10587,6 +11827,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffcx4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-natural-titanium-case-with-m-l-stone-gray-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 549,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffcx4lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-natural-titanium-case-with-m-l-stone-gray-sport-band"
       }
     ],
     "apple-refurbished-us:FFD14LW/A:refurbished:US": [
@@ -10652,6 +11900,14 @@
         "referencePrice": 649,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffd14lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-slate-titanium-case-with-s-m-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 549,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffd14lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-slate-titanium-case-with-s-m-black-sport-band"
       }
     ],
@@ -10719,6 +11975,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffd24lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-slate-titanium-case-with-m-l-black-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 549,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffd24lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-slate-titanium-case-with-m-l-black-sport-band"
       }
     ],
     "apple-refurbished-us:FFD54LW/A:refurbished:US": [
@@ -10784,6 +12048,14 @@
         "referencePrice": 649,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffd54lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-gold-titanium-case-with-s-m-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 549,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffd54lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-gold-titanium-case-with-s-m-light-blush-sport-band"
       }
     ],
@@ -10851,6 +12123,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/ffd64lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-gold-titanium-case-with-m-l-light-blush-sport-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 549,
+        "referencePrice": 649,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ffd64lw/a/refurbished-apple-watch-series-11-gps-cellular-46mm-gold-titanium-case-with-m-l-light-blush-sport-band"
       }
     ],
     "apple-refurbished-us:FEWH4LW/A:refurbished:US": [
@@ -10917,6 +12197,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fewh4lw/a/refurbished-apple-watch-ultra-3-gps-cellular-49mm-natural-titanium-case-with-anchor-blue-ocean-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 599,
+        "referencePrice": 699,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fewh4lw/a/refurbished-apple-watch-ultra-3-gps-cellular-49mm-natural-titanium-case-with-anchor-blue-ocean-band"
       }
     ],
     "apple-refurbished-us:FF0J4LW/A:refurbished:US": [
@@ -10982,6 +12270,14 @@
         "referencePrice": 699,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/ff0j4lw/a/refurbished-apple-watch-ultra-3-gps-cellular-49mm-black-titanium-case-with-black-ocean-band"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 599,
+        "referencePrice": 699,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/ff0j4lw/a/refurbished-apple-watch-ultra-3-gps-cellular-49mm-black-titanium-case-with-black-ocean-band"
       }
     ],
@@ -11085,6 +12381,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fwv73ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1529,
+        "referencePrice": 1799,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fwv73ll/a/refurbished-24-inch-imac-apple-m4-chip-with-10-core-cpu-and-10-core-gpu-gigabit-ethernet-purple"
       }
     ],
     "apple-refurbished-us:FUWM3LL/A:refurbished:US": [
@@ -11142,6 +12446,14 @@
         "referencePrice": 849,
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fuwm3ll/a/Refurbished-11-inch-iPad-Air-M2-Wi-Fi-512GB-Blue"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 709,
+        "referencePrice": 849,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
         "sourceUrl": "https://www.apple.com/shop/product/fuwm3ll/a/Refurbished-11-inch-iPad-Air-M2-Wi-Fi-512GB-Blue"
       }
     ],
@@ -11201,6 +12513,14 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fuwp3ll/a/Refurbished-11-inch-iPad-Air-M2-Wi-Fi-512GB-Purple"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 709,
+        "referencePrice": 849,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fuwp3ll/a/Refurbished-11-inch-iPad-Air-M2-Wi-Fi-512GB-Purple"
       }
     ],
     "apple-refurbished-us:FFF24LL/A:refurbished:US": [
@@ -11219,6 +12539,24 @@
         "currency": "USD",
         "verifiedAt": "2026-12-29T18:04:06.527Z",
         "sourceUrl": "https://www.apple.com/shop/product/fff24ll/a/Refurbished-Studio-Display-Nano-texture-glass-VESA-mount-adapter"
+      },
+      {
+        "date": "2026-12-30",
+        "currentPrice": 1609,
+        "referencePrice": 1899,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fff24ll/a/Refurbished-Studio-Display-Nano-texture-glass-VESA-mount-adapter"
+      }
+    ],
+    "apple-refurbished-us:FXPN3LL/A:refurbished:US": [
+      {
+        "date": "2026-12-30",
+        "currentPrice": 639,
+        "referencePrice": 749,
+        "currency": "USD",
+        "verifiedAt": "2026-12-30T19:44:17.638Z",
+        "sourceUrl": "https://www.apple.com/shop/product/fxpn3ll/a/refurbished-ipad-mini-a17-pro-wi%E2%80%91ficellular-128gb-space-gray"
       }
     ]
   }

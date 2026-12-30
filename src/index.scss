@@ -4745,6 +4745,24 @@ td {
   color: #ffffff;
 }
 
+// One price row for the places that are not a deal card: price, crossed-out price, saving.
+.news-deal-price,
+.compare-deal-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+
+  .deals-savings-badge {
+    margin-left: 0;
+  }
+}
+
+.news-deal-amount {
+  color: var(--text-primary);
+  font-size: var(--text-base);
+}
+
 .deals-condition-pill {
   background-color: var(--latest-badge-bg);
   color: var(--latest-badge-text);
@@ -5709,6 +5727,11 @@ a:focus-visible .external-link-icon {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 8px;
+
+    .home-tile-price {
+      color: var(--text-primary);
+      font-size: var(--text-base);
+    }
   }
 
   .deals-savings-badge {
@@ -6623,6 +6646,55 @@ img.is-loading {
 @media (min-width: $mobileBreakpoint + 1) {
   .news-page .news-list > li:first-child .news-banner.news-banner-single img {
     height: 240px;
+  }
+}
+
+/* One product on its own fills about four fifths of the banner, on a soft shadow. */
+.news-banner.news-banner-solo {
+  display: flex;
+  justify-content: center;
+  padding-block: 12px;
+
+  img {
+    max-width: 90%;
+    height: 170px;
+    filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.16));
+
+    @media (max-width: $mobileBreakpoint) {
+      height: 150px;
+    }
+  }
+}
+
+.news-page .news-list > li .news-banner.news-banner-solo {
+  display: flex;
+
+  img {
+    max-width: 90%;
+    height: 212px;
+  }
+}
+
+@media (min-width: $mobileBreakpoint + 1) {
+  .news-page .news-list > li:first-child .news-banner.news-banner-solo {
+    padding-block: 20px;
+
+    img {
+      height: 270px;
+    }
+  }
+}
+
+/* Beside the text, the lead banner is as tall as its card (about 400px). */
+@media (min-width: $tabletBreakpoint + 1) {
+  .news-page .news-list > li:first-child .news-banner.news-banner-solo img {
+    height: 360px;
+  }
+}
+
+@media (max-width: $mobileBreakpoint) {
+  .news-page .news-list > li .news-banner.news-banner-solo img {
+    height: 150px;
   }
 }
 

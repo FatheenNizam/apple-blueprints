@@ -1,3 +1,4 @@
+import { shareFile } from "./imageUrl.js";
 import {
   BUYERS_GUIDE_DOCUMENT_TITLE,
   TIMELINE_DOCUMENT_TITLE,
@@ -262,7 +263,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
   const article = getArticleSummary(path);
   if (article || path === NEWS_PATH) {
     // Made from the article's product pictures by scripts/build-images.mjs.
-    const shareImage = article?.hasPicture ? `${SITE_ORIGIN}/media/news-${article.slug}.jpg` : DEFAULT_OG_IMAGE;
+    const shareImage = article?.hasPicture ? `${SITE_ORIGIN}/media/${shareFile(article)}` : DEFAULT_OG_IMAGE;
     const canonicalUrl = `${SITE_ORIGIN}${path}`;
     return {
       title: article ? `${article.title} | Apple Blueprints` : "What's new | Apple Blueprints",

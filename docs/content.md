@@ -43,13 +43,20 @@ from the site's own facts, with no AI. A draft stays off the site until it is pu
 In `body`, each item is a paragraph, except:
 - `## [wait] Worth waiting` is a heading. The word in brackets picks its colour and icon: `wait`, `caution`, `buy`,
   `deal`, `soon`, `tip` or `new`.
+- `## [tip:gift] Which gifts count` is how every `tip` heading is written: the word after the colon picks the icon for
+  what the section says. `gift`, `return` (sending back), `package` (packing, shipping, preparing a device),
+  `checklist` (steps, what to do now), `time` (dates, buy now or wait), `shop` (needing one today), `savings`,
+  `security`, `settings`, `download` (software updates), `idea` (only when nothing else fits). The same meaning gets
+  the same icon. The other colours keep their own icons. `npm test` rejects a tip without one, from 2026-12-29 on.
 - `products: macbook-neo, iphone-17` shows those products' pictures under the heading. List them in the `products`
   field too.
 
 The page shows a button with a count for each `wait`, `caution` and `buy` section. Product cards get their price and
 rumored date from the product data, so don't write those into the text.
 
-The picture used when an article is shared is made from its first four products. A story can instead carry one
+The picture used when an article is shared is made from its first four products. A single product is drawn at 80%
+of the picture's height, centred, on a soft shadow (`test/newsPictures.test.js` checks this). If a published
+article's picture changes, raise `pictureVersion` so caches and feeds fetch the new file. A story can instead carry one
 picture of its own: add it to `assets.json` and `media/`, then set `picture` (its id) and `pictureAlt` (a short
 description). It then shows at the top of the story, on the News list and in shared links. Set `"distribute": false` to
 keep a story on the website only, with no News feed item and no automatic social picture. `socialPost` is the short text

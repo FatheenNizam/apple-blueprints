@@ -2,6 +2,9 @@ import { getProductReleaseCycle } from "./releaseCycle.js";
 import { getProductCategoryId } from "./exploreCatalog.js";
 import { getFuzzySearchWords, tokenMatchesHaystack } from "./fuzzySearch.js";
 import { dateFormatter } from "./dateFormat.js";
+import { formatDealPriceAmount, getDealSaving } from "./dealPrice.js";
+
+export { formatDealPriceAmount };
 
 export const DEALS_HEADING = "Deals";
 export const DEALS_INTRO =
@@ -92,19 +95,6 @@ export function serializeDealSearchParams(filters) {
   if (filters.sort && filters.sort !== defaults.sort) params.set("sort", filters.sort);
   const query = params.toString();
   return query ? `?${query}` : "";
-}
-
-export function formatDealPriceAmount(amount, currency = "USD") {
-  if (amount == null || !Number.isFinite(Number(amount))) {
-    return "";
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: Number(amount) % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(Number(amount));
 }
 
 export function formatDealPrice(amount, currency = "USD") {
@@ -366,7 +356,9 @@ export function groupDealsByProduct(sortedDeals, sort) {
 
 export function getBestDiscounts(groups, limit = 10) {
   const best = (group) => Math.max(...group.options.map((deal) => Number(deal.savingsPercent) || 0));
-  return [...groups]
+  return groups
+    .map((group) => ({ ...group, options: group.options.filter(getDealSaving) }))
+    .filter((group) => group.options.length > 0)
     .sort((left, right) => best(right) - best(left))
     .slice(0, limit)
     .map((group) => {

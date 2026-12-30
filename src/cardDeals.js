@@ -1,3 +1,5 @@
+import { getDealSaving } from "./dealPrice.js";
+
 // The deal a product card shows in place of the Amazon price check. Worked out when the site is built,
 // so the card opens with it instead of swapping one link for another.
 const MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -8,20 +10,21 @@ export function pickCardDeals(deals = []) {
   for (const deal of deals) {
     // Amazon prices go out of date within a day, so they are never built into the site.
     if (deal.retailerId === "amazon-us" || deal.region !== "US") continue;
-    if (deal.status !== "active" || !deal.inStock || !(deal.savingsAmount > 0) || !deal.directUrl) continue;
+    if (deal.status !== "active" || !deal.inStock || !getDealSaving(deal) || !deal.directUrl) continue;
     const best = picked[deal.productSlug];
     if (best && best.currentPrice <= deal.currentPrice) continue;
-    const { dealId, productSlug, retailerId, condition, currency, currentPrice, referencePrice, savingsAmount } = deal;
-    const { directUrl, verifiedAt } = deal;
+    const { dealId, productSlug, retailerId, region, condition, currency, currentPrice } = deal;
+    const { referencePrice, referencePriceSource, directUrl, verifiedAt } = deal;
     picked[productSlug] = {
       dealId,
       productSlug,
       retailerId,
+      region,
       condition,
       currency,
       currentPrice,
       referencePrice,
-      savingsAmount,
+      referencePriceSource,
       directUrl,
       verifiedAt,
     };

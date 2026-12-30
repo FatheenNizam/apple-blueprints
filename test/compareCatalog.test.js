@@ -484,16 +484,20 @@ test("qualifying refurbished deals must be active, in stock, and below the catal
     },
   };
   const deals = [
-    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: true, currentPrice: 1099 },
-    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: true, currentPrice: 1399 },
-    { productSlug: "macbook-air-13-inch-m5", status: "expired", inStock: true, currentPrice: 999 },
-    { productSlug: "macbook-air-13-inch-m5", status: "active", inStock: false, currentPrice: 899 },
+    { productSlug: "macbook-air-13-inch-m5", region: "US", status: "active", inStock: true, currentPrice: 1099 },
+    { productSlug: "macbook-air-13-inch-m5", region: "US", status: "active", inStock: true, currentPrice: 1399 },
+    { productSlug: "macbook-air-13-inch-m5", region: "US", status: "expired", inStock: true, currentPrice: 999 },
+    { productSlug: "macbook-air-13-inch-m5", region: "US", status: "active", inStock: false, currentPrice: 899 },
   ];
 
   const deal = getQualifyingCompareDeal(product, deals);
   assert.equal(deal.price, 1099);
-  assert.equal(deal.savings, 200);
-  assert.equal(deal.label, "Refurbished from $1,099 · Save $200");
+  assert.equal(deal.savings, null);
+  // The saving comes from the listing's own checked price; without one, none is claimed.
+  const own = { ...deals[0], region: "US", currency: "USD", referencePrice: 1179 };
+  const checked = { referencePriceSource: "apple-refurbished-original", verifiedAt: "2026-12-30T12:00:00Z" };
+  assert.equal(getQualifyingCompareDeal(product, [{ ...own, ...checked }]).savings, 80);
+  assert.equal(getQualifyingCompareDeal(product, [own]).savings, null);
   assert.equal(deal.href, "/deals");
   assert.equal(getQualifyingCompareDeal(product, deals.slice(1)), null);
 });

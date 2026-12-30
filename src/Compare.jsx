@@ -42,6 +42,7 @@ import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import { getProductImageSrcSet } from "./productFacts";
 import { VerdictIcon } from "./VerdictIcon";
 import { imageVariant } from "./imageUrl";
+import { CurrentPrice, ReferencePrice, SavingsBadge } from "./DealPrice";
 
 // One icon per heading, so a long comparison is quick to scan.
 const ROW_ICONS = {
@@ -393,7 +394,8 @@ function CompareCell({ rowId, model }) {
     return (
       <p>
         <Link className="compare-deal-link" to={model.deal.href}>
-          {model.deal.label}
+          Refurbished from <CurrentPrice deal={model.deal.deal} /> <ReferencePrice deal={model.deal.deal} />{" "}
+          <SavingsBadge deal={model.deal.deal} />
         </Link>
       </p>
     );
