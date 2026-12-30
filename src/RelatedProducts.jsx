@@ -8,6 +8,7 @@ import { getProductImageUrl } from "./productFacts";
 import { getProductStatusBadge, getProductStatusLabel } from "./productModal";
 import { getProductReleaseCycle } from "./releaseCycle";
 import { imageVariant } from "./imageUrl";
+import { PriceText } from "./PriceText.jsx";
 
 export function RelatedProducts({ product }) {
   const catalogProducts = useContext(CatalogContext);
@@ -47,7 +48,9 @@ export function RelatedProducts({ product }) {
                 )}
                 <span className="related-product-copy">
                   <span className="related-product-name">{name}</span>
-                  {price && <span className="related-product-price">{price}</span>}
+                  {price && <span className="related-product-price">
+                      <PriceText>{price}</PriceText>
+                    </span>}
                   {!price && statusLabel && <span className="related-product-status">{statusLabel}</span>}
                 </span>
               </Link>

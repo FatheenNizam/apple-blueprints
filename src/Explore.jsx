@@ -28,6 +28,7 @@ import { ProductAvailabilityPills } from "./ProductCommercial";
 import { ProductLineIcon } from "./ProductLineIcon";
 import { buildReleaseCycleIndex, getProductReleaseCycle } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
+import { PriceText } from "./PriceText.jsx";
 
 export function Explore({ products }) {
   const location = useLocation();
@@ -276,7 +277,9 @@ function ExploreProductCard({ product, cycleIndex, pathname, variant }) {
       )}
       <span className="explore-product-copy">
         <span className="explore-product-name">{name.replace(/-/g, "\u2011")}</span>
-        {priceLabel && <span className="explore-product-price">{priceLabel}</span>}
+        {priceLabel && <span className="explore-product-price">
+            <PriceText>{priceLabel}</PriceText>
+          </span>}
         {availabilityPills.length > 0 && (
           <ProductAvailabilityPills
             pills={availabilityPills}

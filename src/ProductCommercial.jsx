@@ -1,5 +1,6 @@
 import React from "react";
 import { formatStartingPrice, getAvailabilityLabel, getProductPriceDisplay } from "./productPricing";
+import { PriceText } from "./PriceText.jsx";
 
 export function ProductStartingPrice({
   amount,
@@ -27,7 +28,7 @@ export function ProductStartingPrice({
 
   return (
     <span className={className}>
-      {label}
+      <PriceText>{label}</PriceText>
     </span>
   );
 }
@@ -42,7 +43,7 @@ export function ProductPriceNotes({ product }) {
     <div className="product-price-notes">
       {notes.map((note) => (
         <p key={note} className="product-price-note">
-          {note}
+          <PriceText>{note}</PriceText>
         </p>
       ))}
     </div>

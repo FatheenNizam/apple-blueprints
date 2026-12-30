@@ -68,3 +68,33 @@ test("visible prices omit the USD suffix on catalog, deals, and product pages", 
   const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(jsonLd.some((entry) => entry.includes('"priceCurrency":"USD"'))).toBe(true);
 });
+
+test("prices are medium weight and card product names match the deal grid", async ({ page }) => {
+  const style = (locator) =>
+    locator.first().evaluate((node) => {
+      const { fontFamily, fontSize, fontWeight, lineHeight } = getComputedStyle(node);
+      return { fontFamily, fontSize, fontWeight, lineHeight };
+    });
+
+  await page.goto("/deals");
+  const grid = await style(page.locator(".deals-card-name"));
+  expect(grid.fontWeight).toBe("600");
+  await expect(page.locator(".deals-current-amount").first()).toHaveCSS("font-weight", "500");
+  await expect(page.locator(".deals-reference-price").first()).toHaveCSS("font-weight", "500");
+  expect(await style(page.locator(".deals-best .home-tile-name"))).toEqual(grid);
+
+  for (const [path, name] of [
+    ["/", ".home-tile-name"],
+    ["/explore", ".explore-product-name"],
+    ["/buyers-guide", ".buy-guide-model"],
+    ["/product/iphone-18-pro", ".related-product-name"],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator(name).first()).toBeVisible();
+    expect(await style(page.locator(name)), name).toEqual(grid);
+    const amount = page.locator(`${name} ~ * .price-amount`).first();
+    await expect(amount).toHaveCSS("font-weight", "500");
+    // The words around an amount keep their own weight.
+    expect(await amount.evaluate((node) => getComputedStyle(node.parentElement).fontWeight)).toBe("400");
+  }
+});

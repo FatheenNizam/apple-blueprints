@@ -22,7 +22,7 @@ export function CurrentPrice({ deal, className }) {
   return (
     <>
       <span className="visually-hidden">Current price </span>
-      <span className={className}>{getDealPrice(deal).current}</span>
+      <span className={className ? `price-amount ${className}` : "price-amount"}>{getDealPrice(deal).current}</span>
     </>
   );
 }

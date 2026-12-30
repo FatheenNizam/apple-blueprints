@@ -31,6 +31,7 @@ import { formatCatalogDate } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
 import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import { CurrentPrice, ReferencePrice, SavingsBadge } from "./DealPrice";
+import { PriceText } from "./PriceText.jsx";
 
 const KINDS = {
   advice: { label: "Buying advice", Icon: ShoppingBag },
@@ -163,7 +164,12 @@ function WriteUp({ product, tone, shop, said }) {
               <SavingsBadge deal={product.deal} />
             </p>
           ) : (
-            price && <p className="news-fine">{note ? `${price} · ${note}` : price}</p>
+            price && (
+              <p className="news-fine">
+                <PriceText>{price}</PriceText>
+                {note ? ` · ${note}` : ""}
+              </p>
+            )
           )}
         </div>
       </div>

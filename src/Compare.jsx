@@ -43,6 +43,7 @@ import { getProductImageSrcSet } from "./productFacts";
 import { VerdictIcon } from "./VerdictIcon";
 import { imageVariant } from "./imageUrl";
 import { CurrentPrice, ReferencePrice, SavingsBadge } from "./DealPrice";
+import { PriceText } from "./PriceText.jsx";
 
 // One icon per heading, so a long comparison is quick to scan.
 const ROW_ICONS = {
@@ -367,7 +368,9 @@ function CompareHeaderCard({ product, model }) {
           {model.name}
         </Link>
       </h3>
-      {model.priceLabel ? <p className="compare-header-price">{model.priceLabel}</p> : null}
+      {model.priceLabel ? <p className="compare-header-price">
+          <PriceText>{model.priceLabel}</PriceText>
+        </p> : null}
     </div>
   );
 }
