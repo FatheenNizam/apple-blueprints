@@ -64,7 +64,7 @@ function sectionFacts(section, listed, verdict) {
   if (section.tone === "deal") {
     const [best] = listed.filter((product) => product.deal).sort((a, b) => b.deal.percent - a.deal.percent);
     return best
-      ? `Up to ${best.deal.percent}% off refurbished. The biggest saving is on ${best.name}, from ${dollars(best.deal.price)}.`
+      ? `Up to ${best.deal.percent}% off refurbished. The biggest saving is on ${best.name}, from ${dollars(best.deal.currentPrice)}.`
       : "Nothing in this list is in stock right now.";
   }
   const names = listNames(listed);

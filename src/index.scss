@@ -4826,6 +4826,24 @@ td {
   color: #ffffff;
 }
 
+// One price row for the places that are not a deal card: price, crossed-out price, saving.
+.news-deal-price,
+.compare-deal-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+
+  .deals-savings-badge {
+    margin-left: 0;
+  }
+}
+
+.news-deal-amount {
+  color: var(--text-primary);
+  font-size: var(--text-base);
+}
+
 .deals-condition-pill {
   background-color: var(--latest-badge-bg);
   color: var(--latest-badge-text);
@@ -5790,6 +5808,11 @@ a:focus-visible .external-link-icon {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 8px;
+
+    .home-tile-price {
+      color: var(--text-primary);
+      font-size: var(--text-base);
+    }
   }
 
   .deals-savings-badge {

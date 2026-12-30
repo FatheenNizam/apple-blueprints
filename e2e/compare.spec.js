@@ -254,7 +254,9 @@ test("compare shows qualifying refurbished deals and hides non-qualifying prices
   await page.goto("/compare?products=macbook-air-13-inch-m5,macbook-air-15-inch-m5,macbook-pro-14-inch-m5-pro-m5-max");
   await waitForCompare(page);
   await expect(page.getByRole("heading", { name: "Active Deals" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Refurbished from \$[0-9,]+ · Save \$[0-9,]+/ }).first()).toBeVisible();
+  const dealLink = page.locator(".compare-deal-link").first();
+  await expect(dealLink).toBeVisible();
+  await expect(dealLink).toHaveText(/Refurbished from\s*Current price\s*\$[0-9,.]+.*Original price \$[0-9,.]+.*Save \$[0-9,.]+/);
   await expect(page.getByText(/USD/)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Health & Fitness" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Camera" })).toBeVisible();

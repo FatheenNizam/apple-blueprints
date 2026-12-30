@@ -62,7 +62,8 @@ test("a buy-or-wait roundup is drafted once a month, one product per line", () =
 
 test("deals are drafted weekly, biggest saving first, one card per product", () => {
   const products = ["a", "b", "c"].map((slug) => product(slug));
-  const deal = (productSlug, savingsPercent) => ({ productSlug, savingsPercent, currentPrice: 500, status: "active", inStock: true });
+  const checked = { region: "US", currency: "USD", referencePrice: 600, referencePriceSource: "apple-refurbished-original", verifiedAt: "2026-12-22T00:00:00Z" };
+  const deal = (productSlug, savingsPercent) => ({ productSlug, savingsPercent, currentPrice: 500, status: "active", inStock: true, ...checked });
   const deals = [deal("a", 10), deal("b", 25), deal("b", 5), deal("c", 15)];
   const { state } = draftNews({ products, deals, state: null, now: new Date("2026-12-22") });
   const weekly = (now, known) => draftNews({ products, deals, state: known, now: new Date(now) });

@@ -1,4 +1,5 @@
 import { COMPARE_PATH, DEALS_PATH } from "./catalogView.js";
+import { getDealSaving } from "./dealPrice.js";
 import dealsCatalog from "./data/deals.json" with { type: "json" };
 import specsCatalog from "./data/specs.json" with { type: "json" };
 import { getFuzzySearchWords, tokenizeSearchText, tokenMatchesHaystack } from "./fuzzySearch.js";
@@ -619,10 +620,10 @@ export function getQualifyingCompareDeal(product, deals = dealsCatalog.deals) {
 
   const qualifying = (deals ?? [])
     .filter((deal) => String(deal?.productSlug || "").toLowerCase() === slug)
-    .filter((deal) => deal?.status === "active" && deal?.inStock)
+    .filter((deal) => deal?.status === "active" && deal?.inStock && deal?.region === "US")
     .map((deal) => ({
       deal,
-      price: Number(deal?.currentPrice ?? deal?.price),
+      price: Number(deal?.currentPrice),
     }))
     .filter((item) => Number.isFinite(item.price) && item.price < startingPrice)
     .sort((left, right) => left.price - right.price);
@@ -632,12 +633,12 @@ export function getQualifyingCompareDeal(product, deals = dealsCatalog.deals) {
     return null;
   }
 
-  const savings = startingPrice - best.price;
+  // The saving is against this listing's own checked price, never against the price of the new model.
   return {
     price: best.price,
-    savings,
+    savings: getDealSaving(best.deal),
+    deal: best.deal,
     href: DEALS_PATH,
-    label: `Refurbished from ${formatUsdAmount(best.price)} · Save ${formatUsdAmount(savings)}`,
   };
 }
 

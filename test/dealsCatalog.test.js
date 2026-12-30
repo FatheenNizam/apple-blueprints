@@ -149,6 +149,8 @@ test("one card per model leads with the lowest price and keeps every option", ()
     { dealId: "b", productSlug: "air", currentPrice: 899, savingsPercent: 10 },
     { dealId: "c", productSlug: "mbp", currentPrice: 1699, savingsPercent: 8 },
   ];
+  const checked = { region: "US", currency: "USD", referencePriceSource: "apple-refurbished-original", verifiedAt: "2026-12-22T00:00:00Z" };
+  for (const deal of deals) Object.assign(deal, checked, { referencePrice: deal.currentPrice + 100 });
   const groups = groupDealsByProduct(deals, "relevance");
   assert.deepEqual(groups.map((group) => group.productSlug), ["mbp", "air"]);
   assert.equal(groups[0].lead.dealId, "c");

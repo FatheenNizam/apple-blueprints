@@ -3,7 +3,8 @@ import React from "react";
 import { buildOutboundDealUrl } from "./affiliates";
 import affiliates from "./data/affiliates.json";
 import retailers from "./data/retailers.json";
-import { DEAL_CONDITIONS, formatDealPrice, retailerCommunicatesCondition } from "./dealsCatalog";
+import { DEAL_CONDITIONS, retailerCommunicatesCondition } from "./dealsCatalog";
+import { CurrentPrice, ReferencePrice, SavingsBadge } from "./DealPrice";
 
 export function CardDeal({ deal }) {
   const outbound = buildOutboundDealUrl(deal.directUrl, { retailerId: deal.retailerId, affiliates });
@@ -28,14 +29,9 @@ export function CardDeal({ deal }) {
       <span className="product-deal-copy">
         {/* The same price row as the Deals page: price, crossed-out price, saving. */}
         <span className="product-deal-price">
-          <span className="deals-current-amount">{formatDealPrice(deal.currentPrice, deal.currency)}</span>
-          <del className="deals-reference-price">
-            <span className="visually-hidden">
-              Original price {formatDealPrice(deal.referencePrice, deal.currency)}
-            </span>
-            <span aria-hidden="true">{formatDealPrice(deal.referencePrice, deal.currency)}</span>
-          </del>
-          <span className="deals-savings-badge">Save {formatDealPrice(deal.savingsAmount, deal.currency)}</span>
+          <CurrentPrice deal={deal} className="deals-current-amount" />
+          <ReferencePrice deal={deal} />
+          <SavingsBadge deal={deal} />
         </span>
         <span className="product-deal-store">{showCondition ? `${store} · ${condition}` : store}</span>
       </span>

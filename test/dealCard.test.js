@@ -14,8 +14,12 @@ test("deal cards no longer render availability or Buyer's Guide badges", async (
   // Store names stand alone, with no icon or logo.
   assert.doesNotMatch(source, /RetailerIcon/);
   assert.match(source, /ExternalLinkIcon/);
-  assert.match(source, /<del className="deals-reference-price">/);
-  assert.match(source, /Original price/);
+  // Every deal price is worded in one place, so no card can leave the crossed-out price behind.
+  const shared = await readFile(join(root, "src/DealPrice.jsx"), "utf8");
+  assert.match(shared, /<del className="deals-reference-price">/);
+  assert.match(shared, /Original price/);
+  assert.equal(source.match(/<ReferencePrice /g).length, 3);
+  assert.equal(source.match(/<SavingsBadge /g).length, 3);
   assert.doesNotMatch(source, /deals-current-currency/);
   assert.doesNotMatch(source, /\{deal\.currency\}/);
   assert.doesNotMatch(source, /Was \{formatDealPrice/);

@@ -16,7 +16,6 @@ import {
   filterDeals,
   formatCompactVerifiedAge,
   formatDealConfiguration,
-  formatDealPriceAmount,
   getBestDiscounts,
   groupDealsByProduct,
   getActiveDealChips,
@@ -26,6 +25,7 @@ import {
   sortDeals,
 } from "./dealsCatalog";
 import { loadDealsSnapshot } from "./dealsSnapshot";
+import { CurrentPrice, ReferencePrice, SavingsBadge } from "./DealPrice";
 import { TextWithExternalIcon } from "./ExternalLinkIcon";
 import {
   getExploreCategoryGroups,
@@ -456,8 +456,9 @@ function BestDiscount({ deal, product, retailer, affiliates, pathname, search })
         </Link>
       </h3>
       <span className="deals-best-price">
-        <span className="home-tile-price">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
-        <span className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</span>
+        <CurrentPrice deal={deal} className="home-tile-price" />
+        <ReferencePrice deal={deal} />
+        <SavingsBadge deal={deal} />
       </span>
       <a
         className="deals-cta deals-best-link"
@@ -544,11 +545,10 @@ function DealOptions({ name, options, retailerById, affiliates }) {
                           {verified ? ` · ${formatCompactVerifiedAge(verified)}` : ""}
                         </p>
                         <p>
-                          <strong>{formatDealPriceAmount(deal.currentPrice, deal.currency)}</strong>{" "}
-                          <del>{formatDealPriceAmount(deal.referencePrice, deal.currency)}</del>{" "}
-                          <span className="deals-savings-badge">
-                            Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}
-                          </span>
+                          <strong>
+                            <CurrentPrice deal={deal} />
+                          </strong>{" "}
+                          <ReferencePrice deal={deal} /> <SavingsBadge deal={deal} />
                         </p>
                         {deal.retailerId === "amazon-us" && verified && (
                           <p className="deals-options-meta">
@@ -634,15 +634,10 @@ export function DealCard({
           <div className="deals-card-price">
             <p className="deals-current-price">
               {fromPrice && <span className="deals-price-from">From</span>}
-              <span className="deals-current-amount">{formatDealPriceAmount(deal.currentPrice, deal.currency)}</span>
+              <CurrentPrice deal={deal} className="deals-current-amount" />
             </p>
-            <del className="deals-reference-price">
-              <span className="visually-hidden">
-                Original price {formatDealPriceAmount(deal.referencePrice, deal.currency)}
-              </span>
-              <span aria-hidden="true">{formatDealPriceAmount(deal.referencePrice, deal.currency)}</span>
-            </del>
-            <p className="deals-savings-badge">Save {formatDealPriceAmount(deal.savingsAmount, deal.currency)}</p>
+            <ReferencePrice deal={deal} />
+            <SavingsBadge deal={deal} />
           </div>
           <p className="deals-card-meta">
             <span className="deals-retailer">

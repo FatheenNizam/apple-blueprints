@@ -30,6 +30,7 @@ import { NotFound } from "./NotFound";
 import { formatCatalogDate } from "./releaseCycle";
 import { VerdictIcon } from "./VerdictIcon";
 import { TextWithExternalIcon } from "./ExternalLinkIcon";
+import { CurrentPrice, ReferencePrice, SavingsBadge } from "./DealPrice";
 
 const KINDS = {
   advice: { label: "Buying advice", Icon: ShoppingBag },
@@ -115,11 +116,7 @@ function Meta({ article }) {
 
 // The price line and the coloured line under it, which depend on what the section is about.
 function cardLines(product, tone) {
-  if (tone === "deal") {
-    return product.deal
-      ? [`Refurbished from $${product.deal.price.toLocaleString("en-US")}`, `Save up to ${product.deal.percent}%`]
-      : [product.price, "Sold out for now"];
-  }
+  if (tone === "deal") return [product.price, "Sold out for now"];
   if (product.replaced) return [product.price, "Newer model is out"];
   if (tone === "soon") return [product.price, product.rumored ? "Not confirmed by Apple" : "Announced by Apple"];
   const waiting = tone === "wait" || tone === "caution";
@@ -159,7 +156,15 @@ function WriteUp({ product, tone, shop, said }) {
         {product.image && <Picture src={product.image} heights={TINY_PICTURE} />}
         <div>
           <h4>{product.name}</h4>
-          {price && <p className="news-fine">{note ? `${price} · ${note}` : price}</p>}
+          {tone === "deal" && product.deal ? (
+            <p className="news-fine news-deal-price">
+              Refurbished from <CurrentPrice deal={product.deal} className="news-deal-amount" />
+              <ReferencePrice deal={product.deal} />
+              <SavingsBadge deal={product.deal} />
+            </p>
+          ) : (
+            price && <p className="news-fine">{note ? `${price} · ${note}` : price}</p>
+          )}
         </div>
       </div>
       {product.description && !said.includes(product.description) && <p>{product.description}</p>}
