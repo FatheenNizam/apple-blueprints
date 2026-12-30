@@ -37,6 +37,8 @@ for (const [width, height] of [[320, 568], [393, 852]]) {
 
     const close = await dialog.getByRole("button", { name: "Close" }).boundingBox();
     const footer = await dialog.locator(".product-card-footer").boundingBox();
+    // Close has its own row: the scrolling area starts below it, so it can never cover anything.
+    expect(close.y + close.height).toBeLessThanOrEqual((await dialog.locator(".product-card-content").boundingBox()).y);
     await dialog.locator(".product-card-content").evaluate((node) => node.scrollTo(0, node.scrollHeight));
     expect(await dialog.getByRole("button", { name: "Close" }).boundingBox()).toEqual(close);
     expect(await dialog.locator(".product-card-footer").boundingBox()).toEqual(footer);

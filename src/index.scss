@@ -1609,7 +1609,8 @@ body::before {
   }
 }
 
-// Stays in the upper right corner while the content scrolls under it.
+// Larger screens: stays in the upper right corner while the content scrolls under it.
+// Phones: its own row above the scrolling content, so it never covers anything.
 .close-button.product-close-button {
   position: absolute;
   z-index: 2;
@@ -1617,8 +1618,9 @@ body::before {
   right: 24px;
   background-color: var(--month-card-bg);
   @media (max-width: $mobileBreakpoint) {
-    top: calc(20px + env(safe-area-inset-top, 0px));
-    right: 20px;
+    position: static;
+    align-self: flex-end;
+    margin: 8px 12px;
   }
 }
 
@@ -1636,6 +1638,11 @@ body::before {
 
 // Phones keep the desktop order (badges, date and price, name), with a smaller picture under the name.
 @media (max-width: $mobileBreakpoint) {
+  .product-top > .product-hero-meta {
+    min-height: 0;
+    padding-right: 0;
+  }
+
   .product-top {
     gap: 12px;
     > .product-hero,
@@ -1672,7 +1679,8 @@ body::before {
   overscroll-behavior: contain;
   gap: 28px;
   @media (max-width: $mobileBreakpoint) {
-    padding: 20px 20px 24px;
+    padding: 16px 20px 24px;
+    border-top: 1px solid var(--border);
     gap: 24px;
   }
 }
