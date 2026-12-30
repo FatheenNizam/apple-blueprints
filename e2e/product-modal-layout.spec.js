@@ -20,27 +20,29 @@ test("modal keeps 32px above and below at 1280x600 and scrolls inside", async ({
 });
 
 for (const [width, height] of [[320, 568], [393, 852]]) {
-  test(`phone popup fills the screen with its header and footer at ${width}x${height}`, async ({ page }) => {
+  test(`phone popup follows the desktop order with one navigation at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/product/macbook-pro-14-inch-m3");
     const dialog = page.getByRole("dialog");
     await expect(dialog.locator(".product-image")).toBeVisible();
     expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width, height });
-    await expect(dialog.locator(".product-card-family")).toHaveText("Mac");
+    await expect(dialog.locator(".product-card-family")).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: /^(Previous|Next) product$/ })).toHaveCount(0);
 
-    // Picture, then badges, date and price, then the name.
-    const top = async (selector) => (await dialog.locator(selector).boundingBox()).y;
-    expect(await top(".product-hero-media")).toBeLessThan(await top(".product-hero-meta"));
-    expect(await top(".product-hero-meta")).toBeLessThan(await top(".product-name"));
+    // Badges, date and price, then the name, picture, description, Amazon, actions and buying card.
+    const order = [".product-hero-meta", ".product-name", ".product-hero-media", ".product-description", ".product-hero-actions", ".release-cycle"];
+    const tops = [];
+    for (const selector of order) tops.push((await dialog.locator(selector).boundingBox()).y);
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
 
-    const header = await dialog.locator(".product-card-chrome").boundingBox();
+    const close = await dialog.getByRole("button", { name: "Close" }).boundingBox();
     const footer = await dialog.locator(".product-card-footer").boundingBox();
     await dialog.locator(".product-card-content").evaluate((node) => node.scrollTo(0, node.scrollHeight));
-    expect(await dialog.locator(".product-card-chrome").boundingBox()).toEqual(header);
+    expect(await dialog.getByRole("button", { name: "Close" }).boundingBox()).toEqual(close);
     expect(await dialog.locator(".product-card-footer").boundingBox()).toEqual(footer);
     expect(Math.round(footer.y + footer.height)).toBe(height);
 
-    await dialog.getByRole("button", { name: "Previous product" }).or(dialog.getByRole("button", { name: "Next product" })).first().click();
+    await dialog.locator(".generation-nav-step:not(.is-empty)").first().click();
     await expect(page).not.toHaveURL(/macbook-pro-14-inch-m3$/);
     await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -400,8 +400,9 @@ for (const colorScheme of ["light", "dark"]) {
         const media = dialog.locator(".product-hero-media");
         if ((await media.count()) > 0) {
           const box = await media.boundingBox();
-          expect(box.height).toBeGreaterThan(150);
-          expect(box.height).toBeLessThan(180);
+          // Phones use a smaller picture so more of the popup fits on screen.
+          expect(box.height).toBeGreaterThan(viewport.width <= 767 ? 110 : 150);
+          expect(box.height).toBeLessThan(viewport.width <= 767 ? 140 : 180);
           expect(box.width).toBeLessThanOrEqual(242);
           expect(box.width).toBeGreaterThan(120);
         }
@@ -437,7 +438,7 @@ for (const width of [375, 430]) {
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
       await assertNoPageOverflow(page);
-      const hero = dialog.locator(".product-hero-copy");
+      const hero = dialog.locator(".product-description");
       const heroBox = await hero.boundingBox();
       expect(heroBox.x).toBeGreaterThanOrEqual(0);
       expect(heroBox.x + heroBox.width).toBeLessThanOrEqual(width + 1);
@@ -456,8 +457,8 @@ for (const width of [375, 430]) {
       const media = dialog.locator(".product-hero-media");
       if ((await media.count()) > 0) {
         const box = await media.boundingBox();
-        expect(box.height).toBeGreaterThan(150);
-        expect(box.height).toBeLessThan(180);
+        expect(box.height).toBeGreaterThan(110);
+        expect(box.height).toBeLessThan(140);
         expect(box.width).toBeLessThanOrEqual(242);
       }
     }

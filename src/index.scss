@@ -1605,6 +1605,7 @@ body::before {
     border-radius: 0;
     box-shadow: none;
     font-size: 0.9rem;
+    padding-top: env(safe-area-inset-top, 0px);
   }
 }
 
@@ -1616,54 +1617,8 @@ body::before {
   right: 24px;
   background-color: var(--month-card-bg);
   @media (max-width: $mobileBreakpoint) {
-    position: static;
-  }
-}
-
-// Larger screens have no header bar: only its close button shows, in the corner.
-.product-card-chrome {
-  display: contents;
-  .mobile-nav-buttons-container,
-  .product-card-family {
-    display: none;
-  }
-  @media (max-width: $mobileBreakpoint) {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 12px;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
-    border-bottom: 1px solid var(--border);
-    .mobile-nav-buttons-container {
-      display: flex;
-      gap: 12px;
-    }
-    .product-card-family {
-      display: block;
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: var(--text-xs);
-    }
-    .close-button {
-      margin-left: auto;
-    }
-  }
-}
-
-.mobile-nav-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  color: var(--text-secondary);
-  font-size: var(--text-base);
-  &:disabled {
-    cursor: inherit;
-    opacity: 0.2;
+    top: calc(20px + env(safe-area-inset-top, 0px));
+    right: 20px;
   }
 }
 
@@ -1679,26 +1634,24 @@ body::before {
   padding-right: 48px;
 }
 
-// Phone order: picture, then badges, date and price, then the name and the rest.
+// Phones keep the desktop order (badges, date and price, name), with a smaller picture under the name.
 @media (max-width: $mobileBreakpoint) {
   .product-top {
-    gap: 28px;
-    > .product-hero {
+    gap: 12px;
+    > .product-hero,
+    .product-hero-copy {
       display: contents;
     }
     .product-hero-media {
-      order: -1;
+      order: 1;
       align-self: center;
-      width: min(240px, 100%);
-      height: 168px;
+      width: min(200px, 100%);
+      height: 128px;
       margin: 0 auto;
     }
-  }
-
-  .product-top > .product-hero-meta {
-    min-height: 0;
-    padding-right: 0;
-    margin-bottom: -16px;
+    .product-hero-copy > :not(.product-name, .product-chips) {
+      order: 2;
+    }
   }
 }
 
@@ -1719,7 +1672,7 @@ body::before {
   overscroll-behavior: contain;
   gap: 28px;
   @media (max-width: $mobileBreakpoint) {
-    padding: 24px 20px;
+    padding: 20px 20px 24px;
     gap: 24px;
   }
 }
@@ -1946,24 +1899,6 @@ body::before {
   max-height: 100%;
   object-fit: contain;
   object-position: center;
-}
-
-@media (max-width: 719px) {
-  .product-hero {
-    grid-template-columns: 1fr;
-    align-items: stretch;
-    gap: 28px;
-  }
-
-  .product-hero-media {
-    order: -1;
-    width: min(240px, 100%);
-    max-width: 240px;
-    height: 168px;
-    max-height: 168px;
-    margin-right: auto;
-    margin-left: auto;
-  }
 }
 
 .top-buttons-container {
