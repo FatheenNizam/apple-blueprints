@@ -4,6 +4,7 @@ import { DEFAULT_SNAPSHOT_PATH, getSnapshotProducts, readCatalogSnapshot } from 
 import {
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_ALT,
+  INDEX_ROBOTS,
   DEFAULT_OG_IMAGE_HEIGHT,
   DEFAULT_OG_IMAGE_WIDTH,
   getRouteSeo,
@@ -38,7 +39,7 @@ export function injectProductSeo(html, seo) {
   next = replaceTag(
     next,
     /<meta name="robots" content="[^"]*"\s*\/?>/,
-    `<meta name="robots" content="${escapeHtml(seo.robots || "index,follow")}" />`,
+    `<meta name="robots" content="${escapeHtml(seo.robots || INDEX_ROBOTS)}" />`,
   );
   next = replaceTag(
     next,

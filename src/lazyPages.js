@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { createElement, lazy, useState } from "react";
 
 // Parts most visits never open are downloaded only when needed, so phones start faster.
 const loaders = {
@@ -9,9 +9,18 @@ const loaders = {
 
 const RELOADED_KEY = "reloaded-for-new-version";
 
+const loaded = {};
+
+export function loadPage(name) {
+  return loaders[name]().then((module) => {
+    loaded[name] = module[name];
+    return module;
+  });
+}
+
 function lazyPage(name) {
-  return lazy(() =>
-    loaders[name]().then(
+  const Lazy = lazy(() =>
+    loadPage(name).then(
       (module) => ({ default: module[name] }),
       (error) => {
         // A tab left open across a site update asks for a file that is gone. Reload once to get the new one.
@@ -24,6 +33,11 @@ function lazyPage(name) {
       },
     ),
   );
+  // Code already here is drawn straight away, with no empty moment over a page written at build time.
+  return function Page(props) {
+    const [Component] = useState(() => loaded[name] ?? Lazy);
+    return createElement(Component, props);
+  };
 }
 
 export const Compare = lazyPage("Compare");

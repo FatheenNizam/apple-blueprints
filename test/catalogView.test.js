@@ -56,7 +56,7 @@ test("legacy buy or wait query params redirect to the dedicated Buyer's Guide ro
   assert.equal(getLegacyBuyGuideRedirect("?view=buy-or-wait"), "/buyers-guide");
   assert.equal(getLegacyBuyGuideRedirect("view=buy-guide"), "/buyers-guide");
   assert.equal(getLegacyBuyGuideRedirect("?view=timeline"), null);
-  assert.equal(getCatalogDocumentTitle("/buyers-guide"), "Buyer's Guide | Apple Blueprints");
+  assert.equal(getCatalogDocumentTitle("/buyers-guide"), "Buyer's Guide: Which Apple Products to Buy or Wait On | Apple Blueprints");
   assert.equal(getCatalogDocumentTitle("/explore"), "Explore Apple Products | Apple Blueprints");
   assert.equal(getCatalogDocumentTitle("/compare"), "Compare Apple Products | Apple Blueprints");
   assert.equal(getCatalogDocumentTitle("/deals"), "Apple Deals | Apple Blueprints");

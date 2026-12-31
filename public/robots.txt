@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://appleblueprints.com/sitemap.xml
+Sitemap: https://appleblueprints.com/news-sitemap.xml

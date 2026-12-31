@@ -13,3 +13,4 @@ blob-report
 public/media
 src/generated/news-index.js
 src/generated/news-articles.js
+.ssr-build/

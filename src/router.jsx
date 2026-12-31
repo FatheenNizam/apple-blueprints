@@ -21,7 +21,8 @@ function TrailingSlashRedirect({ to }) {
   return <Navigate to={`${to}${locationSuffix(location)}`} replace />;
 }
 
-export const router = createBrowserRouter([
+// There is no address bar while pages are written at build time.
+export const router = typeof document === "undefined" ? null : createBrowserRouter([
   {
     path: "/",
     element: <App />,

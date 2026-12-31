@@ -17,7 +17,7 @@ const template = `<!doctype html>
   <head>
     <title>Apple Blueprints | Keeping track of Apple's upcoming products</title>
     <meta name="description" content="Track rumored, announced, and released Apple products by year." />
-    <meta name="robots" content="index,follow" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="canonical" href="https://appleblueprints.com/" />
     <meta property="og:title" content="Apple Blueprints | Keeping track of Apple's upcoming products" />
     <meta property="og:description" content="Track rumored, announced, and released Apple products by year." />

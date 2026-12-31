@@ -20,6 +20,8 @@ export function useJokeBesideHeading() {
       return () => query.removeEventListener("change", onChange);
     },
     () => window.matchMedia(BESIDE_HEADING).matches,
+    // Read while pages are written at build time, where there is no screen.
+    () => true,
   );
 }
 

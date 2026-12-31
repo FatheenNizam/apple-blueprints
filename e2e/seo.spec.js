@@ -37,7 +37,7 @@ test("timeline and buyers guide expose unique titles, descriptions, and canonica
   expect(await readMeta(page, 'meta[name="twitter:card"]')).toBe("summary_large_image");
 
   await page.goto("/buyers-guide");
-  await expect(page).toHaveTitle("Buyer's Guide | Apple Blueprints");
+  await expect(page).toHaveTitle("Buyer's Guide: Which Apple Products to Buy or Wait On | Apple Blueprints");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://appleblueprints.com/buyers-guide",
@@ -116,7 +116,7 @@ test("product routes update the document title after catalog data loads", async 
     "href",
     "https://appleblueprints.com/product/mac-mini-m6-m5-pro",
   );
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index,follow");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index,follow,max-image-preview:large");
 
   await page.goto("/buyers-guide/product/iphone-18-pro");
   await expect(page.getByRole("dialog").getByRole("heading", { name: "iPhone 18 Pro" })).toBeVisible();

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import sharp from "sharp";
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "../src/dist");
 
@@ -95,5 +96,27 @@ test("production dist includes robots, sitemap, favicon, and manifest", async (t
     assert.match(productHtml, /rel="canonical" href="https:\/\/appleblueprints.com\/product\/iphone-18-pro"/);
     assert.match(productHtml, /"@type":"Product"/);
     assert.match(productHtml, /"@type":"BreadcrumbList"/);
+  }
+});
+
+test("news, guide and product pages carry their text and large pictures before scripts run", async (t) => {
+  if (!existsSync(join(dist, "news-sitemap.xml"))) {
+    t.skip("src/dist is missing a fresh build; run npm run build first");
+    return;
+  }
+
+  const read = (file) => readFile(join(dist, file), "utf8");
+  assert.match(await read("robots.txt"), /Sitemap: https:\/\/appleblueprints.com\/news-sitemap.xml/);
+  assert.match(await read("news-sitemap.xml"), /<news:title>/);
+  assert.match(await read("buyers-guide.html"), /<div id="wrapper"><[\s\S]*href="\/buyers-guide\/product\//);
+  assert.match(await read("product/iphone-18-pro.html"), /data-prerendered>[\s\S]*At a glance/);
+  for (const file of await readdir(join(dist, "news"))) {
+    const html = await read(`news/${file}`);
+    assert.match(html, /<meta charset="utf-8"/, file);
+    assert.match(html, /max-image-preview:large/, file);
+    assert.match(html, /<div id="wrapper"><[\s\S]*<h1/, file);
+    const picture = html.match(/property="og:image" content="https:\/\/appleblueprints.com\/([^"]+)"/)[1];
+    const { width } = await sharp(join(dist, picture)).metadata();
+    assert.ok(width >= 1200, `${file}: share picture is ${width}px wide`);
   }
 });

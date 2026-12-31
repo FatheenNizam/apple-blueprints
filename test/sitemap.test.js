@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   STATIC_SITEMAP_PATHS,
+  buildNewsSitemapXml,
   buildSitemapXml,
   collectSitemapPaths,
   writeSitemap,
@@ -62,4 +63,17 @@ test("sitemap generation never throws when the snapshot cannot be read", async (
   assert.deepEqual(result.paths, ["/", "/timeline", "/buyers-guide", "/explore", "/compare", "/deals", "/privacy", "/how-we-decide", ...getNewsPaths()]);
   const xml = await readFile(outFile, "utf8");
   assert.match(xml, /<urlset /);
+});
+
+test("news sitemap lists the last two days, or the latest story when nothing is new", () => {
+  const xml = buildNewsSitemapXml([
+    { slug: "b", title: "B & more", date: "2027-01-05" },
+    { slug: "a", title: "A", date: "2027-01-04" },
+    { slug: "old", title: "Old", date: "2027-01-01" },
+  ]);
+  assert.match(xml, /xmlns:news="http:\/\/www\.google\.com\/schemas\/sitemap-news\/0\.9"/);
+  assert.match(xml, /<news:title>B &amp; more<\/news:title>/);
+  assert.match(xml, /<news:publication_date>2027-01-04<\/news:publication_date>/);
+  assert.doesNotMatch(xml, /news\/old/);
+  assert.match(buildNewsSitemapXml([{ slug: "old", title: "Old", date: "2027-01-01" }]), /news\/old/);
 });

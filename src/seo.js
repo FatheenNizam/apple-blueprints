@@ -39,6 +39,14 @@ export const NOT_FOUND_TITLE = "Page not found | Apple Blueprints";
 export const NOT_FOUND_DESCRIPTION = "This page could not be found on Apple Blueprints.";
 export const PRODUCT_TITLE_SUFFIX = "Release Date, Price, and Features | Apple Blueprints";
 export const META_DESCRIPTION_MAX_LENGTH = 155;
+// Lets search and Discover show the large picture.
+export const INDEX_ROBOTS = "index,follow,max-image-preview:large";
+// Search titles for the pages people already find. Each one holds only while the product keeps that status.
+const PRODUCT_TITLES = {
+  "apple-tv-4k": { status: "released", title: "Apple TV 4K (2nd generation): Discontinued, Newer Model Out" },
+  "apple-watch-series-12": { status: "released", title: "Apple Watch Series 12: Price, Release Date, Buy or Wait" },
+  "iphone-air-2": { status: "rumored", title: "iPhone Air 2: Rumored Release Date and Features" },
+};
 
 export function getProductSlugFromPath(pathname = "/") {
   const path = normalizePathname(pathname);
@@ -250,10 +258,13 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       : [];
 
     return {
-      title: getProductDocumentTitle(name),
+      title:
+        PRODUCT_TITLES[slug] && PRODUCT_TITLES[slug].status === product?.fields?.status
+          ? `${PRODUCT_TITLES[slug].title} | ${SITE_NAME}`
+          : getProductDocumentTitle(name),
       description,
       canonicalUrl,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl,
       jsonLd,
       ogType: "product",
@@ -269,7 +280,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       title: article ? `${article.title} | Apple Blueprints` : "What's new | Apple Blueprints",
       description: article ? article.summary : "Buying advice, refurbished deals, rumored releases and Apple announcements.",
       canonicalUrl,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl: shareImage,
       jsonLd: article
         ? [
@@ -293,7 +304,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       title: "How we decide: buy now or wait | Apple Blueprints",
       description: "How Apple Blueprints gets to Buy now or Wait, where the facts come from and how it makes money.",
       canonicalUrl: `${SITE_ORIGIN}/how-we-decide`,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [],
       ogType: "website",
@@ -305,7 +316,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       title: "Privacy Policy | Apple Blueprints",
       description: "What Apple Blueprints collects when you visit, and how cookies and affiliate links work.",
       canonicalUrl: `${SITE_ORIGIN}/privacy`,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [],
       ogType: "website",
@@ -317,7 +328,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       title: BUYERS_GUIDE_DOCUMENT_TITLE,
       description: BUYERS_GUIDE_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${BUYERS_GUIDE_PATH}`,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [],
       ogType: "website",
@@ -329,7 +340,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       title: EXPLORE_DOCUMENT_TITLE,
       description: EXPLORE_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${EXPLORE_PATH}`,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [getExploreJsonLd()],
       ogType: "website",
@@ -341,7 +352,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       title: COMPARE_DOCUMENT_TITLE,
       description: COMPARE_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${COMPARE_PATH}`,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [getCompareJsonLd()],
       ogType: "website",
@@ -353,7 +364,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       title: DEALS_DOCUMENT_TITLE,
       description: DEALS_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${DEALS_PATH}`,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [getDealsJsonLd()],
       ogType: "website",
@@ -365,7 +376,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
       title: TIMELINE_DOCUMENT_TITLE,
       description: TIMELINE_DESCRIPTION,
       canonicalUrl: `${SITE_ORIGIN}${TIMELINE_PATH}`,
-      robots: "index,follow",
+      robots: INDEX_ROBOTS,
       imageUrl: DEFAULT_OG_IMAGE,
       jsonLd: [],
       ogType: "website",
@@ -376,7 +387,7 @@ export function getRouteSeo({ pathname = "/", product, productName, productMissi
     title: DEFAULT_DOCUMENT_TITLE,
     description: DEFAULT_DESCRIPTION,
     canonicalUrl: `${SITE_ORIGIN}/`,
-    robots: "index,follow",
+    robots: INDEX_ROBOTS,
     imageUrl: DEFAULT_OG_IMAGE,
     jsonLd: [],
     ogType: "website",
@@ -432,7 +443,7 @@ export function applyRouteSeo(seo) {
 
   document.title = seo.title;
   upsertMeta("name", "description", seo.description);
-  upsertMeta("name", "robots", seo.robots || "index,follow");
+  upsertMeta("name", "robots", seo.robots || INDEX_ROBOTS);
   upsertCanonical(seo.canonicalUrl);
   upsertMeta("property", "og:title", seo.title);
   upsertMeta("property", "og:description", seo.description);

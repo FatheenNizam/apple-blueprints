@@ -46,8 +46,9 @@ import { PageLocationContext } from "./PageLocationContext";
 import { siteUpdatedAt } from "./freshness";
 
 export function App() {
-  const [productsData, setProductsData] = useState(null);
-  const [siteContentData, setSiteContentData] = useState(null);
+  // Set when the page came with its content already written (see index.jsx), so the first drawing has it too.
+  const [productsData, setProductsData] = useState(() => globalThis.__initialSnapshot?.products ?? null);
+  const [siteContentData, setSiteContentData] = useState(() => globalThis.__initialSnapshot?.siteContent ?? null);
   const [filters, setFilters] = useState(createDefaultFilters);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const location = useLocation();

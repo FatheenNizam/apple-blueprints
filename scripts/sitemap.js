@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { getNewsPaths } from "../src/newsData.js";
+import { getArticleSummary, getNewsPaths } from "../src/newsData.js";
 import { DEFAULT_SNAPSHOT_PATH, getSnapshotProducts, readCatalogSnapshot } from "./read-catalog-snapshot.js";
 
 export const SITE_ORIGIN = "https://appleblueprints.com";
@@ -25,6 +25,29 @@ export function buildSitemapXml(paths) {
     .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+// Google reads news from the last two days. With nothing that new, the latest story stays listed
+// so the file is never empty.
+export function buildNewsSitemapXml(articles) {
+  const newest = articles.map((article) => article.date).sort().at(-1);
+  const from = newest ? new Date(Date.parse(newest) - 86400000).toISOString().slice(0, 10) : "";
+  const urls = articles
+    .filter((article) => article.date >= from)
+    .map(
+      (article) =>
+        `  <url>\n    <loc>${escapeXml(`${SITE_ORIGIN}/news/${article.slug}`)}</loc>\n    <news:news>\n      <news:publication>\n        <news:name>Apple Blueprints</news:name>\n        <news:language>en</news:language>\n      </news:publication>\n      <news:publication_date>${article.date}</news:publication_date>\n      <news:title>${escapeXml(article.title)}</news:title>\n    </news:news>\n  </url>`,
+    )
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls}\n</urlset>\n`;
+}
+
+export async function writeNewsSitemap({ outFile, articles = getNewsPaths().map(getArticleSummary).filter(Boolean) }) {
+  const xml = buildNewsSitemapXml(articles);
+  await mkdir(dirname(outFile), { recursive: true });
+  await writeFile(outFile, xml, "utf8");
+  return { outFile, xml };
 }
 
 export async function fetchProductSitemapPaths({ snapshot, snapshotPath = DEFAULT_SNAPSHOT_PATH } = {}) {

@@ -1,6 +1,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { writeFeed } from "./feed.mjs";
+import { writePageContent } from "./prerender-content.js";
 import { writeCompareHtmlPage, writeDealsHtmlPage, writeBuyersGuideHtmlPage, writeExploreHtmlPage, writeHowWeDecideHtmlPage, writeNewsHtmlPages, writeNotFoundHtmlPage, writePrivacyHtmlPage, writeProductHtmlPages, writeTimelineHtmlPage } from "./prerender.js";
 
 const outDir = resolve(process.cwd(), "src/dist");
@@ -43,6 +44,9 @@ console.log(`News feed wrote ${feed.count} items.`);
 
 const notFoundPage = await writeNotFoundHtmlPage({ outDir });
 console.log(`Not-found HTML prerender wrote ${notFoundPage.outFile}.`);
+
+const content = await writePageContent({ outDir });
+console.log(`Page text written into ${content.count} pages.`);
 
 // The Compare page's code is loaded on demand elsewhere, so ask for it up front on the page itself.
 const compareFiles = (await readdir(resolve(outDir, "assets"))).filter((name) => /^(Compare|compareCatalog)-.*\.js$/.test(name));

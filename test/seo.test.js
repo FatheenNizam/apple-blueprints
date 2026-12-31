@@ -57,7 +57,7 @@ test("route SEO covers timeline, buyers guide, products, and 404", () => {
     title: "Apple Product Timeline | Apple Blueprints",
     description: TIMELINE_DESCRIPTION,
     canonicalUrl: "https://appleblueprints.com/timeline",
-    robots: "index,follow",
+    robots: "index,follow,max-image-preview:large",
     imageUrl: DEFAULT_OG_IMAGE,
     jsonLd: [],
     ogType: "website",
@@ -145,7 +145,7 @@ test("product SEO uses the catalog description, image, canonical product URL, an
 
   assert.equal(seo.title, getProductDocumentTitle("iPhone 18 Pro"));
   assert.equal(seo.canonicalUrl, "https://appleblueprints.com/product/iphone-18-pro");
-  assert.equal(seo.robots, "index,follow");
+  assert.equal(seo.robots, "index,follow,max-image-preview:large");
   assert.equal(seo.imageUrl, "https://images.ctfassets.net/example/iphone-18-pro.png");
   assert.ok(seo.description.length <= 155);
   assert.equal(seo.jsonLd[0]["@type"], "Product");

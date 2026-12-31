@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { hoverOnly } from "./scripts/postcss-hover-only.js";
-import { writeSitemap } from "./scripts/sitemap.js";
+import { writeNewsSitemap, writeSitemap } from "./scripts/sitemap.js";
 import { pickCardDeals } from "./src/cardDeals.js";
 
 // Local version of the /deal-photos rule in public/_redirects.
@@ -14,7 +14,7 @@ const proxy = {
   },
 };
 
-export default defineConfig(() => {
+export default defineConfig(({ isSsrBuild }) => {
   const { deals } = JSON.parse(readFileSync(resolve(process.cwd(), "src/data/deals.json"), "utf8"));
   return {
     server: { proxy },
@@ -27,9 +27,11 @@ export default defineConfig(() => {
       {
         name: "apple-blueprints-sitemap",
         async closeBundle() {
+          if (isSsrBuild) return;
           await writeSitemap({
             outFile: resolve(process.cwd(), "src/dist/sitemap.xml"),
           });
+          await writeNewsSitemap({ outFile: resolve(process.cwd(), "src/dist/news-sitemap.xml") });
         },
       },
     ],
