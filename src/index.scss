@@ -6796,6 +6796,52 @@ img.is-loading {
   }
 }
 
+.news-figure {
+  max-width: 440px;
+  margin: 16px auto;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  img.news-figure-dark {
+    display: none;
+  }
+
+  &.news-figure-wide img {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  figcaption {
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .news-figure {
+    img.news-figure-light {
+      display: none;
+    }
+
+    img.news-figure-dark {
+      display: block;
+    }
+  }
+}
+
+html[data-theme="dark"] .news-figure {
+  img.news-figure-light {
+    display: none;
+  }
+
+  img.news-figure-dark {
+    display: block;
+  }
+}
+
 .news-more {
   display: flex;
   flex-direction: column;

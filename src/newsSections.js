@@ -2,6 +2,8 @@
 //   "## [wait] Worth waiting"   a heading; the word in brackets picks its colour and icon
 //   "## [tip:gift] Which count" a tip also names the icon that fits what the section says
 //   "products: a, b"            product pictures for that section (page addresses)
+//   "figure: name | alt | caption"  our own graphic for that section: public/figures/<name>-light.svg and -dark.svg
+//   "figure: file.jpg | alt | credit | source page"  another site's picture: public/figures/file.jpg, credit linked
 //   anything else               a paragraph
 export const NEWS_TONES = ["wait", "caution", "buy", "deal", "soon", "tip", "new"];
 // What a tip can be about. News.jsx draws one icon for each. "idea" is for advice none of the others fits.
@@ -19,6 +21,9 @@ export function parseBody(body = []) {
       sections.push({ tone, ...(icon && { icon }), title: heading[3], paragraphs: [], products: [] });
     } else if (line.startsWith("products: ") && sections.length) {
       sections.at(-1).products.push(...line.slice("products: ".length).split(",").map((slug) => slug.trim()));
+    } else if (line.startsWith("figure: ") && sections.length) {
+      const [name, alt, caption, source] = line.slice("figure: ".length).split("|").map((part) => part.trim());
+      (sections.at(-1).figures ??= []).push({ name, alt, caption, ...(source && { source }) });
     } else {
       (sections.at(-1)?.paragraphs ?? intro).push(line);
     }

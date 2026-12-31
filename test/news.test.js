@@ -195,3 +195,22 @@ test("every tip in an article from 2026-12-29 on names a known icon", () => {
     }
   }
 });
+
+test("every figure has both theme files, alt text and a credit caption", () => {
+  const dir = new URL("../content/entries/article/", import.meta.url);
+  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith(".json"))) {
+    const { body } = JSON.parse(fs.readFileSync(new URL(file, dir), "utf8")).fields;
+    const lines = body.filter((line) => line.startsWith("figure: "));
+    const figures = parseBody(body).sections.flatMap((section) => section.figures ?? []);
+    assert.equal(figures.length, lines.length, `${file}: a figure must sit under a heading`);
+    for (const { name, alt, caption, source } of figures) {
+      assert.ok(alt && caption, `${file}: ${name} needs alt text and a caption`);
+      // A single file is another site's picture, so it must link to the page it came from.
+      const single = name.includes(".");
+      assert.equal(Boolean(source?.startsWith("https://")), single, `${file}: ${name} source link`);
+      for (const path of single ? [name] : [`${name}-light.svg`, `${name}-dark.svg`]) {
+        assert.ok(fs.existsSync(new URL(`../public/figures/${path}`, import.meta.url)), `${file}: ${path}`);
+      }
+    }
+  }
+});
