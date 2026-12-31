@@ -101,7 +101,7 @@ for (const { width, height, taller, gap } of [
   }
 }
 
-// What's new cards: every row fills the width with equal cards, icon and copy share a top edge.
+// What's new cards: every row fills the width with equal cards, icon and copy are centred on each other.
 for (const [width, rows] of [
   [1440, { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3], 7: [3, 2, 2] }],
   [800, { 1: [1], 2: [2], 3: [2, 1], 4: [2, 2], 5: [2, 2, 1], 6: [2, 2, 2], 7: [2, 2, 2, 1] }],
@@ -119,6 +119,7 @@ for (const [width, rows] of [
         grid.innerHTML = grid.dataset.template.repeat(total);
         const long = "Supercalifragilisticexpialidocious".repeat(3) + " and a much longer description of the change".repeat(4);
         grid.querySelector(".whats-new-copy").textContent = long;
+        const middle = (node) => node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2;
         const tiles = [...grid.children].map((tile) => {
           const box = tile.getBoundingClientRect();
           return {
@@ -126,7 +127,7 @@ for (const [width, rows] of [
             left: box.left,
             right: box.right,
             width: box.width,
-            offset: tile.querySelector(".whats-new-copy").getBoundingClientRect().top - tile.querySelector(".whats-new-icon").getBoundingClientRect().top,
+            offset: middle(tile.querySelector(".whats-new-copy")) - middle(tile.querySelector(".whats-new-icon")),
             overflow: tile.scrollWidth - tile.clientWidth,
           };
         });
