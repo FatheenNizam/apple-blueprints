@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import fs from "node:fs";
+import { splitChipName } from "../src/chipName.js";
 
 const ARTIFACTS = "/opt/cursor/artifacts";
 
@@ -40,7 +41,7 @@ async function expectNoAxeViolations(page) {
 async function openProductModal(page, product) {
   await page.goto(`/product/${product.slug}`);
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: product.name })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: splitChipName(product.name).name, exact: true })).toBeVisible();
   const footer = dialog.locator(".product-card-footer");
   await footer.scrollIntoViewIfNeeded();
   await expect(footer).toBeVisible();

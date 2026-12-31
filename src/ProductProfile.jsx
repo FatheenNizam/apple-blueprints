@@ -1,16 +1,17 @@
 import { CONTACT_EMAIL } from "./contact";
-import { Check, ChevronLeft, ChevronRight, Columns2, ExternalLink, Flag, Link2, X } from "lucide-react";
+import { Check, Columns2, ExternalLink, Flag, Link2, X } from "lucide-react";
 import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import FocusTrap from "focus-trap-react";
+import { useSwipeable } from "react-swipeable";
+import { splitChipName } from "./chipName";
 import { ProductsDataContext } from "./ProductsDataContext";
 import { CatalogContext } from "./CatalogContext";
 import { ProductFiltersContext } from "./ProductFiltersContext";
 import { router } from "./router";
 import { getProductDetailPath } from "./catalogView";
 import { buildComparePath } from "./compareCatalog";
-import { getEffectiveProductLine, getMainProductLineLabel } from "./productLineHierarchy";
 import {
   formatProductHeroDate,
   formatProductHeroDateLabel,
@@ -41,12 +42,11 @@ import { PriceText } from "./PriceText.jsx";
 const CARD_DEALS = typeof __CARD_DEALS__ === "undefined" ? {} : __CARD_DEALS__;
 
 export function ProductProfile({ product, onDismiss }) {
-  const { goToNextProduct, goToPreviousProduct, nextProductSlug, previousProductSlug, nextProduct, previousProduct } =
+  const { goToNextProduct, goToPreviousProduct, nextProduct, previousProduct } =
     useProductNavigation(product);
   const updatedProduct = product;
   const catalogProducts = useContext(CatalogContext);
-  const productLine = getEffectiveProductLine(updatedProduct);
-  const categoryLabel = getMainProductLineLabel(productLine);
+  const { name: titleName, chips } = splitChipName(updatedProduct.fields.productName);
   const cycle = getProductReleaseCycle(updatedProduct, catalogProducts);
   const statusPill = getProductStatusBadge(updatedProduct, cycle);
   const isRumored = updatedProduct.fields.status === "rumored";
@@ -109,6 +109,13 @@ export function ProductProfile({ product, onDismiss }) {
     }
   };
 
+  // Touch only: a clear sideways swipe on the card moves to the previous or next product.
+  const swipeHandlers = useSwipeable({
+    delta: 60,
+    onSwipedLeft: (swipe) => isSidewaysSwipe(swipe) && goToNextProduct(),
+    onSwipedRight: (swipe) => isSidewaysSwipe(swipe) && goToPreviousProduct(),
+  });
+
   return (
     <FocusTrap
       active={isFocusTrapActive}
@@ -120,93 +127,62 @@ export function ProductProfile({ product, onDismiss }) {
       }}
     >
       <div ref={focusRef} tabIndex="0" className="section product-card-container product-profile">
-        <div className="product-card-wrapper">
-          <div id="previous-button" className="button-container">
-            <button
-              className="product-nav-button"
-              onClick={goToPreviousProduct}
-              style={{ visibility: previousProductSlug ? "visible" : "hidden" }}
-              aria-label="Previous product"
-              disabled={!previousProductSlug}
-            >
-              <ChevronLeft aria-hidden="true" />
-            </button>
-          </div>
-          <div id="next-button" className="button-container">
-            <button
-              className="product-nav-button"
-              onClick={goToNextProduct}
-              style={{ visibility: nextProductSlug ? "visible" : "hidden" }}
-              aria-label="Next product"
-              disabled={!nextProductSlug}
-            >
-              <ChevronRight aria-hidden="true" />
-            </button>
-          </div>
-          <div className="product-card" role="dialog" aria-labelledby="product-title" aria-modal="true" tabIndex={-1}>
-            <div className="product-card-chrome">
-              <div className="mobile-nav-buttons-container mobile-nav">
-                <button
-                  className="mobile-nav-button"
-                  onClick={goToPreviousProduct}
-                  disabled={!previousProductSlug}
-                  aria-label="Previous product"
-                >
-                  <ChevronLeft aria-hidden="true" />
-                </button>
-                <button
-                  className="mobile-nav-button"
-                  onClick={goToNextProduct}
-                  disabled={!nextProductSlug}
-                  aria-label="Next product"
-                >
-                  <ChevronRight aria-hidden="true" />
-                </button>
-              </div>
-              {categoryLabel && <p className="product-card-family">{categoryLabel}</p>}
-              <button type="button" className="close-button" onClick={onDismiss} aria-label="Close">
-                <X aria-hidden="true" />
-              </button>
-            </div>
-            <div className="product-card-content">
-              <div className="product-hero">
-                <div className="product-hero-copy">
-                  <div className="product-hero-meta">
-                    {statusPill?.field === "status" && (
-                      <div
-                        className={`product-status-label ${statusPill.tone}-product`}
-                      >
-                        {statusPill.dot && <span className="product-status-dot" aria-hidden="true" />}
-                        <span className="product-status-label-text">{statusPill.label}</span>
-                      </div>
-                    )}
-                    {statusPill?.field === "availability" && !isRumored && (
-                      <ProductAvailabilityPills
-                        pills={statusPill.pills}
-                        label={statusPill.label}
+        <div
+          {...swipeHandlers}
+          className="product-card"
+          role="dialog"
+          aria-labelledby={chips.length ? "product-title product-chips" : "product-title"}
+          aria-modal="true"
+          tabIndex={-1}
+        >
+          <button type="button" className="close-button product-close-button" onClick={onDismiss} aria-label="Close">
+            <X aria-hidden="true" />
+          </button>
+          <div className="product-card-content">
+            <div className="product-top">
+              <div className="product-hero-meta">
+                {statusPill?.field === "status" && (
+                  <div
+                    className={`product-status-label ${statusPill.tone}-product`}
+                  >
+                    {statusPill.dot && <span className="product-status-dot" aria-hidden="true" />}
+                    <span className="product-status-label-text">{statusPill.label}</span>
+                  </div>
+                )}
+                {statusPill?.field === "availability" && !isRumored && (
+                  <ProductAvailabilityPills
+                    pills={statusPill.pills}
+                    label={statusPill.label}
+                    entryId={product.sys.id}
+                  />
+                )}
+                {(heroDateLabel || priceLabel) && (
+                  <div className="product-hero-facts">
+                    {heroDateLabel && <span className="product-hero-date">{heroDateLabel}</span>}
+                    {!isRumored && (
+                      <ProductStartingPrice
+                        product={updatedProduct}
                         entryId={product.sys.id}
+                        className="product-hero-price"
                       />
                     )}
-                    {(heroDateLabel || priceLabel) && (
-                      <div className="product-hero-facts">
-                        {heroDateLabel && <span className="product-hero-date">{heroDateLabel}</span>}
-                        {!isRumored && (
-                          <ProductStartingPrice
-                            product={updatedProduct}
-                            entryId={product.sys.id}
-                            className="product-hero-price"
-                          />
-                        )}
-                      </div>
-                    )}
-                    {!isRumored && <ProductPriceNotes product={updatedProduct} />}
                   </div>
+                )}
+                {!isRumored && <ProductPriceNotes product={updatedProduct} />}
+              </div>
+              <div className="product-hero">
+                <div className="product-hero-copy">
                   <h2
                     className="product-name"
                     id="product-title"
                   >
-                    {updatedProduct.fields.productName}
+                    {titleName}
                   </h2>
+                  {chips.length > 0 && (
+                    <p className="product-chips" id="product-chips">
+                      {chips.join(" · ")}
+                    </p>
+                  )}
                   <p
                     className="product-description"
                   >
@@ -266,76 +242,81 @@ export function ProductProfile({ product, onDismiss }) {
                   </div>
                 )}
               </div>
+            </div>
 
-              <ReleaseCycleSection product={updatedProduct} />
+            <ReleaseCycleSection product={updatedProduct} />
 
-              {updatedProduct.fields.features && (
-                <div>
-                  <WhatsNew features={updatedProduct.fields.features} status={updatedProduct.fields.status} />
-                </div>
-              )}
-
-              {glanceRows.length > 0 && (
-                <section className="product-facts" aria-labelledby="product-facts-heading">
-                  <h3 id="product-facts-heading">At a glance</h3>
-                  <table className="product-facts-table">
-                    <tbody>
-                      {glanceRows.map((row) => (
-                        <tr key={row.label}>
-                          <th scope="row">{row.label}</th>
-                          <td>
-                            <PriceText>{row.value}</PriceText>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </section>
-              )}
-
-              {dateRows.length > 0 && (
-                <section className="product-dates" aria-labelledby="product-dates-heading">
-                  <h3 id="product-dates-heading">Dates</h3>
-                  <table className="product-dates-table">
-                    <tbody>
-                      {dateRows.map((row) => (
-                        <tr key={row.label}>
-                          <th scope="row">{row.label}</th>
-                          <td>{row.value}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </section>
-              )}
-
+            {updatedProduct.fields.features && (
               <div>
-                <SourcesSection product={updatedProduct} />
+                <WhatsNew features={updatedProduct.fields.features} status={updatedProduct.fields.status} />
               </div>
+            )}
 
-              <RelatedProducts product={updatedProduct} />
-              <div className="product-profile-meta">
-                {relativeTime && <p className="product-profile-updated">Updated {relativeTime}</p>}
-                <a
-                  href={getReportIssueLink(updatedProduct)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="external-text-link"
-                  id="suggest-button"
-                >
-                  <Flag aria-hidden="true" />
-                  Report an issue
-                </a>
-              </div>
+            {glanceRows.length > 0 && (
+              <section className="product-facts" aria-labelledby="product-facts-heading">
+                <h3 id="product-facts-heading">At a glance</h3>
+                <table className="product-facts-table">
+                  <tbody>
+                    {glanceRows.map((row) => (
+                      <tr key={row.label}>
+                        <th scope="row">{row.label}</th>
+                        <td>
+                          <PriceText>{row.value}</PriceText>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            )}
+
+            {dateRows.length > 0 && (
+              <section className="product-dates" aria-labelledby="product-dates-heading">
+                <h3 id="product-dates-heading">Dates</h3>
+                <table className="product-dates-table">
+                  <tbody>
+                    {dateRows.map((row) => (
+                      <tr key={row.label}>
+                        <th scope="row">{row.label}</th>
+                        <td>{row.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            )}
+
+            <div>
+              <SourcesSection product={updatedProduct} />
             </div>
-            <div className="product-card-footer">
-              <GenerationNav product={updatedProduct} />
+
+            <RelatedProducts product={updatedProduct} />
+            <div className="product-profile-meta">
+              {relativeTime && <p className="product-profile-updated">Updated {relativeTime}</p>}
+              <a
+                href={getReportIssueLink(updatedProduct)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="external-text-link"
+                id="suggest-button"
+              >
+                <Flag aria-hidden="true" />
+                Report an issue
+              </a>
             </div>
+          </div>
+          <div className="product-card-footer">
+            <GenerationNav product={updatedProduct} />
           </div>
         </div>
       </div>
     </FocusTrap>
   );
+}
+
+function isSidewaysSwipe({ absX, absY, event }) {
+  // Not while zoomed in (the finger is panning the page) and not on a mostly vertical scroll.
+  return event.type.startsWith("touch") && absX > absY * 1.5 && (window.visualViewport?.scale ?? 1) <= 1.01;
 }
 
 // The open product's picture comes first; its neighbours are fetched once it has arrived.
@@ -428,8 +409,6 @@ function useProductNavigation(product) {
   return {
     goToNextProduct,
     goToPreviousProduct,
-    nextProductSlug,
-    previousProductSlug,
     nextProduct: findProduct(nextProductSlug),
     previousProduct: findProduct(previousProductSlug),
   };

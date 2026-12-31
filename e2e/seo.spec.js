@@ -110,7 +110,7 @@ test("unknown product slugs show the themed not found page after catalog load", 
 
 test("product routes update the document title after catalog data loads", async ({ page }) => {
   await page.goto("/product/mac-mini-m6-m5-pro");
-  await expect(page.getByRole("dialog").getByRole("heading", { name: "Mac mini (M6 / M5 Pro)" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Mac mini M6 · M5 Pro" })).toBeVisible();
   await expect(page).toHaveTitle("Mac mini (M6 / M5 Pro): Release Date, Price, and Features | Apple Blueprints");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
