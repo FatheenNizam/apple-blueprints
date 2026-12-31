@@ -12,32 +12,25 @@ export function ReleaseTimeline({ timeline, verdict, compact = false }) {
     }
 
     const measure = () => {
+      // Horizontal positions only: moving a label to the lower row never changes them, while its
+      // vertical position can still be the old one when read in the same frame.
       const labels = [...root.querySelectorAll(".release-timeline-node")]
         .map((node) => ({
           id: node.getAttribute("data-node-id"),
-          label: node.querySelector(".release-timeline-label:not(.is-today-label)"),
+          rect: node.querySelector(".release-timeline-label:not(.is-today-label)")?.getBoundingClientRect(),
         }))
-        .filter((entry) => entry.id && entry.label);
-
-      labels.forEach(({ label }) => label.classList.remove("is-staggered"));
+        .filter((entry) => entry.id && entry.rect)
+        .sort((a, b) => a.rect.left - b.rect.left);
 
       const nextStaggered = [];
-      for (let index = 1; index < labels.length; index += 1) {
-        const previous = labels[index - 1].label.getBoundingClientRect();
-        const current = labels[index].label.getBoundingClientRect();
-        const overlaps =
-          current.left < previous.right + 6 &&
-          current.right > previous.left - 6 &&
-          current.top < previous.bottom + 2 &&
-          current.bottom > previous.top - 2;
-        if (overlaps) {
-          nextStaggered.push(labels[index].id);
+      let upperRowRight = -Infinity;
+      for (const { id, rect } of labels) {
+        if (rect.left < upperRowRight + 6) {
+          nextStaggered.push(id);
+        } else {
+          upperRowRight = rect.right;
         }
       }
-
-      labels.forEach(({ id, label }) => {
-        label.classList.toggle("is-staggered", nextStaggered.includes(id));
-      });
 
       setStaggeredIds((current) =>
         current.length === nextStaggered.length && current.every((id, index) => id === nextStaggered[index])
