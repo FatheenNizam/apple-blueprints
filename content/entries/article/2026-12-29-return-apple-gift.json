@@ -1,9 +1,9 @@
 {
   "id": "news-2026-12-29-return-apple-gift",
-  "version": 5,
+  "version": 6,
   "publishedVersion": 4,
   "createdAt": "2026-12-28T23:30:00.000Z",
-  "updatedAt": "2026-12-29T01:00:00.000Z",
+  "updatedAt": "2026-12-31T20:00:00.000Z",
   "fields": {
     "title": "Which Apple gifts can you return by January 8?",
     "slug": "2026-12-29-return-apple-gift",
@@ -15,6 +15,7 @@
       "The longer window is for eligible items from Apple's online store, and Apple's other return terms still apply. Apple Gift Cards cannot be returned.",
       "A gift from Amazon, Best Buy, a phone carrier or any other seller follows that seller's rules. Apple's holiday rule only mentions online store orders, so for a gift bought in a physical Apple Store, check the receipt.",
       "In the US, iPhones financed through T-Mobile or Verizon, and iPads financed through Verizon, stay on the standard return policy. For eligible purchases made after December 25, the usual window is 14 days from receipt in the US and 15 days in Canada.",
+      "figure: gift-return-dates | Eligible Apple online store items received November 6 to December 25, 2026 can go back until Friday, January 8, 2027. Purchases after December 25 usually have 14 days from receipt in the US and 15 days in Canada. | Apple Blueprints graphic. Dates from Apple's US and Canadian return pages, checked December 31, 2026.",
       "## [tip:return] Returning a gift in the US",
       "Use Apple's Gift Returns page with the product's serial number, or the order number plus the barcode number (UPC) on the box. You can also take eligible items to an Apple Store.",
       "Once Apple receives the item, it emails the refund as an electronic Apple Gift Card, not cash.",

@@ -1,8 +1,8 @@
 {
   "id": "news-2026-12-30-airpods-pro-3-storage",
-  "version": 3,
+  "version": 4,
   "createdAt": "2026-12-30T14:30:00.000Z",
-  "updatedAt": "2026-12-30T16:50:00.000Z",
+  "updatedAt": "2026-12-31T20:00:00.000Z",
   "fields": {
     "title": "AirPods Pro 3 may be filling up some iPhones, reports say",
     "slug": "2026-12-30-airpods-pro-3-storage",
@@ -17,9 +17,11 @@
       "products: airpods-pro-3rd-generation",
       "## [tip:checklist] How to check",
       "Open Settings, then General, then iPhone Storage, and look at System Data. A large number alone does not prove this bug, so watch whether it keeps growing while you use your AirPods.",
+      "figure: airpods-check-storage | Steps to check storage: open Settings, tap General, tap iPhone Storage, then look at System Data. One large number does not prove the bug, so check again later to see if it keeps growing. | Apple Blueprints graphic (not a screenshot). Steps from Apple Support, checked December 31, 2026.",
       "## [tip:settings] What can stop it",
       "MacRumors says forgetting the AirPods in Bluetooth settings stops the storage from getting worse and may free some space. Pairing them again can restart the problem.",
       "Neither report mentions a fix from Apple yet.",
+      "figure: airpods-forget | Steps to forget AirPods: open Settings, then Bluetooth, tap the info button by your AirPods, tap Forget This Device and tap again to confirm. Pairing them again can restart the problem. | Apple Blueprints graphic (not a screenshot). Steps from Apple Support, checked December 31, 2026.",
       "## [tip:idea] What to do now",
       "Our take: if your storage looks normal, you do not need to do anything. If it keeps shrinking, forget the AirPods until Apple fixes it, and install iPhone and AirPods updates as they arrive. This is not by itself a reason to buy or skip AirPods Pro 3 today if you can live with that workaround.",
       "Source: MacRumors (December 28) and 9to5Mac (December 29), both reports, not confirmed by Apple, checked December 30, 2026."
