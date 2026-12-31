@@ -305,3 +305,35 @@ for (const viewport of viewports) {
     });
   }
 }
+
+test("the options window keeps its name and Close above the list while it scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/deals");
+  const buttons = page.locator(".deals-options-button");
+  await buttons.first().waitFor();
+  const counts = (await buttons.allTextContents()).map((text) => Number(text.match(/\d+/)[0]));
+  await buttons.nth(counts.indexOf(Math.max(...counts))).click();
+  const options = page.locator("dialog.deals-options");
+  await expect(options.locator("li").first()).toBeVisible();
+  const result = await options.evaluate(async (dialog) => {
+    const head = dialog.querySelector(".deals-options-head");
+    const list = dialog.querySelector("ul");
+    let positions = 0;
+    let covered = 0;
+    for (let top = 0; top <= dialog.scrollHeight - dialog.clientHeight; top += 40) {
+      dialog.scrollTop = top;
+      positions += 1;
+      const box = head.getBoundingClientRect();
+      // The window's full width at the heading's height, so nothing shows beside it either.
+      const left = dialog.getBoundingClientRect().left + dialog.clientLeft;
+      for (let y = box.top + 2; y < box.bottom - 2; y += 4) {
+        for (let x = left + 2; x < left + dialog.clientWidth - 2; x += 3) {
+          if (list.contains(document.elementFromPoint(x, y))) covered += 1;
+        }
+      }
+    }
+    return { positions, covered };
+  });
+  expect(result.positions).toBeGreaterThan(1);
+  expect(result.covered).toBe(0);
+});
