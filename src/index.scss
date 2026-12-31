@@ -2018,10 +2018,9 @@ body::before {
   font-size: var(--text-xs);
 }
 
-// Sits flat inside the release card, divided by a line rather than boxed.
+// Sits flat inside the release card, set apart by space rather than boxed.
 .next-up {
   padding-top: 12px;
-  border-top: 1px solid var(--border);
 
   .release-cycle-eyebrow {
     margin-bottom: 4px;
@@ -2815,7 +2814,6 @@ body::before {
 
 .product-sources-section {
   padding-top: 8px;
-  border-top: 1px solid var(--border);
 }
 
 .product-sources-toggle {
@@ -3302,7 +3300,6 @@ td {
   justify-content: space-between;
   padding: 14px 32px 18px;
   gap: 16px;
-  border-top: 1px solid var(--border);
   background: var(--month-card-bg);
   @media (max-width: $mobileBreakpoint) {
     flex-direction: column;

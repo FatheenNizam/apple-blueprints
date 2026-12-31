@@ -142,3 +142,13 @@ for (const [width, rows] of [
     }
   });
 }
+
+for (const [width, height] of [[393, 852], [1280, 800]]) {
+  test(`product popup has no divider lines at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/product/macbook-pro-14-inch-m3");
+    for (const selector of [".product-card-content", ".next-up", ".product-sources-section", ".product-card-footer"]) {
+      await expect(page.locator(`.product-card ${selector}`)).toHaveCSS("border-top-width", "0px");
+    }
+  });
+}
