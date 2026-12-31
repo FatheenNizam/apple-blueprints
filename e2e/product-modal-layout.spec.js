@@ -20,7 +20,7 @@ test("modal keeps 32px above and below at 1280x600 and scrolls inside", async ({
 });
 
 for (const [width, height] of [[320, 568], [393, 852]]) {
-  test(`phone popup follows the desktop order with one navigation at ${width}x${height}`, async ({ page }) => {
+  test(`phone popup puts the picture first with one navigation at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/product/macbook-pro-14-inch-m3");
     const dialog = page.getByRole("dialog");
@@ -29,11 +29,13 @@ for (const [width, height] of [[320, 568], [393, 852]]) {
     await expect(dialog.locator(".product-card-family")).toHaveCount(0);
     await expect(dialog.getByRole("button", { name: /^(Previous|Next) product$/ })).toHaveCount(0);
 
-    // Badges, date and price, then the name, picture, description, Amazon, actions and buying card.
-    const order = [".product-hero-meta", ".product-name", ".product-hero-media", ".product-description", ".product-hero-actions", ".release-cycle"];
+    // Picture, badges, date and price, name, description, Amazon, actions and buying card.
+    const order = [".product-hero-media", ".product-hero-meta", ".product-name", ".product-description", ".product-hero-actions", ".release-cycle"];
     const tops = [];
     for (const selector of order) tops.push((await dialog.locator(selector).boundingBox()).y);
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    const media = await dialog.locator(".product-hero-media").boundingBox();
+    expect(Math.abs(media.x + media.width / 2 - width / 2)).toBeLessThanOrEqual(1);
 
     const close = await dialog.getByRole("button", { name: "Close" }).boundingBox();
     const footer = await dialog.locator(".product-card-footer").boundingBox();

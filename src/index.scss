@@ -1636,7 +1636,7 @@ body::before {
   padding-right: 48px;
 }
 
-// Phones keep the desktop order (badges, date and price, name), with a smaller picture under the name.
+// Phones: the picture comes first, centred, then badges, date and price, name and the rest.
 @media (max-width: $mobileBreakpoint) {
   .product-top > .product-hero-meta {
     min-height: 0;
@@ -1650,14 +1650,11 @@ body::before {
       display: contents;
     }
     .product-hero-media {
-      order: 1;
+      order: -1;
       align-self: center;
       width: min(200px, 100%);
       height: 128px;
       margin: 0 auto;
-    }
-    .product-hero-copy > :not(.product-name, .product-chips) {
-      order: 2;
     }
   }
 }
