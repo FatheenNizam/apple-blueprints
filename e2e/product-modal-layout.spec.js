@@ -160,3 +160,21 @@ for (const [width, height] of [[393, 852], [1280, 800]]) {
     }
   });
 }
+
+test("close release dates stay apart when the popup is measured again", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/product/macbook-pro-14-inch-m3");
+  const labels = page.locator(".product-card .release-timeline-label:not(.is-today-label)");
+  await expect(labels).toHaveCount(2);
+
+  const touching = () =>
+    labels.evaluateAll((nodes) => {
+      const [first, second] = nodes.map((node) => node.getBoundingClientRect());
+      return second.left < first.right + 4 && second.top < first.bottom;
+    });
+  for (const width of [320, 1280, 320, 360, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(touching, { message: `${width}px` }).toBe(false);
+  }
+});
