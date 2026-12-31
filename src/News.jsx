@@ -243,6 +243,33 @@ function Tldr({ sections, products }) {
   );
 }
 
+// A picture inside a section. Our own graphics have one file for each theme, and CSS shows the one that
+// matches. A picture from another site is a single file, and its credit links to the page it came from.
+function Figure({ name, alt, caption, source }) {
+  const single = name.includes(".");
+  return (
+    <figure className={single ? "news-figure news-figure-wide" : "news-figure"}>
+      {single ? (
+        <img src={`/figures/${name}`} alt={alt} />
+      ) : (
+        ["light", "dark"].map((theme) => (
+          <img key={theme} className={`news-figure-${theme}`} src={`/figures/${name}-${theme}.svg`} alt={alt} />
+        ))
+      )}
+      <figcaption className="news-fine">
+        {source ? (
+          <a className="external-text-link" href={source} target="_blank" rel="noopener noreferrer">
+            <TextWithExternalIcon text={caption} />
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        ) : (
+          caption
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
 function Section({ id, section, products, shop }) {
   const listed = section.products.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean);
   // A long list is easier to scan with families kept together. Short lists and deals keep their
@@ -262,6 +289,9 @@ function Section({ id, section, products, shop }) {
       {section.paragraphs.map((text, index) => (
         // The text never reorders, and two paragraphs can read the same.
         <p key={index}>{text}</p>
+      ))}
+      {section.figures?.map((figure) => (
+        <Figure key={figure.name} {...figure} />
       ))}
       {/* Said next to the Amazon links, before the first one. */}
       {shop && shown.some((product) => product.amazon) && <p className="news-fine">{AMAZON_STATEMENT}</p>}

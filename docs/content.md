@@ -51,6 +51,12 @@ In `body`, each item is a paragraph, except:
 - `products: macbook-neo, iphone-17` shows those products' pictures under the heading. List them in the `products`
   field too.
 
+- `figure: name | alt text | caption` shows our own graphic under the section. The files are
+  `public/figures/<name>-light.svg` and `<name>-dark.svg`; never a mock-up passed off as a screenshot.
+- `figure: file.jpg | alt text | credit | https://source-page` shows a news site's picture (owner rule, Dec 31 2026):
+  visible credit linked to the source page, watermarks and bylines left in, never presented as ours, skip pictures
+  marked as licensed from a third party or not for reuse, and remove on request.
+
 The page shows a button with a count for each `wait`, `caution` and `buy` section. Product cards get their price and
 rumored date from the product data, so don't write those into the text.
 
