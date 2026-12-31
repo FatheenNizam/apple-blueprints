@@ -39,12 +39,19 @@ for (const [width, height] of [[320, 568], [393, 852]]) {
 
     const close = await dialog.getByRole("button", { name: "Close" }).boundingBox();
     const footer = await dialog.locator(".product-card-footer").boundingBox();
-    // Close has its own row: the scrolling area starts below it, so it can never cover anything.
-    expect(close.y + close.height).toBeLessThanOrEqual((await dialog.locator(".product-card-content").boundingBox()).y);
+    // No strip at the top: the scrolling area starts at the screen edge and only Close floats over it.
+    expect((await dialog.locator(".product-card-content").boundingBox()).y).toBe(0);
+    // In the first view Close sits beside the picture, not on it.
+    expect(media.x + media.width).toBeLessThanOrEqual(close.x);
     await dialog.locator(".product-card-content").evaluate((node) => node.scrollTo(0, node.scrollHeight));
     expect(await dialog.getByRole("button", { name: "Close" }).boundingBox()).toEqual(close);
     expect(await dialog.locator(".product-card-footer").boundingBox()).toEqual(footer);
     expect(Math.round(footer.y + footer.height)).toBe(height);
+    // Scrolled content passes under Close, which stays on top and can be tapped.
+    expect(await dialog.getByRole("button", { name: "Close" }).evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    })).toBe(true);
 
     await dialog.locator(".generation-nav-step:not(.is-empty)").first().click();
     await expect(page).not.toHaveURL(/macbook-pro-14-inch-m3$/);

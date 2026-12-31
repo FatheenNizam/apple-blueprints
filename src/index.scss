@@ -1605,22 +1605,27 @@ body::before {
     border-radius: 0;
     box-shadow: none;
     font-size: 0.9rem;
-    padding-top: env(safe-area-inset-top, 0px);
   }
 }
 
-// Larger screens: stays in the upper right corner while the content scrolls under it.
-// Phones: its own row above the scrolling content, so it never covers anything.
+// Stays in the upper right corner while the content scrolls under it. Nothing else sits
+// over the top of the popup. The shadow keeps it readable over pictures, cards and tables.
 .close-button.product-close-button {
   position: absolute;
-  z-index: 2;
+  z-index: 10;
   top: 20px;
   right: 24px;
   background-color: var(--month-card-bg);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
   @media (max-width: $mobileBreakpoint) {
-    position: static;
-    align-self: flex-end;
-    margin: 8px 12px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 12px;
+  }
+}
+
+@include dark {
+  .close-button.product-close-button {
+    box-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
   }
 }
 
@@ -1641,6 +1646,11 @@ body::before {
   .product-top > .product-hero-meta {
     min-height: 0;
     padding-right: 0;
+  }
+
+  // Without a picture the badges come first, so they leave room for Close.
+  .product-top:not(:has(.product-hero-media)) > .product-hero-meta {
+    padding-right: 48px;
   }
 
   .product-top {
@@ -1676,7 +1686,9 @@ body::before {
   overscroll-behavior: contain;
   gap: 28px;
   @media (max-width: $mobileBreakpoint) {
-    padding: 16px 20px 24px;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 24px;
+    // Keyboard focus scrolls clear of the floating Close button.
+    scroll-padding-top: calc(56px + env(safe-area-inset-top, 0px));
     gap: 24px;
   }
 }
