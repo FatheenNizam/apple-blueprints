@@ -188,6 +188,14 @@ test("single-release lines do not fabricate a typical cycle", () => {
   assert.equal(cycle.verdict, "caution");
 });
 
+test("an undated rumor holds back only an old model with no update history", () => {
+  const upcomingSuccessor = { status: "rumored", daysUntilRelease: null };
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 1428, typicalCycleDays: null, upcomingSuccessor }), "caution");
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 200, typicalCycleDays: null, upcomingSuccessor }), "mid-cycle");
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 400, typicalCycleDays: 900, upcomingSuccessor }), "mid-cycle");
+  assert.equal(getBuyWaitVerdict({ daysSinceRelease: 1428, typicalCycleDays: null }), "mid-cycle");
+});
+
 test("verdict thresholds follow cycle progress and successor timing", () => {
   assert.equal(getBuyWaitVerdict({ daysSinceRelease: 80, typicalCycleDays: 365 }), "buy");
   assert.equal(getBuyWaitVerdict({ daysSinceRelease: 180, typicalCycleDays: 365 }), "mid-cycle");

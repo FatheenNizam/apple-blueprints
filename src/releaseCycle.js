@@ -10,6 +10,8 @@ export const CAUTION_CYCLE_FRACTION = 0.75;
 export const BUY_NOW_FALLBACK_DAYS = 90;
 export const WAIT_RUMOR_WINDOW_DAYS = 90;
 export const CAUTION_RUMOR_WINDOW_DAYS = 120;
+// With no update history and no expected date, only an old model is worth holding off on.
+export const UNDATED_RUMOR_MIN_AGE_DAYS = 365;
 
 export const VERDICT_LABELS = {
   buy: "Good to buy",
@@ -654,6 +656,15 @@ export function averageCycleDays(events) {
   return intervalCount > 0 ? Math.round(total / intervalCount) : null;
 }
 
+function isUndatedRumorForOldModel({ daysSinceRelease, typicalCycleDays, upcomingSuccessor }) {
+  return (
+    upcomingSuccessor?.status === "rumored" &&
+    upcomingSuccessor.daysUntilRelease == null &&
+    typicalCycleDays == null &&
+    daysSinceRelease > UNDATED_RUMOR_MIN_AGE_DAYS
+  );
+}
+
 export function getBuyWaitVerdict({ daysSinceRelease, typicalCycleDays, upcomingSuccessor } = {}) {
   const successorStatus = upcomingSuccessor?.status;
   const daysUntilSuccessor = upcomingSuccessor?.daysUntilRelease;
@@ -679,6 +690,10 @@ export function getBuyWaitVerdict({ daysSinceRelease, typicalCycleDays, upcoming
   }
 
   if (successorStatus === "rumored" && daysUntilSuccessor != null && daysUntilSuccessor <= CAUTION_RUMOR_WINDOW_DAYS) {
+    return "caution";
+  }
+
+  if (isUndatedRumorForOldModel({ daysSinceRelease, typicalCycleDays, upcomingSuccessor })) {
     return "caution";
   }
 
@@ -1147,10 +1162,13 @@ function buildCycleSummary({ kind, cycle, product, latestProduct, now = new Date
       successor.daysUntilRelease != null &&
       successor.daysUntilRelease <= CAUTION_RUMOR_WINDOW_DAYS &&
       (cycle.typicalCycleDays == null || cycle.daysSinceRelease < cycle.typicalCycleDays * CAUTION_CYCLE_FRACTION);
+    const oldWithUndatedRumor = isUndatedRumorForOldModel({ ...cycle, upcomingSuccessor: successor });
     sentences.push(
-      rumorSoon
-        ? "A new version is rumored for the next few months, so you might want to hold off unless you need one soon."
-        : "It's getting closer to its usual update window, so you might want to hold off unless you need one soon.",
+      oldWithUndatedRumor
+        ? "This model is more than a year old and a new version is rumored, with no date yet, so you might want to hold off unless you need one soon."
+        : rumorSoon
+          ? "A new version is rumored for the next few months, so you might want to hold off unless you need one soon."
+          : "It's getting closer to its usual update window, so you might want to hold off unless you need one soon.",
     );
   } else if (cycle.verdict === "wait") {
     const successorSoon =
