@@ -21,33 +21,40 @@ for (const viewport of viewports) {
   test.describe(`product pop-up keyboard use on ${viewport.name}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
 
-    test("focus is on the named dialog on opening and after every arrow move", async ({ page }) => {
+    test("no key switches to another product", async ({ page }) => {
       await openFromTimeline(page);
-      for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft", "ArrowLeft"]) {
-        // The address changes a moment before the card does, so wait for the new name.
-        const name = await page.getByRole("dialog").locator("h2").innerText();
-        await page.keyboard.press(key);
-        await expect(page.getByRole("dialog").locator("h2")).not.toHaveText(name);
-        const dialog = page.getByRole("dialog");
-        await expect(dialog).toBeFocused();
-        await expect(dialog).toHaveAccessibleName(await dialog.locator("h2").innerText());
+      const dialog = page.getByRole("dialog");
+      const keys = ["ArrowLeft", "ArrowRight", "Shift+ArrowLeft", "Shift+ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", "Space", "j", "k", "n", "p", "[", "]"];
+      // Once with focus on the dialog, once on the Close button and once inside the scrolling text.
+      for (const target of [dialog, dialog.getByRole("button", { name: "Close" }), dialog.locator(".generation-nav a").first()]) {
+        await target.focus();
+        // Space would press the Close button, which is what it should do there.
+        for (const key of keys) if (key !== "Space" || target === dialog) await page.keyboard.press(key);
       }
-      await expect(page).toHaveURL(/\/product\/iphone-17$/);
-    });
-
-    test("modified arrows are left to the browser", async ({ page }) => {
-      await openFromTimeline(page);
-      for (const modifier of ["Alt", "Control", "Meta", "Shift"]) {
-        for (const arrow of ["ArrowLeft", "ArrowRight"]) {
-          // Dispatched directly: a real Alt+Left would leave the page, which is the browser's own job.
-          await page.getByRole("dialog").evaluate(
-            (node, init) => node.dispatchEvent(new KeyboardEvent("keydown", { ...init, bubbles: true, cancelable: true })),
-            { key: arrow, altKey: modifier === "Alt", ctrlKey: modifier === "Control", metaKey: modifier === "Meta", shiftKey: modifier === "Shift" },
-          );
+      // Modified arrows are dispatched directly: a real Alt+Left would leave the page, which is the browser's own job.
+      for (const modifier of ["altKey", "ctrlKey", "metaKey", "shiftKey"]) {
+        for (const key of ["ArrowLeft", "ArrowRight"]) {
+          await dialog.dispatchEvent("keydown", { key, [modifier]: true, bubbles: true });
         }
       }
-      await page.waitForTimeout(300);
+      // A switch would show a moment later, so give it time before checking.
+      await page.waitForTimeout(500);
       await expect(page).toHaveURL(/\/product\/iphone-17$/);
+      await expect(dialog).toHaveAccessibleName("iPhone 17");
+    });
+
+    test("focus returns to the named dialog after the on-screen model buttons", async ({ page }) => {
+      await openFromTimeline(page);
+      const dialog = page.getByRole("dialog");
+      const name = await dialog.locator("h2").innerText();
+      await dialog.locator(".generation-nav a").first().focus();
+      await page.keyboard.press("Enter");
+      await expect(dialog.locator("h2")).not.toHaveText(name);
+      await expect(dialog).toBeFocused();
+      await expect(dialog).toHaveAccessibleName(await dialog.locator("h2").innerText());
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.locator('a[href="/product/iphone-17"]').first()).toBeFocused();
     });
 
     test("Tab and Shift+Tab stay inside the dialog, including where they wrap", async ({ page }) => {
@@ -92,10 +99,6 @@ for (const viewport of viewports) {
         await link.evaluate((node) => node.focus({ preventScroll: true }));
         const scroll = await page.evaluate(() => window.scrollY);
         await page.keyboard.press("Enter");
-        await expect(page.getByRole("dialog")).toBeFocused();
-        const name = await page.getByRole("dialog").locator("h2").innerText();
-        await page.keyboard.press("ArrowRight");
-        await expect(page.getByRole("dialog").locator("h2")).not.toHaveText(name);
         await expect(page.getByRole("dialog")).toBeFocused();
         await page.keyboard.press("Escape");
         await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -78,23 +78,17 @@ export function ProductProfile({ product, onDismiss }) {
         return;
       }
 
-      // Modified arrows belong to the browser (back and forward) or to text selection.
+      // Keys never change the product. Modified keys belong to the browser or to text selection.
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) {
         return;
       }
 
-      if (event.key === "ArrowLeft" && !event.shiftKey) {
-        goToPreviousProduct();
-      } else if (event.key === "ArrowRight" && !event.shiftKey) {
-        goToNextProduct();
-      } else {
-        scrollFromOutside(event, dialogRef.current, contentRef.current);
-      }
+      scrollFromOutside(event, dialogRef.current, contentRef.current);
     };
 
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [goToNextProduct, goToPreviousProduct, onDismiss]);
+  }, [onDismiss]);
 
   useEffect(() => {
     if (copyState === "idle") {
