@@ -1,32 +1,35 @@
 {
   "id": "news-2027-01-01-buy-now-or-wait-january",
-  "version": 1,
+  "version": 2,
+  "publishedVersion": 1,
   "createdAt": "2027-01-01T04:02:11.722Z",
-  "updatedAt": "2027-01-01T04:02:11.722Z",
+  "updatedAt": "2027-01-01T15:10:00.000Z",
   "fields": {
-    "title": "Buy now or wait? Apple's lineup this January",
+    "title": "Buy now or wait in January 2027? Hold off on MacBook Air, Neo and iPhone 17",
     "slug": "2027-01-01-buy-now-or-wait-january",
     "date": "2027-01-01",
-    "summary": "Which Apple products to buy now and which to wait for, as of January 2027.",
+    "summary": "Worth waiting: MacBook Air, MacBook Neo, the basic iPad, iPhone Air, iPhone 17 and 17e. Maybe wait on iPad Pro, iPad Air and HomePod. Most other devices are good to buy.",
     "body": [
+      "If you want a MacBook Air, MacBook Neo, basic iPad, iPhone Air, iPhone 17 or iPhone 17e, it is worth waiting. Most of Apple's other current devices are good to buy in January.",
       "## [wait] Worth waiting",
-      "A newer model looks close. If yours still works, we would wait.",
-      "products: iphone-17, iphone-17e, macbook-air-13-inch-m5, macbook-neo, ipad-a16",
+      "MacRumors reports that new versions of all of these are expected in early 2027, likely around March. Apple has not announced any of them, so treat the timing as a rumor. If yours still works, we would wait.",
+      "products: iphone-17, iphone-17e, iphone-air, macbook-air-13-inch-m5, macbook-neo, ipad-a16",
       "## [caution] Maybe wait",
-      "These could be updated in the next few months. Wait if it is easy for you to.",
-      "products: iphone-air, ipad-pro-11-inch-m5",
+      "According to MacRumors, a new iPad Pro and a new iPad Air with an OLED screen are rumored for spring 2027, and a new HomePod is rumored with no date. None is confirmed. Wait if it is easy for you to.",
+      "products: ipad-pro-11-inch-m5, ipad-air-11-inch-m4, homepod-2nd-generation",
       "## [buy] Good to buy",
-      "No replacement looks close, so these are fine to buy.",
-      "products: iphone-18-pro, iphone-duo, macbook-pro-14-inch-m6, imac-24-inch-m6, mac-mini-m6-m5-pro, mac-studio-m5-max-m5-ultra, ipad-air-11-inch-m4, ipad-mini-a20-pro, apple-watch-series-12, apple-watch-se-3rd-generation, apple-watch-ultra-4, airpods-5, airpods-pro-3rd-generation, airpods-max-2, apple-vision-pro-m5, homepod-2nd-generation, homepod-mini-2, apple-homeview, apple-tv-4k-4th-generation",
+      "No replacement looks close for these, so they are fine to buy. Check each product page for the current price before you pay.",
+      "products: iphone-18-pro, iphone-duo, macbook-pro-14-inch-m6, imac-24-inch-m6, mac-mini-m6-m5-pro, mac-studio-m5-max-m5-ultra, ipad-mini-a20-pro, apple-watch-series-12, apple-watch-se-3rd-generation, apple-watch-ultra-4, airpods-5, airpods-pro-3rd-generation, airpods-max-2, apple-vision-pro-m5, homepod-mini-2, apple-homeview, apple-tv-4k-4th-generation",
       "## [tip:shop] Need one today?",
-      "Buy it. A product that works for you now is worth more than one that has not been announced. Rumored dates can slip or turn out wrong."
+      "Buy it. A product that works for you now is worth more than one that has not been announced. Rumored dates can slip or turn out wrong.",
+      "Source: MacRumors (December 7 to 30), reports, not Apple announcements, and our product pages, which list their sources. Checked January 1, 2027."
     ],
     "products": [
-      "iphone-17",
-      "iphone-17e",
-      "macbook-air-13-inch-m5",
       "macbook-neo",
+      "macbook-air-13-inch-m5",
+      "iphone-17",
       "ipad-a16",
+      "iphone-17e",
       "iphone-air",
       "ipad-pro-11-inch-m5",
       "iphone-18-pro",
@@ -49,6 +52,6 @@
       "apple-homeview",
       "apple-tv-4k-4th-generation"
     ],
-    "socialPost": "Buying something from Apple in January? Here is what to get now and what to wait for."
+    "socialPost": "Buying Apple in January? Rumored early-2027 updates mean it is worth waiting on MacBook Air, MacBook Neo, the basic iPad and iPhone 17. Here is the full list."
   }
 }

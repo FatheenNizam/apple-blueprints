@@ -120,8 +120,9 @@ function cardLines(product, tone) {
   if (tone === "deal") return [product.price, "Sold out for now"];
   if (product.replaced) return [product.price, "Newer model is out"];
   if (tone === "soon") return [product.price, product.rumored ? "Not confirmed by Apple" : "Announced by Apple"];
-  const waiting = tone === "wait" || tone === "caution";
-  return [product.price, waiting ? product.upcoming || "No date rumored yet" : ""];
+  if (tone === "wait") return [product.price, product.upcoming || "No date rumored yet"];
+  // Under "Maybe wait" the text gives the timing; a product without a dated successor gets no line.
+  return [product.price, tone === "caution" ? product.upcoming : ""];
 }
 
 function AmazonButton({ product }) {
