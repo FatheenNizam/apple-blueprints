@@ -1,6 +1,6 @@
 import { getEffectiveProductLine } from "./productLineHierarchy.js";
 import { getAvailability, getAvailabilityLabel, getProductPriceDisplay } from "./productPricing.js";
-import { getProductAvailabilityDisplayLabel } from "./productModal.js";
+import { formatProductHeroDate, getProductAvailabilityDisplayLabel } from "./productModal.js";
 import { getProductReleaseCycle } from "./releaseCycle.js";
 import { imageVariant } from "./imageUrl.js";
 import { dateFormatter } from "./dateFormat.js";
@@ -48,7 +48,8 @@ export function getProductDateRows(product) {
     { label: "Announced", value: formatCatalogDate(fields.announcedDate) },
     {
       label: fields.status === "rumored" ? "Expected" : "Released",
-      value: formatCatalogDate(fields.releasedDate),
+      // Rumors name a season or month, never the day stored for sorting.
+      value: fields.status === "rumored" && fields.releasedDate ? formatProductHeroDate(product) : formatCatalogDate(fields.releasedDate),
     },
   ].filter((row) => row.value);
 }

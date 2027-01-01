@@ -204,7 +204,7 @@ test("product modal hero dates include a status-appropriate label", () => {
         rumoredDate: "2026-11-15T00:00:00Z",
       },
     }),
-    "Expected December 15, 2027",
+    "Expected December 2027",
   );
   assert.equal(
     formatProductHeroDateLabel({ fields: { status: "rumored", rumoredDate: "2027-09" } }),
@@ -353,4 +353,12 @@ test("feature icons come from verified feature text", () => {
   assert.equal(getFeatureIconId("Available in Silver, Indigo, Blush, and Citrus colors"), "finishes");
   assert.equal(getFeatureIconId("Apple Intelligence support"), "software");
   assert.equal(getFeatureIconId("Starting price of $599 USD"), "pricing");
+});
+
+test("a rumored product's Expected row never shows the placeholder day", async () => {
+  const { getProductDateRows } = await import("../src/productFacts.js");
+  const expected = (fields) => getProductDateRows({ fields }).find((row) => row.label === "Expected")?.value;
+  assert.equal(expected({ status: "rumored", releasedDate: "2027-04-15T00:00-04:00", features: ["Expected spring 2027 launch window"] }), "Spring 2027");
+  assert.equal(expected({ status: "rumored", releasedDate: "2027-12-15T00:00-04:00" }), "December 2027");
+  assert.equal(expected({ status: "rumored" }), undefined);
 });

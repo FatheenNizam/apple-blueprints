@@ -90,7 +90,7 @@ test("dates table omits missing dates and labels rumored release dates as expect
     }),
     [
       { label: "Rumored", value: "December 18, 2026" },
-      { label: "Expected", value: "March 15, 2027" },
+      { label: "Expected", value: "March 2027" },
     ],
   );
 });

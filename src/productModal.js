@@ -181,7 +181,8 @@ export function formatProductHeroDate(product) {
     return "";
   }
 
-  const day = String(value).split("T")[0];
+  // A rumored date is a placeholder inside its month, so the day is never shown.
+  const day = String(value).split("T")[0].slice(0, status === "rumored" ? 7 : 10);
   const [year, month, date] = day.split("-").map(Number);
   if (!year || !month) {
     return "";
