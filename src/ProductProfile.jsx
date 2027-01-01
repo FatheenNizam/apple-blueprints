@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL } from "./contact";
 import { Check, Columns2, ExternalLink, Flag, Link2, X } from "lucide-react";
-import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import FocusTrap from "focus-trap-react";
@@ -62,7 +62,9 @@ export function ProductProfile({ product, onDismiss }) {
   const updatedAt = getProductUpdatedAt(updatedProduct?.fields.slug);
   const relativeTime = updatedAt ? formatDistanceToNow(updatedAt, { addSuffix: true }) : "";
   const [copyState, setCopyState] = useState("idle");
-  const focusRef = useFocusOnUpdate();
+  // Focus goes to the dialog itself, so screen readers announce which product is open.
+  const dialogRef = useFocusOnUpdate();
+  const contentRef = useRef(null);
   const [isFocusTrapActive, setIsFocusTrapActive] = useState(false);
 
   useEffect(() => {
@@ -71,18 +73,22 @@ export function ProductProfile({ product, onDismiss }) {
 
   useEffect(() => {
     const handler = (event) => {
-      switch (event.key) {
-        case "Escape":
-          onDismiss();
-          break;
-        case "ArrowLeft":
-          goToPreviousProduct();
-          break;
-        case "ArrowRight":
-          goToNextProduct();
-          break;
-        default:
-          break;
+      if (event.key === "Escape") {
+        onDismiss();
+        return;
+      }
+
+      // Modified arrows belong to the browser (back and forward) or to text selection.
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) {
+        return;
+      }
+
+      if (event.key === "ArrowLeft" && !event.shiftKey) {
+        goToPreviousProduct();
+      } else if (event.key === "ArrowRight" && !event.shiftKey) {
+        goToNextProduct();
+      } else {
+        scrollFromOutside(event, dialogRef.current, contentRef.current);
       }
     };
 
@@ -116,6 +122,15 @@ export function ProductProfile({ product, onDismiss }) {
     onSwipedRight: (swipe) => isSidewaysSwipe(swipe) && goToPreviousProduct(),
   });
 
+  const swipeRef = swipeHandlers.ref;
+  const setDialog = useCallback(
+    (node) => {
+      swipeRef(node);
+      dialogRef.current = node;
+    },
+    [swipeRef, dialogRef],
+  );
+
   return (
     <FocusTrap
       active={isFocusTrapActive}
@@ -123,12 +138,17 @@ export function ProductProfile({ product, onDismiss }) {
         escapeDeactivates: false,
         allowOutsideClick: true,
         preventScroll: true,
-        fallbackFocus: ".product-card-container",
+        initialFocus: () => dialogRef.current,
+        fallbackFocus: () => dialogRef.current,
+        // ProductPage returns focus to the link that opened the pop-up.
+        returnFocusOnDeactivate: false,
       }}
     >
-      <div ref={focusRef} tabIndex="0" className="section product-card-container product-profile">
+      <div className="section product-card-container product-profile">
         <div
           {...swipeHandlers}
+          // The swipe handlers bring their own ref, so both need to be given the element.
+          ref={setDialog}
           className="product-card"
           role="dialog"
           aria-labelledby={chips.length ? "product-title product-chips" : "product-title"}
@@ -138,7 +158,7 @@ export function ProductProfile({ product, onDismiss }) {
           <button type="button" className="close-button product-close-button" onClick={onDismiss} aria-label="Close">
             <X aria-hidden="true" />
           </button>
-          <div className="product-card-content">
+          <div ref={contentRef} className="product-card-content">
             <div className="product-top">
               <div className="product-hero-meta">
                 {statusPill?.field === "status" && (
@@ -312,6 +332,35 @@ export function ProductProfile({ product, onDismiss }) {
       </div>
     </FocusTrap>
   );
+}
+
+function isTypingTarget(target) {
+  return Boolean(target?.isContentEditable) || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName);
+}
+
+// Scroll keys only reach what holds focus. With focus on the dialog, Close or the footer, pass them to the text.
+function scrollFromOutside(event, dialog, content) {
+  const { target, key, shiftKey } = event;
+  if (!content || !dialog?.contains(target) || content.contains(target)) {
+    return;
+  }
+
+  const page = content.clientHeight * 0.85;
+  // Space presses a focused button, so it scrolls only from the dialog itself.
+  const steps = {
+    ArrowUp: shiftKey ? null : -40,
+    ArrowDown: shiftKey ? null : 40,
+    PageUp: -page,
+    PageDown: page,
+    Home: -content.scrollHeight,
+    End: content.scrollHeight,
+    " ": target === dialog ? (shiftKey ? -page : page) : null,
+  };
+
+  if (steps[key]) {
+    event.preventDefault();
+    content.scrollBy({ top: steps[key] });
+  }
 }
 
 function isSidewaysSwipe({ absX, absY, event }) {

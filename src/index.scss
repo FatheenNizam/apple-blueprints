@@ -1575,9 +1575,6 @@ body::before {
     padding: 0;
     font-size: 0.9rem;
   }
-  &:focus {
-    outline: none;
-  }
 }
 
 // As tall as its content, up to the screen less the gap above and below. Only the middle part scrolls.
@@ -1597,6 +1594,10 @@ body::before {
   background-color: var(--month-card-bg);
   box-shadow: var(--box-shadow);
   pointer-events: initial;
+  // Focus lands here when the pop-up opens. The card is the whole dialog, so it needs no ring.
+  &:focus {
+    outline: none;
+  }
   @media (max-width: $mobileBreakpoint) {
     max-width: none;
     height: 100%;
