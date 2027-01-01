@@ -1,0 +1,31 @@
+{
+  "id": "news-2027-01-01-time-to-wait",
+  "version": 1,
+  "createdAt": "2027-01-01T19:01:31.104Z",
+  "updatedAt": "2027-01-01T19:01:31.104Z",
+  "fields": {
+    "title": "Thinking of buying iPhone Air, iPad Air 13-inch (M4) and iPad Air 11-inch (M4)? Read this first",
+    "slug": "2027-01-01-time-to-wait",
+    "date": "2027-01-01",
+    "summary": "Our buy or wait advice just changed for iPhone Air, iPad Air 13-inch (M4) and iPad Air 11-inch (M4).",
+    "body": [
+      "## [wait] iPhone Air: Worth waiting",
+      "A new version could be right around the corner, so it's probably worth waiting if you can. iPhone Air 2 is rumored for March 2027.",
+      "products: iphone-air",
+      "## [caution] iPad Air 13-inch (M4): Maybe wait",
+      "A new version is rumored for the next few months, so you might want to hold off unless you need one soon. iPad Air (2027) is rumored for April 2027.",
+      "products: ipad-air-13-inch-m4",
+      "## [caution] iPad Air 11-inch (M4): Maybe wait",
+      "A new version is rumored for the next few months, so you might want to hold off unless you need one soon. iPad Air (2027) is rumored for April 2027.",
+      "products: ipad-air-11-inch-m4",
+      "## [tip:shop] Need one today?",
+      "Buy it if you need it now. Rumored dates can slip or turn out wrong."
+    ],
+    "products": [
+      "iphone-air",
+      "ipad-air-13-inch-m4",
+      "ipad-air-11-inch-m4"
+    ],
+    "socialPost": "Our buy or wait advice just changed for iPhone Air, iPad Air 13-inch (M4) and iPad Air 11-inch (M4). Here is why:"
+  }
+}
