@@ -149,7 +149,8 @@ test("an article reads as a story, with a byline, sentences about its products a
   await expect(more.locator("li").nth(2)).toBeVisible();
   expect(await more.locator("li").count()).toBeLessThanOrEqual(4);
   await more.locator("li").first().click();
-  await expect(page).not.toHaveURL(/buy-now-or-wait/);
+  // Another story opens. It can be a newer buying guide, so only this article's own address is ruled out.
+  await expect(page).toHaveURL(/\/news\/(?!2026-12-26-buy-now-or-wait-december)[\w-]+$/);
   await expect(page.locator(".news-byline")).toBeVisible();
 });
 
