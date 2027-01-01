@@ -43,11 +43,11 @@ test("year-jump pills follow the currently visible years after product-line filt
   assert.equal(shouldShowYearJumpBar(years), true);
 });
 
-test("unknown products add an Unknown year only when they remain visible", () => {
+test("unknown products add an undated group only when they remain visible", () => {
   const years = getVisibleTimelineYears(filteredYears, [{ id: "rumored-device" }]);
 
   assert.deepEqual(years, ["2026", "2025", "2024", "unknown"]);
-  assert.equal(formatTimelineYearLabel("unknown"), "Unknown");
+  assert.equal(formatTimelineYearLabel("unknown"), "No date yet");
   assert.equal(getTimelineYearHeadingId("2025"), "timeline-year-2025");
   assert.deepEqual(getVisibleTimelineYears(filteredYears, []), ["2026", "2025", "2024"]);
 });

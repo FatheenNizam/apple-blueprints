@@ -157,7 +157,7 @@ function dealsArticle(date, products, deals) {
 // Rumored and announced products that are not out yet, grouped by the month expected.
 function comingSoonArticle(date, products) {
   const upcoming = products
-    .filter(({ fields }) => ["rumored", "announced"].includes(fields.status) && String(fields.releasedDate).slice(0, 10) > date)
+    .filter(({ fields }) => ["rumored", "announced"].includes(fields.status) && fields.releasedDate?.slice(0, 10) > date)
     .sort((a, b) => a.fields.releasedDate.localeCompare(b.fields.releasedDate) || a.fields.slug.localeCompare(b.fields.slug));
   if (upcoming.length === 0) return null;
   const months = Map.groupBy(upcoming, ({ fields }) => `${monthName(fields.releasedDate)} ${fields.releasedDate.slice(0, 4)}`);

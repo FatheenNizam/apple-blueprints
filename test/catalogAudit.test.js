@@ -88,7 +88,7 @@ test("catalog fixtures keep iPhone 16, iPhone 17, AirPods Max 2, and iPhone 18 b
 
 test("catalog-wide invariants: own release age and Latest model only for the newest generation", async () => {
   const products = loadCatalogProducts();
-  assert.equal(products.length, 163);
+  assert.equal(products.length, 166);
 
   const nowMs = startOfUtcDay(NOW);
   const contradictions = [];

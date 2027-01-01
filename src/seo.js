@@ -46,6 +46,9 @@ const PRODUCT_TITLES = {
   "apple-tv-4k": { status: "released", title: "Apple TV 4K (2nd generation): Discontinued, Newer Model Out" },
   "apple-watch-series-12": { status: "released", title: "Apple Watch Series 12: Price, Release Date, Buy or Wait" },
   "iphone-air-2": { status: "rumored", title: "iPhone Air 2: Rumored Release Date and Features" },
+  "ipad-air-2027": { status: "rumored", title: "iPad Air (2027): Rumored Release Date and Features" },
+  "ipad-pro-2027": { status: "rumored", title: "iPad Pro (2027): Rumored Release Date and Features" },
+  "homepod-3rd-generation": { status: "rumored", title: "HomePod (3rd generation): What Is Rumored So Far" },
 };
 
 export function getProductSlugFromPath(pathname = "/") {

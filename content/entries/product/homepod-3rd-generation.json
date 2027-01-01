@@ -1,0 +1,24 @@
+{
+  "id": "GO8obJVV666HR2kx9UtcGT",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2027-01-01T15:30:00.000Z",
+  "updatedAt": "2027-01-01T15:30:00.000Z",
+  "fields": {
+    "productLine": "HomePod",
+    "productName": "HomePod (3rd generation)",
+    "generation": 3,
+    "status": "rumored",
+    "description": "A new HomePod is rumored, with no launch date yet. Apple has not announced it.",
+    "features": [
+      "No launch date reported"
+    ],
+    "images": [
+      "7lJS3aKh5vyxJF6vqLtqdD"
+    ],
+    "sources": [
+      "mN6ONCjRSzKEkBYBkoE74f"
+    ],
+    "slug": "homepod-3rd-generation"
+  }
+}

@@ -7,7 +7,7 @@ export function getTimelineYearHeadingId(year) {
 }
 
 export function formatTimelineYearLabel(year) {
-  return year === "unknown" ? "Unknown" : String(year);
+  return year === "unknown" ? "No date yet" : String(year);
 }
 
 export function getVisibleTimelineYears(filteredYears, filteredUnknownProducts = []) {

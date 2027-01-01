@@ -1,0 +1,28 @@
+{
+  "id": "RrELQznHGcRgAzUxr6w75l",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2027-01-01T15:30:00.000Z",
+  "updatedAt": "2027-01-01T15:30:00.000Z",
+  "fields": {
+    "productLine": "iPad Pro",
+    "productName": "iPad Pro (2027)",
+    "generation": 9,
+    "status": "rumored",
+    "rumoredDate": "2027-01-01T00:00-04:00",
+    "releasedDate": "2027-04-15T00:00-04:00",
+    "description": "A new iPad Pro is rumored for spring 2027, with an M6 or M7 chip depending on launch timing. Apple has not announced it.",
+    "features": [
+      "M6 or M7 chip, depending on launch timing",
+      "Rumored vapor chamber cooling",
+      "Expected spring 2027 launch window"
+    ],
+    "images": [
+      "j1m6JcgCgBTSw6yg4g6tI"
+    ],
+    "sources": [
+      "GV4oNqiq4qwPYg6ldDfrtG"
+    ],
+    "slug": "ipad-pro-2027"
+  }
+}

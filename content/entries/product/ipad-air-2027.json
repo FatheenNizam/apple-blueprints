@@ -1,0 +1,27 @@
+{
+  "id": "4ZcHnvBuVRgMPube9HBi6d",
+  "version": 2,
+  "publishedVersion": 1,
+  "createdAt": "2027-01-01T15:30:00.000Z",
+  "updatedAt": "2027-01-01T15:30:00.000Z",
+  "fields": {
+    "productLine": "iPad Air",
+    "productName": "iPad Air (2027)",
+    "generation": 9,
+    "status": "rumored",
+    "rumoredDate": "2027-01-01T00:00-04:00",
+    "releasedDate": "2027-04-15T00:00-04:00",
+    "description": "A new iPad Air with an OLED display is rumored for spring 2027. Apple has not announced it.",
+    "features": [
+      "Rumored OLED display",
+      "Expected spring 2027 launch window"
+    ],
+    "images": [
+      "6FnnnkWd8n9m9X5NrckqwA"
+    ],
+    "sources": [
+      "ejq5XYd05JAyVULLciBgHU"
+    ],
+    "slug": "ipad-air-2027"
+  }
+}
