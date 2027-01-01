@@ -171,3 +171,58 @@ test("News is in the top menu, on desktop and on a phone", async ({ page }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.locator("#navbar-menu").getByRole("link", { name: "News" })).toHaveAttribute("aria-current", "page");
 });
+
+test("every product entry's picture and name open that product over the article", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/news");
+  await expect(page.locator(".news-list h3 a").first()).toBeVisible();
+  const stories = await page.locator(".news-list h3 a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  let checked = 0;
+  for (const path of stories) {
+    await page.goto(path);
+    await expect(page.locator(".news-story")).toBeVisible();
+    for (const item of await page.locator(".news-item").all()) {
+      const name = await item.locator("h4").innerText();
+      const link = item.locator(".news-item-head").getByRole("link");
+      // One link per head, named for the product, going where its full details link goes.
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAccessibleName(name);
+      expect(await link.getAttribute("href")).toBe(await item.locator(".news-item-link").getAttribute("href"));
+      // The picture is part of that link.
+      const picture = item.locator(".news-item-head img");
+      if (await picture.count()) {
+        await picture.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+        const box = await picture.boundingBox();
+        const hit = await page.evaluate(
+          ([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href"),
+          [box.x + box.width / 2, box.y + box.height / 2],
+        );
+        expect(hit, `${path}: ${name}`).toBe(await link.getAttribute("href"));
+      }
+      checked += 1;
+    }
+  }
+  expect(checked).toBeGreaterThan(20);
+
+  await page.goto("/news/2026-12-26-buy-now-or-wait-december");
+  const item = page.locator(".news-item").first();
+  const name = await item.locator("h4").innerText();
+  const article = page.url();
+  await item.locator("summary").click();
+  await expect(item.locator("details")).toHaveJSProperty("open", true);
+  expect(page.url()).toBe(article);
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  await item.locator(".news-item-head img").evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  const box = await item.locator(".news-item-head img").boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByRole("dialog")).toContainText(name);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(article);
+
+  await item.getByRole("link", { name, exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toContainText(name);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(article);
+});

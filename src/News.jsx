@@ -157,7 +157,12 @@ function WriteUp({ product, tone, shop, said }) {
       <div className="news-item-head">
         {product.image && <Picture src={product.image} heights={TINY_PICTURE} />}
         <div>
-          <h4>{product.name}</h4>
+          <h4>
+            {/* Its ::after covers the picture too, so picture and name are one link and one tab stop. */}
+            <Link className="card-link" to={getProductDetailPath(product.slug)}>
+              {product.name}
+            </Link>
+          </h4>
           {tone === "deal" && product.deal ? (
             <p className="news-fine news-deal-price">
               Refurbished from <CurrentPrice deal={product.deal} className="news-deal-amount" />

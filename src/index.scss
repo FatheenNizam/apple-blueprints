@@ -6397,12 +6397,20 @@ img.is-loading {
   display: flex;
   align-items: center;
   gap: 14px;
+  // Holds the stretched product link.
+  position: relative;
+  isolation: isolate;
 
   img {
     flex-shrink: 0;
     width: 72px;
     height: 72px;
     object-fit: contain;
+  }
+
+  // Outside the row, so the ring does not cut across the picture.
+  .card-link:focus-visible::after {
+    outline-offset: 4px;
   }
 }
 
