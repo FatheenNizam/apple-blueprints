@@ -15,9 +15,12 @@ export function MonthCard({ month, products, year }) {
 
   return (
     <ul className="month-card">
-      <li>
-        <h3 className={`month-label ${isCurrentMonth ? "text-highlight" : ""}`}>{month}</h3>
-      </li>
+      {/* The "No date yet" card has no month, and an empty heading would be read out with no name. */}
+      {month && (
+        <li>
+          <h3 className={`month-label ${isCurrentMonth ? "text-highlight" : ""}`}>{month}</h3>
+        </li>
+      )}
       {products.map((product) => (
         <li key={product.sys.id} className="product-list-item">
           <ProductItem product={product} />

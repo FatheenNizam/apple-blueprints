@@ -104,3 +104,9 @@ for (const colorScheme of ["light", "dark"]) {
     });
   }
 }
+
+test("the timeline has no empty headings, including the No date yet group", async ({ page }) => {
+  await page.goto("/timeline");
+  await expect(page.getByRole("heading", { name: "No date yet" })).toBeVisible();
+  await expect(page.locator(".year-list h3:empty")).toHaveCount(0);
+});
