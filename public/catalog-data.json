@@ -1,17 +1,334 @@
 {
-  "generatedAt": "2027-01-01T04:02:13.145Z",
+  "generatedAt": "2027-01-01T15:43:58.971Z",
   "counts": {
-    "products": 163,
+    "products": 166,
     "siteContentItems": 1
   },
   "products": {
     "sys": {
       "type": "Array"
     },
-    "total": 163,
+    "total": 166,
     "skip": 0,
     "limit": 1000,
     "items": [
+      {
+        "sys": {
+          "id": "GO8obJVV666HR2kx9UtcGT",
+          "type": "Entry",
+          "createdAt": "2027-01-01T15:30:00.000Z",
+          "updatedAt": "2027-01-01T15:30:00.000Z",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "product"
+            }
+          }
+        },
+        "fields": {
+          "productLine": "HomePod",
+          "productName": "HomePod (3rd generation)",
+          "generation": 3,
+          "status": "rumored",
+          "description": "A new HomePod is rumored, with no launch date yet. Apple has not announced it.",
+          "features": [
+            "No launch date reported"
+          ],
+          "images": [
+            {
+              "sys": {
+                "id": "7lJS3aKh5vyxJF6vqLtqdD",
+                "type": "Asset"
+              },
+              "fields": {
+                "title": "HomePod (2nd generation) [2023]",
+                "description": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/homepod-select-midnight-202210?wid=940&hei=1112&fmt=png-alpha&.v=1670557210097",
+                "file": {
+                  "url": "/media/7lJS3aKh5vyxJF6vqLtqdD.png",
+                  "fileName": "7lJS3aKh5vyxJF6vqLtqdD.png",
+                  "contentType": "image/png",
+                  "details": {
+                    "size": 630841,
+                    "image": {
+                      "width": 540,
+                      "height": 700
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "sources": [
+            {
+              "sys": {
+                "id": "mN6ONCjRSzKEkBYBkoE74f",
+                "type": "Entry",
+                "createdAt": "2027-01-01T15:30:00.000Z",
+                "updatedAt": "2027-01-01T15:30:00.000Z",
+                "contentType": {
+                  "sys": {
+                    "type": "Link",
+                    "linkType": "ContentType",
+                    "id": "source"
+                  }
+                }
+              },
+              "fields": {
+                "title": "MacRumors - HomePod: Everything We Know",
+                "url": "https://www.macrumors.com/roundup/homepod/"
+              }
+            }
+          ],
+          "slug": "homepod-3rd-generation"
+        }
+      },
+      {
+        "sys": {
+          "id": "4ZcHnvBuVRgMPube9HBi6d",
+          "type": "Entry",
+          "createdAt": "2027-01-01T15:30:00.000Z",
+          "updatedAt": "2027-01-01T15:30:00.000Z",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "product"
+            }
+          }
+        },
+        "fields": {
+          "productLine": "iPad Air",
+          "productName": "iPad Air (2027)",
+          "generation": 9,
+          "status": "rumored",
+          "rumoredDate": "2027-01-01T00:00-04:00",
+          "releasedDate": "2027-04-15T00:00-04:00",
+          "description": "A new iPad Air with an OLED display is rumored for spring 2027. Apple has not announced it.",
+          "features": [
+            "Rumored OLED display",
+            "Expected spring 2027 launch window"
+          ],
+          "images": [
+            {
+              "sys": {
+                "id": "6FnnnkWd8n9m9X5NrckqwA",
+                "type": "Asset"
+              },
+              "fields": {
+                "title": "iPad Air 11-inch (M4) [2026] product image",
+                "description": "https://www.apple.com/v/ipad/compare/an/images/overview/ipad_air_11_m4_blue__exgp5c6s4zgy_large_2x.jpg",
+                "file": {
+                  "url": "/media/6FnnnkWd8n9m9X5NrckqwA.png",
+                  "fileName": "6FnnnkWd8n9m9X5NrckqwA.png",
+                  "contentType": "image/png",
+                  "details": {
+                    "size": 273974,
+                    "image": {
+                      "width": 546,
+                      "height": 615
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "sources": [
+            {
+              "sys": {
+                "id": "ejq5XYd05JAyVULLciBgHU",
+                "type": "Entry",
+                "createdAt": "2027-01-01T15:30:00.000Z",
+                "updatedAt": "2027-01-01T15:30:00.000Z",
+                "contentType": {
+                  "sys": {
+                    "type": "Link",
+                    "linkType": "ContentType",
+                    "id": "source"
+                  }
+                }
+              },
+              "fields": {
+                "title": "MacRumors - iPad Air: Everything We Know",
+                "url": "https://www.macrumors.com/roundup/ipad-air/"
+              }
+            }
+          ],
+          "slug": "ipad-air-2027"
+        }
+      },
+      {
+        "sys": {
+          "id": "RrELQznHGcRgAzUxr6w75l",
+          "type": "Entry",
+          "createdAt": "2027-01-01T15:30:00.000Z",
+          "updatedAt": "2027-01-01T15:30:00.000Z",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "product"
+            }
+          }
+        },
+        "fields": {
+          "productLine": "iPad Pro",
+          "productName": "iPad Pro (2027)",
+          "generation": 9,
+          "status": "rumored",
+          "rumoredDate": "2027-01-01T00:00-04:00",
+          "releasedDate": "2027-04-15T00:00-04:00",
+          "description": "A new iPad Pro is rumored for spring 2027, with an M6 or M7 chip depending on launch timing. Apple has not announced it.",
+          "features": [
+            "M6 or M7 chip, depending on launch timing",
+            "Rumored vapor chamber cooling",
+            "Expected spring 2027 launch window"
+          ],
+          "images": [
+            {
+              "sys": {
+                "id": "j1m6JcgCgBTSw6yg4g6tI",
+                "type": "Asset"
+              },
+              "fields": {
+                "title": "iPad Pro 11-inch (M5) [2025] product image",
+                "description": "https://www.apple.com/v/ipad/compare/an/images/overview/techspecs_ipad_pro_11_m5__cypat3eta3u6_large_2x.jpg",
+                "file": {
+                  "url": "/media/j1m6JcgCgBTSw6yg4g6tI.png",
+                  "fileName": "j1m6JcgCgBTSw6yg4g6tI.png",
+                  "contentType": "image/png",
+                  "details": {
+                    "size": 94720,
+                    "image": {
+                      "width": 357,
+                      "height": 405
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "sources": [
+            {
+              "sys": {
+                "id": "GV4oNqiq4qwPYg6ldDfrtG",
+                "type": "Entry",
+                "createdAt": "2027-01-01T15:30:00.000Z",
+                "updatedAt": "2027-01-01T15:30:00.000Z",
+                "contentType": {
+                  "sys": {
+                    "type": "Link",
+                    "linkType": "ContentType",
+                    "id": "source"
+                  }
+                }
+              },
+              "fields": {
+                "title": "MacRumors - iPad Pro: Everything We Know",
+                "url": "https://www.macrumors.com/roundup/ipad-pro/"
+              }
+            }
+          ],
+          "slug": "ipad-pro-2027"
+        }
+      },
+      {
+        "sys": {
+          "id": "6QK4eCKixHymciAn5RX1oL",
+          "type": "Entry",
+          "createdAt": "2026-12-20T09:09:57.731Z",
+          "updatedAt": "2027-01-01T15:10:00.000Z",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "product"
+            }
+          }
+        },
+        "fields": {
+          "productLine": "iPhone Air",
+          "productName": "iPhone Air 2",
+          "generation": 2,
+          "status": "rumored",
+          "rumoredDate": "2026-12-07T00:00-04:00",
+          "releasedDate": "2027-03-15T00:00-04:00",
+          "description": "The iPhone Air 2 is rumored to launch in early 2027, likely around March, with the A20 Pro chip, an added Ultra Wide camera, a smaller Dynamic Island, longer battery life, and Apple's C2 modem.",
+          "features": [
+            "A20 Pro chip",
+            "Added Ultra Wide rear camera",
+            "Smaller Dynamic Island",
+            "Apple C2 modem with mmWave 5G and faster upload speeds",
+            "Longer battery life",
+            "Expected early 2027 launch window"
+          ],
+          "images": [
+            {
+              "sys": {
+                "id": "5wYzZ7atJuQBF3l2fpD8Wv",
+                "type": "Asset"
+              },
+              "fields": {
+                "title": "iPhone Air 2 [Rumored] concept image",
+                "description": "https://9to5mac.com/wp-content/uploads/sites/6/2025/09/iphone-17-air0000.jpg?quality=82&strip=all&resize=1200,628",
+                "file": {
+                  "url": "/media/5wYzZ7atJuQBF3l2fpD8Wv.jpg",
+                  "fileName": "5wYzZ7atJuQBF3l2fpD8Wv.jpg",
+                  "contentType": "image/jpeg",
+                  "details": {
+                    "size": 44337,
+                    "image": {
+                      "width": 1200,
+                      "height": 628
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "sources": [
+            {
+              "sys": {
+                "id": "3PLeSSIAwhTRiIvy2ea5qr",
+                "type": "Entry",
+                "createdAt": "2026-12-20T09:07:52.800Z",
+                "updatedAt": "2026-12-20T09:27:25.717Z",
+                "contentType": {
+                  "sys": {
+                    "type": "Link",
+                    "linkType": "ContentType",
+                    "id": "source"
+                  }
+                }
+              },
+              "fields": {
+                "title": "9to5Mac - iPhone Air 2 is coming, here's everything we know so far",
+                "url": "https://9to5mac.com/2026/10/12/iphone-air-2-is-coming-heres-everything-we-know-so-far/"
+              }
+            },
+            {
+              "sys": {
+                "id": "3UBbAA6NllVHhpILdV1qwo",
+                "type": "Entry",
+                "createdAt": "2026-12-20T09:07:53.760Z",
+                "updatedAt": "2026-12-20T09:27:27.559Z",
+                "contentType": {
+                  "sys": {
+                    "type": "Link",
+                    "linkType": "ContentType",
+                    "id": "source"
+                  }
+                }
+              },
+              "fields": {
+                "title": "MacRumors - Apple's First New Products of 2027 Rumored",
+                "url": "https://www.macrumors.com/2026/12/07/apples-first-new-products-of-2027-rumored/"
+              }
+            }
+          ],
+          "slug": "iphone-air-2"
+        }
+      },
       {
         "sys": {
           "id": "5eciMxWXTb6eELhQ9WMLGg",
@@ -13674,103 +13991,6 @@
             }
           ],
           "slug": "macbook-neo-a19-pro"
-        }
-      },
-      {
-        "sys": {
-          "id": "6QK4eCKixHymciAn5RX1oL",
-          "type": "Entry",
-          "createdAt": "2026-12-20T09:09:57.731Z",
-          "updatedAt": "2026-12-20T09:29:31.319Z",
-          "contentType": {
-            "sys": {
-              "type": "Link",
-              "linkType": "ContentType",
-              "id": "product"
-            }
-          }
-        },
-        "fields": {
-          "productLine": "iPhone Air",
-          "productName": "iPhone Air 2",
-          "generation": 2,
-          "status": "rumored",
-          "rumoredDate": "2026-12-07T00:00-04:00",
-          "releasedDate": "2027-04-15T00:00-04:00",
-          "description": "The iPhone Air 2 is rumored to launch in the first half of 2027 with the A20 Pro chip, an added Ultra Wide camera, a smaller Dynamic Island, longer battery life, and Apple's C2 modem.",
-          "features": [
-            "A20 Pro chip",
-            "Added Ultra Wide rear camera",
-            "Smaller Dynamic Island",
-            "Apple C2 modem with mmWave 5G and faster upload speeds",
-            "Longer battery life",
-            "Expected first half of 2027 launch window"
-          ],
-          "images": [
-            {
-              "sys": {
-                "id": "5wYzZ7atJuQBF3l2fpD8Wv",
-                "type": "Asset"
-              },
-              "fields": {
-                "title": "iPhone Air 2 [Rumored] concept image",
-                "description": "https://9to5mac.com/wp-content/uploads/sites/6/2025/09/iphone-17-air0000.jpg?quality=82&strip=all&resize=1200,628",
-                "file": {
-                  "url": "/media/5wYzZ7atJuQBF3l2fpD8Wv.jpg",
-                  "fileName": "5wYzZ7atJuQBF3l2fpD8Wv.jpg",
-                  "contentType": "image/jpeg",
-                  "details": {
-                    "size": 44337,
-                    "image": {
-                      "width": 1200,
-                      "height": 628
-                    }
-                  }
-                }
-              }
-            }
-          ],
-          "sources": [
-            {
-              "sys": {
-                "id": "3PLeSSIAwhTRiIvy2ea5qr",
-                "type": "Entry",
-                "createdAt": "2026-12-20T09:07:52.800Z",
-                "updatedAt": "2026-12-20T09:27:25.717Z",
-                "contentType": {
-                  "sys": {
-                    "type": "Link",
-                    "linkType": "ContentType",
-                    "id": "source"
-                  }
-                }
-              },
-              "fields": {
-                "title": "9to5Mac - iPhone Air 2 is coming, here's everything we know so far",
-                "url": "https://9to5mac.com/2026/10/12/iphone-air-2-is-coming-heres-everything-we-know-so-far/"
-              }
-            },
-            {
-              "sys": {
-                "id": "3UBbAA6NllVHhpILdV1qwo",
-                "type": "Entry",
-                "createdAt": "2026-12-20T09:07:53.760Z",
-                "updatedAt": "2026-12-20T09:27:27.559Z",
-                "contentType": {
-                  "sys": {
-                    "type": "Link",
-                    "linkType": "ContentType",
-                    "id": "source"
-                  }
-                }
-              },
-              "fields": {
-                "title": "MacRumors - Apple's First New Products of 2027 Rumored",
-                "url": "https://www.macrumors.com/2026/12/07/apples-first-new-products-of-2027-rumored/"
-              }
-            }
-          ],
-          "slug": "iphone-air-2"
         }
       },
       {
