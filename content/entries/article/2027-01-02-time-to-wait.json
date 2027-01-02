@@ -1,0 +1,23 @@
+{
+  "id": "news-2027-01-02-time-to-wait",
+  "version": 1,
+  "createdAt": "2027-01-02T03:42:11.234Z",
+  "updatedAt": "2027-01-02T03:42:11.234Z",
+  "fields": {
+    "title": "Thinking of buying HomePod (2nd generation)? Read this first",
+    "slug": "2027-01-02-time-to-wait",
+    "date": "2027-01-02",
+    "summary": "Our buy or wait advice just changed for HomePod (2nd generation).",
+    "body": [
+      "## [caution] HomePod (2nd generation): Maybe wait",
+      "This model is more than a year old and a new version is rumored, with no date yet, so you might want to hold off unless you need one soon. HomePod (3rd generation) is rumored.",
+      "products: homepod-2nd-generation",
+      "## [tip:shop] Need one today?",
+      "Buy it if you need it now. Rumored dates can slip or turn out wrong."
+    ],
+    "products": [
+      "homepod-2nd-generation"
+    ],
+    "socialPost": "Our buy or wait advice just changed for HomePod (2nd generation). Here is why:"
+  }
+}
