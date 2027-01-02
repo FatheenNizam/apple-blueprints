@@ -60,6 +60,33 @@ for (const viewport of viewports) {
       await openAndClose(page, page.locator('.deals-card a.card-link[href^="/deals/product/"]').first());
     });
 
+    test("Escape pressed before the scripts have loaded still closes a direct product link", async ({ page }) => {
+      let release;
+      const held = new Promise((resolve) => (release = resolve));
+      // The built site writes the pop-up into the page; the development server does not, so stand one in.
+      await page.route(/\/product\/iphone-18-pro$/, async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+        await route.fulfill({
+          response,
+          body: body.replace('<div id="modal"></div>', '<div id="modal"><div data-prerendered><div role="dialog">Written</div></div></div>'),
+        });
+      });
+      // Hold the app's own script, built or not.
+      await page.route(/(\/assets\/.*\.js|\/index\.jsx)$/, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await page.goto("/product/iphone-18-pro", { waitUntil: "commit" });
+      await page.locator("#modal [role=dialog]").waitFor({ state: "attached" });
+      await page.keyboard.press("Escape");
+      // Keep the scripts held long enough for the key to reach the page first.
+      await page.waitForTimeout(1000);
+      release();
+      await expect(page).not.toHaveURL(/\/product\//);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    });
+
     test("a product link opened directly closes to its section", async ({ page }) => {
       await page.goto("/buyers-guide/product/iphone-18-pro");
       await page.getByRole("dialog").waitFor();
