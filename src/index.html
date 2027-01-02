@@ -9,6 +9,12 @@
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
       } catch (e) {}
     </script>
+    <!-- A product link opened directly shows its pop-up before the app runs: remember an Escape pressed then. -->
+    <script>
+      addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && document.querySelector("#modal [data-prerendered]")) window.__earlyEscape = true;
+      });
+    </script>
     <!-- Google tag (gtag.js) -->
     <!-- Visits are queued at once; the Google script itself loads after the page, so phones are not held up. -->
     <script>

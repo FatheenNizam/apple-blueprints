@@ -87,6 +87,11 @@ export function ProductProfile({ product, onDismiss }) {
     };
 
     document.addEventListener("keydown", handler);
+    // Escape pressed on the written page, before the app was running (see index.html).
+    if (window.__earlyEscape) {
+      window.__earlyEscape = false;
+      onDismiss();
+    }
     return () => document.removeEventListener("keydown", handler);
   }, [onDismiss]);
 
